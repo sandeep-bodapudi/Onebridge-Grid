@@ -65,6 +65,14 @@ import type {
   PrivacySettings,
   ExportJob,
   DeletionRequest,
+  ImportPreviewResponse,
+  ConfirmImportRequest,
+  ImportJobResponse,
+  BulkSeatActionRequest,
+  BulkSeatActionResult,
+  OffboardSeatRequest,
+  HandoverSummaryResponse,
+  PersonalCardExportResponse,
 } from '@onebridge/api-contracts';
 
 /** D-AUTH-EMAIL: a problem+json answer from identity, with the code the screens act on. */
@@ -881,6 +889,138 @@ export const apiClient = {
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.detail || err.title || 'Failed to assign seat');
+    }
+    return res.json();
+  },
+
+  async importSeats(tenantId: string, file: File | Blob, filename: string): Promise<ImportPreviewResponse> {
+    const formData = new FormData();
+    formData.append('file', file, filename);
+    const headers: Record<string, string> = {
+      'X-Tenant-Id': tenantId,
+    };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+
+    const res = await fetch(`${ORGANIZATION_API_URL}/orgs/${tenantId}/seats:import`, {
+      method: 'POST',
+      headers,
+      body: formData,
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.title || 'Failed to upload import file');
+    }
+    return res.json();
+  },
+
+  async confirmImport(jobId: string, req: ConfirmImportRequest): Promise<ImportJobResponse> {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+
+    const res = await fetch(`${ORGANIZATION_API_URL}/imports/${jobId}:confirm`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(req),
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.title || 'Failed to confirm import');
+    }
+    return res.json();
+  },
+
+  async getImportJob(jobId: string): Promise<ImportJobResponse> {
+    const headers: Record<string, string> = {};
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+
+    const res = await fetch(`${ORGANIZATION_API_URL}/imports/${jobId}`, {
+      method: 'GET',
+      headers,
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.title || 'Failed to get import job status');
+    }
+    return res.json();
+  },
+
+  async bulkSeatAction(tenantId: string, req: BulkSeatActionRequest): Promise<BulkSeatActionResult> {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'X-Tenant-Id': tenantId,
+    };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+
+    const res = await fetch(`${ORGANIZATION_API_URL}/orgs/${tenantId}/seats:bulk`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(req),
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.title || 'Failed to execute bulk action');
+    }
+    return res.json();
+  },
+
+  async offboardSeat(tenantId: string, seatId: string, req: OffboardSeatRequest): Promise<HandoverSummaryResponse> {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'X-Tenant-Id': tenantId,
+    };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+
+    const res = await fetch(`${ORGANIZATION_API_URL}/orgs/${tenantId}/seats/${seatId}:offboard`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(req),
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.title || 'Failed to offboard seat');
+    }
+    return res.json();
+  },
+
+  async getHandoverSummary(tenantId: string, seatId: string): Promise<HandoverSummaryResponse> {
+    const headers: Record<string, string> = {
+      'X-Tenant-Id': tenantId,
+    };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+
+    const res = await fetch(`${ORGANIZATION_API_URL}/orgs/${tenantId}/seats/${seatId}/handover-summary`, {
+      method: 'GET',
+      headers,
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.title || 'Failed to get handover summary');
+    }
+    return res.json();
+  },
+
+  async getPersonalCardExport(tenantId: string, seatId: string): Promise<PersonalCardExportResponse> {
+    const headers: Record<string, string> = {
+      'X-Tenant-Id': tenantId,
+    };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+
+    const res = await fetch(`${ORGANIZATION_API_URL}/orgs/${tenantId}/seats/${seatId}/personal-export`, {
+      method: 'GET',
+      headers,
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.title || 'Failed to export personal card details');
     }
     return res.json();
   },
