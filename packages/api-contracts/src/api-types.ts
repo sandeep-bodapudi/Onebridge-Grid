@@ -4654,7 +4654,7 @@ export interface components {
       sendInvites: boolean;
     };
     /** @enum {string} */
-    ImportJobStatus: "pending" | "processing" | "completed" | "failed";
+    ImportJobStatus: "preview" | "pending" | "processing" | "completed" | "failed";
     ImportJobResponse: {
       id: string;
       tenantId: string;

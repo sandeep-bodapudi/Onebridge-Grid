@@ -5126,7 +5126,7 @@ components:
         sendInvites: { type: boolean }
     ImportJobStatus:
       type: string
-      enum: [pending, processing, completed, failed]
+      enum: [preview, pending, processing, completed, failed]
     ImportJobResponse:
       type: object
       required: [id, tenantId, status, totalRows, processedRows, successfulRows, failedRows, createdAt]

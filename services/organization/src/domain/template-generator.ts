@@ -73,7 +73,7 @@ export async function generateEmployeeTemplate(
 
   if (format === 'csv') {
     const csvBuffer = await workbook.csv.writeBuffer();
-    return csvBuffer.toString('utf-8');
+    return Buffer.from(csvBuffer as unknown as Uint8Array).toString('utf-8');
   } else {
     const xlsxBuffer = await workbook.xlsx.writeBuffer();
     return Buffer.from(xlsxBuffer);

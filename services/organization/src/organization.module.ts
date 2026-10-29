@@ -54,6 +54,10 @@ export function selectInviteNotifier(config: OrganizationEnvConfig): InviteNotif
 import { InvitesController, PublicInvitesController } from './presentation/invites.controller.js';
 import { AccessRequestService, MongoAccessRequestRepository } from './application/access-request.service.js';
 import { AccessRequestsController } from './presentation/access-requests.controller.js';
+import { MongoImportJobRepository } from './infrastructure/mongo-import-job.repository.js';
+import { MongoCustomFieldRepository } from './infrastructure/mongo-custom-field.repository.js';
+import { ImportService } from './application/import.service.js';
+import { ImportController } from './presentation/import.controller.js';
 
 export interface EventBusLike {
   publish: (event: unknown) => Promise<void>;
@@ -395,6 +399,45 @@ export class OrganizationModule implements OnModuleInit {
       inject: [MongoAccessRequestRepository, MongoOrganizationRepository, MongoSeatRepository, MongoBranchRepository, MongoAuditRepository, 'IDENTITY_INTERNAL_CLIENT', 'EVENT_BUS'],
     };
 
+    const importJobRepoProvider = {
+      provide: MongoImportJobRepository,
+      useFactory: () => new MongoImportJobRepository(requireHandle('MongoImportJobRepository')),
+    };
+    const customFieldRepoProvider = {
+      provide: MongoCustomFieldRepository,
+      useFactory: () => new MongoCustomFieldRepository(requireHandle('MongoCustomFieldRepository')),
+    };
+    const importServiceProvider = {
+      provide: ImportService,
+      useFactory: (
+        importJobRepo: MongoImportJobRepository,
+        seatRepo: MongoSeatRepository,
+        orgRepo: MongoOrganizationRepository,
+        branchRepo: MongoBranchRepository,
+        deptRepo: MongoDepartmentRepository,
+        customFieldRepo: MongoCustomFieldRepository,
+        eventBus: EventBus
+      ) =>
+        new ImportService(
+          importJobRepo,
+          seatRepo,
+          orgRepo,
+          branchRepo,
+          deptRepo,
+          customFieldRepo,
+          eventBus
+        ),
+      inject: [
+        MongoImportJobRepository,
+        MongoSeatRepository,
+        MongoOrganizationRepository,
+        MongoBranchRepository,
+        MongoDepartmentRepository,
+        MongoCustomFieldRepository,
+        'EVENT_BUS',
+      ],
+    };
+
     // D-SERVICE-AUTH: verifies identity access tokens and resolves the caller's role.
     const requestAuthenticatorProvider = {
       provide: REQUEST_AUTHENTICATOR,
@@ -419,6 +462,7 @@ export class OrganizationModule implements OnModuleInit {
         PublicInvitesController,
         AccessRequestsController,
         MediaController,
+        ImportController,
       ],
       providers: [
         envProvider,
@@ -445,6 +489,9 @@ export class OrganizationModule implements OnModuleInit {
         inviteServiceProvider,
         accessRepoProvider,
         accessServiceProvider,
+        importJobRepoProvider,
+        customFieldRepoProvider,
+        importServiceProvider,
         requestAuthenticatorProvider,
         TenantAuthGuard,
       ],
@@ -455,6 +502,7 @@ export class OrganizationModule implements OnModuleInit {
         SeatsService,
         BrandKitService,
         AuditLogService,
+        ImportService,
         MEDIA_STORAGE,
         MongoOrganizationRepository,
         MongoIssuedIdRepository,
@@ -464,6 +512,8 @@ export class OrganizationModule implements OnModuleInit {
         MongoTeamRepository,
         MongoAuditRepository,
         MongoSeatRepository,
+        MongoImportJobRepository,
+        MongoCustomFieldRepository,
       ],
     };
   }
