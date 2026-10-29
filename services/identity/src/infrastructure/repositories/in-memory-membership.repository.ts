@@ -21,6 +21,13 @@ export class InMemoryMembershipRepository extends Repository<MembershipProps> {
     const found = this.collection.find(m => m.personId === personId && (m.orgId === orgId || m.tenantId === orgId));
     return found || null;
   }
+
+  async deleteByPersonAndOrg(personId: string, orgId: string): Promise<boolean> {
+    const idx = this.collection.findIndex(m => m.personId === personId && (m.orgId === orgId || m.tenantId === orgId));
+    if (idx === -1) return false;
+    this.collection.splice(idx, 1);
+    return true;
+  }
   async save(item: MembershipProps): Promise<MembershipProps> {
     const tenantId = item.orgId || item.tenantId;
     if (!tenantId) {

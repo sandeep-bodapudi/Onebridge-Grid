@@ -98,6 +98,10 @@ export class IdentityModule {
         serviceKeyGuardProvider,
         csrfOriginGuardProvider,
         {
+          provide: 'INTERNAL_SERVICE_KEY',
+          useValue: config.internalServiceKey,
+        },
+        {
           provide: APP_GUARD,
           useExisting: CsrfOriginGuard,
         },
@@ -235,9 +239,18 @@ export class IdentityModule {
         },
         {
           provide: RbacService,
-          useFactory: (membershipRepo: MongoMembershipRepository, personRepo: MongoPersonRepository, events: PublishableEventBus) =>
-            new RbacService(membershipRepo, personRepo, events),
-          inject: [MongoMembershipRepository, MongoPersonRepository, IDENTITY_EVENT_BUS],
+          useFactory: (
+            membershipRepo: MongoMembershipRepository,
+            personRepo: MongoPersonRepository,
+            events: PublishableEventBus,
+            sessionRepo: MongoSessionRepository
+          ) => new RbacService(membershipRepo, personRepo, events, sessionRepo),
+          inject: [
+            MongoMembershipRepository,
+            MongoPersonRepository,
+            IDENTITY_EVENT_BUS,
+            MongoSessionRepository,
+          ],
         },
       ],
       exports: [AuthService, PasswordAuthService, MfaService, RbacService, TokenService, 'IDENTITY_ENV_CONFIG', MongoConnectionHandle, EMAIL_SENDER],

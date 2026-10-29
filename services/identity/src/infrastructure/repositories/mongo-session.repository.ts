@@ -150,4 +150,16 @@ export class MongoSessionRepository implements ISessionRepository {
       { $set: { isRevoked: true } }
     );
   }
+
+  async revokeAllForUser(userId: string): Promise<number> {
+    const sessions = await this.repo.find({ userId, type: 'session', isRevoked: false });
+    const families = await this.repo.find({ userId, type: 'family', isRevoked: false });
+
+    await this.repo.updateMany(
+      { userId },
+      { $set: { isRevoked: true, revokedAt: new Date().toISOString() } }
+    );
+    return sessions.length + families.length;
+  }
 }
+

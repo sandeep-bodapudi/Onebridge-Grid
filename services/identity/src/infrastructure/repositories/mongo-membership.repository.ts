@@ -43,6 +43,18 @@ export class MongoMembershipRepository {
     return { items, total };
   }
 
+  async deleteByPersonAndOrg(personId: string, orgId: string): Promise<boolean> {
+    if (!orgId) {
+      throw new TenantIsolationError('TenantIsolationError: Missing tenantId in delete query');
+    }
+    return TenantContext.run(orgId, async () => {
+      const existing = await this.repo.findOne({ personId });
+      if (!existing) return false;
+      await this.repo.deleteOne({ personId });
+      return true;
+    });
+  }
+
   async save(item: MembershipProps): Promise<MembershipProps> {
     const tenantId = item.orgId || item.tenantId;
     if (!tenantId) {

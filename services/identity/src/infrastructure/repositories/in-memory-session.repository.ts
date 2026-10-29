@@ -57,4 +57,23 @@ export class InMemorySessionRepository {
       }
     }
   }
+
+  async revokeAllForUser(userId: string): Promise<number> {
+    let count = 0;
+    for (const session of this.sessions.values()) {
+      if (session.userId === userId && !session.isRevoked) {
+        session.isRevoked = true;
+        count++;
+      }
+    }
+    for (const family of this.families.values()) {
+      if (family.userId === userId && !family.isRevoked) {
+        family.isRevoked = true;
+        family.revokedAt = new Date().toISOString();
+        count++;
+      }
+    }
+    return count;
+  }
 }
+

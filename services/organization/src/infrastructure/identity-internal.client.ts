@@ -14,6 +14,8 @@ export interface IdentityInternalClient {
   createMembership(req: CreateMembershipInternalRequest): Promise<{ id: string; role: Role }>;
   /** F14: verified phone (E.164) and email of a person. Null when the person does not exist. */
   getPersonContacts(personId: string): Promise<{ phone?: string; email?: string } | null>;
+  /** F16: Revoke membership and sessions on offboard. */
+  revokeMembership(personId: string, orgId: string): Promise<{ revoked: boolean; revokedSessionsCount: number }>;
 }
 
 export class HttpIdentityInternalClient implements IdentityInternalClient {
@@ -66,4 +68,22 @@ export class HttpIdentityInternalClient implements IdentityInternalClient {
     if (!res.ok) throw new Error(`Identity service returned HTTP ${res.status} for person contacts`);
     return (await res.json()) as { phone?: string; email?: string };
   }
+
+  async revokeMembership(personId: string, orgId: string): Promise<{ revoked: boolean; revokedSessionsCount: number }> {
+    const url = `${this.identityBaseUrl.replace(/\/$/, '')}/internal/memberships/revoke`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-service-key': this.serviceKey,
+      },
+      body: JSON.stringify({ personId, orgId }),
+    });
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      throw new Error(`Identity revoke failed with status ${res.status}: ${errText}`);
+    }
+    return (await res.json()) as { revoked: boolean; revokedSessionsCount: number };
+  }
 }
+

@@ -32,6 +32,7 @@ export interface MeResult {
 export interface IMembershipRepositoryLike {
   findByPersonId(personId: string): Promise<MembershipProps[]>;
   findByPersonAndOrg(personId: string, orgId: string): Promise<MembershipProps | null>;
+  deleteByPersonAndOrg?(personId: string, orgId: string): Promise<boolean>;
   save(item: MembershipProps): Promise<MembershipProps>;
 }
 
@@ -39,11 +40,19 @@ export interface IPersonRepositoryLike {
   findById(personId: string): Promise<{ userId?: string; id?: string; name?: string; phone?: string; email?: string } | undefined>;
 }
 
+export interface ISessionRepositoryLike {
+  revokeSession(sessionId: string): Promise<void>;
+  revokeFamily(familyId: string): Promise<void>;
+  findSessionsByUserId(userId: string, limit?: number, offset?: number): Promise<{ items: Array<{ sessionId: string }> }>;
+  revokeAllForUser?(userId: string): Promise<number>;
+}
+
 export class RbacService {
   constructor(
     private membershipRepo: IMembershipRepositoryLike,
     private personRepo: IPersonRepositoryLike,
-    private eventBus: EventBus
+    private eventBus: EventBus,
+    private sessionRepo?: ISessionRepositoryLike
   ) {}
 
   async getMe(personId: string, requestedTenantId?: string, correlationId = 'unknown'): Promise<MeResult> {
@@ -163,4 +172,49 @@ export class RbacService {
     if (!person) return null;
     return { phone: person.phone || undefined, email: person.email ? person.email.toLowerCase() : undefined };
   }
+
+  /**
+   * F16: Revoke company access on offboard.
+   * Deletes membership and terminates active sessions and token families.
+   */
+  async revokeCompanyAccess(
+    personId: string,
+    orgId: string
+  ): Promise<{ revoked: boolean; revokedSessionsCount: number }> {
+    let deleted = false;
+    if (this.membershipRepo.deleteByPersonAndOrg) {
+      deleted = await this.membershipRepo.deleteByPersonAndOrg(personId, orgId);
+    }
+
+    let revokedSessionsCount = 0;
+    if (this.sessionRepo) {
+      if (this.sessionRepo.revokeAllForUser) {
+        revokedSessionsCount = await this.sessionRepo.revokeAllForUser(personId);
+      } else {
+        const { items } = await this.sessionRepo.findSessionsByUserId(personId, 100);
+        for (const s of items) {
+          await this.sessionRepo.revokeSession(s.sessionId);
+        }
+        revokedSessionsCount = items.length;
+      }
+    }
+
+    await this.eventBus.publish({
+      eventId: `evt-${Math.random().toString(36).substring(2, 9)}`,
+      type: 'membership.revoked',
+      version: '1.0.0',
+      tenantId: orgId,
+      occurredAt: new Date().toISOString(),
+      correlationId: `corr-${Date.now()}`,
+      aggregateVersion: 1,
+      payload: {
+        personId,
+        orgId,
+        revokedSessionsCount,
+      },
+    });
+
+    return { revoked: deleted, revokedSessionsCount };
+  }
 }
+

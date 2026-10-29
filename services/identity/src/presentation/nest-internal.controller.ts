@@ -135,4 +135,28 @@ export class NestInternalController {
     }
     return contacts;
   }
+
+  /**
+   * F16: Revoke all company access on offboard.
+   * Service-key protected; terminates sessions and clears memberships.
+   */
+  @Post('memberships/revoke')
+  @HttpCode(HttpStatus.OK)
+  async revokeMembershipAccess(
+    @Body() body: { personId: string; orgId: string },
+    @Headers('x-correlation-id') correlationId = 'unknown'
+  ): Promise<{ revoked: boolean; revokedSessionsCount: number }> {
+    if (!body || !body.personId || !body.orgId) {
+      throw new BadRequestException({
+        type: 'https://tools.ietf.org/html/rfc7807',
+        title: 'Bad Request',
+        status: 400,
+        detail: 'personId and orgId are required fields',
+        correlationId,
+      });
+    }
+
+    return this.rbacService.revokeCompanyAccess(body.personId, body.orgId);
+  }
 }
+
