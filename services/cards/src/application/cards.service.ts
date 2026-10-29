@@ -524,6 +524,7 @@ export class CardsService {
         destinationUrl = this.cardPageUrl(card.slug);
       }
 
+
       if (this.shortLinkService && destinationUrl) {
         const shortLinks = await this.shortLinkService.listCardQrs(tenantId, cardId);
         for (const sl of shortLinks) {
@@ -587,5 +588,12 @@ export class CardsService {
       };
     });
   }
+
+  private cardPageUrl(cardSlug: string): string {
+    const base = this.publicBaseUrl.replace(/\/+$/, '');
+    const clean = cardSlug.replace(/^\/+/, '');
+    return `${base}/c/${clean}`;
+  }
 }
+
 

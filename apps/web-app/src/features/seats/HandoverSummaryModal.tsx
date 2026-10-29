@@ -110,7 +110,7 @@ export const HandoverSummaryModal: React.FC<HandoverSummaryModalProps> = ({
             <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3 text-center">
               <Eye className="mx-auto h-4 w-4 text-white/50" />
               <div className="mt-1 text-base font-semibold text-white">
-                {summary.analyticsSummary?.totalViews ?? 0}
+                {summary.analyticsSummary?.totalCardViews ?? 0}
               </div>
               <div className="text-[10px] text-white/50">Total Views</div>
             </div>

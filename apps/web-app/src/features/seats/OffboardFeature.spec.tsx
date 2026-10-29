@@ -58,7 +58,7 @@ describe('Offboarding & Handover UI (F16) and Bulk Actions (F15)', () => {
         visitorAction: 'deactivated_message',
         leadsRetainedCount: 14,
         analyticsSummary: {
-          totalViews: 320,
+          totalCardViews: 320,
           totalSaves: 45,
           totalShares: 12,
         },
@@ -105,7 +105,7 @@ describe('Offboarding & Handover UI (F16) and Bulk Actions (F15)', () => {
         leadsRetainedCount: 20,
         leadsTransferredToSeatId: 'OB-7KQ2MX-E0001',
         analyticsSummary: {
-          totalViews: 150,
+          totalCardViews: 150,
           totalSaves: 20,
           totalShares: 5,
         },
@@ -163,7 +163,7 @@ describe('Offboarding & Handover UI (F16) and Bulk Actions (F15)', () => {
         redirectDestination: 'https://cards.example/co/acme',
         leadsRetainedCount: 35,
         analyticsSummary: {
-          totalViews: 850,
+          totalCardViews: 850,
           totalSaves: 110,
           totalShares: 42,
         },
