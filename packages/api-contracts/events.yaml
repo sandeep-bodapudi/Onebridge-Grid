@@ -535,6 +535,75 @@ components:
             previousStatus: { type: string }
             newStatus: { type: string }
         aggregateVersion: { type: integer }
+    SeatOffboardedEvent:
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "seat.offboarded" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [orgId, seatId, visitorAction, leadsRetainedCount]
+          properties:
+            orgId: { type: string }
+            seatId: { type: string }
+            personId: { type: string }
+            visitorAction: { type: string, enum: [deactivated_message, redirect_successor, redirect_company] }
+            redirectDestination: { type: string }
+            successorSeatId: { type: string }
+            leadsRetainedCount: { type: integer }
+            transferredLeadsToSeatId: { type: string }
+        aggregateVersion: { type: integer }
+    SeatBulkActionCompletedEvent:
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "seat.bulk_action_completed" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [orgId, action, totalRequested, succeededCount, failedCount]
+          properties:
+            orgId: { type: string }
+            action: { type: string }
+            totalRequested: { type: integer }
+            succeededCount: { type: integer }
+            failedCount: { type: integer }
+            succeededSeatIds:
+              type: array
+              items: { type: string }
+            failedSeatIds:
+              type: array
+              items: { type: string }
+        aggregateVersion: { type: integer }
+    ImportCompletedEvent:
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "import.completed" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [orgId, jobId, totalRows, successfulRows, failedRows]
+          properties:
+            orgId: { type: string }
+            jobId: { type: string }
+            totalRows: { type: integer }
+            successfulRows: { type: integer }
+            failedRows: { type: integer }
+        aggregateVersion: { type: integer }
     OrgBrandingUpdatedEvent:
       type: object
       required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]

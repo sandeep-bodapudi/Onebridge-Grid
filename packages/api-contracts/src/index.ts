@@ -145,4 +145,26 @@ export type UpdateNotificationPreferencesRequest = components['schemas']['Update
 export type InternalNotifyRequest = components['schemas']['InternalNotifyRequest'];
 export type MediaFile = components['schemas']['MediaFile'];
 
+// Milestone 3: Employees (F15 CSV Import & Bulk Actions, F16 Offboarding & Handover)
+export type ImportRowError = components['schemas']['ImportRowError'];
+export type ImportRowWarning = components['schemas']['ImportRowWarning'];
+export type ImportPreviewRow = components['schemas']['ImportPreviewRow'];
+export type ImportPlanCapacity = components['schemas']['ImportPlanCapacity'];
+export type ImportPreviewResponse = components['schemas']['ImportPreviewResponse'];
+export type ConfirmImportRequest = components['schemas']['ConfirmImportRequest'];
+export type ImportJobStatus = components['schemas']['ImportJobStatus'];
+export type ImportJobResponse = components['schemas']['ImportJobResponse'];
+export type BulkSeatActionType = components['schemas']['BulkSeatActionType'];
+export type BulkSeatActionRequest = components['schemas']['BulkSeatActionRequest'];
+export type BulkSeatActionResultItem = components['schemas']['BulkSeatActionResultItem'];
+export type BulkSeatActionResult = components['schemas']['BulkSeatActionResult'];
+export type CustomFieldType = components['schemas']['CustomFieldType'];
+export type CustomFieldDefinition = components['schemas']['CustomFieldDefinition'];
+export type OffboardVisitorAction = components['schemas']['OffboardVisitorAction'];
+export type OffboardSeatRequest = components['schemas']['OffboardSeatRequest'];
+export type HandoverAnalyticsSummary = components['schemas']['HandoverAnalyticsSummary'];
+export type HandoverSummaryResponse = components['schemas']['HandoverSummaryResponse'];
+export type PersonalPublicCardDetails = components['schemas']['PersonalPublicCardDetails'];
+export type PersonalCardExportResponse = components['schemas']['PersonalCardExportResponse'];
+
 

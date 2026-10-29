@@ -1728,6 +1728,363 @@ export interface paths {
       };
     };
   };
+  "/orgs/{tenantId}/seats:import": {
+    /** Upload CSV or XLSX employee list for dry-run validation preview (F15) */
+    post: {
+      parameters: {
+        header?: {
+          "Idempotency-Key"?: string;
+          "X-Tenant-Id"?: string;
+          "X-User-Role"?: components["schemas"]["Role"];
+        };
+        path: {
+          tenantId: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            fileBase64: string;
+            filename: string;
+            /** @description Branch restriction for Branch Manager scope */
+            branchId?: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Import dry-run preview and validation summary */
+        200: {
+          content: {
+            "application/json": components["schemas"]["ImportPreviewResponse"];
+          };
+        };
+        400: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        403: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Exceeds row limit (max 5,000 rows) or file size */
+        413: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+  };
+  "/imports/{id}:confirm": {
+    /** Confirm and execute validated employee import job (F15) */
+    post: {
+      parameters: {
+        header?: {
+          "Idempotency-Key"?: string;
+          "X-Tenant-Id"?: string;
+        };
+        path: {
+          id: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["ConfirmImportRequest"];
+        };
+      };
+      responses: {
+        /** @description Import job queued for background execution */
+        202: {
+          content: {
+            "application/json": components["schemas"]["ImportJobResponse"];
+          };
+        };
+        400: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        403: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        404: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+  };
+  "/imports/{id}": {
+    /** Get progress and status of employee import job (F15) */
+    get: {
+      parameters: {
+        header?: {
+          "X-Tenant-Id"?: string;
+        };
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["ImportJobResponse"];
+          };
+        };
+        404: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+  };
+  "/orgs/{tenantId}/seats/template": {
+    /** Download employee import CSV or XLSX template (F15) */
+    get: {
+      parameters: {
+        query?: {
+          format?: "csv" | "xlsx";
+        };
+        path: {
+          tenantId: string;
+        };
+      };
+      responses: {
+        /** @description Downloadable sample spreadsheet */
+        200: {
+          content: {
+            "text/csv": string;
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+          };
+        };
+      };
+    };
+  };
+  "/orgs/{tenantId}/seats:bulk": {
+    /** Perform bulk actions on seats (F15) */
+    post: {
+      parameters: {
+        header?: {
+          "Idempotency-Key"?: string;
+          "X-Tenant-Id"?: string;
+          "X-User-Role"?: components["schemas"]["Role"];
+        };
+        path: {
+          tenantId: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["BulkSeatActionRequest"];
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["BulkSeatActionResult"];
+          };
+        };
+        400: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        403: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+  };
+  "/orgs/{tenantId}/custom-fields": {
+    /** List custom employee profile field definitions (F15) */
+    get: {
+      parameters: {
+        header?: {
+          "X-Tenant-Id"?: string;
+        };
+        path: {
+          tenantId: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["CustomFieldDefinition"][];
+          };
+        };
+      };
+    };
+    /** Define a new custom profile field (F15) */
+    post: {
+      parameters: {
+        header?: {
+          "Idempotency-Key"?: string;
+          "X-Tenant-Id"?: string;
+        };
+        path: {
+          tenantId: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["CustomFieldDefinition"];
+        };
+      };
+      responses: {
+        201: {
+          content: {
+            "application/json": components["schemas"]["CustomFieldDefinition"];
+          };
+        };
+        400: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+  };
+  "/orgs/{tenantId}/custom-fields/{key}": {
+    /** Remove a custom profile field definition (F15) */
+    delete: {
+      parameters: {
+        header?: {
+          "X-Tenant-Id"?: string;
+        };
+        path: {
+          tenantId: string;
+          key: string;
+        };
+      };
+      responses: {
+        /** @description Custom field removed */
+        204: {
+          content: never;
+        };
+        404: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+  };
+  "/orgs/{tenantId}/seats/{seatId}:offboard": {
+    /** Offboard employee seat with visitor disposition and 1-minute access revocation (F16) */
+    post: {
+      parameters: {
+        header?: {
+          "Idempotency-Key"?: string;
+          "X-Tenant-Id"?: string;
+          "X-User-Role"?: components["schemas"]["Role"];
+        };
+        path: {
+          tenantId: string;
+          seatId: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["OffboardSeatRequest"];
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["Seat"];
+          };
+        };
+        400: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        403: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        404: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+  };
+  "/orgs/{tenantId}/seats/{seatId}/handover-summary": {
+    /** Admin-only handover summary with retained leads and card analytics (F16) */
+    get: {
+      parameters: {
+        header?: {
+          "X-Tenant-Id"?: string;
+          "X-User-Role"?: components["schemas"]["Role"];
+        };
+        path: {
+          tenantId: string;
+          seatId: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["HandoverSummaryResponse"];
+          };
+        };
+        /** @description Forbidden for departing employee or unauthorized roles (Admin/Owner only) */
+        403: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        404: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+  };
+  "/orgs/{tenantId}/seats/{seatId}/personal-export": {
+    /** Departing employee export of their own public card details (F16) */
+    get: {
+      parameters: {
+        header?: {
+          "X-Tenant-Id"?: string;
+        };
+        path: {
+          tenantId: string;
+          seatId: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["PersonalCardExportResponse"];
+          };
+        };
+        /** @description Forbidden if requester is not the seat holder or an admin */
+        403: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        404: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+  };
   "/r/{code}": {
     /** Resolve short link and redirect (Edge Worker) */
     get: {
@@ -4246,6 +4603,149 @@ export interface components {
       status: "clean" | "infected" | "blocked" | "pending" | "scanning";
       /** Format: date-time */
       createdAt: string;
+    };
+    ImportRowError: {
+      row: number;
+      column: string;
+      message: string;
+      value?: string;
+    };
+    ImportRowWarning: {
+      row: number;
+      column: string;
+      message: string;
+    };
+    ImportPreviewRow: {
+      rowNumber: number;
+      name: string;
+      designation: string;
+      department?: string;
+      branch?: string;
+      team?: string;
+      manager?: string;
+      mobile: string;
+      whatsapp?: string;
+      email?: string;
+      customFields?: {
+        [key: string]: unknown;
+      };
+      /** @enum {string} */
+      status: "valid" | "invalid" | "warning";
+      errors: components["schemas"]["ImportRowError"][];
+      warnings: components["schemas"]["ImportRowWarning"][];
+    };
+    ImportPlanCapacity: {
+      allowed: number;
+      current: number;
+      wouldExceed: boolean;
+    };
+    ImportPreviewResponse: {
+      jobId: string;
+      totalRows: number;
+      validRows: number;
+      invalidRows: number;
+      warningRows: number;
+      previewRows: components["schemas"]["ImportPreviewRow"][];
+      columnsFound: string[];
+      missingColumns: string[];
+      planCapacity: components["schemas"]["ImportPlanCapacity"];
+    };
+    ConfirmImportRequest: {
+      sendInvites: boolean;
+    };
+    /** @enum {string} */
+    ImportJobStatus: "pending" | "processing" | "completed" | "failed";
+    ImportJobResponse: {
+      id: string;
+      tenantId: string;
+      status: components["schemas"]["ImportJobStatus"];
+      totalRows: number;
+      processedRows: number;
+      successfulRows: number;
+      failedRows: number;
+      errors?: components["schemas"]["ImportRowError"][];
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      completedAt?: string;
+    };
+    /** @enum {string} */
+    BulkSeatActionType: "change_template" | "move_branch" | "move_department" | "deactivate" | "resend_invites";
+    BulkSeatActionRequest: {
+      seatIds: string[];
+      action: components["schemas"]["BulkSeatActionType"];
+      payload?: {
+        templateId?: components["schemas"]["CardTemplateId"];
+        branchId?: string;
+        departmentId?: string;
+      };
+    };
+    BulkSeatActionResultItem: {
+      seatId: string;
+      /** @enum {string} */
+      status: "succeeded" | "failed";
+      message?: string;
+    };
+    BulkSeatActionResult: {
+      totalRequested: number;
+      succeededCount: number;
+      failedCount: number;
+      results: components["schemas"]["BulkSeatActionResultItem"][];
+    };
+    /** @enum {string} */
+    CustomFieldType: "text" | "number" | "date" | "url";
+    CustomFieldDefinition: {
+      key: string;
+      label: string;
+      type: components["schemas"]["CustomFieldType"];
+      required: boolean;
+      description?: string;
+    };
+    /** @enum {string} */
+    OffboardVisitorAction: "deactivated_message" | "redirect_successor" | "redirect_company";
+    OffboardSeatRequest: {
+      visitorAction: components["schemas"]["OffboardVisitorAction"];
+      redirectUrl?: string;
+      customMessage?: string;
+      successorSeatId?: string;
+      transferLeadsToSeatId?: string;
+    };
+    HandoverAnalyticsSummary: {
+      totalCardViews: number;
+      totalSaves: number;
+      totalShares: number;
+    };
+    HandoverSummaryResponse: {
+      seatId: string;
+      tenantId: string;
+      offboardedPersonId?: string;
+      offboardedPersonName?: string;
+      /** Format: date-time */
+      offboardedAt: string;
+      visitorAction: components["schemas"]["OffboardVisitorAction"];
+      redirectDestination?: string;
+      leadsRetainedCount: number;
+      leadsTransferredToSeatId?: string;
+      analyticsSummary: components["schemas"]["HandoverAnalyticsSummary"];
+      activeSessionsRevoked: number;
+      generatedInMs: number;
+    };
+    PersonalPublicCardDetails: {
+      bio?: string;
+      mobile?: string;
+      email?: string;
+      socialLinks?: components["schemas"]["SocialLinks"];
+      designation?: string;
+      businessId?: string;
+    };
+    PersonalCardExportResponse: {
+      /** Format: date-time */
+      exportedAt: string;
+      personName: string;
+      title: string;
+      companyName: string;
+      publicCardDetails: components["schemas"]["PersonalPublicCardDetails"];
+      notice: string;
     };
   };
   responses: never;

@@ -1913,6 +1913,405 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+  /orgs/{tenantId}/seats:import:
+    post:
+      summary: Upload CSV or XLSX employee list for dry-run validation preview (F15)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: tenantId
+          required: true
+          schema: { type: string }
+        - in: header
+          name: Idempotency-Key
+          schema: { type: string }
+        - in: header
+          name: X-Tenant-Id
+          schema: { type: string }
+        - in: header
+          name: X-User-Role
+          schema:
+            $ref: '#/components/schemas/Role'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fileBase64, filename]
+              properties:
+                fileBase64: { type: string }
+                filename: { type: string }
+                branchId: { type: string, description: "Branch restriction for Branch Manager scope" }
+      responses:
+        '200':
+          description: Import dry-run preview and validation summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportPreviewResponse'
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '413':
+          description: Exceeds row limit (max 5,000 rows) or file size
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /imports/{id}:confirm:
+    post:
+      summary: Confirm and execute validated employee import job (F15)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: header
+          name: Idempotency-Key
+          schema: { type: string }
+        - in: header
+          name: X-Tenant-Id
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmImportRequest'
+      responses:
+        '202':
+          description: Import job queued for background execution
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportJobResponse'
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /imports/{id}:
+    get:
+      summary: Get progress and status of employee import job (F15)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Tenant-Id
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportJobResponse'
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /orgs/{tenantId}/seats/template:
+    get:
+      summary: Download employee import CSV or XLSX template (F15)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: tenantId
+          required: true
+          schema: { type: string }
+        - in: query
+          name: format
+          required: false
+          schema:
+            type: string
+            enum: [csv, xlsx]
+            default: csv
+      responses:
+        '200':
+          description: Downloadable sample spreadsheet
+          content:
+            text/csv:
+              schema: { type: string }
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: { type: string, format: binary }
+
+  /orgs/{tenantId}/seats:bulk:
+    post:
+      summary: Perform bulk actions on seats (F15)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: tenantId
+          required: true
+          schema: { type: string }
+        - in: header
+          name: Idempotency-Key
+          schema: { type: string }
+        - in: header
+          name: X-Tenant-Id
+          schema: { type: string }
+        - in: header
+          name: X-User-Role
+          schema:
+            $ref: '#/components/schemas/Role'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BulkSeatActionRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkSeatActionResult'
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /orgs/{tenantId}/custom-fields:
+    get:
+      summary: List custom employee profile field definitions (F15)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: tenantId
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Tenant-Id
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CustomFieldDefinition'
+    post:
+      summary: Define a new custom profile field (F15)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: tenantId
+          required: true
+          schema: { type: string }
+        - in: header
+          name: Idempotency-Key
+          schema: { type: string }
+        - in: header
+          name: X-Tenant-Id
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomFieldDefinition'
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomFieldDefinition'
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /orgs/{tenantId}/custom-fields/{key}:
+    delete:
+      summary: Remove a custom profile field definition (F15)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: tenantId
+          required: true
+          schema: { type: string }
+        - in: path
+          name: key
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Tenant-Id
+          schema: { type: string }
+      responses:
+        '204':
+          description: Custom field removed
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /orgs/{tenantId}/seats/{seatId}:offboard:
+    post:
+      summary: Offboard employee seat with visitor disposition and 1-minute access revocation (F16)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: tenantId
+          required: true
+          schema: { type: string }
+        - in: path
+          name: seatId
+          required: true
+          schema: { type: string }
+        - in: header
+          name: Idempotency-Key
+          schema: { type: string }
+        - in: header
+          name: X-Tenant-Id
+          schema: { type: string }
+        - in: header
+          name: X-User-Role
+          schema:
+            $ref: '#/components/schemas/Role'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OffboardSeatRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Seat'
+        '400':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /orgs/{tenantId}/seats/{seatId}/handover-summary:
+    get:
+      summary: Admin-only handover summary with retained leads and card analytics (F16)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: tenantId
+          required: true
+          schema: { type: string }
+        - in: path
+          name: seatId
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Tenant-Id
+          schema: { type: string }
+        - in: header
+          name: X-User-Role
+          schema:
+            $ref: '#/components/schemas/Role'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HandoverSummaryResponse'
+        '403':
+          description: Forbidden for departing employee or unauthorized roles (Admin/Owner only)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /orgs/{tenantId}/seats/{seatId}/personal-export:
+    get:
+      summary: Departing employee export of their own public card details (F16)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: tenantId
+          required: true
+          schema: { type: string }
+        - in: path
+          name: seatId
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Tenant-Id
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonalCardExportResponse'
+        '403':
+          description: Forbidden if requester is not the seat holder or an admin
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
 
   /r/{code}:
     get:
@@ -4655,6 +5054,195 @@ components:
         purpose: { type: string, enum: [chat, chat_attachment, post, requirement, proof, brand, student_id, export, logo, document, avatar] }
         status: { type: string, enum: [clean, infected, blocked, pending, scanning] }
         createdAt: { type: string, format: date-time }
+    ImportRowError:
+      type: object
+      required: [row, column, message]
+      properties:
+        row: { type: integer }
+        column: { type: string }
+        message: { type: string }
+        value: { type: string }
+    ImportRowWarning:
+      type: object
+      required: [row, column, message]
+      properties:
+        row: { type: integer }
+        column: { type: string }
+        message: { type: string }
+    ImportPreviewRow:
+      type: object
+      required: [rowNumber, name, designation, mobile, status, errors, warnings]
+      properties:
+        rowNumber: { type: integer }
+        name: { type: string }
+        designation: { type: string }
+        department: { type: string }
+        branch: { type: string }
+        team: { type: string }
+        manager: { type: string }
+        mobile: { type: string }
+        whatsapp: { type: string }
+        email: { type: string }
+        customFields:
+          type: object
+          additionalProperties: true
+        status: { type: string, enum: [valid, invalid, warning] }
+        errors:
+          type: array
+          items: { $ref: '#/components/schemas/ImportRowError' }
+        warnings:
+          type: array
+          items: { $ref: '#/components/schemas/ImportRowWarning' }
+    ImportPlanCapacity:
+      type: object
+      required: [allowed, current, wouldExceed]
+      properties:
+        allowed: { type: integer }
+        current: { type: integer }
+        wouldExceed: { type: boolean }
+    ImportPreviewResponse:
+      type: object
+      required: [jobId, totalRows, validRows, invalidRows, warningRows, previewRows, columnsFound, missingColumns, planCapacity]
+      properties:
+        jobId: { type: string }
+        totalRows: { type: integer }
+        validRows: { type: integer }
+        invalidRows: { type: integer }
+        warningRows: { type: integer }
+        previewRows:
+          type: array
+          items: { $ref: '#/components/schemas/ImportPreviewRow' }
+        columnsFound:
+          type: array
+          items: { type: string }
+        missingColumns:
+          type: array
+          items: { type: string }
+        planCapacity: { $ref: '#/components/schemas/ImportPlanCapacity' }
+    ConfirmImportRequest:
+      type: object
+      required: [sendInvites]
+      properties:
+        sendInvites: { type: boolean }
+    ImportJobStatus:
+      type: string
+      enum: [pending, processing, completed, failed]
+    ImportJobResponse:
+      type: object
+      required: [id, tenantId, status, totalRows, processedRows, successfulRows, failedRows, createdAt]
+      properties:
+        id: { type: string }
+        tenantId: { type: string }
+        status: { $ref: '#/components/schemas/ImportJobStatus' }
+        totalRows: { type: integer }
+        processedRows: { type: integer }
+        successfulRows: { type: integer }
+        failedRows: { type: integer }
+        errors:
+          type: array
+          items: { $ref: '#/components/schemas/ImportRowError' }
+        createdAt: { type: string, format: date-time }
+        completedAt: { type: string, format: date-time }
+    BulkSeatActionType:
+      type: string
+      enum: [change_template, move_branch, move_department, deactivate, resend_invites]
+    BulkSeatActionRequest:
+      type: object
+      required: [seatIds, action]
+      properties:
+        seatIds:
+          type: array
+          items: { type: string }
+        action: { $ref: '#/components/schemas/BulkSeatActionType' }
+        payload:
+          type: object
+          properties:
+            templateId: { $ref: '#/components/schemas/CardTemplateId' }
+            branchId: { type: string }
+            departmentId: { type: string }
+    BulkSeatActionResultItem:
+      type: object
+      required: [seatId, status]
+      properties:
+        seatId: { type: string }
+        status: { type: string, enum: [succeeded, failed] }
+        message: { type: string }
+    BulkSeatActionResult:
+      type: object
+      required: [totalRequested, succeededCount, failedCount, results]
+      properties:
+        totalRequested: { type: integer }
+        succeededCount: { type: integer }
+        failedCount: { type: integer }
+        results:
+          type: array
+          items: { $ref: '#/components/schemas/BulkSeatActionResultItem' }
+    CustomFieldType:
+      type: string
+      enum: [text, number, date, url]
+    CustomFieldDefinition:
+      type: object
+      required: [key, label, type, required]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        type: { $ref: '#/components/schemas/CustomFieldType' }
+        required: { type: boolean }
+        description: { type: string }
+    OffboardVisitorAction:
+      type: string
+      enum: [deactivated_message, redirect_successor, redirect_company]
+    OffboardSeatRequest:
+      type: object
+      required: [visitorAction]
+      properties:
+        visitorAction: { $ref: '#/components/schemas/OffboardVisitorAction' }
+        redirectUrl: { type: string }
+        customMessage: { type: string }
+        successorSeatId: { type: string }
+        transferLeadsToSeatId: { type: string }
+    HandoverAnalyticsSummary:
+      type: object
+      required: [totalCardViews, totalSaves, totalShares]
+      properties:
+        totalCardViews: { type: integer }
+        totalSaves: { type: integer }
+        totalShares: { type: integer }
+    HandoverSummaryResponse:
+      type: object
+      required: [seatId, tenantId, offboardedAt, visitorAction, leadsRetainedCount, analyticsSummary, activeSessionsRevoked, generatedInMs]
+      properties:
+        seatId: { type: string }
+        tenantId: { type: string }
+        offboardedPersonId: { type: string }
+        offboardedPersonName: { type: string }
+        offboardedAt: { type: string, format: date-time }
+        visitorAction: { $ref: '#/components/schemas/OffboardVisitorAction' }
+        redirectDestination: { type: string }
+        leadsRetainedCount: { type: integer }
+        leadsTransferredToSeatId: { type: string }
+        analyticsSummary: { $ref: '#/components/schemas/HandoverAnalyticsSummary' }
+        activeSessionsRevoked: { type: integer }
+        generatedInMs: { type: number }
+    PersonalPublicCardDetails:
+      type: object
+      properties:
+        bio: { type: string }
+        mobile: { type: string }
+        email: { type: string }
+        socialLinks: { $ref: '#/components/schemas/SocialLinks' }
+        designation: { type: string }
+        businessId: { type: string }
+    PersonalCardExportResponse:
+      type: object
+      required: [exportedAt, personName, title, companyName, publicCardDetails, notice]
+      properties:
+        exportedAt: { type: string, format: date-time }
+        personName: { type: string }
+        title: { type: string }
+        companyName: { type: string }
+        publicCardDetails: { $ref: '#/components/schemas/PersonalPublicCardDetails' }
+        notice: { type: string }
   securitySchemes:
     BearerAuth:
       type: http

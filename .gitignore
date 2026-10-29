@@ -19,3 +19,4 @@ src/**/*.js.map
 deploy/secrets/
 deploy/.last-good
 deploy/backups/
+.superpowers/

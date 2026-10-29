@@ -60,6 +60,10 @@ describe('Collection Classification Registry & Base Class Guard', () => {
     expect(getCollectionClassification('memberships')).toBe('tenant-scoped');
     expect(getCollectionClassification('cards')).toBe('tenant-scoped');
     expect(getCollectionClassification('leads')).toBe('tenant-scoped');
+    expect(getCollectionClassification('import_jobs')).toBe('tenant-scoped');
+    expect(getCollectionClassification('bulk_jobs')).toBe('tenant-scoped');
+    expect(getCollectionClassification('custom_field_definitions')).toBe('tenant-scoped');
+    expect(getCollectionClassification('handover_summaries')).toBe('tenant-scoped');
   });
 
   it('should fail with an error on unclassified collections', () => {

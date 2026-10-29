@@ -220,6 +220,26 @@ export const KNOWN_COLLECTIONS: Record<string, CollectionMetadata> = {
     classification: 'tenant-scoped',
     description: 'F22 notification delivery attempts and audit logs across channels',
   },
+  import_jobs: {
+    name: 'import_jobs',
+    classification: 'tenant-scoped',
+    description: 'F15 CSV/XLSX bulk employee import jobs with preview, validation, and execution progress',
+  },
+  bulk_jobs: {
+    name: 'bulk_jobs',
+    classification: 'tenant-scoped',
+    description: 'F15 bulk seat operations (change template, move branch/dept, deactivate, resend invites)',
+  },
+  custom_field_definitions: {
+    name: 'custom_field_definitions',
+    classification: 'tenant-scoped',
+    description: 'F15 tenant-scoped custom profile field definitions for seat imports and employee records',
+  },
+  handover_summaries: {
+    name: 'handover_summaries',
+    classification: 'tenant-scoped',
+    description: 'F16 offboarding handover summaries containing lead continuity and visitor disposition records',
+  },
   media_files: {
     name: 'media_files',
     classification: 'global',
