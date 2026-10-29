@@ -45,3 +45,6 @@ export * from './infrastructure/mongo-import-job.repository.js';
 export * from './infrastructure/mongo-custom-field.repository.js';
 export * from './application/import.service.js';
 export * from './presentation/import.controller.js';
+export * from './domain/bulk-job.js';
+export * from './infrastructure/mongo-bulk-job.repository.js';
+export * from './presentation/bulk-seats.controller.js';

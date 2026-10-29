@@ -56,8 +56,10 @@ import { AccessRequestService, MongoAccessRequestRepository } from './applicatio
 import { AccessRequestsController } from './presentation/access-requests.controller.js';
 import { MongoImportJobRepository } from './infrastructure/mongo-import-job.repository.js';
 import { MongoCustomFieldRepository } from './infrastructure/mongo-custom-field.repository.js';
+import { MongoBulkJobRepository } from './infrastructure/mongo-bulk-job.repository.js';
 import { ImportService } from './application/import.service.js';
 import { ImportController } from './presentation/import.controller.js';
+import { BulkSeatsController } from './presentation/bulk-seats.controller.js';
 
 export interface EventBusLike {
   publish: (event: unknown) => Promise<void>;
@@ -280,14 +282,18 @@ export class OrganizationModule implements OnModuleInit {
         orgRepo: MongoOrganizationRepository,
         counterService: CounterService,
         auditRepo: MongoAuditRepository,
-        eventBus: EventBus
+        eventBus: EventBus,
+        bulkJobRepo: MongoBulkJobRepository,
+        customFieldRepo: MongoCustomFieldRepository
       ) => {
         return new SeatsService(
           seatRepo,
           orgRepo,
           counterService,
           auditRepo,
-          eventBus
+          eventBus,
+          bulkJobRepo,
+          customFieldRepo
         );
       },
       inject: [
@@ -296,6 +302,8 @@ export class OrganizationModule implements OnModuleInit {
         CounterService,
         MongoAuditRepository,
         'EVENT_BUS',
+        MongoBulkJobRepository,
+        MongoCustomFieldRepository,
       ],
     };
 
@@ -407,6 +415,10 @@ export class OrganizationModule implements OnModuleInit {
       provide: MongoCustomFieldRepository,
       useFactory: () => new MongoCustomFieldRepository(requireHandle('MongoCustomFieldRepository')),
     };
+    const bulkJobRepoProvider = {
+      provide: MongoBulkJobRepository,
+      useFactory: () => new MongoBulkJobRepository(requireHandle('MongoBulkJobRepository')),
+    };
     const importServiceProvider = {
       provide: ImportService,
       useFactory: (
@@ -463,6 +475,7 @@ export class OrganizationModule implements OnModuleInit {
         AccessRequestsController,
         MediaController,
         ImportController,
+        BulkSeatsController,
       ],
       providers: [
         envProvider,
@@ -491,6 +504,7 @@ export class OrganizationModule implements OnModuleInit {
         accessServiceProvider,
         importJobRepoProvider,
         customFieldRepoProvider,
+        bulkJobRepoProvider,
         importServiceProvider,
         requestAuthenticatorProvider,
         TenantAuthGuard,
@@ -514,6 +528,7 @@ export class OrganizationModule implements OnModuleInit {
         MongoSeatRepository,
         MongoImportJobRepository,
         MongoCustomFieldRepository,
+        MongoBulkJobRepository,
       ],
     };
   }

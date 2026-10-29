@@ -18,6 +18,17 @@ import {
 } from '../domain/seat.js';
 import { assertFieldsNotLocked } from '../domain/brand-kit.js';
 import { Role } from '@onebridge/shared';
+import { MongoBulkJobRepository } from '../infrastructure/mongo-bulk-job.repository.js';
+import { BulkJobDoc } from '../domain/bulk-job.js';
+import { MongoCustomFieldRepository } from '../infrastructure/mongo-custom-field.repository.js';
+import { CustomFieldDoc } from '../domain/custom-field.js';
+import type {
+  BulkSeatActionType,
+  BulkSeatActionRequest,
+  BulkSeatActionResult,
+  BulkSeatActionResultItem,
+  CustomFieldType,
+} from '@onebridge/api-contracts';
 
 const VALID_STATUSES: SeatStatus[] = ['vacant', 'invited', 'active', 'inactive', 'offboarded'];
 
@@ -28,7 +39,9 @@ export class SeatsService {
     private readonly orgRepo: MongoOrganizationRepository,
     private readonly counterService: CounterService,
     private readonly auditRepo: MongoAuditRepository,
-    private readonly eventBus: EventBus
+    private readonly eventBus: EventBus,
+    private readonly bulkJobRepo?: MongoBulkJobRepository,
+    private readonly customFieldRepo?: MongoCustomFieldRepository
   ) {}
 
   private async getPlanSeatLimit(tenantId: string): Promise<number> {
@@ -481,4 +494,306 @@ export class SeatsService {
 
     return saved;
   }
+
+  // =========================================================================
+  // F15 Bulk Actions
+  // =========================================================================
+  async executeBulkAction(
+    tenantId: string,
+    actor: { personId: string; role?: Role | string; branchId?: string },
+    request: BulkSeatActionRequest
+  ): Promise<BulkSeatActionResult & { jobId: string }> {
+    const rawRole = actor.role ? String(actor.role).toLowerCase() : '';
+    const isOwnerOrAdmin = rawRole === 'owner' || rawRole === 'admin';
+    const isBranchManager = rawRole === 'branch_manager' || rawRole === 'branchmanager';
+
+    if (!isOwnerOrAdmin && !isBranchManager) {
+      throw new ForbiddenException({
+        type: 'https://tools.ietf.org/html/rfc7807',
+        title: 'Forbidden',
+        status: 403,
+        detail: 'Only Owner, Admin, or Branch Manager can execute bulk actions',
+      });
+    }
+
+    if (!request.seatIds || !Array.isArray(request.seatIds) || request.seatIds.length === 0) {
+      throw new BadRequestException({
+        type: 'https://tools.ietf.org/html/rfc7807',
+        title: 'Bad Request',
+        status: 400,
+        detail: 'seatIds array must not be empty',
+      });
+    }
+
+    const validActions: BulkSeatActionType[] = [
+      'change_template',
+      'move_branch',
+      'move_department',
+      'deactivate',
+      'resend_invites',
+    ];
+    if (!validActions.includes(request.action)) {
+      throw new BadRequestException({
+        type: 'https://tools.ietf.org/html/rfc7807',
+        title: 'Bad Request',
+        status: 400,
+        detail: `Invalid action "${request.action}". Allowed: ${validActions.join(', ')}`,
+      });
+    }
+
+    // Fetch all target seats
+    const seats: SeatProps[] = [];
+    for (const seatId of request.seatIds) {
+      const seat = await TenantContext.run(tenantId, () => this.seatRepo.findById(seatId));
+      if (seat) {
+        seats.push(seat);
+      }
+    }
+
+    // Branch Manager Scope check: all seats MUST belong to actor.branchId
+    if (isBranchManager) {
+      if (!actor.branchId) {
+        throw new ForbiddenException({
+          type: 'https://tools.ietf.org/html/rfc7807',
+          title: 'Forbidden',
+          status: 403,
+          detail: 'Branch Manager has no assigned branchId',
+        });
+      }
+
+      const outOfBranchSeat = seats.find((s) => s.branchId !== actor.branchId);
+      if (outOfBranchSeat || seats.length !== request.seatIds.length) {
+        throw new ForbiddenException({
+          type: 'https://tools.ietf.org/html/rfc7807',
+          title: 'Forbidden',
+          status: 403,
+          detail: `Branch Manager can only execute bulk actions on seats within branch "${actor.branchId}"`,
+        });
+      }
+    }
+
+    const jobId = ulid();
+    const results: BulkSeatActionResultItem[] = [];
+    const succeededSeatIds: string[] = [];
+    const failedSeatIds: string[] = [];
+
+    for (const seatId of request.seatIds) {
+      const seat = seats.find((s) => s.id === seatId);
+      if (!seat) {
+        results.push({
+          seatId,
+          status: 'failed',
+          message: `Seat "${seatId}" not found`,
+        });
+        failedSeatIds.push(seatId);
+        continue;
+      }
+
+      try {
+        const now = new Date().toISOString();
+        const updated = { ...seat, updatedAt: now };
+
+        switch (request.action) {
+          case 'change_template': {
+            const templateId = request.payload?.templateId;
+            if (!templateId) {
+              throw new Error('payload.templateId is required for change_template');
+            }
+            updated.cardBinding = {
+              ...(updated.cardBinding || {}),
+              templateId,
+            };
+            (updated as Record<string, unknown>).templateId = templateId;
+            break;
+          }
+          case 'move_branch': {
+            const branchId = request.payload?.branchId;
+            if (!branchId) {
+              throw new Error('payload.branchId is required for move_branch');
+            }
+            updated.branchId = branchId;
+            break;
+          }
+          case 'move_department': {
+            const departmentId = request.payload?.departmentId;
+            if (!departmentId) {
+              throw new Error('payload.departmentId is required for move_department');
+            }
+            updated.departmentId = departmentId;
+            break;
+          }
+          case 'deactivate': {
+            updated.status = 'inactive';
+            break;
+          }
+          case 'resend_invites': {
+            if (seat.status !== 'invited') {
+              results.push({
+                seatId,
+                status: 'succeeded',
+                message: 'Seat is not in invited status (skipped re-sending)',
+              });
+              succeededSeatIds.push(seatId);
+              continue;
+            }
+            await this.eventBus.publish({
+              eventId: ulid(),
+              type: 'seat.invite_resent',
+              version: '1.0.0',
+              tenantId,
+              occurredAt: now,
+              correlationId: ulid(),
+              aggregateVersion: 1,
+              payload: {
+                orgId: tenantId,
+                seatId,
+                personId: seat.personId,
+              },
+            });
+            break;
+          }
+        }
+
+        await TenantContext.run(tenantId, () => this.seatRepo.save(updated));
+        results.push({
+          seatId,
+          status: 'succeeded',
+        });
+        succeededSeatIds.push(seatId);
+      } catch (err: unknown) {
+        results.push({
+          seatId,
+          status: 'failed',
+          message: (err as Error).message,
+        });
+        failedSeatIds.push(seatId);
+      }
+    }
+
+    const totalRequested = request.seatIds.length;
+    const succeededCount = succeededSeatIds.length;
+    const failedCount = failedSeatIds.length;
+
+    if (this.bulkJobRepo) {
+      const jobDoc: BulkJobDoc = {
+        id: jobId,
+        tenantId,
+        actorPersonId: actor.personId,
+        action: request.action,
+        payload: request.payload as Record<string, unknown> | undefined,
+        totalRequested,
+        succeededCount,
+        failedCount,
+        results,
+        createdAt: new Date(),
+      };
+      await TenantContext.run(tenantId, () => this.bulkJobRepo!.save(jobDoc));
+    }
+
+    await this.eventBus.publish({
+      eventId: ulid(),
+      type: 'seat.bulk_action_completed',
+      version: '1.0.0',
+      tenantId,
+      occurredAt: new Date().toISOString(),
+      correlationId: ulid(),
+      aggregateVersion: 1,
+      payload: {
+        orgId: tenantId,
+        action: request.action,
+        totalRequested,
+        succeededCount,
+        failedCount,
+        succeededSeatIds,
+        failedSeatIds,
+      },
+    });
+
+    return {
+      jobId,
+      totalRequested,
+      succeededCount,
+      failedCount,
+      results,
+    };
+  }
+
+  // =========================================================================
+  // F15 Custom Fields CRUD
+  // =========================================================================
+  async listCustomFields(tenantId: string): Promise<CustomFieldDoc[]> {
+    if (!this.customFieldRepo) return [];
+    return TenantContext.run(tenantId, () => this.customFieldRepo!.listFields());
+  }
+
+  async createCustomField(
+    tenantId: string,
+    def: {
+      key: string;
+      label: string;
+      type: CustomFieldType;
+      required?: boolean;
+      description?: string;
+    },
+    actorPersonId = 'system'
+  ): Promise<CustomFieldDoc> {
+    if (!this.customFieldRepo) {
+      throw new BadRequestException('Custom fields repository not configured');
+    }
+
+    if (!def.key || !def.label || !def.type) {
+      throw new BadRequestException({
+        type: 'https://tools.ietf.org/html/rfc7807',
+        title: 'Bad Request',
+        status: 400,
+        detail: 'key, label, and type are required',
+      });
+    }
+
+    const normalizedKey = def.key.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
+    const existing = await TenantContext.run(tenantId, () => this.customFieldRepo!.findByKey(normalizedKey));
+    if (existing) {
+      throw new BadRequestException({
+        type: 'https://tools.ietf.org/html/rfc7807',
+        title: 'Bad Request',
+        status: 400,
+        detail: `Custom field with key "${normalizedKey}" already exists`,
+      });
+    }
+
+    const validTypes: CustomFieldType[] = ['text', 'number', 'date', 'url'];
+    if (!validTypes.includes(def.type)) {
+      throw new BadRequestException({
+        type: 'https://tools.ietf.org/html/rfc7807',
+        title: 'Bad Request',
+        status: 400,
+        detail: `Invalid custom field type "${def.type}". Allowed: ${validTypes.join(', ')}`,
+      });
+    }
+
+    const doc: CustomFieldDoc = {
+      id: ulid(),
+      tenantId,
+      key: normalizedKey,
+      label: def.label.trim(),
+      type: def.type,
+      required: Boolean(def.required),
+      description: def.description?.trim(),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+
+    const saved = await TenantContext.run(tenantId, () => this.customFieldRepo!.save(doc));
+    return saved;
+  }
+
+  async deleteCustomField(
+    tenantId: string,
+    key: string,
+    actorPersonId = 'system'
+  ): Promise<boolean> {
+    if (!this.customFieldRepo) return false;
+    return TenantContext.run(tenantId, () => this.customFieldRepo!.deleteByKey(key));
+  }
 }
+
