@@ -21,6 +21,9 @@ import {
   AssignSeatRequest,
   Seat,
   PaginatedSeats,
+  OffboardSeatRequest,
+  HandoverSummaryResponse,
+  PersonalCardExportResponse,
 } from '@onebridge/api-contracts';
 import { SeatsService } from '../application/seats.service.js';
 import { TenantAuthGuard } from './guards/tenant-auth.guard.js';
@@ -207,5 +210,56 @@ export class SeatsController {
     return this.handleIdempotency(idempotencyKey, { seatId }, correlationId, () =>
       this.seatsService.archiveSeat(tenantId, seatId, actorPersonId, correlationId)
     ) as Promise<Seat>;
+  }
+
+  @Post(':seatId\\:offboard')
+  @HttpCode(HttpStatus.OK)
+  async offboardSeat(
+    @Param('tenantId') tenantId: string,
+    @Param('seatId') seatId: string,
+    @Body() body: OffboardSeatRequest,
+    @Headers('idempotency-key') idempotencyKey?: string,
+    @Headers('x-tenant-id') headerTenantId?: string,
+    @Req() req?: RequestLike
+  ): Promise<HandoverSummaryResponse> {
+    const { actorPersonId, correlationId } = this.checkTenantAndRole(tenantId, req, headerTenantId, true);
+    return this.handleIdempotency(idempotencyKey, body, correlationId, () =>
+      this.seatsService.offboardSeat(tenantId, seatId, body, actorPersonId, correlationId)
+    ) as Promise<HandoverSummaryResponse>;
+  }
+
+  @Post(':seatId/offboard')
+  @HttpCode(HttpStatus.OK)
+  async offboardSeatSlash(
+    @Param('tenantId') tenantId: string,
+    @Param('seatId') seatId: string,
+    @Body() body: OffboardSeatRequest,
+    @Headers('idempotency-key') idempotencyKey?: string,
+    @Headers('x-tenant-id') headerTenantId?: string,
+    @Req() req?: RequestLike
+  ): Promise<HandoverSummaryResponse> {
+    return this.offboardSeat(tenantId, seatId, body, idempotencyKey, headerTenantId, req);
+  }
+
+  @Get(':seatId/handover-summary')
+  async getHandoverSummary(
+    @Param('tenantId') tenantId: string,
+    @Param('seatId') seatId: string,
+    @Headers('x-tenant-id') headerTenantId?: string,
+    @Req() req?: RequestLike
+  ): Promise<HandoverSummaryResponse> {
+    const { actorPersonId, role } = this.checkTenantAndRole(tenantId, req, headerTenantId, true);
+    return this.seatsService.getHandoverSummary(tenantId, seatId, actorPersonId, role);
+  }
+
+  @Get(':seatId/personal-export')
+  async getPersonalCardExport(
+    @Param('tenantId') tenantId: string,
+    @Param('seatId') seatId: string,
+    @Headers('x-tenant-id') headerTenantId?: string,
+    @Req() req?: RequestLike
+  ): Promise<PersonalCardExportResponse> {
+    const { actorPersonId } = this.checkTenantAndRole(tenantId, req, headerTenantId, false);
+    return this.seatsService.getPersonalCardExport(tenantId, seatId, actorPersonId);
   }
 }

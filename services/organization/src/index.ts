@@ -48,3 +48,7 @@ export * from './presentation/import.controller.js';
 export * from './domain/bulk-job.js';
 export * from './infrastructure/mongo-bulk-job.repository.js';
 export * from './presentation/bulk-seats.controller.js';
+export * from './domain/handover-summary.js';
+export * from './infrastructure/mongo-handover-summary.repository.js';
+export * from './infrastructure/cards-offboarding.client.js';
+

@@ -60,6 +60,12 @@ import { MongoBulkJobRepository } from './infrastructure/mongo-bulk-job.reposito
 import { ImportService } from './application/import.service.js';
 import { ImportController } from './presentation/import.controller.js';
 import { BulkSeatsController } from './presentation/bulk-seats.controller.js';
+import { MongoHandoverSummaryRepository } from './infrastructure/mongo-handover-summary.repository.js';
+import {
+  CardsOffboardingClient,
+  HttpCardsOffboardingClient,
+  FakeCardsOffboardingClient,
+} from './infrastructure/cards-offboarding.client.js';
 
 export interface EventBusLike {
   publish: (event: unknown) => Promise<void>;
@@ -75,6 +81,7 @@ export interface OrganizationModuleOptions {
   /** F14 invite delivery; a fake until F22 notifications. */
   inviteNotifier?: InviteNotifier;
   keyVault?: KeyVaultProvider;
+  cardsOffboardingClient?: CardsOffboardingClient;
 }
 
 @Global()
@@ -89,7 +96,8 @@ export class OrganizationModule implements OnModuleInit {
     private readonly teamRepo?: MongoTeamRepository,
     private readonly auditRepo?: MongoAuditRepository,
     private readonly seatRepo?: MongoSeatRepository,
-    private readonly inviteRepo?: MongoInviteRepository
+    private readonly inviteRepo?: MongoInviteRepository,
+    private readonly handoverSummaryRepo?: MongoHandoverSummaryRepository
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -103,6 +111,7 @@ export class OrganizationModule implements OnModuleInit {
       if (this.auditRepo) await this.auditRepo.createIndexes();
       if (this.seatRepo) await this.seatRepo.createIndexes();
       if (this.inviteRepo) await this.inviteRepo.createIndexes();
+      if (this.handoverSummaryRepo) await this.handoverSummaryRepo.createIndexes();
     } catch (err: unknown) {
       console.error('[OrganizationModule] Failed to ensure database indexes:', err);
     }
@@ -127,6 +136,25 @@ export class OrganizationModule implements OnModuleInit {
       useValue:
         options.identityClient ||
         new HttpIdentityInternalClient(config.identityApiUrl, config.internalServiceKey),
+    };
+
+    const cardsOffboardingClientProvider = {
+      provide: 'CARDS_OFFBOARDING_CLIENT',
+      useValue:
+        options.cardsOffboardingClient ||
+        (config.cardsApiUrl
+          ? new HttpCardsOffboardingClient(config.cardsApiUrl, config.internalServiceKey)
+          : new FakeCardsOffboardingClient()),
+    };
+
+    const handoverSummaryRepoProvider = {
+      provide: MongoHandoverSummaryRepository,
+      useFactory: () => {
+        if (!options.connectionHandle) {
+          throw new Error('MongoConnectionHandle is required for MongoHandoverSummaryRepository');
+        }
+        return new MongoHandoverSummaryRepository(options.connectionHandle);
+      },
     };
 
     const orgRepoProvider = {
@@ -284,7 +312,10 @@ export class OrganizationModule implements OnModuleInit {
         auditRepo: MongoAuditRepository,
         eventBus: EventBus,
         bulkJobRepo: MongoBulkJobRepository,
-        customFieldRepo: MongoCustomFieldRepository
+        customFieldRepo: MongoCustomFieldRepository,
+        identityClient: IdentityInternalClient,
+        cardsOffboardingClient: CardsOffboardingClient,
+        handoverSummaryRepo: MongoHandoverSummaryRepository
       ) => {
         return new SeatsService(
           seatRepo,
@@ -293,7 +324,10 @@ export class OrganizationModule implements OnModuleInit {
           auditRepo,
           eventBus,
           bulkJobRepo,
-          customFieldRepo
+          customFieldRepo,
+          identityClient,
+          cardsOffboardingClient,
+          handoverSummaryRepo
         );
       },
       inject: [
@@ -304,6 +338,9 @@ export class OrganizationModule implements OnModuleInit {
         'EVENT_BUS',
         MongoBulkJobRepository,
         MongoCustomFieldRepository,
+        'IDENTITY_INTERNAL_CLIENT',
+        'CARDS_OFFBOARDING_CLIENT',
+        MongoHandoverSummaryRepository,
       ],
     };
 
@@ -506,6 +543,8 @@ export class OrganizationModule implements OnModuleInit {
         customFieldRepoProvider,
         bulkJobRepoProvider,
         importServiceProvider,
+        cardsOffboardingClientProvider,
+        handoverSummaryRepoProvider,
         requestAuthenticatorProvider,
         TenantAuthGuard,
       ],
@@ -529,6 +568,8 @@ export class OrganizationModule implements OnModuleInit {
         MongoImportJobRepository,
         MongoCustomFieldRepository,
         MongoBulkJobRepository,
+        MongoHandoverSummaryRepository,
+        'CARDS_OFFBOARDING_CLIENT',
       ],
     };
   }

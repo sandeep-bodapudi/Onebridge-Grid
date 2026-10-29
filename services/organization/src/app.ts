@@ -19,6 +19,7 @@ export async function createApp(options: OrganizationModuleOptions = {}): Promis
       requestAuthenticator: options.requestAuthenticator,
       inviteNotifier: options.inviteNotifier,
       keyVault: options.keyVault,
+      cardsOffboardingClient: options.cardsOffboardingClient,
     })
   );
 

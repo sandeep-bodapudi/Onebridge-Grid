@@ -9,6 +9,7 @@ export interface OrganizationEnvConfig {
   appUrl: string;
   mongoUri: string;
   identityApiUrl: string;
+  cardsApiUrl?: string;
   internalServiceKey: string;
   /** Verifies identity access tokens (D-SERVICE-AUTH). Must equal identity's JWT_SECRET. */
   jwtSecret?: string;
@@ -42,6 +43,7 @@ export function loadAndValidateEnv(): OrganizationEnvConfig {
     appUrl: process.env.APP_URL || 'http://localhost:3000',
     mongoUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/onebridge_dev',
     identityApiUrl: process.env.IDENTITY_API_URL || 'http://localhost:4001',
+    cardsApiUrl: process.env.CARDS_API_URL || 'http://localhost:4003',
     internalServiceKey: resolveInternalServiceKey(process.env.INTERNAL_SERVICE_KEY, nodeEnv),
     encryptionKey: resolveEncryptionKey(process.env.ENCRYPTION_KEY, nodeEnv),
     mediaDir: process.env.MEDIA_DIR || undefined,
