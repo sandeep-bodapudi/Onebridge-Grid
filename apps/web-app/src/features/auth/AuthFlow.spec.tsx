@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, act, fireEvent } from '@testing-library/react';
+import { render, screen, act, fireEvent, waitFor } from '@testing-library/react';
 import { AuthFlow, AuthFlowLabels } from './AuthFlow';
 
 const testLabels: AuthFlowLabels = {
@@ -71,10 +71,24 @@ describe('AuthFlow UI Component States', () => {
     expect(screen.getByText('OTP has expired. Please request a new one.')).toBeDefined();
   });
 
-  it('renders MFA setup state', () => {
-    render(<AuthFlow labels={testLabels} initialStep="mfa_setup" />);
+  it('renders MFA setup state with dynamic secret and QR code, never a hardcoded constant', async () => {
+    const dynamicSecret = 'DYNAMIC_MFA_SECRET_789';
+    const qrUri = `otpauth://totp/OneBridge:test?secret=${dynamicSecret}&issuer=OneBridge`;
+    render(
+      <AuthFlow
+        labels={testLabels}
+        initialStep="mfa_setup"
+        mfaSecret={dynamicSecret}
+        mfaQrUri={qrUri}
+      />
+    );
     expect(screen.getByTestId('mfa-setup-form')).toBeDefined();
     expect(screen.getByText('Set Up Authenticator')).toBeDefined();
+    expect(screen.getByText(dynamicSecret)).toBeDefined();
+    expect(screen.queryByText('JBSWY3DPEHPK3PXP')).toBeNull();
+    await waitFor(() => {
+      expect(screen.getByTestId('mfa-qr-code')).toBeDefined();
+    });
   });
 
   it('renders MFA challenge state', () => {

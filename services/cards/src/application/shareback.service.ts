@@ -11,6 +11,7 @@ import {
 import { MongoCardRepository } from '../infrastructure/mongo-card.repository.js';
 import { MongoLeadRepository } from '../infrastructure/mongo-lead.repository.js';
 import { Lead, ConsentRequiredError, LeadSource } from '../domain/lead.js';
+import { CardProps } from '../domain/card.js';
 import { TurnstileValidator } from './turnstile-validator.js';
 import { LeadNotifier } from '../domain/notifier.js';
 
@@ -293,4 +294,174 @@ export class SharebackService {
       };
     });
   }
+
+  /**
+   * Creates a lead when a chat conversation is started (N08 follow-ups).
+   * No phone or email is created for chat leads (D-CONTACT).
+   */
+  async createChatLead(params: {
+    tenantId: string;
+    conversationId: string;
+    kind: string;
+    viaCardSeatId?: string;
+  }): Promise<Lead | null> {
+    return TenantContext.run(params.tenantId, async () => {
+      const allCards = await this.cardRepo.listByTenant();
+      let card: CardProps | null = null;
+      if (params.viaCardSeatId) {
+        card = allCards.find((c) => c.ownerId === params.viaCardSeatId) || null;
+      }
+      if (!card) {
+        card = allCards.find((c) => c.status === 'published') || allCards[0] || null;
+      }
+      if (!card) return null;
+
+      const indexKey = await this.keyVault.getIndexKey();
+      const phoneBlindIndex = computePhoneBlindIndex({
+        indexKey,
+        tenantId: params.tenantId,
+        phone: `chat:${params.conversationId}`,
+      });
+
+      // Deduplication: if lead already exists for this chat in the last 24h, skip creation
+      const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+      const existing = await this.leadRepo.findRecentByBlindIndex(card.id, phoneBlindIndex, twentyFourHoursAgo);
+      if (existing) return Lead.create(existing);
+
+      const leadId = ulid();
+      const { kid, key } = await this.keyVault.getTenantKey(params.tenantId);
+      const encryptedPayload = encryptLeadPayload({
+        payload: {
+          name: 'Chat Lead',
+          note: `Lead from chat conversation ${params.conversationId}`,
+        },
+        key,
+        kid,
+        tenantId: params.tenantId,
+        leadId,
+      });
+
+      const lead = Lead.create({
+        id: leadId,
+        tenantId: params.tenantId,
+        cardId: card.id,
+        ownerSeatId: card.ownerId,
+        source: 'chat',
+        sourceTag: 'Chat',
+        encryptedPayload,
+        phoneBlindIndex,
+        indexVersion: 1,
+        consent: {
+          granted: true,
+          timestamp: new Date().toISOString(),
+          noticeVersion: 'chat_consent_v1',
+          cardId: card.id,
+        },
+      });
+
+      await this.leadRepo.save(lead.toProps());
+
+      await this.eventBus.publish({
+        eventId: ulid(),
+        type: 'lead.created',
+        version: '1.0.0',
+        tenantId: params.tenantId,
+        occurredAt: new Date().toISOString(),
+        correlationId: ulid(),
+        payload: {
+          leadId: lead.id,
+          cardId: card.id,
+          ownerSeatId: card.ownerId,
+          source: 'chat',
+        },
+        aggregateVersion: 1,
+      });
+
+      return lead;
+    });
+  }
+
+  /**
+   * Creates a lead from an incoming call request (N11).
+   * Caller phone is encrypted in the calls service; for lead record, we capture
+   * topic, note, and associate with the routed seat/card.
+   */
+  async createCallRequestLead(params: {
+    tenantId: string;
+    callRequestId: string;
+    routedSeatId?: string;
+    topic?: string;
+    note?: string;
+  }): Promise<Lead | null> {
+    return TenantContext.run(params.tenantId, async () => {
+      const allCards = await this.cardRepo.listByTenant();
+      let card: CardProps | null = null;
+      if (params.routedSeatId) {
+        card = allCards.find((c) => c.ownerId === params.routedSeatId) || null;
+      }
+      if (!card) {
+        card = allCards.find((c) => c.status === 'published') || allCards[0] || null;
+      }
+      if (!card) return null;
+
+      const indexKey = await this.keyVault.getIndexKey();
+      const phoneBlindIndex = computePhoneBlindIndex({
+        indexKey,
+        tenantId: params.tenantId,
+        phone: `call:${params.callRequestId}`,
+      });
+
+      const leadId = ulid();
+      const { kid, key } = await this.keyVault.getTenantKey(params.tenantId);
+      const encryptedPayload = encryptLeadPayload({
+        payload: {
+          name: 'Call Request Lead',
+          note: params.note || (params.topic ? `Call request on topic: ${params.topic}` : `Call request ${params.callRequestId}`),
+        },
+        key,
+        kid,
+        tenantId: params.tenantId,
+        leadId,
+      });
+
+      const lead = Lead.create({
+        id: leadId,
+        tenantId: params.tenantId,
+        cardId: card.id,
+        ownerSeatId: card.ownerId,
+        source: 'call_request',
+        sourceTag: 'Call Request',
+        encryptedPayload,
+        phoneBlindIndex,
+        indexVersion: 1,
+        consent: {
+          granted: true,
+          timestamp: new Date().toISOString(),
+          noticeVersion: 'call_request_consent_v1',
+          cardId: card.id,
+        },
+      });
+
+      await this.leadRepo.save(lead.toProps());
+
+      await this.eventBus.publish({
+        eventId: ulid(),
+        type: 'lead.created',
+        version: '1.0.0',
+        tenantId: params.tenantId,
+        occurredAt: new Date().toISOString(),
+        correlationId: ulid(),
+        payload: {
+          leadId: lead.id,
+          cardId: card.id,
+          ownerSeatId: card.ownerId,
+          source: 'call_request',
+        },
+        aggregateVersion: 1,
+      });
+
+      return lead;
+    });
+  }
 }
+

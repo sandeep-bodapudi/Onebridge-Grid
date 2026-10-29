@@ -237,7 +237,16 @@ export function MessagesApp({
     async (item: OutboxItem) => {
       setOutbox((o) => o.map((x) => (x.clientMessageId === item.clientMessageId ? { ...x, status: 'sending', error: undefined } : x)));
       try {
-        const message = await apiClient.sendMessage(item.conversationId, { clientMessageId: item.clientMessageId, text: item.text, replyToMessageId: item.replyToMessageId }, asCompany);
+        const message = await apiClient.sendMessage(
+          item.conversationId,
+          {
+            clientMessageId: item.clientMessageId,
+            text: item.text,
+            replyToMessageId: item.replyToMessageId,
+            attachmentIds: item.attachmentIds,
+          },
+          asCompany
+        );
         setOutbox((o) => o.filter((x) => x.clientMessageId !== item.clientMessageId));
         if (item.conversationId === selectedRef.current) setMessages((prev) => mergeMessages(prev, [message]));
         setItems((prev) => {
@@ -261,9 +270,9 @@ export function MessagesApp({
     return () => window.removeEventListener('online', flush);
   }, [status, deliver]);
 
-  const send = (text: string, replyToMessageId?: string) => {
+  const send = (text?: string, replyToMessageId?: string, attachmentIds?: string[]) => {
     if (!selectedId) return;
-    const item: OutboxItem = { clientMessageId: newClientId(), conversationId: selectedId, text, replyToMessageId, status: 'sending' };
+    const item: OutboxItem = { clientMessageId: newClientId(), conversationId: selectedId, text, replyToMessageId, attachmentIds, status: 'sending' };
     setOutbox((o) => [...o, item]);
     void deliver(item);
   };

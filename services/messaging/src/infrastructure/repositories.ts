@@ -45,6 +45,7 @@ export interface MessageDoc {
   /** Company messages: which seat (or person, without a seat) wrote it. Company-only. */
   sentBySeatId?: string;
   body?: EncryptedText;
+  attachmentIds?: string[];
   replyToMessageId?: string;
   editedAt?: string;
   unsentAt?: string;

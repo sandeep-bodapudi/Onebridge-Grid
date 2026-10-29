@@ -9,12 +9,19 @@ import {
 } from '@onebridge/shared';
 import { loadAndValidateEnv, ProfilesEnvConfig } from './config/env.js';
 import { ProfilesService } from './application/profiles.service.js';
+import { PrivacyService } from './application/privacy.service.js';
 import {
   MongoMemberProfileRepository,
   MongoOrgRefRepository,
   MongoSeatRefRepository,
   MongoWorkHistoryRepository,
 } from './infrastructure/repositories.js';
+import {
+  MongoPrivacySettingsRepository,
+  MongoDataExportRepository,
+  MongoDeletionRequestRepository,
+  MongoGrievanceRepository,
+} from './infrastructure/privacy-repositories.js';
 import { ProfilesController, REQUEST_AUTHENTICATOR } from './presentation/profiles.controller.js';
 
 export interface ProfilesModuleOptions {
@@ -33,7 +40,12 @@ export class ProfilesModule implements OnModuleInit {
     @Optional() private readonly work?: MongoWorkHistoryRepository,
     @Optional() private readonly orgRefs?: MongoOrgRefRepository,
     @Optional() private readonly seatRefs?: MongoSeatRefRepository,
+    @Optional() private readonly privacyRepo?: MongoPrivacySettingsRepository,
+    @Optional() private readonly exportRepo?: MongoDataExportRepository,
+    @Optional() private readonly deletionRepo?: MongoDeletionRequestRepository,
+    @Optional() private readonly grievanceRepo?: MongoGrievanceRepository,
     @Optional() private readonly service?: ProfilesService,
+    @Optional() private readonly privacyService?: PrivacyService,
     @Optional() @Inject('EVENT_BUS') private readonly eventBus?: EventBus
   ) {}
 
@@ -43,6 +55,10 @@ export class ProfilesModule implements OnModuleInit {
       await this.work?.createIndexes();
       await this.orgRefs?.createIndexes();
       await this.seatRefs?.createIndexes();
+      await this.privacyRepo?.createIndexes();
+      await this.exportRepo?.createIndexes();
+      await this.deletionRepo?.createIndexes();
+      await this.grievanceRepo?.createIndexes();
     } catch (err) {
       console.error('[ProfilesModule] Failed to ensure indexes:', err);
     }
@@ -56,6 +72,15 @@ export class ProfilesModule implements OnModuleInit {
       bus.subscribe('seat.updated', (e) => s.onSeatCreatedOrUpdated(e as unknown as E));
       bus.subscribe('seat.assigned', (e) => s.onSeatAssigned(e as unknown as E));
       bus.subscribe('seat.status_changed', (e) => s.onSeatStatusChanged(e as unknown as E));
+    }
+    if (this.privacyService && bus && typeof bus.subscribe === 'function') {
+      const p = this.privacyService;
+      bus.subscribe('member.deleted', async (e) => {
+        const payload = (e as { payload?: { personId?: string } })?.payload;
+        if (payload?.personId) {
+          await p.executeDeletion(payload.personId);
+        }
+      });
     }
   }
 
@@ -76,6 +101,10 @@ export class ProfilesModule implements OnModuleInit {
         { provide: MongoWorkHistoryRepository, useFactory: () => new MongoWorkHistoryRepository(handle()) },
         { provide: MongoOrgRefRepository, useFactory: () => new MongoOrgRefRepository(handle()) },
         { provide: MongoSeatRefRepository, useFactory: () => new MongoSeatRefRepository(handle()) },
+        { provide: MongoPrivacySettingsRepository, useFactory: () => new MongoPrivacySettingsRepository(handle()) },
+        { provide: MongoDataExportRepository, useFactory: () => new MongoDataExportRepository(handle()) },
+        { provide: MongoDeletionRequestRepository, useFactory: () => new MongoDeletionRequestRepository(handle()) },
+        { provide: MongoGrievanceRepository, useFactory: () => new MongoGrievanceRepository(handle()) },
         {
           provide: ProfilesService,
           useFactory: (
@@ -86,6 +115,27 @@ export class ProfilesModule implements OnModuleInit {
             bus: EventBus
           ) => new ProfilesService(profiles, work, orgRefs, seatRefs, bus),
           inject: [MongoMemberProfileRepository, MongoWorkHistoryRepository, MongoOrgRefRepository, MongoSeatRefRepository, 'EVENT_BUS'],
+        },
+        {
+          provide: PrivacyService,
+          useFactory: (
+            privacyRepo: MongoPrivacySettingsRepository,
+            exportRepo: MongoDataExportRepository,
+            deletionRepo: MongoDeletionRequestRepository,
+            grievanceRepo: MongoGrievanceRepository,
+            profilesRepo: MongoMemberProfileRepository,
+            workRepo: MongoWorkHistoryRepository,
+            bus: EventBus
+          ) => new PrivacyService(privacyRepo, exportRepo, deletionRepo, grievanceRepo, profilesRepo, workRepo, bus),
+          inject: [
+            MongoPrivacySettingsRepository,
+            MongoDataExportRepository,
+            MongoDeletionRequestRepository,
+            MongoGrievanceRepository,
+            MongoMemberProfileRepository,
+            MongoWorkHistoryRepository,
+            'EVENT_BUS',
+          ],
         },
         {
           provide: REQUEST_AUTHENTICATOR,
@@ -99,7 +149,7 @@ export class ProfilesModule implements OnModuleInit {
             }),
         },
       ],
-      exports: [ProfilesService],
+      exports: [ProfilesService, PrivacyService],
     };
   }
 }

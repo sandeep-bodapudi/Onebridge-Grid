@@ -358,13 +358,29 @@ export class NestAuthController {
   ) {
     let userId: string;
     if (authHeader) {
-      const user = this.authService.verifyAccessToken(extractBearer(authHeader));
-      userId = user.sub;
+      try {
+        const user = this.authService.verifyAccessToken(extractBearer(authHeader));
+        userId = user.sub;
+      } catch {
+        throw new HttpException(
+          { title: 'Unauthorized', detail: 'Invalid or expired access token', code: 'invalid_token' },
+          HttpStatus.UNAUTHORIZED
+        );
+      }
     } else if (body?.mfaTicket) {
-      const parts = body.mfaTicket.split(':');
-      userId = parts[1] || parts[0];
+      try {
+        userId = this.authService.tokenService.verifyMfaTicket(body.mfaTicket);
+      } catch {
+        throw new HttpException(
+          { title: 'Unauthorized', detail: 'Invalid or expired MFA ticket', code: 'invalid_ticket' },
+          HttpStatus.UNAUTHORIZED
+        );
+      }
     } else {
-      throw new Error('Either Authorization header or mfaTicket is required');
+      throw new HttpException(
+        { title: 'Unauthorized', detail: 'Either Authorization header or mfaTicket is required', code: 'invalid_ticket' },
+        HttpStatus.UNAUTHORIZED
+      );
     }
 
     return this.authService.setupMfaForUser(userId);
@@ -378,30 +394,48 @@ export class NestAuthController {
     @Res({ passthrough: true }) res?: HttpResponse
   ) {
     if (body.mfaTicket) {
-      const result = await this.authService.verifyMfaChallenge(
-        body.mfaTicket,
-        body.code,
-        'Browser',
-        '127.0.0.1'
-      );
-      if (res) {
-        const cookieOpts = getRefreshTokenCookieOptions(
-          this.envConfig.cookieSecure,
-          this.envConfig.cookieDomain
+      try {
+        const result = await this.authService.verifyMfaChallenge(
+          body.mfaTicket,
+          body.code,
+          'Browser',
+          '127.0.0.1'
         );
-        res.cookie('refreshToken', result.refreshToken, cookieOpts);
+        if (res) {
+          const cookieOpts = getRefreshTokenCookieOptions(
+            this.envConfig.cookieSecure,
+            this.envConfig.cookieDomain
+          );
+          res.cookie('refreshToken', result.refreshToken, cookieOpts);
+        }
+        return {
+          accessToken: result.accessToken,
+        };
+      } catch (err: unknown) {
+        if (err instanceof HttpException) throw err;
+        const msg = err instanceof Error ? err.message : 'MFA verification failed';
+        if (msg.includes('ticket') || msg.includes('JWT')) {
+          throw new HttpException({ title: 'Unauthorized', detail: msg, code: 'invalid_ticket' }, HttpStatus.UNAUTHORIZED);
+        }
+        throw new HttpException({ title: 'Bad Request', detail: msg, code: 'invalid_code' }, HttpStatus.BAD_REQUEST);
       }
-      return {
-        accessToken: result.accessToken,
-      };
     } else if (authHeader) {
-      const user = this.authService.verifyAccessToken(extractBearer(authHeader));
-      await this.authService.confirmMfaSetup(user.sub, body.code);
-      return {
-        success: true,
-      };
+      try {
+        const user = this.authService.verifyAccessToken(extractBearer(authHeader));
+        await this.authService.confirmMfaSetup(user.sub, body.code);
+        return {
+          success: true,
+        };
+      } catch (err: unknown) {
+        if (err instanceof HttpException) throw err;
+        const msg = err instanceof Error ? err.message : 'MFA confirmation failed';
+        throw new HttpException({ title: 'Bad Request', detail: msg, code: 'invalid_code' }, HttpStatus.BAD_REQUEST);
+      }
     } else {
-      throw new Error('Either mfaTicket or Authorization header is required');
+      throw new HttpException(
+        { title: 'Bad Request', detail: 'Either mfaTicket or Authorization header is required', code: 'invalid_request' },
+        HttpStatus.BAD_REQUEST
+      );
     }
   }
 }

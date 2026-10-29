@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import QRCode from 'qrcode';
 import { Button, OfflineBanner, EmptyState, StatusChip, Input, OtpInput } from '@onebridge/ui-kit';
 import { AuthShell } from './AuthShell';
 
@@ -43,6 +44,8 @@ export interface AuthFlowProps {
   labels: AuthFlowLabels;
   isLoading?: boolean;
   isOffline?: boolean;
+  mfaSecret?: string;
+  mfaQrUri?: string;
   onRequestOtp?: (phone: string, consent: boolean) => void;
   onVerifyOtp?: (code: string) => void;
   onVerifyMfa?: (code: string) => void;
@@ -56,6 +59,8 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({
   labels,
   isLoading = false,
   isOffline = false,
+  mfaSecret,
+  mfaQrUri,
   onRequestOtp,
   onVerifyOtp,
   onVerifyMfa,
@@ -68,6 +73,18 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({
   const [phone, setPhone] = useState('');
   const [consent, setConsent] = useState(false);
   const [code, setCode] = useState('');
+  const [qrSvg, setQrSvg] = useState<string>('');
+
+  useEffect(() => {
+    const uri = mfaQrUri || (mfaSecret ? `otpauth://totp/OneBridge?secret=${mfaSecret}&issuer=OneBridge` : '');
+    if (uri) {
+      QRCode.toString(uri, { type: 'svg', margin: 2, width: 192 })
+        .then((svg) => setQrSvg(svg))
+        .catch(() => setQrSvg(''));
+    } else {
+      setQrSvg('');
+    }
+  }, [mfaQrUri, mfaSecret]);
 
   const handleSendOtp = (e: React.FormEvent) => {
     e.preventDefault();
@@ -236,12 +253,24 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({
               </p>
             </div>
 
+            {qrSvg && (
+              <div className="flex justify-center" data-testid="mfa-qr-code">
+                <img
+                  src={`data:image/svg+xml;utf8,${encodeURIComponent(qrSvg)}`}
+                  alt="Authenticator QR code"
+                  className="w-48 h-48 bg-white p-2 rounded-panel border border-sand-border dark:border-sand-border/30 object-contain shadow-sm"
+                  width={192}
+                  height={192}
+                />
+              </div>
+            )}
+
             <div className="p-4 bg-sand/40 dark:bg-charcoal-deep border border-sand-border dark:border-sand-border/30 rounded-panel flex flex-col items-center gap-2">
               <span className="text-xs text-charcoal/70 dark:text-warm-paper/70 font-bold">
                 {labels.mfaSecretLabel}
               </span>
-              <code className="text-sm font-mono font-bold tracking-widest text-charcoal dark:text-warm-paper select-all">
-                JBSWY3DPEHPK3PXP
+              <code data-testid="mfa-secret-code" className="text-sm font-mono font-bold tracking-widest text-charcoal dark:text-warm-paper select-all">
+                {mfaSecret || '...'}
               </code>
             </div>
 

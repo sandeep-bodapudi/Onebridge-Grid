@@ -59,7 +59,7 @@ const DEFAULTS = {
 for (const [k, v] of Object.entries(DEFAULTS)) if (!process.env[k]) process.env[k] = v;
 
 const PORT = Number(process.env.PORT || 8080);
-const TARGETS = { identity: 4001, organization: 4002, cards: 4003, profiles: 4004, social: 4005, search: 4006, messaging: 4007 };
+const TARGETS = { identity: 4001, organization: 4002, cards: 4003, profiles: 4004, social: 4005, search: 4006, messaging: 4007, notifications: 4008, moderation: 4009, media: 4012, calls: 4013 };
 const apps = [];
 let mongod = null;
 let handle = null;
@@ -88,6 +88,14 @@ async function startServices() {
   const searchEnv = await importDist('services/search/dist/config/env.js');
   const messaging = await importDist('services/messaging/dist/app.js');
   const messagingEnv = await importDist('services/messaging/dist/config/env.js');
+  const notifications = await importDist('services/notifications/dist/app.js');
+  const notificationsEnv = await importDist('services/notifications/dist/config/env.js');
+  const media = await importDist('services/media/dist/app.js');
+  const mediaEnv = await importDist('services/media/dist/config/env.js');
+  const calls = await importDist('services/calls/dist/app.js');
+  const callsEnv = await importDist('services/calls/dist/config/env.js');
+  const moderation = await importDist('services/moderation/dist/app.js');
+  const moderationEnv = await importDist('services/moderation/dist/config/env.js');
 
   handle = await shared.connectMongo(process.env.MONGODB_URI);
   const eventBus = new shared.InMemoryEventBus();
@@ -98,6 +106,13 @@ async function startServices() {
   });
   await identityApp.listen(TARGETS.identity, '127.0.0.1');
   apps.push(identityApp);
+
+  const mediaApp = await media.createApp({
+    envConfig: { ...mediaEnv.loadAndValidateEnv(), port: TARGETS.media },
+    connectionHandle: handle,
+  });
+  await mediaApp.listen(TARGETS.media, '127.0.0.1');
+  apps.push(mediaApp);
 
   // Cards subscribes to organization events, so it starts first.
   const cardsApp = await cards.createApp({
@@ -142,12 +157,49 @@ async function startServices() {
 
   // N08 messaging (company, seat and follow read models from events; WebSocket at /realtime).
   const messagingApp = await messaging.createApp({
-    envConfig: { ...messagingEnv.loadAndValidateEnv(), port: TARGETS.messaging, profilesApiUrl: `http://127.0.0.1:${TARGETS.profiles}` },
+    envConfig: {
+      ...messagingEnv.loadAndValidateEnv(),
+      port: TARGETS.messaging,
+      profilesApiUrl: `http://127.0.0.1:${TARGETS.profiles}`,
+      mediaApiUrl: `http://127.0.0.1:${TARGETS.media}`,
+      cardsApiUrl: `http://127.0.0.1:${TARGETS.cards}`,
+    },
     connectionHandle: handle,
     eventBus,
   });
   await messagingApp.listen(TARGETS.messaging, '127.0.0.1');
   apps.push(messagingApp);
+
+  // N11 calls (callback scheduling, card lead routing).
+  const callsApp = await calls.createApp({
+    envConfig: {
+      ...callsEnv.loadAndValidateEnv(),
+      port: TARGETS.calls,
+      cardsApiUrl: `http://127.0.0.1:${TARGETS.cards}`,
+    },
+    connectionHandle: handle,
+    eventBus,
+  });
+  await callsApp.listen(TARGETS.calls, '127.0.0.1');
+  apps.push(callsApp);
+
+  // N09 moderation (reports, bilateral blocks, actions, appeals).
+  const moderationApp = await moderation.createApp({
+    envConfig: { ...moderationEnv.loadAndValidateEnv(), port: TARGETS.moderation },
+    connectionHandle: handle,
+    eventBus,
+  });
+  await moderationApp.listen(TARGETS.moderation, '127.0.0.1');
+  apps.push(moderationApp);
+
+  // F22 notifications (subscribes to lead, conversation, follow, invite, call events).
+  const notificationsApp = await notifications.createApp({
+    envConfig: { ...notificationsEnv.loadAndValidateEnv(), port: TARGETS.notifications },
+    connectionHandle: handle,
+    eventBus,
+  });
+  await notificationsApp.listen(TARGETS.notifications, '127.0.0.1');
+  apps.push(notificationsApp);
 
   const organizationApp = await organization.createApp({
     envConfig: { ...organizationEnv.loadAndValidateEnv(), port: TARGETS.organization },
@@ -156,7 +208,7 @@ async function startServices() {
   });
   await organizationApp.listen(TARGETS.organization, '127.0.0.1');
   apps.push(organizationApp);
-  log('identity, organization, cards, profiles, social, search and messaging are running (shared event bus)');
+  log('identity, organization, cards, profiles, social, search, messaging, calls, moderation, notifications and media are running (shared event bus)');
 }
 
 async function healthy() {
@@ -186,7 +238,7 @@ const router = http.createServer(async (req, res) => {
     setTimeout(() => shutdown(0), 300);
     return;
   }
-  const match = url.match(/^\/(identity|organization|cards|profiles|social|search|messaging)(\/.*)?$/);
+  const match = url.match(/^\/(identity|organization|cards|profiles|social|search|messaging|notifications|media)(\/.*)?$/);
   if (!match) {
     res.writeHead(404, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ title: 'Not Found', status: 404 }));
@@ -212,6 +264,8 @@ function runSeed() {
         PROFILES_URL: `http://127.0.0.1:${TARGETS.profiles}`,
         SOCIAL_URL: `http://127.0.0.1:${TARGETS.social}`,
         MESSAGING_URL: `http://127.0.0.1:${TARGETS.messaging}`,
+        NOTIFICATIONS_URL: `http://127.0.0.1:${TARGETS.notifications}`,
+        MEDIA_URL: `http://127.0.0.1:${TARGETS.media}`,
       },
     });
     child.on('exit', (code) => resolve(code === 0));

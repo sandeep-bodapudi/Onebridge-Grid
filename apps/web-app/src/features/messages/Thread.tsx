@@ -2,18 +2,36 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import type { ChatMessage, Conversation, InternalNote } from '@onebridge/api-contracts';
+import { apiClient } from '../../api-client';
 import { Avatar } from './ConversationList';
 import { canChange, isMine, otherSide, shortTime } from './chat-state';
 
 export interface OutboxItem {
   clientMessageId: string;
   conversationId: string;
-  text: string;
+  text?: string;
   replyToMessageId?: string;
+  attachmentIds?: string[];
   status: 'sending' | 'failed';
   /** Network failures retry by themselves when the connection is back. */
   offline?: boolean;
   error?: string;
+}
+
+export interface StagedAttachment {
+  tempId: string;
+  id?: string;
+  name: string;
+  sizeBytes: number;
+  kind: 'image' | 'pdf';
+  uploading: boolean;
+  error?: string;
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 export interface SeatOption {
@@ -106,7 +124,44 @@ function Bubble({
           ) : removed ? (
             'Message removed'
           ) : (
-            message.text
+            <>
+              {message.text ? <span>{message.text}</span> : null}
+              {message.attachments && message.attachments.length > 0 ? (
+                <div className={`${message.text ? 'mt-2.5' : ''} space-y-2`}>
+                  {message.attachments.map((att) => (
+                    <div key={att.id} className="attachment-item">
+                      {att.kind === 'image' && att.status === 'clean' && att.url ? (
+                        <a href={att.url} target="_blank" rel="noopener noreferrer" className="block">
+                          <img
+                            src={att.url}
+                            alt={att.name}
+                            className="max-h-60 rounded-[10px] object-cover cursor-pointer block border border-black/10"
+                          />
+                        </a>
+                      ) : att.kind === 'pdf' && att.status === 'clean' && att.url ? (
+                        <a
+                          href={att.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          download={att.name}
+                          className={`flex items-center gap-2 rounded-[10px] border p-2.5 text-xs font-semibold hover:underline min-h-[44px] ${
+                            mine ? 'border-warm-paper/30 bg-warm-paper/10 text-warm-paper' : 'border-sand-border bg-warm-paper/60 text-charcoal'
+                          }`}
+                        >
+                          <span aria-hidden="true" className="text-base">📄</span>
+                          <span className="truncate max-w-[200px]">{att.name}</span>
+                          <span className="opacity-70 shrink-0 font-normal">({formatBytes(att.sizeBytes)})</span>
+                        </a>
+                      ) : att.status === 'scanning' ? (
+                        <span className="block text-xs italic opacity-75">Scanning {att.name}…</span>
+                      ) : att.status === 'blocked' ? (
+                        <span className="block text-xs text-error font-medium">Attachment blocked ({att.name})</span>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </>
           )}
         </div>
         {!removed && mode !== 'edit' ? (
@@ -307,7 +362,7 @@ export interface ThreadProps {
   seats: SeatOption[];
   onBack: () => void;
   onLoadOlder: () => void;
-  onSend: (text: string, replyToMessageId?: string) => void;
+  onSend: (text?: string, replyToMessageId?: string, attachmentIds?: string[]) => void;
   onRetry: (item: OutboxItem) => void;
   onDiscard: (item: OutboxItem) => void;
   onTyping: () => void;
@@ -326,14 +381,19 @@ export function Thread(props: ThreadProps) {
   const other = otherSide(conv);
   const [draft, setDraft] = useState('');
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
+  const [stagedAttachments, setStagedAttachments] = useState<StagedAttachment[]>([]);
+  const [attachError, setAttachError] = useState<string | null>(null);
   const [answering, setAnswering] = useState(false);
   const [answerError, setAnswerError] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setDraft('');
     setReplyTo(null);
+    setStagedAttachments([]);
+    setAttachError(null);
     setAnswerError(null);
   }, [conv.id]);
 
@@ -346,12 +406,75 @@ export function Thread(props: ThreadProps) {
   const incoming = conv.requestDirection === 'incoming' && conv.requestState === 'pending';
   const waiting = conv.requestDirection === 'outgoing' && !conv.canSend;
 
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (!files.length) return;
+    setAttachError(null);
+
+    const currentCount = stagedAttachments.length;
+    if (currentCount + files.length > 10) {
+      setAttachError('Maximum 10 attachments per message.');
+      e.target.value = '';
+      return;
+    }
+
+    const MAX_SIZE = 25 * 1024 * 1024; // 25 MB
+    const newItems: StagedAttachment[] = [];
+
+    for (const f of files) {
+      if (f.size > MAX_SIZE) {
+        setAttachError(`${f.name} exceeds the 25 MB limit.`);
+        continue;
+      }
+      const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const kind: 'image' | 'pdf' = f.type === 'application/pdf' ? 'pdf' : 'image';
+      newItems.push({
+        tempId,
+        name: f.name,
+        sizeBytes: f.size,
+        kind,
+        uploading: true,
+      });
+
+      apiClient
+        .uploadMedia(f, 'chat_attachment')
+        .then((media) => {
+          setStagedAttachments((prev) =>
+            prev.map((item) => (item.tempId === tempId ? { ...item, id: media.id, uploading: false } : item))
+          );
+        })
+        .catch((err) => {
+          const msg = err instanceof Error ? err.message : 'Upload failed';
+          setStagedAttachments((prev) =>
+            prev.map((item) => (item.tempId === tempId ? { ...item, uploading: false, error: msg } : item))
+          );
+        });
+    }
+
+    setStagedAttachments((prev) => [...prev, ...newItems]);
+    e.target.value = '';
+  };
+
+  const removeStagedAttachment = (tempId: string) => {
+    setStagedAttachments((prev) => prev.filter((a) => a.tempId !== tempId));
+  };
+
   const submit = () => {
     const text = draft.trim();
-    if (!text) return;
-    props.onSend(text, replyTo?.id);
+    const readyAttachments = stagedAttachments.filter((a) => a.id && !a.uploading && !a.error);
+    const anyUploading = stagedAttachments.some((a) => a.uploading);
+    if (anyUploading) return;
+    if (!text && readyAttachments.length === 0) return;
+
+    props.onSend(
+      text || undefined,
+      replyTo?.id,
+      readyAttachments.length > 0 ? readyAttachments.map((a) => a.id!) : undefined
+    );
     setDraft('');
     setReplyTo(null);
+    setStagedAttachments([]);
+    setAttachError(null);
   };
 
   const answer = async (fn: () => Promise<void>) => {
@@ -442,7 +565,14 @@ export function Thread(props: ThreadProps) {
           ))}
           {outbox.map((item) => (
             <li key={item.clientMessageId} className="flex flex-col items-end">
-              <div className="max-w-[85%] sm:max-w-[70%] rounded-[16px] px-3.5 py-2.5 text-[15px] whitespace-pre-wrap break-words bg-charcoal/80 text-warm-paper">{item.text}</div>
+              <div className="max-w-[85%] sm:max-w-[70%] rounded-[16px] px-3.5 py-2.5 text-[15px] whitespace-pre-wrap break-words bg-charcoal/80 text-warm-paper">
+                {item.text}
+                {item.attachmentIds && item.attachmentIds.length > 0 ? (
+                  <span className="block mt-1 text-xs opacity-75">
+                    📎 {item.attachmentIds.length} {item.attachmentIds.length === 1 ? 'attachment' : 'attachments'}
+                  </span>
+                ) : null}
+              </div>
               {item.status === 'sending' ? (
                 <span className="mt-0.5 text-xs text-charcoal/60">Sending…</span>
               ) : (
@@ -488,7 +618,63 @@ export function Thread(props: ThreadProps) {
                 </button>
               </div>
             ) : null}
+            {stagedAttachments.length > 0 ? (
+              <div className="flex flex-wrap gap-2 py-1" aria-label="Attachments to send">
+                {stagedAttachments.map((att) => (
+                  <div
+                    key={att.tempId}
+                    className="flex items-center gap-1.5 rounded-[10px] border border-sand-border bg-warm-paper px-2.5 py-1 text-xs"
+                  >
+                    <span className="truncate max-w-[140px]">{att.name}</span>
+                    <span className="text-charcoal/60">({formatBytes(att.sizeBytes)})</span>
+                    {att.uploading ? (
+                      <span className="text-bridge-orange font-bold text-[11px]" aria-live="polite">Uploading…</span>
+                    ) : att.error ? (
+                      <span className="text-error font-bold text-[11px]">{att.error}</span>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => removeStagedAttachment(att.tempId)}
+                      aria-label={`Remove ${att.name}`}
+                      className="min-w-[32px] min-h-[32px] flex items-center justify-center font-bold text-charcoal/60 hover:text-charcoal"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+            {attachError ? (
+              <p role="alert" className="text-xs text-error">
+                {attachError}
+              </p>
+            ) : null}
             <div className="flex gap-2 items-end">
+              <label htmlFor="chat-file-input" className="sr-only">
+                Upload attachments
+              </label>
+              <input
+                type="file"
+                ref={fileInputRef}
+                multiple
+                accept="image/jpeg,image/png,image/webp,application/pdf"
+                className="sr-only"
+                id="chat-file-input"
+                aria-label="Upload attachments"
+                onChange={handleFileSelect}
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="min-w-[44px] min-h-[44px] rounded-[12px] border border-sand-border bg-white flex items-center justify-center text-charcoal hover:bg-warm-paper disabled:opacity-50"
+                aria-label="Add attachment"
+                title="Add attachment (images or PDF, max 25 MB)"
+                disabled={stagedAttachments.length >= 10}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                </svg>
+              </button>
               <label htmlFor="composer" className="sr-only">
                 Message {other.name}
               </label>
@@ -511,7 +697,11 @@ export function Thread(props: ThreadProps) {
                 }}
                 className={`${field} resize-none max-h-40`}
               />
-              <button type="submit" className={primary} disabled={!draft.trim()}>
+              <button
+                type="submit"
+                className={primary}
+                disabled={(!draft.trim() && stagedAttachments.filter((a) => !a.uploading && !a.error).length === 0) || stagedAttachments.some((a) => a.uploading)}
+              >
                 Send
               </button>
             </div>

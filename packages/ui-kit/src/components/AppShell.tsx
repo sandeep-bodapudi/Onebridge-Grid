@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { LogOut, Menu, X } from 'lucide-react';
+import { Bell, LogOut, Menu, X } from 'lucide-react';
 import { cn } from './ActionButton';
 
 export interface NavItem {
@@ -22,8 +22,16 @@ export interface AppShellProps {
   navItems: NavItem[];
   onNavigate?: (id: string) => void;
   onSignOut?: () => void;
+  /** Unread notification count for the notification bell badge. */
+  notificationCount?: number;
+  /** Callback when notification bell is clicked. */
+  onNotificationsClick?: () => void;
   /** Extra links in the user menu, above "Sign out" (for example "My profile"). */
   userMenuItems?: Array<{ id: string; label: string; href: string; icon?: React.ReactNode }>;
+  /** Terms of Service link target (default: /terms). */
+  termsHref?: string;
+  /** Privacy Policy link target (default: /privacy). */
+  privacyHref?: string;
   /** Kept for compatibility; pages render their own header with PageHeader. */
   pageTitle?: string;
   pageDescription?: string;
@@ -138,7 +146,11 @@ export const AppShell: React.FC<AppShellProps> = ({
   navItems,
   onNavigate,
   onSignOut,
+  notificationCount,
+  onNotificationsClick,
   userMenuItems,
+  termsHref = '/terms',
+  privacyHref = '/privacy',
   children,
   className,
 }) => {
@@ -251,9 +263,27 @@ export const AppShell: React.FC<AppShellProps> = ({
     <div className={cn('min-h-screen md:h-screen flex flex-col md:flex-row bg-charcoal-deep text-warm-paper', className)}>
       {/* Desktop rail */}
       <aside className="hidden md:flex flex-col w-60 bg-[#191717] border-r border-white/[0.08] shrink-0 px-3.5 py-5 gap-5" aria-label="Sidebar">
-        <div className="flex items-center gap-2.5 px-1.5 font-bold tracking-tight">
-          <SpanMark />
-          OneBridge Grid
+        <div className="flex items-center justify-between px-1.5 font-bold tracking-tight">
+          <div className="flex items-center gap-2.5">
+            <SpanMark />
+            OneBridge Grid
+          </div>
+          {onNotificationsClick ? (
+            <button
+              type="button"
+              onClick={onNotificationsClick}
+              data-testid="notifications-bell"
+              aria-label={`Notifications${notificationCount ? `, ${notificationCount} unread` : ''}`}
+              className="relative min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-warm-paper/70 hover:text-warm-paper hover:bg-white/5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bridge-orange"
+            >
+              <Bell className="w-[18px] h-[18px]" aria-hidden="true" />
+              {notificationCount ? (
+                <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-bridge-orange text-[#241A10] text-[10px] leading-4 font-bold text-center">
+                  {notificationCount > 99 ? '99+' : notificationCount}
+                </span>
+              ) : null}
+            </button>
+          ) : null}
         </div>
         <div className="rounded-xl bg-[#272425] border border-white/[0.08] px-3 py-3">
           <div className="text-sm font-bold text-warm-paper truncate" title={companyName}>
@@ -275,6 +305,17 @@ export const AppShell: React.FC<AppShellProps> = ({
           </ul>
         </nav>
         {userMenu('rail')}
+        <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between text-[11px] text-warm-paper/40 px-1" data-testid="app-shell-rail-footer">
+          <a href={termsHref} target="_blank" rel="noopener noreferrer" className="hover:text-warm-paper py-1 transition-colors">
+            Terms
+          </a>
+          <span aria-hidden="true">•</span>
+          <a href={privacyHref} target="_blank" rel="noopener noreferrer" className="hover:text-warm-paper py-1 transition-colors">
+            Privacy
+          </a>
+          <span aria-hidden="true">•</span>
+          <span>v2026-10-27</span>
+        </div>
       </aside>
 
       {/* Mobile top bar */}
@@ -283,7 +324,25 @@ export const AppShell: React.FC<AppShellProps> = ({
           <SpanMark className="w-7 h-7" />
           <span className="font-bold text-sm truncate">{companyName}</span>
         </div>
-        {userMenu('top')}
+        <div className="flex items-center gap-1">
+          {onNotificationsClick ? (
+            <button
+              type="button"
+              onClick={onNotificationsClick}
+              data-testid="notifications-bell-mobile"
+              aria-label={`Notifications${notificationCount ? `, ${notificationCount} unread` : ''}`}
+              className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-warm-paper/70 hover:text-warm-paper hover:bg-white/5 transition-colors"
+            >
+              <Bell className="w-5 h-5" aria-hidden="true" />
+              {notificationCount ? (
+                <span className="absolute top-2 right-2 min-w-[16px] h-4 px-1 rounded-full bg-bridge-orange text-[#241A10] text-[10px] leading-4 font-bold text-center">
+                  {notificationCount > 99 ? '99+' : notificationCount}
+                </span>
+              ) : null}
+            </button>
+          ) : null}
+          {userMenu('top')}
+        </div>
       </header>
 
       {/* Page */}
@@ -375,6 +434,15 @@ export const AppShell: React.FC<AppShellProps> = ({
                 Sign out
               </button>
             ) : null}
+            <div className="pt-2 border-t border-white/10 flex items-center justify-between text-xs text-warm-paper/50 px-2" data-testid="app-shell-drawer-footer">
+              <a href={termsHref} target="_blank" rel="noopener noreferrer" className="hover:text-warm-paper py-1 transition-colors">
+                Terms of Service
+              </a>
+              <span aria-hidden="true">•</span>
+              <a href={privacyHref} target="_blank" rel="noopener noreferrer" className="hover:text-warm-paper py-1 transition-colors">
+                Privacy Policy
+              </a>
+            </div>
           </div>
         </div>
       ) : null}

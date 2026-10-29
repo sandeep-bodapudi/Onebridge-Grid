@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Bell } from 'lucide-react';
 import { SpanMark } from '@onebridge/ui-kit';
 import { apiClient } from '../../api-client';
 import type { MemberSession } from '../../member-session';
@@ -15,6 +16,7 @@ export type { MemberSession };
 export const MemberPageShell: React.FC<{ children: (session: MemberSession) => React.ReactNode; light?: boolean }> = ({ children, light }) => {
   const router = useRouter();
   const [session, setSession] = useState<MemberSession | null>(null);
+  const [unreadNotifications, setUnreadNotifications] = useState<number>(0);
 
   useEffect(() => {
     (async () => {
@@ -23,6 +25,11 @@ export const MemberPageShell: React.FC<{ children: (session: MemberSession) => R
       const companyId = me.activeTenant?.tenantId || me.activeTenant?.id || undefined;
       setSession({ personId: me.person?.id ?? '', name: me.person?.name, hasCompany: Boolean(companyId), companyId, companyRole: me.activeTenant?.role });
     })().catch(() => router.push('/login'));
+
+    apiClient
+      .getUnreadNotificationCount()
+      .then((res) => setUnreadNotifications(res.count))
+      .catch(() => undefined);
   }, [router]);
 
   const signOut = async () => {
@@ -55,6 +62,20 @@ export const MemberPageShell: React.FC<{ children: (session: MemberSession) => R
             </a>
             <a href="/profile" className="min-h-[44px] px-3 inline-flex items-center rounded-[10px] hover:bg-white/10">
               My profile
+            </a>
+            <a
+              href="/notifications"
+              className="relative min-h-[44px] px-3 inline-flex items-center rounded-[10px] hover:bg-white/10"
+              aria-label={unreadNotifications > 0 ? `Notifications (${unreadNotifications} unread)` : 'Notifications'}
+              data-testid="member-shell-notifications-btn"
+            >
+              <Bell className="w-4 h-4 mr-1.5" aria-hidden="true" />
+              Notifications
+              {unreadNotifications > 0 && (
+                <span className="ml-1.5 px-1.5 py-0.5 text-xs font-bold rounded-full bg-accent text-charcoal">
+                  {unreadNotifications > 99 ? '99+' : unreadNotifications}
+                </span>
+              )}
             </a>
             <button type="button" onClick={signOut} className="min-h-[44px] px-3 inline-flex items-center rounded-[10px] hover:bg-white/10">
               Sign out

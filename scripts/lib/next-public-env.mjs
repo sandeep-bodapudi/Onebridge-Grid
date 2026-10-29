@@ -3,7 +3,7 @@
  * Render demo build (scripts/single-build.mjs) and the VPS image build (deploy/build.mjs), so a
  * new service is added in one place (D-VPS-DEPLOY B4).
  */
-export const SERVICES = ['identity', 'organization', 'cards', 'profiles', 'social', 'search', 'messaging'];
+export const SERVICES = ['identity', 'organization', 'cards', 'profiles', 'social', 'search', 'messaging', 'notifications', 'media', 'calls', 'moderation'];
 
 /**
  * @param {string} publicUrl  Site origin, e.g. https://onebridgecard.com ('' = the browser's own origin)

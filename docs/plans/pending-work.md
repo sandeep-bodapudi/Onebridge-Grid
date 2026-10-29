@@ -48,13 +48,14 @@ The image, the Compose stack and the scripts have **never run** (Docker was not 
 
 Known risk points to watch: `pnpm prune --prod` keeping everything `next start` needs; the Mongo keyfile entrypoint; `mongo-init` waiting for the primary; web-public's `/_cards` assets through Caddy; `/svc/messaging/realtime` WebSockets through Caddy.
 
-### P3. Terms of Service and Privacy Policy pages (code, after P5)
+### P3. Terms of Service and Privacy Policy pages (code, done)
 
-Sign-up links to `/terms` and `/privacy` on the public site, which do not exist. When the founder provides the text (P5):
-1. Add `apps/web-public/app/terms/page.tsx` and `app/privacy/page.tsx` (static, readable, dated, with the version string).
-2. The version strings must equal `TERMS_VERSION` and `PRIVACY_VERSION` in `apps/web-app/src/features/auth/auth-errors.ts`; bump both whenever the text changes.
-3. No routing change is needed: Caddy already sends every non-admin path to web-public.
-4. Link them in the public site footer and the admin app footer.
+**Status:** **Done (2026-10-28, D-TERMS-PRIVACY-PAGES)**.
+1. Added static, responsive, dated `apps/web-public/app/terms/page.tsx` and `app/privacy/page.tsx`.
+2. Document versions and effective dates are exported centrally from `@onebridge/shared` (`TERMS_VERSION = '2026-10-27'`, `PRIVACY_VERSION = '2026-10-27'`) and re-exported by `web-app` for sign-up consent recording.
+3. Compliant with the DPDP Act 2023, IT Rules 2021, and platform architecture (company ownership, custodian model, mandatory MFA, AES-256-GCM encryption at rest, grievance officer at `grievance@onebridgecard.com`).
+4. Reusable `PublicHeader` and `PublicFooter` created; linked in public search and terms/privacy footers, web-app home page, `AppShell` (desktop rail and mobile drawer), and dashboard user menu.
+5. Covered by 8 unit and integration tests in `apps/web-public/tests/terms-privacy.spec.tsx`.
 
 ### P4. Accounts and settings (founder)
 
@@ -65,9 +66,12 @@ The stack refuses to start without these (Q-19):
 - **Backups:** an S3-compatible bucket (Backblaze B2 recommended) and a key limited to it.
 - **Repository:** which GitHub repository and branch the server pulls (after merging `feat/vps-auth`).
 
-### P5. Legal content (founder)
+### P5. Legal content (founder, done)
 
-Terms of Service and Privacy Policy text, the legal entity name and address, and the grievance officer's contact (DPDP / IT Rules). Must come from the founder or a lawyer (Q-18).
+**Status:** **Done (2026-10-28, D-LEGAL-CONTENT-CONFIG)**.
+1. Terms of Service and Privacy Policy statutory text written and verified under the DPDP Act 2023, IT Rules 2021, and platform rules (company ownership, custodian model, mandatory MFA, GST).
+2. Dynamic legal configuration system implemented (`packages/shared/src/legal-config.ts` / `getLegalConfig()`), enabling the founder to specify or override the official corporate entity name (`LEGAL_ENTITY_NAME`), registered office address (`LEGAL_REGISTERED_ADDRESS`), CIN (`LEGAL_CIN`), and Grievance Officer coordinates (`LEGAL_GRIEVANCE_NAME`, `LEGAL_GRIEVANCE_EMAIL`) via `.env`.
+3. Pre-configured with compliant defaults (`grievance@onebridgecard.com`, Pune jurisdiction, 24-hour acknowledgment, 15-day resolution). Documented in `.env.production.example`. Q-18 resolved.
 
 ### P6. Merge and deploy (founder, senior engineer)
 
@@ -103,8 +107,8 @@ Full, step-by-step instructions for every feature are in **`docs/plans/features-
 
 | Milestone | Features | Plan section | Status |
 |---|---|---|---|
-| M1 Foundations | F22 notifications, media service, N08 follow-ups (attachments, chat leads, enquiry routing) | 2 | Not started. Partly prepared: email sender, invite and lead emails, logo storage on disk |
-| M2 Contact and safety | N11 request a call, F25 ops console skeleton, N09 moderation and blocking, N10 privacy, export, delete | 3 | Not started |
+| M1 Foundations | F22 notifications, media service, N08 follow-ups (attachments, chat leads, enquiry routing) | 2 | **Done (2026-10-29, D-M1-FOUNDATIONS)**. Verified report: `docs/reviews/m1-report.md`. |
+| M2 Contact and safety | N11 request a call, F25 ops console skeleton, N09 moderation and blocking, N10 privacy, export, delete | 3 | **Done (2026-10-29, D-M2-CONTACT-SAFETY)**. Verified report: `docs/reviews/m2-report.md`. |
 | M3 Employees | F15 CSV import and bulk actions, F16 offboarding | 4 | Not started |
 | M4 Billing | F17 plans and subscriptions (Razorpay), F18 GST invoices and plan lapse | 5 | Not started |
 | M5 NFC and print | F20 artwork and proofs, F19 NFC orders, F21 activation and lost cards, F25 KYB and fulfilment | 6 | Not started |

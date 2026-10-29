@@ -285,3 +285,13 @@ export function getEffectiveRolePermissions(role: Role): Capability[] {
     .filter(([_, scope]) => scope && scope !== 'none')
     .map(([cap]) => cap as Capability);
 }
+
+export const PLATFORM_ROLES = [
+  'ops_reviewer',
+  'fulfilment',
+  'support',
+  'super_admin',
+] as const;
+
+export type PlatformRole = (typeof PLATFORM_ROLES)[number];
+

@@ -12,7 +12,7 @@ export class ProblemException extends Error {
   public problem: ProblemDetails;
   public status: number;
 
-  constructor(status: number, title: string, detail: string, correlationId: string, type = 'https://tools.ietf.org/html/rfc7807') {
+  constructor(status: number, title: string, detail: string, correlationId = 'unknown', type = 'https://tools.ietf.org/html/rfc7807') {
     super(detail || title);
     this.status = status;
     this.problem = {

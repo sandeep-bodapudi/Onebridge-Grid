@@ -205,6 +205,76 @@ export const KNOWN_COLLECTIONS: Record<string, CollectionMetadata> = {
     classification: 'tenant-scoped',
     description: 'Seat-claim privacy notice acceptances (F14 AC-2): person, seat, notice version, timestamp',
   },
+  notifications: {
+    name: 'notifications',
+    classification: 'tenant-scoped',
+    description: 'F22 in-app notifications for users, zero personal data',
+  },
+  notification_preferences: {
+    name: 'notification_preferences',
+    classification: 'tenant-scoped',
+    description: 'F22 user notification channel preferences and quiet hours',
+  },
+  notification_delivery_logs: {
+    name: 'notification_delivery_logs',
+    classification: 'tenant-scoped',
+    description: 'F22 notification delivery attempts and audit logs across channels',
+  },
+  media_files: {
+    name: 'media_files',
+    classification: 'global',
+    description: 'D-MEDIA: media service uploaded file metadata, malware scan status, grants across parties',
+  },
+  call_requests: {
+    name: 'call_requests',
+    classification: 'global',
+    description: 'N11: Call requests between members and companies with encrypted requester numbers and slot scheduling',
+  },
+  reports: {
+    name: 'reports',
+    classification: 'global',
+    description: 'N09: Abuse and safety reports across network entities for ops review',
+  },
+  blocks: {
+    name: 'blocks',
+    classification: 'global',
+    description: 'N09: Bilateral block relationships between network actors',
+  },
+  moderation_actions: {
+    name: 'moderation_actions',
+    classification: 'global',
+    description: 'N09: Audited ops moderation enforcement actions (warn, restrict, suspend, ban)',
+  },
+  appeals: {
+    name: 'appeals',
+    classification: 'global',
+    description: 'N09: User appeals against moderation actions',
+  },
+  messaging_block_refs: {
+    name: 'messaging_block_refs',
+    classification: 'global',
+    description: 'N09: Messaging read model for fast block edge checks during chat dispatch',
+  },
+  privacy_settings: {
+    name: 'privacy_settings',
+    classification: 'global',
+    description: 'N10: Member privacy preferences controlling search, messaging, calls, online presence, and read receipts',
+  },
+  data_exports: {
+    name: 'data_exports',
+    classification: 'global',
+    description: 'N10: Member DPDP data export job states and signed download references',
+  },
+  deletion_requests: {
+    name: 'deletion_requests',
+    classification: 'global',
+    description: 'N10: Member statutory 14-day grace account deletion requests',
+  },
+  grievances: {
+    name: 'grievances',
+    classification: 'global',
+    description: 'N10: Statutory DPDP Act 2023 / IT Rules 2021 grievances logged for grievance officer review',
+  },
 };
 
 export const ALLOWLISTED_GLOBAL_COLLECTIONS = Object.values(KNOWN_COLLECTIONS)

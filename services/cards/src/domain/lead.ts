@@ -14,7 +14,16 @@ export class ConsentRequiredError extends Error {
   }
 }
 
-export type LeadSource = 'qr' | 'nfc' | 'link' | 'shareback' | 'manual' | 'company_enquiry';
+export type LeadSource =
+  | 'qr'
+  | 'nfc'
+  | 'link'
+  | 'shareback'
+  | 'manual'
+  | 'company_enquiry'
+  | 'chat'
+  | 'call_request';
+
 
 export interface LeadConsent {
   granted: boolean;

@@ -22,13 +22,16 @@ import { RevalidationNotifier } from '../infrastructure/revalidation-notifier.js
  * counter. It must not be trusted as out-of-order-safe once a real queue is
  * introduced until the organization-service aggregateVersion gap is fixed.
  */
+import type { SharebackService } from './shareback.service.js';
+
 export class ReadModelSyncService {
   constructor(
     private readonly orgReadModelRepo: MongoOrgReadModelRepository,
     private readonly seatReadModelRepo: MongoSeatReadModelRepository,
     private readonly branchReadModelRepo: MongoBranchReadModelRepository,
     private readonly cardsService: CardsService,
-    private readonly revalidationNotifier: RevalidationNotifier
+    private readonly revalidationNotifier: RevalidationNotifier,
+    private readonly sharebackService?: SharebackService
   ) {}
 
   registerSubscriptions(bus: SubscribableEventBus): void {
@@ -43,6 +46,8 @@ export class ReadModelSyncService {
     bus.subscribe('seat.assigned', (e) => this.handleSeatEvent(e));
     bus.subscribe('seat.status_changed', (e) => this.handleSeatStatusChanged(e));
     bus.subscribe('kyb.status_changed', (e) => this.handleKybStatusChanged(e));
+    bus.subscribe('conversation.started', (e) => this.handleConversationStarted(e));
+    bus.subscribe('call_request.created', (e) => this.handleCallRequestCreated(e));
   }
 
   private async withTenant<T>(tenantId: string, fn: () => Promise<T>): Promise<T> {
@@ -263,4 +268,51 @@ export class ReadModelSyncService {
       // is F16 (Step 4). This consumer only keeps the read model accurate.
     });
   }
+
+  async handleConversationStarted(event: DomainEvent): Promise<void> {
+    if (!this.sharebackService) return;
+    const payload = event.payload as Record<string, unknown>;
+    const kind = payload.kind as string | undefined;
+    const tenantId = event.tenantId;
+
+    if (!tenantId || tenantId === 'global') return;
+    if (kind !== 'member_company' && kind !== 'member_card') return;
+
+    try {
+      await this.sharebackService.createChatLead({
+        tenantId,
+        conversationId: payload.conversationId as string,
+        kind,
+        viaCardSeatId: payload.viaCardSeatId as string | undefined,
+      });
+    } catch (err) {
+      console.warn('[ReadModelSyncService] Failed to create chat lead:', err);
+    }
+  }
+
+  async handleCallRequestCreated(event: DomainEvent): Promise<void> {
+    if (!this.sharebackService) return;
+    const payload = event.payload as Record<string, unknown>;
+    const tenantId = (event.tenantId && event.tenantId !== 'global') ? event.tenantId : (payload.receiverOrgId as string | undefined);
+
+    if (!tenantId || tenantId === 'global') return;
+
+    try {
+      await this.sharebackService.createCallRequestLead({
+        tenantId,
+        callRequestId:
+          (payload.callRequestId as string) ||
+          (payload.id as string) ||
+          ('aggregateId' in event && typeof (event as { aggregateId?: unknown }).aggregateId === 'string'
+            ? ((event as { aggregateId: string }).aggregateId)
+            : 'unknown'),
+        routedSeatId: (payload.routedSeatId as string | undefined) || (payload.receiverSeatId as string | undefined),
+        topic: payload.topic as string | undefined,
+        note: payload.note as string | undefined,
+      });
+    } catch (err) {
+      console.warn('[ReadModelSyncService] Failed to create call request lead:', err);
+    }
+  }
 }
+

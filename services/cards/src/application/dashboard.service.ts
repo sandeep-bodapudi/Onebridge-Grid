@@ -203,7 +203,7 @@ export class DashboardService {
           source: lead.source,
           sourceTag: lead.sourceTag,
           name: data.name,
-          phone: data.phone,
+          phone: data.phone || '',
           email: data.email,
           company: data.company,
           note: data.note,

@@ -493,6 +493,18 @@ paths:
                 properties:
                   secret: { type: string }
                   qrUri: { type: string }
+        '401':
+          description: Missing, invalid or expired ticket
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: MFA already enabled on this account
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
 
   /auth/mfa/verify:
     post:
@@ -1972,34 +1984,256 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
-  /media/upload-url:
-    post:
-      summary: Get signed upload URL
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                filename: { type: string }
-                contentType: { type: string }
-                size: { type: integer }
+  /notifications:
+    get:
+      summary: List notifications for the current user
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string, enum: [all, unread, read] }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 20 }
+        - in: query
+          name: offset
+          schema: { type: integer, default: 0 }
       responses:
         '200':
-          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNotifications'
+        '401':
+          description: Unauthorized
+
+  /notifications/unread-count:
+    get:
+      summary: Get unread notification count
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [count]
+                properties:
+                  count: { type: integer }
+        '401':
+          description: Unauthorized
+
+  /notifications/{id}/read:
+    post:
+      summary: Mark notification as read
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+        '404':
+          description: Notification not found
+
+  /notifications/read-all:
+    post:
+      summary: Mark all notifications as read
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
           content:
             application/json:
               schema:
                 type: object
                 properties:
-                  url: { type: string }
-                  key: { type: string }
-        '400':
-          description: Validation error
+                  updatedCount: { type: integer }
+
+  /notification-preferences:
+    get:
+      summary: Get notification preferences
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: '#/components/schemas/ProblemDetails'
+                $ref: '#/components/schemas/NotificationPreferences'
+    patch:
+      summary: Update notification preferences
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateNotificationPreferencesRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPreferences'
+
+  /internal/notify:
+    post:
+      summary: Internal service-to-service notification dispatch
+      parameters:
+        - in: header
+          name: x-service-key
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InternalNotifyRequest'
+      responses:
+        '201':
+          description: Notification queued
+        '401':
+          description: Invalid service key
+
+  /media:
+    post:
+      summary: Upload file (images JPEG/PNG/WebP, PDF, max 25MB)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                purpose:
+                  type: string
+                  enum: [chat, chat_attachment, post, requirement, proof, brand, student_id, export, logo, document, avatar]
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaFile'
+        '400':
+          description: Invalid file format, size or missing file
+        '422':
+          description: Malware detected
+
+  /media/{id}/url:
+    get:
+      summary: Get signed download/view URL (HMAC, 5m expiry)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url, expiresAt]
+                properties:
+                  url: { type: string }
+                  expiresAt: { type: string, format: date-time }
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+
+  /media/file/{id}:
+    get:
+      summary: Download or view media file using signed HMAC URL
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: query
+          name: signature
+          required: true
+          schema: { type: string }
+        - in: query
+          name: expiresAt
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Media file stream
+        '403':
+          description: Invalid or expired signature, or blocked file
+        '404':
+          description: Media file not found
+
+  /internal/media/{id}/grant:
+    post:
+      summary: Grant access to a media file for another person/tenant
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: header
+          name: x-service-key
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [granteePersonId]
+              properties:
+                granteePersonId: { type: string }
+      responses:
+        '200':
+          description: Access granted
+
+  /internal/orgs/{tenantId}/enquiry-route:
+    get:
+      summary: Get default routed seat for company enquiries
+      parameters:
+        - in: path
+          name: tenantId
+          required: true
+          schema: { type: string }
+        - in: header
+          name: x-service-key
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [seatId]
+                properties:
+                  seatId: { type: string }
+                  personId: { type: string, nullable: true }
+        '404':
+          description: No route configured or found
 
   /orgs:
     post:
@@ -3101,7 +3335,7 @@ paths:
           required: false
           schema:
             type: string
-            enum: [shareback, manual, company_enquiry, qr, nfc, link]
+            enum: [shareback, manual, company_enquiry, qr, nfc, link, chat]
             default: shareback
           description: Capture channel
         - name: sourceTag
@@ -4281,10 +4515,151 @@ components:
         createdAt:
           type: string
           format: date-time
+    NotificationChannel:
+      type: string
+      enum: [in_app, email, sms, whatsapp, push]
+    NotificationCategory:
+      type: string
+      enum: [lead, invite, message, access_request, follow, assignment, kyb, system]
+    NotificationStatus:
+      type: string
+      enum: [unread, read, archived]
+    Notification:
+      type: object
+      required: [id, tenantId, recipientPersonId, category, channels, title, body, status, createdAt]
+      properties:
+        id: { type: string }
+        tenantId: { type: string }
+        recipientPersonId: { type: string }
+        category: { $ref: '#/components/schemas/NotificationCategory' }
+        channels:
+          type: array
+          items: { $ref: '#/components/schemas/NotificationChannel' }
+        title: { type: string }
+        body: { type: string }
+        data:
+          type: object
+          additionalProperties: true
+        actionUrl: { type: string }
+        status: { $ref: '#/components/schemas/NotificationStatus' }
+        readAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+    PaginatedNotifications:
+      type: object
+      required: [items, total, limit, offset, unreadCount]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Notification' }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+        unreadCount: { type: integer }
+    ChannelPreferences:
+      type: object
+      required: [in_app, email, sms, whatsapp, push]
+      properties:
+        in_app: { type: boolean }
+        email: { type: boolean }
+        sms: { type: boolean }
+        whatsapp: { type: boolean }
+        push: { type: boolean }
+    QuietHoursConfig:
+      type: object
+      required: [enabled, start, end, timezone]
+      properties:
+        enabled: { type: boolean }
+        start: { type: string, example: "22:00" }
+        end: { type: string, example: "07:00" }
+        timezone: { type: string, default: "Asia/Kolkata" }
+    NotificationPreferences:
+      type: object
+      required: [recipientPersonId, tenantId, channels, quietHours, locale]
+      properties:
+        recipientPersonId: { type: string }
+        tenantId: { type: string }
+        channels:
+          type: object
+          required: [lead, invite, message, access_request, follow, assignment, kyb]
+          properties:
+            lead: { $ref: '#/components/schemas/ChannelPreferences' }
+            invite: { $ref: '#/components/schemas/ChannelPreferences' }
+            message: { $ref: '#/components/schemas/ChannelPreferences' }
+            access_request: { $ref: '#/components/schemas/ChannelPreferences' }
+            follow: { $ref: '#/components/schemas/ChannelPreferences' }
+            assignment: { $ref: '#/components/schemas/ChannelPreferences' }
+            kyb: { $ref: '#/components/schemas/ChannelPreferences' }
+        quietHours: { $ref: '#/components/schemas/QuietHoursConfig' }
+        locale: { type: string, enum: [en, hi] }
+    UpdateNotificationPreferencesRequest:
+      type: object
+      properties:
+        channels:
+          type: object
+          properties:
+            lead:
+              type: object
+              properties: { in_app: { type: boolean }, email: { type: boolean }, sms: { type: boolean }, whatsapp: { type: boolean }, push: { type: boolean } }
+            invite:
+              type: object
+              properties: { in_app: { type: boolean }, email: { type: boolean }, sms: { type: boolean }, whatsapp: { type: boolean }, push: { type: boolean } }
+            message:
+              type: object
+              properties: { in_app: { type: boolean }, email: { type: boolean }, sms: { type: boolean }, whatsapp: { type: boolean }, push: { type: boolean } }
+            access_request:
+              type: object
+              properties: { in_app: { type: boolean }, email: { type: boolean }, sms: { type: boolean }, whatsapp: { type: boolean }, push: { type: boolean } }
+            follow:
+              type: object
+              properties: { in_app: { type: boolean }, email: { type: boolean }, sms: { type: boolean }, whatsapp: { type: boolean }, push: { type: boolean } }
+            assignment:
+              type: object
+              properties: { in_app: { type: boolean }, email: { type: boolean }, sms: { type: boolean }, whatsapp: { type: boolean }, push: { type: boolean } }
+            kyb:
+              type: object
+              properties: { in_app: { type: boolean }, email: { type: boolean }, sms: { type: boolean }, whatsapp: { type: boolean }, push: { type: boolean } }
+        quietHours:
+          type: object
+          properties:
+            enabled: { type: boolean }
+            start: { type: string }
+            end: { type: string }
+            timezone: { type: string }
+        locale: { type: string, enum: [en, hi] }
+    InternalNotifyRequest:
+      type: object
+      required: [tenantId, recipientPersonId, category, title, body]
+      properties:
+        tenantId: { type: string }
+        recipientPersonId: { type: string }
+        category: { $ref: '#/components/schemas/NotificationCategory' }
+        title: { type: string }
+        body: { type: string }
+        data:
+          type: object
+          additionalProperties: true
+        actionUrl: { type: string }
+        channels:
+          type: array
+          items: { $ref: '#/components/schemas/NotificationChannel' }
+    MediaFile:
+      type: object
+      required: [id, tenantId, uploaderPersonId, filename, contentType, sizeBytes, status, createdAt]
+      properties:
+        id: { type: string }
+        tenantId: { type: string }
+        uploaderPersonId: { type: string }
+        filename: { type: string }
+        contentType: { type: string }
+        sizeBytes: { type: integer }
+        purpose: { type: string, enum: [chat, chat_attachment, post, requirement, proof, brand, student_id, export, logo, document, avatar] }
+        status: { type: string, enum: [clean, infected, blocked, pending, scanning] }
+        createdAt: { type: string, format: date-time }
   securitySchemes:
     BearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
+
 
 

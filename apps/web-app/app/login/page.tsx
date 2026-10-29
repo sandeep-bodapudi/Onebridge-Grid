@@ -42,6 +42,8 @@ export default function LoginPage() {
   const [step, setStep] = useState<AuthStep>('otp_entry');
   const [currentPhone, setCurrentPhone] = useState('');
   const [mfaTicket, setMfaTicket] = useState<string | undefined>();
+  const [mfaSecret, setMfaSecret] = useState<string | undefined>();
+  const [mfaQrUri, setMfaQrUri] = useState<string | undefined>();
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   // Where to go afterwards, e.g. back to a seat invite (?next=/invite/...).
@@ -59,10 +61,25 @@ export default function LoginPage() {
     });
   }, [router]);
 
-  const goToMfa = (status: 'mfa_required' | 'mfa_setup_required', ticket?: string) => {
+  const goToMfa = async (status: 'mfa_required' | 'mfa_setup_required', ticket?: string) => {
     setMfaTicket(ticket);
-    setStep(status === 'mfa_required' ? 'mfa_challenge' : 'mfa_setup');
-    setView('flow');
+    if (status === 'mfa_setup_required' && ticket) {
+      setIsLoading(true);
+      try {
+        const setup = await apiClient.setupMfa(ticket);
+        setMfaSecret(setup.secret);
+        setMfaQrUri(setup.qrUri);
+        setStep('mfa_setup');
+        setView('flow');
+      } catch (err: unknown) {
+        setErrorMessage(err instanceof Error ? err.message : 'Failed to set up MFA');
+      } finally {
+        setIsLoading(false);
+      }
+    } else {
+      setStep('mfa_challenge');
+      setView('flow');
+    }
   };
 
   const handleRequestOtp = async (phone: string, consent: boolean) => {
@@ -178,6 +195,8 @@ export default function LoginPage() {
             step={step}
             labels={labels}
             isLoading={isLoading}
+            mfaSecret={mfaSecret}
+            mfaQrUri={mfaQrUri}
             onRequestOtp={handleRequestOtp}
             onVerifyOtp={handleVerifyOtp}
             onVerifyMfa={handleVerifyMfa}

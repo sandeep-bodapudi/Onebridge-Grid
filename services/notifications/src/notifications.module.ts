@@ -1,0 +1,186 @@
+import {
+  DynamicModule,
+  Global,
+  Inject,
+  Module,
+  OnModuleInit,
+  Optional,
+} from '@nestjs/common';
+import {
+  EmailSender,
+  EventBus,
+  InMemoryEventBus,
+  MongoConnectionHandle,
+  RequestAuthenticator,
+  SubscribableEventBus,
+  createEmailSender,
+  createRequestAuthenticator,
+} from '@onebridge/shared';
+import { NotificationsEnvConfig, loadAndValidateEnv } from './config/env.js';
+import { NotificationsService } from './application/notifications.service.js';
+import { NotificationEventSubscriber } from './application/notification-event-subscriber.js';
+import {
+  MongoDeliveryLogRepository,
+  MongoNotificationPreferencesRepository,
+  MongoNotificationRepository,
+} from './infrastructure/mongo-notification.repository.js';
+import {
+  ContactLookup,
+  FakeContactLookup,
+  HttpContactLookup,
+} from './infrastructure/identity-contact.client.js';
+import {
+  MessagingClient,
+  FakeMessagingClient,
+  HttpMessagingClient,
+} from './infrastructure/messaging.client.js';
+import {
+  FakePushNotifier,
+  FakeSmsNotifier,
+  FakeWhatsAppNotifier,
+  PushNotifier,
+  SmsNotifier,
+  WhatsAppNotifier,
+} from './domain/channels.js';
+import {
+  NotificationsController,
+  REQUEST_AUTHENTICATOR,
+} from './presentation/notifications.controller.js';
+import { PreferencesController } from './presentation/preferences.controller.js';
+import { InternalNotificationsController } from './presentation/internal-notifications.controller.js';
+import { ServiceKeyGuard } from './presentation/guards/service-key.guard.js';
+
+export interface NotificationsModuleOptions {
+  envConfig?: NotificationsEnvConfig;
+  connectionHandle?: MongoConnectionHandle;
+  eventBus?: EventBus;
+  requestAuthenticator?: RequestAuthenticator;
+  contactLookup?: ContactLookup;
+  emailSender?: EmailSender;
+  smsNotifier?: SmsNotifier;
+  whatsAppNotifier?: WhatsAppNotifier;
+  pushNotifier?: PushNotifier;
+  messagingClient?: MessagingClient;
+}
+
+const REPOS = [
+  MongoNotificationRepository,
+  MongoNotificationPreferencesRepository,
+  MongoDeliveryLogRepository,
+];
+
+@Global()
+@Module({})
+export class NotificationsModule implements OnModuleInit {
+  constructor(
+    @Optional() private readonly subscriber?: NotificationEventSubscriber,
+    @Optional() @Inject('EVENT_BUS') private readonly eventBus?: EventBus,
+    @Optional() @Inject('REPOS') private readonly repos?: Array<{ createIndexes(): Promise<void> }>
+  ) {}
+
+  async onModuleInit(): Promise<void> {
+    try {
+      for (const repo of this.repos ?? []) await repo.createIndexes();
+    } catch (err) {
+      console.error('[NotificationsModule] Failed to ensure indexes:', err);
+    }
+
+    const bus = this.eventBus as unknown as SubscribableEventBus | undefined;
+    if (this.subscriber && bus && typeof bus.subscribe === 'function') {
+      this.subscriber.register(bus);
+    }
+  }
+
+  static register(options: NotificationsModuleOptions = {}): DynamicModule {
+    const config = options.envConfig || loadAndValidateEnv();
+    const handle = () => {
+      if (!options.connectionHandle) throw new Error('connectionHandle is required for NotificationsModule');
+      return options.connectionHandle;
+    };
+
+    const emailSender =
+      options.emailSender || createEmailSender(config.emailEnv ?? {}, config.nodeEnv);
+    const smsNotifier = options.smsNotifier || new FakeSmsNotifier();
+    const whatsAppNotifier = options.whatsAppNotifier || new FakeWhatsAppNotifier();
+    const pushNotifier = options.pushNotifier || new FakePushNotifier();
+    const contactLookup =
+      options.contactLookup ||
+      (config.nodeEnv === 'test'
+        ? new FakeContactLookup()
+        : new HttpContactLookup(config.identityApiUrl, config.internalServiceKey));
+    const messagingClient =
+      options.messagingClient ||
+      (config.nodeEnv === 'test'
+        ? new FakeMessagingClient()
+        : new HttpMessagingClient(config.messagingApiUrl || 'http://localhost:4007', config.internalServiceKey));
+
+    return {
+      module: NotificationsModule,
+      controllers: [
+        NotificationsController,
+        PreferencesController,
+        InternalNotificationsController,
+      ],
+      providers: [
+        { provide: 'NOTIFICATIONS_ENV_CONFIG', useValue: config },
+        { provide: 'INTERNAL_SERVICE_KEY', useValue: config.internalServiceKey },
+        { provide: 'EVENT_BUS', useValue: options.eventBus || new InMemoryEventBus() },
+        ...REPOS.map((Repo) => ({ provide: Repo, useFactory: () => new Repo(handle()) })),
+        {
+          provide: 'REPOS',
+          useFactory: (...repos: Array<{ createIndexes(): Promise<void> }>) => repos,
+          inject: REPOS,
+        },
+        { provide: 'CONTACT_LOOKUP', useValue: contactLookup },
+        { provide: 'MESSAGING_CLIENT', useValue: messagingClient },
+        { provide: 'EMAIL_SENDER', useValue: emailSender },
+        { provide: 'SMS_NOTIFIER', useValue: smsNotifier },
+        { provide: 'WHATSAPP_NOTIFIER', useValue: whatsAppNotifier },
+        { provide: 'PUSH_NOTIFIER', useValue: pushNotifier },
+        {
+          provide: NotificationsService,
+          useFactory: (
+            notifRepo: MongoNotificationRepository,
+            prefsRepo: MongoNotificationPreferencesRepository,
+            logsRepo: MongoDeliveryLogRepository
+          ) =>
+            new NotificationsService(
+              notifRepo,
+              prefsRepo,
+              logsRepo,
+              contactLookup,
+              emailSender,
+              smsNotifier,
+              whatsAppNotifier,
+              pushNotifier,
+              config.appUrl
+            ),
+          inject: [
+            MongoNotificationRepository,
+            MongoNotificationPreferencesRepository,
+            MongoDeliveryLogRepository,
+          ],
+        },
+        {
+          provide: NotificationEventSubscriber,
+          useFactory: (service: NotificationsService) =>
+            new NotificationEventSubscriber(service, undefined, messagingClient),
+          inject: [NotificationsService],
+        },
+        {
+          provide: REQUEST_AUTHENTICATOR,
+          useValue:
+            options.requestAuthenticator ||
+            createRequestAuthenticator({
+              nodeEnv: config.nodeEnv,
+              jwtSecret: config.jwtSecret || '',
+              identityApiUrl: config.identityApiUrl,
+              internalServiceKey: config.internalServiceKey,
+            }),
+        },
+        ServiceKeyGuard,
+      ],
+      exports: [NotificationsService, NotificationEventSubscriber],
+    };
+  }
+}

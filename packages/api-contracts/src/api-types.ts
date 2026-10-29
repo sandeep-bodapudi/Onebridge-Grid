@@ -525,6 +525,18 @@ export interface paths {
             };
           };
         };
+        /** @description Missing, invalid or expired ticket */
+        401: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description MFA already enabled on this account */
+        409: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
       };
     };
   };
@@ -1802,33 +1814,270 @@ export interface paths {
       };
     };
   };
-  "/media/upload-url": {
-    /** Get signed upload URL */
+  "/notifications": {
+    /** List notifications for the current user */
+    get: {
+      parameters: {
+        query?: {
+          status?: "all" | "unread" | "read";
+          limit?: number;
+          offset?: number;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["PaginatedNotifications"];
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: never;
+        };
+      };
+    };
+  };
+  "/notifications/unread-count": {
+    /** Get unread notification count */
+    get: {
+      responses: {
+        200: {
+          content: {
+            "application/json": {
+              count: number;
+            };
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: never;
+        };
+      };
+    };
+  };
+  "/notifications/{id}/read": {
+    /** Mark notification as read */
     post: {
-      requestBody?: {
+      parameters: {
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["Notification"];
+          };
+        };
+        /** @description Notification not found */
+        404: {
+          content: never;
+        };
+      };
+    };
+  };
+  "/notifications/read-all": {
+    /** Mark all notifications as read */
+    post: {
+      responses: {
+        200: {
+          content: {
+            "application/json": {
+              updatedCount?: number;
+            };
+          };
+        };
+      };
+    };
+  };
+  "/notification-preferences": {
+    /** Get notification preferences */
+    get: {
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["NotificationPreferences"];
+          };
+        };
+      };
+    };
+    /** Update notification preferences */
+    patch: {
+      requestBody: {
         content: {
-          "application/json": {
-            filename?: string;
-            contentType?: string;
-            size?: number;
+          "application/json": components["schemas"]["UpdateNotificationPreferencesRequest"];
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["NotificationPreferences"];
+          };
+        };
+      };
+    };
+  };
+  "/internal/notify": {
+    /** Internal service-to-service notification dispatch */
+    post: {
+      parameters: {
+        header: {
+          "x-service-key": string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["InternalNotifyRequest"];
+        };
+      };
+      responses: {
+        /** @description Notification queued */
+        201: {
+          content: never;
+        };
+        /** @description Invalid service key */
+        401: {
+          content: never;
+        };
+      };
+    };
+  };
+  "/media": {
+    /** Upload file (images JPEG/PNG/WebP, PDF, max 25MB) */
+    post: {
+      requestBody: {
+        content: {
+          "multipart/form-data": {
+            /** Format: binary */
+            file: string;
+            /** @enum {string} */
+            purpose?: "chat" | "chat_attachment" | "post" | "requirement" | "proof" | "brand" | "student_id" | "export" | "logo" | "document" | "avatar";
           };
         };
       };
       responses: {
-        /** @description OK */
+        201: {
+          content: {
+            "application/json": components["schemas"]["MediaFile"];
+          };
+        };
+        /** @description Invalid file format, size or missing file */
+        400: {
+          content: never;
+        };
+        /** @description Malware detected */
+        422: {
+          content: never;
+        };
+      };
+    };
+  };
+  "/media/{id}/url": {
+    /** Get signed download/view URL (HMAC, 5m expiry) */
+    get: {
+      parameters: {
+        path: {
+          id: string;
+        };
+      };
+      responses: {
         200: {
           content: {
             "application/json": {
-              url?: string;
-              key?: string;
+              url: string;
+              /** Format: date-time */
+              expiresAt: string;
             };
           };
         };
-        /** @description Validation error */
-        400: {
-          content: {
-            "application/problem+json": components["schemas"]["ProblemDetails"];
+        /** @description Forbidden */
+        403: {
+          content: never;
+        };
+        /** @description Not found */
+        404: {
+          content: never;
+        };
+      };
+    };
+  };
+  "/media/file/{id}": {
+    /** Download or view media file using signed HMAC URL */
+    get: {
+      parameters: {
+        query: {
+          signature: string;
+          expiresAt: string;
+        };
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        /** @description Media file stream */
+        200: {
+          content: never;
+        };
+        /** @description Invalid or expired signature, or blocked file */
+        403: {
+          content: never;
+        };
+        /** @description Media file not found */
+        404: {
+          content: never;
+        };
+      };
+    };
+  };
+  "/internal/media/{id}/grant": {
+    /** Grant access to a media file for another person/tenant */
+    post: {
+      parameters: {
+        header: {
+          "x-service-key": string;
+        };
+        path: {
+          id: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            granteePersonId: string;
           };
+        };
+      };
+      responses: {
+        /** @description Access granted */
+        200: {
+          content: never;
+        };
+      };
+    };
+  };
+  "/internal/orgs/{tenantId}/enquiry-route": {
+    /** Get default routed seat for company enquiries */
+    get: {
+      parameters: {
+        header: {
+          "x-service-key": string;
+        };
+        path: {
+          tenantId: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": {
+              seatId: string;
+              personId?: string | null;
+            };
+          };
+        };
+        /** @description No route configured or found */
+        404: {
+          content: never;
         };
       };
     };
@@ -3848,6 +4097,156 @@ export interface components {
       /** Format: date-time */
       createdAt: string;
     };
+    /** @enum {string} */
+    NotificationChannel: "in_app" | "email" | "sms" | "whatsapp" | "push";
+    /** @enum {string} */
+    NotificationCategory: "lead" | "invite" | "message" | "access_request" | "follow" | "assignment" | "kyb" | "system";
+    /** @enum {string} */
+    NotificationStatus: "unread" | "read" | "archived";
+    Notification: {
+      id: string;
+      tenantId: string;
+      recipientPersonId: string;
+      category: components["schemas"]["NotificationCategory"];
+      channels: components["schemas"]["NotificationChannel"][];
+      title: string;
+      body: string;
+      data?: {
+        [key: string]: unknown;
+      };
+      actionUrl?: string;
+      status: components["schemas"]["NotificationStatus"];
+      /** Format: date-time */
+      readAt?: string | null;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    PaginatedNotifications: {
+      items: components["schemas"]["Notification"][];
+      total: number;
+      limit: number;
+      offset: number;
+      unreadCount: number;
+    };
+    ChannelPreferences: {
+      in_app: boolean;
+      email: boolean;
+      sms: boolean;
+      whatsapp: boolean;
+      push: boolean;
+    };
+    QuietHoursConfig: {
+      enabled: boolean;
+      /** @example 22:00 */
+      start: string;
+      /** @example 07:00 */
+      end: string;
+      /** @default Asia/Kolkata */
+      timezone: string;
+    };
+    NotificationPreferences: {
+      recipientPersonId: string;
+      tenantId: string;
+      channels: {
+        lead: components["schemas"]["ChannelPreferences"];
+        invite: components["schemas"]["ChannelPreferences"];
+        message: components["schemas"]["ChannelPreferences"];
+        access_request: components["schemas"]["ChannelPreferences"];
+        follow: components["schemas"]["ChannelPreferences"];
+        assignment: components["schemas"]["ChannelPreferences"];
+        kyb: components["schemas"]["ChannelPreferences"];
+      };
+      quietHours: components["schemas"]["QuietHoursConfig"];
+      /** @enum {string} */
+      locale: "en" | "hi";
+    };
+    UpdateNotificationPreferencesRequest: {
+      channels?: {
+        lead?: {
+          in_app?: boolean;
+          email?: boolean;
+          sms?: boolean;
+          whatsapp?: boolean;
+          push?: boolean;
+        };
+        invite?: {
+          in_app?: boolean;
+          email?: boolean;
+          sms?: boolean;
+          whatsapp?: boolean;
+          push?: boolean;
+        };
+        message?: {
+          in_app?: boolean;
+          email?: boolean;
+          sms?: boolean;
+          whatsapp?: boolean;
+          push?: boolean;
+        };
+        access_request?: {
+          in_app?: boolean;
+          email?: boolean;
+          sms?: boolean;
+          whatsapp?: boolean;
+          push?: boolean;
+        };
+        follow?: {
+          in_app?: boolean;
+          email?: boolean;
+          sms?: boolean;
+          whatsapp?: boolean;
+          push?: boolean;
+        };
+        assignment?: {
+          in_app?: boolean;
+          email?: boolean;
+          sms?: boolean;
+          whatsapp?: boolean;
+          push?: boolean;
+        };
+        kyb?: {
+          in_app?: boolean;
+          email?: boolean;
+          sms?: boolean;
+          whatsapp?: boolean;
+          push?: boolean;
+        };
+      };
+      quietHours?: {
+        enabled?: boolean;
+        start?: string;
+        end?: string;
+        timezone?: string;
+      };
+      /** @enum {string} */
+      locale?: "en" | "hi";
+    };
+    InternalNotifyRequest: {
+      tenantId: string;
+      recipientPersonId: string;
+      category: components["schemas"]["NotificationCategory"];
+      title: string;
+      body: string;
+      data?: {
+        [key: string]: unknown;
+      };
+      actionUrl?: string;
+      channels?: components["schemas"]["NotificationChannel"][];
+    };
+    MediaFile: {
+      id: string;
+      tenantId: string;
+      uploaderPersonId: string;
+      filename: string;
+      contentType: string;
+      sizeBytes: number;
+      /** @enum {string} */
+      purpose?: "chat" | "chat_attachment" | "post" | "requirement" | "proof" | "brand" | "student_id" | "export" | "logo" | "document" | "avatar";
+      /** @enum {string} */
+      status: "clean" | "infected" | "blocked" | "pending" | "scanning";
+      /** Format: date-time */
+      createdAt: string;
+    };
   };
   responses: never;
   parameters: never;
@@ -3870,7 +4269,7 @@ export interface operations {
     parameters: {
       query?: {
         /** @description Capture channel */
-        source?: "shareback" | "manual" | "company_enquiry" | "qr" | "nfc" | "link";
+        source?: "shareback" | "manual" | "company_enquiry" | "qr" | "nfc" | "link" | "chat";
         /** @description Optional source tag (e.g. qr tag like 'booth-a' or 'standee') */
         sourceTag?: string;
       };

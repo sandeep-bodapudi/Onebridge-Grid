@@ -54,6 +54,17 @@ import type {
   CardSummary,
   OverviewStats,
   LeadSummary,
+  Notification,
+  NotificationPreferences,
+  PaginatedNotifications,
+  UpdateNotificationPreferencesRequest,
+  MediaFile,
+  CallRequest,
+  CreateCallRequest,
+  CallRequestPage,
+  PrivacySettings,
+  ExportJob,
+  DeletionRequest,
 } from '@onebridge/api-contracts';
 
 /** D-AUTH-EMAIL: a problem+json answer from identity, with the code the screens act on. */
@@ -106,6 +117,9 @@ const PROFILES_API_URL = process.env.NEXT_PUBLIC_PROFILES_API_URL || 'http://loc
 const SOCIAL_API_URL = process.env.NEXT_PUBLIC_SOCIAL_API_URL || 'http://localhost:4005';
 const SEARCH_API_URL = process.env.NEXT_PUBLIC_SEARCH_API_URL || 'http://localhost:4006';
 const MESSAGING_API_URL = process.env.NEXT_PUBLIC_MESSAGING_API_URL || 'http://localhost:4007';
+const NOTIFICATIONS_API_URL = process.env.NEXT_PUBLIC_NOTIFICATIONS_API_URL || 'http://localhost:4008';
+const MEDIA_API_URL = process.env.NEXT_PUBLIC_MEDIA_API_URL || 'http://localhost:4012';
+const CALLS_API_URL = process.env.NEXT_PUBLIC_CALLS_API_URL || 'http://localhost:4013';
 const CARDS_PUBLIC_API_URL = process.env.NEXT_PUBLIC_CARDS_API_URL || 'http://localhost:4003';
 const CARDS_API_URL = process.env.NEXT_PUBLIC_CARDS_API_URL || 'http://localhost:4003';
 // Empty means the public site shares this app's origin (single-service deployment, D-SINGLE-SERVICE).
@@ -315,6 +329,30 @@ export const apiClient = {
 
   confirmGoogleLink(linkTicket: string, code: string): Promise<SignInResponse> {
     return this.identityPost('/auth/oauth/confirm-link', { linkTicket, code });
+  },
+
+  async setupMfa(mfaTicket?: string): Promise<{ secret: string; qrUri: string }> {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'X-CSRF-Token': 'onebridge-csrf-token',
+    };
+    if (inMemoryAccessToken) {
+      headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    }
+
+    const res = await fetch(`${IDENTITY_API_URL}/auth/mfa/setup`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ mfaTicket }),
+      credentials: 'include',
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.title || 'MFA setup failed');
+    }
+
+    return res.json();
   },
 
   async verifyMfa(code: string, mfaTicket?: string): Promise<{ accessToken: string }> {
@@ -957,7 +995,7 @@ export const apiClient = {
     return this.messagingRequest<MessagePage>(`/conversations/${encodeURIComponent(id)}/messages${q}`, { method: 'GET' }, asCompany, 'Could not load messages');
   },
 
-  async sendMessage(id: string, body: { clientMessageId: string; text: string; replyToMessageId?: string }, asCompany?: string): Promise<ChatMessage> {
+  async sendMessage(id: string, body: { clientMessageId: string; text?: string; replyToMessageId?: string; attachmentIds?: string[] }, asCompany?: string): Promise<ChatMessage> {
     return this.messagingRequest<ChatMessage>(`/conversations/${encodeURIComponent(id)}/messages`, { method: 'POST', body: JSON.stringify(body) }, asCompany, 'Could not send the message');
   },
 
@@ -1563,5 +1601,317 @@ export const apiClient = {
       return `${CARDS_API_URL}/orgs/${tenantId}/branches/${branchId}/qr/standee?${qs}`;
     }
     return `${CARDS_API_URL}/orgs/${tenantId}/qr/standee?${qs}`;
+  },
+
+  // ---- F22 Notifications ----
+  notificationsHeaders(json = false): Record<string, string> {
+    const headers: Record<string, string> = {};
+    if (json) headers['Content-Type'] = 'application/json';
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    if (inMemoryActiveTenantId) headers['X-Tenant-Id'] = inMemoryActiveTenantId;
+    return headers;
+  },
+
+  async notificationsRequest<T>(path: string, init: RequestInit, fallbackError = 'Request failed'): Promise<T> {
+    const res = await fetch(`${NOTIFICATIONS_API_URL}${path}`, {
+      ...init,
+      headers: { ...this.notificationsHeaders(Boolean(init.body)), ...(init.headers as Record<string, string> | undefined) },
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.title || fallbackError);
+    }
+    return res.json() as Promise<T>;
+  },
+
+  async getNotifications(params?: { status?: string; limit?: number; offset?: number }): Promise<PaginatedNotifications> {
+    const qs = new URLSearchParams();
+    if (params?.status) qs.set('status', params.status);
+    if (params?.limit) qs.set('limit', String(params.limit));
+    if (params?.offset) qs.set('offset', String(params.offset));
+    return this.notificationsRequest<PaginatedNotifications>(
+      `/notifications${qs.toString() ? `?${qs.toString()}` : ''}`,
+      { method: 'GET' },
+      'Could not load notifications'
+    );
+  },
+
+  async getUnreadNotificationCount(): Promise<{ count: number }> {
+    return this.notificationsRequest<{ count: number }>(
+      '/notifications/unread-count',
+      { method: 'GET' },
+      'Could not load notification count'
+    );
+  },
+
+  async markNotificationRead(id: string): Promise<Notification> {
+    return this.notificationsRequest<Notification>(
+      `/notifications/${encodeURIComponent(id)}/read`,
+      { method: 'POST' },
+      'Could not mark notification as read'
+    );
+  },
+
+  async markAllNotificationsRead(): Promise<{ updatedCount: number }> {
+    return this.notificationsRequest<{ updatedCount: number }>(
+      '/notifications/read-all',
+      { method: 'POST' },
+      'Could not mark all notifications as read'
+    );
+  },
+
+  async getNotificationPreferences(): Promise<NotificationPreferences> {
+    return this.notificationsRequest<NotificationPreferences>(
+      '/notification-preferences',
+      { method: 'GET' },
+      'Could not load notification preferences'
+    );
+  },
+
+  async updateNotificationPreferences(patch: UpdateNotificationPreferencesRequest): Promise<NotificationPreferences> {
+    return this.notificationsRequest<NotificationPreferences>(
+      '/notification-preferences',
+      {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+      },
+      'Could not update notification preferences'
+    );
+  },
+
+  // ---- Media Service ----
+  async uploadMedia(file: File, purpose: 'chat_attachment' | 'logo' | 'document' | 'avatar' = 'chat_attachment'): Promise<MediaFile> {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('purpose', purpose);
+
+    const headers: Record<string, string> = {};
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    if (inMemoryActiveTenantId) headers['X-Tenant-Id'] = inMemoryActiveTenantId;
+
+    const res = await fetch(`${MEDIA_API_URL}/media`, {
+      method: 'POST',
+      headers,
+      body: formData,
+      credentials: 'include',
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.title || 'Could not upload file');
+    }
+
+    return res.json();
+  },
+
+  async getMediaUrl(id: string): Promise<{ url: string; expiresAt: string }> {
+    const headers: Record<string, string> = {};
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    if (inMemoryActiveTenantId) headers['X-Tenant-Id'] = inMemoryActiveTenantId;
+
+    const res = await fetch(`${MEDIA_API_URL}/media/${encodeURIComponent(id)}/url`, {
+      method: 'GET',
+      headers,
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('Could not load media URL');
+    return res.json();
+  },
+
+  // ---- Calls Service (N11) ----
+  callsHeaders(tenantId?: string, json = false): Record<string, string> {
+    const headers: Record<string, string> = {};
+    if (json) headers['Content-Type'] = 'application/json';
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    const activeTenant = tenantId || inMemoryActiveTenantId;
+    if (activeTenant) headers['X-Tenant-Id'] = activeTenant;
+    return headers;
+  },
+
+  async callsRequest<T>(path: string, init: RequestInit, tenantId?: string, fallbackError = 'Request failed'): Promise<T> {
+    const res = await fetch(`${CALLS_API_URL}${path}`, {
+      ...init,
+      headers: { ...this.callsHeaders(tenantId, Boolean(init.body)), ...(init.headers as Record<string, string> | undefined) },
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.title || fallbackError);
+    }
+    return res.json() as Promise<T>;
+  },
+
+  async createCallRequest(body: CreateCallRequest): Promise<CallRequest> {
+    return this.callsRequest<CallRequest>(
+      '/calls',
+      {
+        method: 'POST',
+        body: JSON.stringify(body),
+      },
+      undefined,
+      'Could not submit call request'
+    );
+  },
+
+  async getMyCallRequests(params?: { role?: 'requester' | 'receiver'; status?: string; page?: number; limit?: number }): Promise<CallRequestPage> {
+    const qs = new URLSearchParams();
+    if (params?.role) qs.set('role', params.role);
+    if (params?.status) qs.set('status', params.status);
+    if (params?.page) qs.set('page', String(params.page));
+    if (params?.limit) qs.set('limit', String(params.limit));
+    return this.callsRequest<CallRequestPage>(
+      `/calls/my${qs.toString() ? `?${qs.toString()}` : ''}`,
+      { method: 'GET' },
+      undefined,
+      'Could not load your call requests'
+    );
+  },
+
+  async getOrgCallRequests(params?: { status?: string; page?: number; limit?: number }, tenantId?: string): Promise<CallRequestPage> {
+    const qs = new URLSearchParams();
+    if (params?.status) qs.set('status', params.status);
+    if (params?.page) qs.set('page', String(params.page));
+    if (params?.limit) qs.set('limit', String(params.limit));
+    return this.callsRequest<CallRequestPage>(
+      `/calls/org${qs.toString() ? `?${qs.toString()}` : ''}`,
+      { method: 'GET' },
+      tenantId,
+      'Could not load company call requests'
+    );
+  },
+
+  async getCallRequest(id: string, tenantId?: string): Promise<CallRequest> {
+    return this.callsRequest<CallRequest>(
+      `/calls/${encodeURIComponent(id)}`,
+      { method: 'GET' },
+      tenantId,
+      'Could not load call request details'
+    );
+  },
+
+  async acceptCallRequest(id: string, chosenSlot: { start: string; end: string }): Promise<CallRequest> {
+    return this.callsRequest<CallRequest>(
+      `/calls/${encodeURIComponent(id)}/accept`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ chosenSlot }),
+      },
+      undefined,
+      'Could not accept call request'
+    );
+  },
+
+  async proposeCallSlot(id: string, proposedSlots: Array<{ start: string; end: string }>): Promise<CallRequest> {
+    return this.callsRequest<CallRequest>(
+      `/calls/${encodeURIComponent(id)}/propose`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ proposedSlots }),
+      },
+      undefined,
+      'Could not propose alternate slot'
+    );
+  },
+
+  async respondCallProposal(id: string, action: 'accept' | 'decline', chosenSlot?: { start: string; end: string }): Promise<CallRequest> {
+    return this.callsRequest<CallRequest>(
+      `/calls/${encodeURIComponent(id)}/respond-proposal`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ action, chosenSlot }),
+      },
+      undefined,
+      'Could not respond to proposed slot'
+    );
+  },
+
+  async declineCallRequest(id: string, reason?: string): Promise<CallRequest> {
+    return this.callsRequest<CallRequest>(
+      `/calls/${encodeURIComponent(id)}/decline`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      },
+      undefined,
+      'Could not decline call request'
+    );
+  },
+
+  async cancelCallRequest(id: string, reason?: string): Promise<CallRequest> {
+    return this.callsRequest<CallRequest>(
+      `/calls/${encodeURIComponent(id)}/cancel`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      },
+      undefined,
+      'Could not cancel call request'
+    );
+  },
+
+  async recordCallOutcome(id: string, outcome: 'connected' | 'unreachable' | 'rescheduled', notes?: string): Promise<CallRequest> {
+    return this.callsRequest<CallRequest>(
+      `/calls/${encodeURIComponent(id)}/outcome`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ outcome, notes }),
+      },
+      undefined,
+      'Could not record call outcome'
+    );
+  },
+
+  // ---- Profiles & Privacy Service (N10) ----
+  async getPrivacySettings(): Promise<PrivacySettings> {
+    return this.profilesRequest<PrivacySettings>('/me/privacy', { method: 'GET' }, 'Could not load privacy settings');
+  },
+
+  async updatePrivacySettings(settings: Partial<PrivacySettings>): Promise<PrivacySettings> {
+    return this.profilesRequest<PrivacySettings>(
+      '/me/privacy',
+      { method: 'PUT', body: JSON.stringify(settings) },
+      'Could not update privacy settings'
+    );
+  },
+
+  async requestDataExport(): Promise<ExportJob> {
+    return this.profilesRequest<ExportJob>('/me/exports', { method: 'POST' }, 'Could not request data export');
+  },
+
+  async listDataExports(): Promise<{ items: ExportJob[] }> {
+    return this.profilesRequest<{ items: ExportJob[] }>('/me/exports', { method: 'GET' }, 'Could not list data exports');
+  },
+
+  async getDataExport(exportId: string): Promise<ExportJob> {
+    return this.profilesRequest<ExportJob>(
+      `/me/exports/${encodeURIComponent(exportId)}`,
+      { method: 'GET' },
+      'Could not retrieve export job'
+    );
+  },
+
+  async scheduleAccountDeletion(code: string): Promise<DeletionRequest> {
+    return this.profilesRequest<DeletionRequest>(
+      '/me/deletion',
+      { method: 'POST', body: JSON.stringify({ code }) },
+      'Could not schedule account deletion'
+    );
+  },
+
+  async cancelAccountDeletion(): Promise<DeletionRequest> {
+    return this.profilesRequest<DeletionRequest>(
+      '/me/deletion',
+      { method: 'DELETE' },
+      'Could not cancel account deletion'
+    );
+  },
+
+  async submitGrievance(category: string, text: string): Promise<{ id: string; acknowledgedBy: string }> {
+    return this.profilesRequest<{ id: string; acknowledgedBy: string }>(
+      '/grievances',
+      { method: 'POST', body: JSON.stringify({ category, text }) },
+      'Could not submit grievance'
+    );
   },
 };

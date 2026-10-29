@@ -20,3 +20,8 @@ export * from './request-auth.js';
 export * from './email/index.js';
 export * from './production-guard.js';
 export * from './secrets.js';
+export * from './legal-versions.js';
+export * from './legal-config.js';
+export * from './link-preview.js';
+export * from './limits/new-account.js';
+

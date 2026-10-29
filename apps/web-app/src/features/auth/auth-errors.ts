@@ -1,8 +1,5 @@
 import { AuthApiError } from '../../api-client';
-
-/** D-AUTH-EMAIL: the consent versions a sign-up records. Bump when the documents change. */
-export const TERMS_VERSION = '2026-10-27';
-export const PRIVACY_VERSION = '2026-10-27';
+export { TERMS_VERSION, PRIVACY_VERSION, LEGAL_EFFECTIVE_DATE } from '@onebridge/shared';
 
 /** Plain, blame-free text for each identity problem code. */
 export function authErrorText(err: unknown): string {

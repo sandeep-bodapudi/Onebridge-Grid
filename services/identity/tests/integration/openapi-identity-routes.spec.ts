@@ -28,7 +28,7 @@ describe('OpenAPI Route Parity & Status Verification (Condition 10)', () => {
     { path: '/auth/logout:', method: 'post:', expectedStatuses: ["'204':"] },
     { path: '/auth/sessions:', method: 'get:', expectedStatuses: ["'200':", "'401':"] },
     { path: '/auth/sessions/{id}:', method: 'delete:', expectedStatuses: ["'204':", "'401':", "'403':"] },
-    { path: '/auth/mfa/setup:', method: 'post:', expectedStatuses: ["'200':"] },
+    { path: '/auth/mfa/setup:', method: 'post:', expectedStatuses: ["'200':", "'401':", "'409':"] },
     { path: '/auth/mfa/verify:', method: 'post:', expectedStatuses: ["'200':"] },
     { path: '/me:', method: 'get:', expectedStatuses: ["'200':", "'401':", "'403':"] },
     { path: '/internal/memberships:', method: 'post:', expectedStatuses: ["'201':", "'422':"] },

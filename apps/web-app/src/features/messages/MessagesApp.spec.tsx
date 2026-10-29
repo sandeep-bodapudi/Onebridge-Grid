@@ -122,7 +122,7 @@ describe('N08 messages page', () => {
     const send = vi
       .spyOn(apiClient, 'sendMessage')
       .mockRejectedValueOnce(new TypeError('Failed to fetch'))
-      .mockImplementation(async (_id, body) => msg('m7', ME, body.text, { clientMessageId: body.clientMessageId, state: 'sent', createdAt: new Date().toISOString() }));
+      .mockImplementation(async (_id, body) => msg('m7', ME, body.text || '', { clientMessageId: body.clientMessageId, state: 'sent', createdAt: new Date().toISOString() }));
     render(<MessagesApp session={session} initialInbox="personal" initialConversationId="c1" />);
 
     const box = await screen.findByLabelText('Message Ravi Teja');
@@ -176,5 +176,76 @@ describe('N08 messages page', () => {
     expect(screen.getByLabelText('Assign to')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Mark done' }));
     await waitFor(() => expect(done).toHaveBeenCalledWith('c1', 'done', 'co1'));
+  });
+
+  it('renders image and PDF attachments in message bubbles', async () => {
+    const withAttachments: ChatMessage = msg('m10', RAVI, 'Here is the invoice and brochure', {
+      attachments: [
+        { id: 'att-1', kind: 'image', name: 'photo.jpg', sizeBytes: 1048576, status: 'clean', url: 'https://example.com/photo.jpg' },
+        { id: 'att-2', kind: 'pdf', name: 'invoice.pdf', sizeBytes: 2097152, status: 'clean', url: 'https://example.com/invoice.pdf' },
+      ],
+    });
+    vi.spyOn(apiClient, 'listConversations').mockResolvedValue({ items: [conv({ unreadCount: 0 })] });
+    vi.spyOn(apiClient, 'getConversation').mockResolvedValue(conv({ unreadCount: 0 }));
+    vi.spyOn(apiClient, 'listMessages').mockResolvedValue({ items: [withAttachments] });
+    vi.spyOn(apiClient, 'markRead').mockResolvedValue(undefined);
+
+    render(<MessagesApp session={session} initialInbox="personal" initialConversationId="c1" />);
+
+    expect(await screen.findByText('Here is the invoice and brochure')).toBeTruthy();
+    const img = screen.getByAltText('photo.jpg');
+    expect(img).toBeTruthy();
+    expect(img.getAttribute('src')).toBe('https://example.com/photo.jpg');
+
+    const pdfLink = screen.getByText('invoice.pdf');
+    expect(pdfLink).toBeTruthy();
+    expect(screen.getByText('(2.0 MB)')).toBeTruthy();
+  });
+
+  it('uploads attachment and sends message with attachmentIds', async () => {
+    vi.spyOn(apiClient, 'listConversations').mockResolvedValue({ items: [conv({ unreadCount: 0 })] });
+    vi.spyOn(apiClient, 'getConversation').mockResolvedValue(conv({ unreadCount: 0 }));
+    vi.spyOn(apiClient, 'listMessages').mockResolvedValue({ items: [] });
+    const upload = vi.spyOn(apiClient, 'uploadMedia').mockResolvedValue({
+      id: 'med-99',
+      tenantId: 'p1',
+      uploaderPersonId: 'p1',
+      purpose: 'chat_attachment',
+      filename: 'spec.pdf',
+      contentType: 'application/pdf',
+      sizeBytes: 50000,
+      status: 'clean',
+      createdAt: now,
+    });
+    const send = vi.spyOn(apiClient, 'sendMessage').mockResolvedValue(
+      msg('m11', ME, 'See spec', { clientMessageId: 'c-1', attachmentIds: ['med-99'] } as Partial<ChatMessage>)
+    );
+
+    render(<MessagesApp session={session} initialInbox="personal" initialConversationId="c1" />);
+
+    const fileInput = await screen.findByLabelText('Upload attachments');
+    const file = new File(['%PDF-1.4 test'], 'spec.pdf', { type: 'application/pdf' });
+
+    await act(async () => {
+      fireEvent.change(fileInput, { target: { files: [file] } });
+    });
+
+    expect(upload).toHaveBeenCalledWith(file, 'chat_attachment');
+    expect(await screen.findByText('spec.pdf')).toBeTruthy();
+
+    const box = screen.getByLabelText('Message Ravi Teja');
+    fireEvent.change(box, { target: { value: 'See spec' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    await waitFor(() => {
+      expect(send).toHaveBeenCalledWith(
+        'c1',
+        expect.objectContaining({
+          text: 'See spec',
+          attachmentIds: ['med-99'],
+        }),
+        undefined
+      );
+    });
   });
 });

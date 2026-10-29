@@ -24,7 +24,11 @@ import {
 } from './infrastructure/repositories.js';
 import { HttpProfilesClient, ProfilesClient } from './infrastructure/profiles-client.js';
 import { MessagingController, REQUEST_AUTHENTICATOR } from './presentation/messaging.controller.js';
+import { InternalMessagingController } from './presentation/internal-messaging.controller.js';
 import { attachRealtime } from './presentation/realtime.gateway.js';
+
+import { MediaClient, HttpMediaClient } from './infrastructure/media-client.js';
+import { EnquiryRoutingClient, HttpEnquiryRoutingClient } from './infrastructure/enquiry-routing-client.js';
 
 export interface MessagingModuleOptions {
   envConfig?: MessagingEnvConfig;
@@ -32,6 +36,8 @@ export interface MessagingModuleOptions {
   eventBus?: EventBus;
   requestAuthenticator?: RequestAuthenticator;
   profilesClient?: ProfilesClient;
+  mediaClient?: MediaClient;
+  enquiryRoutingClient?: EnquiryRoutingClient;
   keyVault?: KeyVaultProvider;
   now?: () => Date;
 }
@@ -87,7 +93,7 @@ export class MessagingModule implements OnModuleInit, OnApplicationBootstrap, On
     };
     return {
       module: MessagingModule,
-      controllers: [MessagingController],
+      controllers: [MessagingController, InternalMessagingController],
       providers: [
         { provide: 'MESSAGING_ENV_CONFIG', useValue: config },
         { provide: 'EVENT_BUS', useValue: options.eventBus || new InMemoryEventBus() },
@@ -95,6 +101,8 @@ export class MessagingModule implements OnModuleInit, OnApplicationBootstrap, On
         { provide: MongoNoteRepository, useFactory: () => new MongoNoteRepository(handle()) },
         { provide: 'REPOS', useFactory: (...repos: Array<{ createIndexes(): Promise<void> }>) => repos, inject: REPOS },
         { provide: 'PROFILES_CLIENT', useValue: options.profilesClient || new HttpProfilesClient(config.profilesApiUrl, config.internalServiceKey) },
+        { provide: 'MEDIA_CLIENT', useValue: options.mediaClient || new HttpMediaClient(config.mediaApiUrl || 'http://localhost:4012', config.internalServiceKey) },
+        { provide: 'ENQUIRY_ROUTING_CLIENT', useValue: options.enquiryRoutingClient || new HttpEnquiryRoutingClient(config.cardsApiUrl || 'http://localhost:4003', config.internalServiceKey) },
         { provide: 'KEY_VAULT', useValue: options.keyVault || new LocalKeyVaultProvider(config.encryptionKey) },
         { provide: RealtimeHub, useValue: new RealtimeHub(options.now) },
         {
@@ -109,7 +117,9 @@ export class MessagingModule implements OnModuleInit, OnApplicationBootstrap, On
             profiles: ProfilesClient,
             vault: KeyVaultProvider,
             bus: EventBus,
-            hub: RealtimeHub
+            hub: RealtimeHub,
+            mediaClient: MediaClient,
+            enquiryRoutingClient: EnquiryRoutingClient
           ) =>
             new MessagingService(
               conversations,
@@ -123,7 +133,9 @@ export class MessagingModule implements OnModuleInit, OnApplicationBootstrap, On
               bus,
               hub,
               { memberRequestsPerMonth: config.memberRequestsPerMonth, dailyNewConversationCap: config.dailyNewConversationCap },
-              options.now
+              options.now,
+              mediaClient,
+              enquiryRoutingClient
             ),
           inject: [
             MongoConversationRepository,
@@ -136,6 +148,8 @@ export class MessagingModule implements OnModuleInit, OnApplicationBootstrap, On
             'KEY_VAULT',
             'EVENT_BUS',
             RealtimeHub,
+            'MEDIA_CLIENT',
+            'ENQUIRY_ROUTING_CLIENT',
           ],
         },
         {

@@ -1,0 +1,251 @@
+import { SubscribableEventBus, DomainEvent } from '@onebridge/shared';
+import { NotificationsService } from './notifications.service.js';
+import { renderNotification } from '../domain/templates.js';
+import type { MessagingClient } from '../infrastructure/messaging.client.js';
+
+export interface SeatToPersonLookup {
+  personIdOfSeat(tenantId: string, seatId: string): Promise<string | null>;
+}
+
+export class NotificationEventSubscriber {
+  constructor(
+    private readonly notificationsService: NotificationsService,
+    private readonly seatLookup?: SeatToPersonLookup,
+    private readonly messagingClient?: MessagingClient,
+    private readonly chatEmailDelayMs: number = 10 * 60 * 1000
+  ) {}
+
+  register(bus: SubscribableEventBus): void {
+    bus.subscribe('lead.created', (e) => this.handleLeadCreated(e));
+    bus.subscribe('invite.created', (e) => this.handleInviteCreated(e));
+    bus.subscribe('message.sent', (e) => this.handleMessageSent(e));
+    bus.subscribe('access_request.created', (e) => this.handleAccessRequest(e));
+    bus.subscribe('follow.created', (e) => this.handleFollowCreated(e));
+    bus.subscribe('conversation.assigned', (e) => this.handleConversationAssigned(e));
+    bus.subscribe('kyb.status_changed', (e) => this.handleKybStatusChanged(e));
+  }
+
+  private async handleLeadCreated(event: DomainEvent): Promise<void> {
+    const payload = event.payload as {
+      leadId: string;
+      cardId: string;
+      ownerSeatId?: string;
+      ownerPersonId?: string;
+      source?: string;
+      sourceTag?: string;
+    };
+
+    let recipientPersonId = payload.ownerPersonId;
+    if (!recipientPersonId && payload.ownerSeatId && this.seatLookup) {
+      recipientPersonId = (await this.seatLookup.personIdOfSeat(event.tenantId, payload.ownerSeatId)) ?? undefined;
+    }
+
+    if (!recipientPersonId) {
+      // Fallback: seatId used as recipient key if seat mapping not loaded yet
+      recipientPersonId = payload.ownerSeatId || 'unknown_owner';
+    }
+
+    const prefs = await this.notificationsService.getPreferences(event.tenantId, recipientPersonId);
+    const content = renderNotification('lead_created', prefs.locale, {
+      sourceTag: payload.sourceTag,
+    });
+
+    await this.notificationsService.dispatch(event.tenantId, {
+      recipientPersonId,
+      category: 'lead',
+      title: content.title,
+      body: content.body,
+      data: {
+        leadId: payload.leadId,
+        cardId: payload.cardId,
+      },
+      actionUrl: `/dashboard?leadId=${encodeURIComponent(payload.leadId)}`,
+    });
+  }
+
+  private async handleInviteCreated(event: DomainEvent): Promise<void> {
+    const payload = event.payload as {
+      inviteId: string;
+      seatId: string;
+      recipientPersonId?: string;
+      companyName?: string;
+      seatTitle?: string;
+      inviteUrl?: string;
+    };
+
+    const recipientPersonId = payload.recipientPersonId || `seat:${payload.seatId}`;
+    const prefs = await this.notificationsService.getPreferences(event.tenantId, recipientPersonId);
+    const content = renderNotification('invite_created', prefs.locale, {
+      companyName: payload.companyName,
+      seatTitle: payload.seatTitle,
+    });
+
+    await this.notificationsService.dispatch(event.tenantId, {
+      recipientPersonId,
+      category: 'invite',
+      title: content.title,
+      body: content.body,
+      data: {
+        inviteId: payload.inviteId,
+        seatId: payload.seatId,
+      },
+      actionUrl: payload.inviteUrl,
+    });
+  }
+
+  private async handleMessageSent(event: DomainEvent): Promise<void> {
+    const payload = event.payload as {
+      conversationId: string;
+      messageId: string;
+      recipientPersonId?: string;
+      senderName?: string;
+      preview?: string;
+    };
+
+    if (!payload.recipientPersonId) return;
+
+    // Chat offline rule (F22 spec): notify only if recipient is offline
+    if (this.messagingClient) {
+      const isOnline = await this.messagingClient.isOnline('member', payload.recipientPersonId);
+      if (isOnline) {
+        // Recipient is online in chat; suppress notification
+        return;
+      }
+    }
+
+    const prefs = await this.notificationsService.getPreferences(event.tenantId, payload.recipientPersonId);
+    const content = renderNotification('message_received', prefs.locale, {
+      senderName: payload.senderName,
+      preview: payload.preview,
+    });
+
+    // Immediate dispatch (Push and In-App only; never email immediately for chat)
+    await this.notificationsService.dispatch(event.tenantId, {
+      recipientPersonId: payload.recipientPersonId,
+      category: 'message',
+      title: content.title,
+      body: content.body,
+      channelsOverride: ['push', 'in_app', 'whatsapp', 'sms'],
+      data: {
+        conversationId: payload.conversationId,
+        messageId: payload.messageId,
+      },
+      actionUrl: `/messages?id=${encodeURIComponent(payload.conversationId)}`,
+    });
+
+    // Email dispatch: wait 10 minutes and send only if message is still unread
+    if (this.messagingClient) {
+      setTimeout(async () => {
+        try {
+          const unread = await this.messagingClient!.isConversationUnread(payload.conversationId, payload.recipientPersonId!);
+          if (unread.unread) {
+            await this.notificationsService.dispatch(event.tenantId, {
+              recipientPersonId: payload.recipientPersonId!,
+              category: 'message',
+              title: content.title,
+              body: content.body,
+              channelsOverride: ['email'],
+              data: {
+                conversationId: payload.conversationId,
+                messageId: payload.messageId,
+              },
+              actionUrl: `/messages?id=${encodeURIComponent(payload.conversationId)}`,
+            });
+          }
+        } catch {
+          // Ignore delayed check error
+        }
+      }, this.chatEmailDelayMs);
+    }
+  }
+
+  private async handleAccessRequest(event: DomainEvent): Promise<void> {
+    const payload = event.payload as {
+      recipientPersonId: string;
+      requesterName?: string;
+      resource?: string;
+    };
+
+    if (!payload.recipientPersonId) return;
+
+    const prefs = await this.notificationsService.getPreferences(event.tenantId, payload.recipientPersonId);
+    const content = renderNotification('access_request_created', prefs.locale, {
+      requesterName: payload.requesterName,
+      resource: payload.resource,
+    });
+
+    await this.notificationsService.dispatch(event.tenantId, {
+      recipientPersonId: payload.recipientPersonId,
+      category: 'access_request',
+      title: content.title,
+      body: content.body,
+      actionUrl: '/dashboard',
+    });
+  }
+
+  private async handleFollowCreated(event: DomainEvent): Promise<void> {
+    const payload = event.payload as {
+      targetPersonId: string;
+      followerName?: string;
+    };
+
+    if (!payload.targetPersonId) return;
+
+    const prefs = await this.notificationsService.getPreferences(event.tenantId, payload.targetPersonId);
+    const content = renderNotification('follow_created', prefs.locale, {
+      followerName: payload.followerName,
+    });
+
+    await this.notificationsService.dispatch(event.tenantId, {
+      recipientPersonId: payload.targetPersonId,
+      category: 'follow',
+      title: content.title,
+      body: content.body,
+      actionUrl: '/profile',
+    });
+  }
+
+  private async handleConversationAssigned(event: DomainEvent): Promise<void> {
+    const payload = event.payload as {
+      assignedPersonId: string;
+      conversationId: string;
+    };
+
+    if (!payload.assignedPersonId) return;
+
+    const prefs = await this.notificationsService.getPreferences(event.tenantId, payload.assignedPersonId);
+    const content = renderNotification('conversation_assigned', prefs.locale);
+
+    await this.notificationsService.dispatch(event.tenantId, {
+      recipientPersonId: payload.assignedPersonId,
+      category: 'assignment',
+      title: content.title,
+      body: content.body,
+      data: { conversationId: payload.conversationId },
+      actionUrl: `/messages?id=${encodeURIComponent(payload.conversationId)}`,
+    });
+  }
+
+  private async handleKybStatusChanged(event: DomainEvent): Promise<void> {
+    const payload = event.payload as {
+      recipientPersonId?: string;
+      status: string;
+    };
+
+    if (!payload.recipientPersonId) return;
+
+    const prefs = await this.notificationsService.getPreferences(event.tenantId, payload.recipientPersonId);
+    const content = renderNotification('kyb_status_changed', prefs.locale, {
+      status: payload.status,
+    });
+
+    await this.notificationsService.dispatch(event.tenantId, {
+      recipientPersonId: payload.recipientPersonId,
+      category: 'kyb',
+      title: content.title,
+      body: content.body,
+      data: { status: payload.status },
+      actionUrl: '/dashboard/settings',
+    });
+  }
+}

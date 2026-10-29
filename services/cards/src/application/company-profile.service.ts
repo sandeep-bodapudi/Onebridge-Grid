@@ -274,4 +274,24 @@ export class CompanyProfileService {
       // Analytics must never break the visitor's request.
     }
   }
+
+  /** Gets default routed seat for company enquiries (enquiry route endpoint). */
+  async getEnquiryRoute(tenantId: string): Promise<{ seatId: string; personId: string | null }> {
+    return TenantContext.run(tenantId, async () => {
+      const [profile, cards] = await Promise.all([
+        this.load(tenantId),
+        this.cardRepo.listPublishedByTenant(),
+      ]);
+      if (!cards.length) return { seatId: '', personId: null };
+      const bySeat = new Map(cards.map((c) => [c.ownerId, c]));
+      const routed =
+        (profile.enquiryRouting.defaultSeatId && bySeat.get(profile.enquiryRouting.defaultSeatId)) ||
+        cards[0];
+      return {
+        seatId: routed ? routed.ownerId : '',
+        personId: null,
+      };
+    });
+  }
 }
+

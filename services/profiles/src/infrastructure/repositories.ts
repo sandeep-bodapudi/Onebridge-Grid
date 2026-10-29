@@ -42,6 +42,10 @@ export class MongoMemberProfileRepository extends GlobalRepository<MemberProfile
     return profile;
   }
 
+  async deleteForPerson(personId: string): Promise<void> {
+    await this.deleteOne({ personId } as Filter<MemberProfileProps>);
+  }
+
   async createIndexes(): Promise<void> {
     await this.createIndex({ personId: 1 }, { unique: true });
     await this.createIndex({ handle: 1 }, { unique: true });

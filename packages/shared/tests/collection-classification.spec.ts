@@ -36,6 +36,19 @@ describe('Collection Classification Registry & Base Class Guard', () => {
       // D-AUTH-EMAIL: sign-in codes and confirmed devices belong to a person, not a company.
       'email_codes',
       'known_devices',
+      // D-MEDIA: media files are shared across companies and members (chat attachments, proofs, exports).
+      'media_files',
+      // D-M2-CONTACT-SAFETY: N11 call requests, N09 moderation & blocks, N10 privacy & data rights.
+      'call_requests',
+      'reports',
+      'blocks',
+      'moderation_actions',
+      'appeals',
+      'messaging_block_refs',
+      'privacy_settings',
+      'data_exports',
+      'deletion_requests',
+      'grievances',
     ];
 
     expect(ALLOWLISTED_GLOBAL_COLLECTIONS.sort()).toEqual(expectedGlobals.sort());

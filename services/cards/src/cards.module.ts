@@ -41,7 +41,7 @@ import { ReadModelSyncService } from './application/read-model-sync.service.js';
 import { DashboardService } from './application/dashboard.service.js';
 import { CompanyProfileService } from './application/company-profile.service.js';
 import { MongoCompanyProfileRepository } from './infrastructure/mongo-company-profile.repository.js';
-import { CompanyProfileController, PublicCompaniesController } from './presentation/company-profile.controller.js';
+import { CompanyProfileController, PublicCompaniesController, InternalOrgEnquiryController } from './presentation/company-profile.controller.js';
 import { CardsController } from './presentation/cards.controller.js';
 import { ShortLinkController } from './presentation/short-link.controller.js';
 import { AnalyticsStubController } from './presentation/analytics-stub.controller.js';
@@ -322,14 +322,16 @@ export class CardsModule implements OnModuleInit {
         seatReadModelRepo: MongoSeatReadModelRepository,
         branchReadModelRepo: MongoBranchReadModelRepository,
         cardsService: CardsService,
-        revalidationNotifier: RevalidationNotifier
+        revalidationNotifier: RevalidationNotifier,
+        sharebackService: SharebackService
       ) =>
         new ReadModelSyncService(
           orgReadModelRepo,
           seatReadModelRepo,
           branchReadModelRepo,
           cardsService,
-          revalidationNotifier
+          revalidationNotifier,
+          sharebackService
         ),
       inject: [
         MongoOrgReadModelRepository,
@@ -337,6 +339,7 @@ export class CardsModule implements OnModuleInit {
         MongoBranchReadModelRepository,
         CardsService,
         'REVALIDATION_NOTIFIER',
+        SharebackService,
       ],
     };
 
@@ -418,7 +421,16 @@ export class CardsModule implements OnModuleInit {
 
     return {
       module: CardsModule,
-      controllers: [CardsController, DashboardController, ShortLinkController, AnalyticsStubController, PublicCardsController, CompanyProfileController, PublicCompaniesController],
+      controllers: [
+        CardsController,
+        DashboardController,
+        ShortLinkController,
+        AnalyticsStubController,
+        PublicCardsController,
+        CompanyProfileController,
+        PublicCompaniesController,
+        InternalOrgEnquiryController,
+      ],
       providers: [
         envProvider,
         eventBusProvider,

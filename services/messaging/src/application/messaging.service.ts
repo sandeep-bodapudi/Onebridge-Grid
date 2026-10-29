@@ -29,6 +29,8 @@ import {
   MongoSeatRefRepository,
 } from '../infrastructure/repositories.js';
 import type { ProfilesClient } from '../infrastructure/profiles-client.js';
+import type { MediaClient } from '../infrastructure/media-client.js';
+import type { EnquiryRoutingClient } from '../infrastructure/enquiry-routing-client.js';
 import { canSee, RealtimeHub, Scope, Socket } from './realtime-hub.js';
 
 const CONVERSATION_PAGE = 30;
@@ -89,7 +91,9 @@ export class MessagingService {
     private readonly eventBus: EventBus,
     readonly hub: RealtimeHub,
     private readonly limits: MessagingLimits,
-    private readonly now: () => Date = () => new Date()
+    private readonly now: () => Date = () => new Date(),
+    private readonly mediaClient?: MediaClient,
+    private readonly enquiryRoutingClient?: EnquiryRoutingClient
   ) {}
 
   // ------------------------------------------------------------------
@@ -182,6 +186,18 @@ export class MessagingService {
       sender: msg.sender,
       ...(fromViewer && msg.sentBySeatId ? { sentBySeatId: msg.sentBySeatId } : {}),
       ...(text !== undefined ? { text } : {}),
+      ...(msg.attachmentIds?.length
+        ? {
+            attachments: msg.attachmentIds.map((attId) => ({
+              id: attId,
+              kind: attId.toLowerCase().endsWith('.pdf') ? ('pdf' as const) : ('image' as const),
+              name: 'attachment',
+              sizeBytes: 0,
+              status: 'clean' as const,
+              url: `/media/file/${attId}`,
+            })),
+          }
+        : {}),
       ...(msg.replyToMessageId ? { replyToMessageId: msg.replyToMessageId } : {}),
       state,
       ...(msg.editedAt ? { editedAt: msg.editedAt } : {}),
@@ -278,12 +294,12 @@ export class MessagingService {
       return this.viewOne(scope, (await this.conversations.get(existing.id))!);
     }
 
-    const text = this.validText(input.message);
     const isRequest = needsRequest({
       receiver,
       receiverFollowsSender: await this.followRefs.follows(receiver, scope.actor),
       contextKind: input.context?.kind,
     });
+    const { text, attachmentIds } = this.validText(input.message, isRequest);
     if (isRequest && containsLink(text)) {
       throw new BadRequestException(problem(400, 'Bad Request', 'Message requests cannot include links. Send them after your request is accepted.', 'request_restricted'));
     }
@@ -300,6 +316,11 @@ export class MessagingService {
     const company = scope.actor.type === 'company' ? scope.actor : receiver.type === 'company' ? receiver : undefined;
     // company_company: the receiving company's inbox handles it.
     const tenantId = kind === 'company_company' ? receiver.id : company?.id;
+    let enquirySeatId: string | undefined = undefined;
+    if (kind === 'member_company' && tenantId && this.enquiryRoutingClient) {
+      const route = await this.enquiryRoutingClient.getRoute(tenantId);
+      if (route?.seatId) enquirySeatId = route.seatId;
+    }
     const id = ulid();
     const nowIso = this.now().toISOString();
     const doc: ConversationDoc = {
@@ -314,8 +335,12 @@ export class MessagingService {
       requestState: isRequest ? 'pending' : 'none',
       ...(isRequest ? { requestReceiver: receiver } : {}),
       status: 'open',
-      // Card conversations go to the employee whose card it was (the company still owns them).
-      ...(cardSeat && cardSeat.status === 'active' ? { assignedSeatId: cardSeat.seatId } : {}),
+      // Card conversations go to the employee whose card it was; company conversations route to default enquiry seat if set.
+      ...(cardSeat && cardSeat.status === 'active'
+        ? { assignedSeatId: cardSeat.seatId }
+        : enquirySeatId
+        ? { assignedSeatId: enquirySeatId }
+        : {}),
       ...(viaCardSeatId ? { viaCardSeatId } : {}),
       ...(input.context?.kind && input.context.id ? { context: { kind: input.context.kind, id: input.context.id } } : {}),
       lastMessageAt: nowIso,
@@ -331,18 +356,24 @@ export class MessagingService {
         ...(viaCardSeatId ? { viaCardSeatId } : {}),
       });
     }
-    await this.send(scope, conversation.id, { ...input.message, text });
+    await this.send(scope, conversation.id, { ...input.message, text, attachmentIds });
     return this.viewOne(scope, (await this.conversations.get(conversation.id))!);
   }
 
-  private validText(input?: SendInput): string {
-    if (input?.attachmentIds?.length) {
-      throw new BadRequestException(problem(400, 'Bad Request', 'Attachments are not available yet. Send text for now.', 'attachments_unavailable'));
+  private validText(input?: SendInput, isRequest = false): { text: string; attachmentIds?: string[] } {
+    const rawAttachments = input?.attachmentIds ?? [];
+    if (rawAttachments.length > 10) {
+      throw new BadRequestException(problem(400, 'Bad Request', 'Messages can have up to 10 attachments.', 'too_many_attachments'));
+    }
+    if (isRequest && rawAttachments.length > 0) {
+      throw new BadRequestException(
+        problem(400, 'Bad Request', 'Message requests cannot include attachments. Send them after your request is accepted.', 'request_restricted')
+      );
     }
     const text = (input?.text ?? '').trim();
-    if (!text) throw new BadRequestException(problem(400, 'Bad Request', 'Write a message first.'));
+    if (!text && rawAttachments.length === 0) throw new BadRequestException(problem(400, 'Bad Request', 'Write a message first.'));
     if (text.length > MAX_TEXT) throw new BadRequestException(problem(400, 'Bad Request', `Messages can be up to ${MAX_TEXT} characters.`, 'too_long'));
-    return text;
+    return { text, attachmentIds: rawAttachments.length ? rawAttachments : undefined };
   }
 
   private async checkCaps(scope: Scope, isRequest: boolean): Promise<void> {
@@ -423,7 +454,8 @@ export class MessagingService {
     let conv = await this.visible(scope, id);
     const clientMessageId = (input.clientMessageId ?? '').trim().slice(0, 100);
     if (!clientMessageId) throw new BadRequestException(problem(400, 'Bad Request', 'clientMessageId is required.'));
-    const text = this.validText(input);
+    const isPendingReq = (conv.requestState === 'pending' || conv.requestState === 'ignored') && !(conv.requestReceiver && sameActor(conv.requestReceiver, scope.actor));
+    const { text, attachmentIds } = this.validText(input, isPendingReq);
 
     if (conv.requestState === 'pending' || conv.requestState === 'ignored') {
       if (conv.requestReceiver && sameActor(conv.requestReceiver, scope.actor)) {
@@ -453,10 +485,20 @@ export class MessagingService {
       sender: scope.actor,
       ...(scope.actor.type === 'company' ? { sentBySeatId: this.authorId(scope) } : {}),
       body: await encryptText(this.vault, conv.keyScope, `${conv.id}|${messageId}`, text),
+      ...(attachmentIds ? { attachmentIds } : {}),
       ...(input.replyToMessageId ? { replyToMessageId: input.replyToMessageId } : {}),
       createdAt: nowIso,
     });
     if (!created) return this.messageView(scope, conv, message, await this.textOf(conv, message));
+
+    if (attachmentIds?.length && this.mediaClient) {
+      const other = this.other(conv, scope.actor);
+      if (other.type === 'member') {
+        for (const attId of attachmentIds) {
+          void this.mediaClient.grant(attId, other.id);
+        }
+      }
+    }
 
     const reopen = conv.status === 'done' && conv.tenantId && !(scope.actor.type === 'company' && scope.actor.id === conv.tenantId);
     conv = (await this.conversations.set(conv.id, { lastMessageId: message.id, lastMessageAt: nowIso, updatedAt: nowIso, ...(reopen ? { status: 'open' as const } : {}) }))!;
@@ -495,7 +537,7 @@ export class MessagingService {
 
   async edit(scope: Scope, messageId: string, rawText: string | undefined): Promise<ChatMessage> {
     const { conv, msg } = await this.ownMessage(scope, messageId);
-    const text = this.validText({ text: rawText });
+    const { text } = this.validText({ text: rawText });
     const updated = (await this.messages.set(msg.id, {
       body: await encryptText(this.vault, conv.keyScope, `${conv.id}|${msg.id}`, text),
       editedAt: this.now().toISOString(),
@@ -639,6 +681,31 @@ export class MessagingService {
     if (!this.hub.remove(socket)) return;
     await this.conversations.touchSeen(socket.scope.actor, this.now().toISOString());
     await this.broadcastPresence(socket.scope.actor, false);
+  }
+
+  isActorOnline(actorType: string, actorId: string): boolean {
+    return this.hub.isOnline({ type: actorType as 'member' | 'company', id: actorId });
+  }
+
+  async isConversationUnreadForPerson(conversationId: string, personId: string): Promise<{ unread: boolean; unreadCount: number }> {
+    const conv = await this.conversations.get(conversationId);
+    if (!conv) return { unread: false, unreadCount: 0 };
+    const memberActor: ActorRef = { type: 'member', id: personId };
+    let participant = conv.participants.find((p) => sameActor(p, memberActor));
+    if (!participant) {
+      const companyPart = conv.participants.find((p) => p.type === 'company');
+      if (companyPart) {
+        participant = companyPart;
+      }
+    }
+    const messages = await this.messages.page(conversationId, 50);
+    const lastReadAt = participant?.lastReadAt;
+    const unread = messages.filter((m) => {
+      if (sameActor(m.sender, memberActor)) return false;
+      if (!lastReadAt) return true;
+      return m.createdAt > lastReadAt;
+    });
+    return { unread: unread.length > 0, unreadCount: unread.length };
   }
 
   // ------------------------------------------------------------------

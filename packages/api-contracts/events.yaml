@@ -1080,3 +1080,22 @@ components:
           properties:
             orgId: { type: string }
         aggregateVersion: { type: integer }
+    MediaScannedEvent:
+      description: "Media file scan completed by MalwareScanner. IDs and status only."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "media.scanned" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [mediaId, status]
+          properties:
+            mediaId: { type: string }
+            status: { type: string, enum: [clean, blocked] }
+        aggregateVersion: { type: integer }
+

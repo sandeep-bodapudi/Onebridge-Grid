@@ -1,3 +1,5 @@
+import type { PlatformRole } from '@onebridge/shared';
+
 export interface PersonMfa {
   enabled: boolean;
   secret?: string;
@@ -22,6 +24,7 @@ export interface Person {
   googleSub?: string;
   language?: 'en' | 'hi';
   roles?: { tenantId: string; role: 'Owner' | 'Admin' | 'Member'; plan: string }[];
+  platformRoles?: PlatformRole[];
   createdAt: string;
   updatedAt: string;
 }

@@ -17,6 +17,7 @@ const CARDS = process.env.CARDS_URL || 'http://localhost:4003';
 const PROFILES = process.env.PROFILES_URL || 'http://localhost:4004';
 const SOCIAL = process.env.SOCIAL_URL || 'http://localhost:4005';
 const MESSAGING = process.env.MESSAGING_URL || 'http://localhost:4007';
+const NOTIFICATIONS = process.env.NOTIFICATIONS_URL || 'http://localhost:4008';
 const WEB_PUBLIC = process.env.WEB_PUBLIC_URL || 'http://localhost:3001';
 const APP_ORIGIN = process.env.APP_URL || 'http://localhost:3000';
 const OWNER_PHONE = process.env.DEMO_OWNER_PHONE || '+919988776655';
@@ -325,9 +326,43 @@ async function seedDirectory() {
     const settings = { ...current };
     delete settings.limits;
     await call('PUT', `${CARDS}/company-profile`, { ...T, body: { ...settings, products: c.products, services: c.services } });
-    created++;
   }
   return created;
+}
+
+async function seedNotifications(tenantId, personId) {
+  if (!personId) return 0;
+  const key = process.env.INTERNAL_SERVICE_KEY || 'dev-internal-service-key-at-least-32-chars-long';
+  const notifs = [
+    {
+      tenantId,
+      recipientPersonId: personId,
+      category: 'lead',
+      title: 'New lead on your card',
+      body: 'A visitor scanned your Standee QR and shared contact details.',
+      actionUrl: '/dashboard',
+    },
+    {
+      tenantId,
+      recipientPersonId: personId,
+      category: 'kyb',
+      title: 'KYB verification completed',
+      body: 'Sahyadri Steel Works has been verified on OneBridge Grid.',
+      actionUrl: '/dashboard',
+    },
+  ];
+
+  for (const n of notifs) {
+    await fetch(`${NOTIFICATIONS}/internal/notify`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-service-key': key,
+      },
+      body: JSON.stringify(n),
+    }).catch(() => {});
+  }
+  return notifs.length;
 }
 
 const LEADS = [
@@ -483,6 +518,10 @@ async function main() {
   await seedDirectory()
     .then((n) => log(`Created ${n} Hyderabad directory companies`))
     .catch((err) => log(`Directory companies skipped: ${err.message}`));
+
+  await seedNotifications(org.id, me.person?.id)
+    .then((n) => log(`Created ${n} demo notifications`))
+    .catch((err) => log(`Notifications skipped: ${err.message}`));
 
   log('Done.');
   log(`Dashboard: sign in with ${OWNER_PHONE} and code ${OTP}`);

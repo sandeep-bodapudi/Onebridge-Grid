@@ -14,6 +14,7 @@ import {
   BadRequestException,
   ForbiddenException,
   NotFoundException,
+  UnauthorizedException,
   UnprocessableEntityException,
   UseGuards,
 } from '@nestjs/common';
@@ -169,3 +170,20 @@ export class PublicCompaniesController {
     }
   }
 }
+
+@Controller('internal/orgs')
+export class InternalOrgEnquiryController {
+  constructor(private readonly service: CompanyProfileService) {}
+
+  @Get(':tenantId/enquiry-route')
+  async getEnquiryRoute(
+    @Param('tenantId') tenantId: string,
+    @Headers('x-service-key') serviceKey?: string
+  ): Promise<{ seatId: string; personId: string | null }> {
+    if (!serviceKey) {
+      throw new UnauthorizedException(problem(401, 'Unauthorized', 'Service key required'));
+    }
+    return this.service.getEnquiryRoute(tenantId);
+  }
+}
+

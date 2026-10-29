@@ -61,7 +61,7 @@ const DEFAULTS = {
 for (const [k, v] of Object.entries(DEFAULTS)) if (!process.env[k]) process.env[k] = v;
 
 const PORT = Number(process.env.PORT || 8080);
-const TARGETS = { identity: 4001, organization: 4002, cards: 4003, profiles: 4004, social: 4005, search: 4006, messaging: 4007 };
+const TARGETS = { identity: 4001, organization: 4002, cards: 4003, profiles: 4004, social: 4005, search: 4006, messaging: 4007, notifications: 4008, moderation: 4009, media: 4012, calls: 4013 };
 const apps = [];
 let handle = null;
 let ready = false;
@@ -75,8 +75,8 @@ async function startServices() {
     app: await importDist(`services/${name}/dist/app.js`),
     env: await importDist(`services/${name}/dist/config/env.js`),
   });
-  const [identity, organization, cards, profiles, social, search, messaging] = await Promise.all(
-    ['identity', 'organization', 'cards', 'profiles', 'social', 'search', 'messaging'].map(load)
+  const [identity, organization, cards, profiles, social, search, messaging, notifications, moderation, media, calls] = await Promise.all(
+    ['identity', 'organization', 'cards', 'profiles', 'social', 'search', 'messaging', 'notifications', 'moderation', 'media', 'calls'].map(load)
   );
 
   handle = await shared.connectMongo(process.env.MONGODB_URI);
@@ -95,12 +95,20 @@ async function startServices() {
   };
 
   await start('identity', identity, {}, true);
-  // Cards, profiles, social, search and messaging subscribe to organization events, so they start first.
+  await start('media', media, {}, false);
+  // Cards, profiles, social, search, messaging, notifications, moderation and calls subscribe to organization/domain events, so they start first.
   await start('cards', cards, {});
   await start('profiles', profiles, {});
   await start('social', social, { profilesApiUrl: local(TARGETS.profiles) });
   await start('search', search, { cardsApiUrl: local(TARGETS.cards), profilesApiUrl: local(TARGETS.profiles) });
-  await start('messaging', messaging, { profilesApiUrl: local(TARGETS.profiles) });
+  await start('messaging', messaging, {
+    profilesApiUrl: local(TARGETS.profiles),
+    mediaApiUrl: local(TARGETS.media),
+    cardsApiUrl: local(TARGETS.cards),
+  });
+  await start('calls', calls, { cardsApiUrl: local(TARGETS.cards) });
+  await start('moderation', moderation, {});
+  await start('notifications', notifications, {});
   await start('organization', organization, {});
   log('All services are running (shared event bus)');
 }
@@ -126,7 +134,7 @@ const router = http.createServer(async (req, res) => {
     res.end(JSON.stringify({ status: ok ? 'ok' : ready ? 'degraded' : 'starting', services: { ...services, mongo: mongo ? 'ok' : 'down' } }));
     return;
   }
-  const match = url.match(/^\/(identity|organization|cards|profiles|social|search|messaging)(\/.*)?$/);
+  const match = url.match(/^\/(identity|organization|cards|profiles|social|search|messaging|notifications|media)(\/.*)?$/);
   if (!match) {
     res.writeHead(404, { 'Content-Type': 'application/problem+json' });
     res.end(JSON.stringify({ title: 'Not Found', status: 404 }));

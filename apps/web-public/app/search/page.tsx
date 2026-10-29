@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { fetchSearch, fetchTaxonomy } from '../../lib/search-service';
 import { SearchResultsClient } from './SearchResultsClient';
+import { PublicFooter } from '../../components/PublicFooter';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,7 +43,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
   if (outcome.kind === 'ok' && outcome.results.nextCursor) nextParams.set('cursor', outcome.results.nextCursor);
 
   return (
-    <main className="w-full min-h-screen bg-warm-paper text-charcoal">
+    <main className="w-full min-h-screen flex flex-col bg-warm-paper text-charcoal">
       <div className="bg-charcoal text-warm-paper">
         <div className="max-w-[860px] mx-auto px-4 sm:px-5 pt-6 pb-8">
           <a href="/" className="text-sm font-bold opacity-80">
@@ -98,7 +99,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
         <span aria-hidden="true" className="block h-[5px] bg-bridge-orange" />
       </div>
 
-      <div className="max-w-[860px] mx-auto px-4 sm:px-5 py-6">
+      <div className="w-full max-w-[860px] mx-auto px-4 sm:px-5 py-6 flex-1">
         {outcome.kind === 'rate_limited' ? (
           <p role="alert" className="rounded-2xl bg-white border border-sand-border p-5 text-sm">
             Too many searches from your network. Wait a minute and try again, or sign in.
@@ -124,6 +125,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
           </>
         )}
       </div>
+      <PublicFooter />
     </main>
   );
 }

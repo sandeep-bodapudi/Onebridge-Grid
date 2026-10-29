@@ -1,8 +1,47 @@
 import { ProblemException } from '../global-exception.filter.js';
-import { Capability, hasPermission, MembershipLike, ResourceContext, Role } from './roles.js';
+import { Capability, hasPermission, MembershipLike, ResourceContext, Role, PlatformRole } from './roles.js';
 
 export const PERMISSIONS_METADATA_KEY = 'rbac:permissions';
 export const ROLES_METADATA_KEY = 'rbac:roles';
+export const PLATFORM_ROLES_METADATA_KEY = 'rbac:platform_roles';
+
+export function RequirePlatformRole(...roles: PlatformRole[]) {
+  return (target: object, _key?: string | symbol, descriptor?: TypedPropertyDescriptor<unknown>) => {
+    if (descriptor) {
+      ((descriptor.value as unknown) as Record<string, unknown>)[PLATFORM_ROLES_METADATA_KEY] = roles;
+      return descriptor;
+    }
+    ((target as unknown) as Record<string, unknown>)[PLATFORM_ROLES_METADATA_KEY] = roles;
+    return target;
+  };
+}
+
+export function assertPlatformRole(
+  userPlatformRoles: PlatformRole[] | undefined,
+  requiredRoles: PlatformRole[],
+  correlationId = 'unknown'
+): void {
+  if (!userPlatformRoles || userPlatformRoles.length === 0) {
+    throw new ProblemException(
+      403,
+      'Forbidden',
+      'Access denied: platform role required',
+      correlationId
+    );
+  }
+  if (userPlatformRoles.includes('super_admin')) {
+    return;
+  }
+  const hasRequired = requiredRoles.some((role) => userPlatformRoles.includes(role));
+  if (!hasRequired) {
+    throw new ProblemException(
+      403,
+      'Forbidden',
+      `Access denied: required platform roles [${requiredRoles.join(', ')}]`,
+      correlationId
+    );
+  }
+}
 
 export function RequirePermission(...permissions: Capability[]) {
   return (target: object, _key?: string | symbol, descriptor?: TypedPropertyDescriptor<unknown>) => {

@@ -13,6 +13,8 @@ export interface MessagingEnvConfig {
   identityApiUrl: string;
   /** Profiles service, for member summaries (service key). */
   profilesApiUrl: string;
+  mediaApiUrl?: string;
+  cardsApiUrl?: string;
   internalServiceKey: string;
   /** Master secret for message encryption keys (ADR-0002 style). */
   encryptionKey?: string;
@@ -32,6 +34,8 @@ export function loadAndValidateEnv(): MessagingEnvConfig {
     jwtSecret: resolveServiceJwtSecret(nodeEnv, process.env.JWT_SECRET),
     identityApiUrl: process.env.IDENTITY_API_URL || 'http://localhost:4001',
     profilesApiUrl: process.env.PROFILES_API_URL || 'http://localhost:4004',
+    mediaApiUrl: process.env.MEDIA_API_URL || 'http://localhost:4012',
+    cardsApiUrl: process.env.CARDS_API_URL || 'http://localhost:4003',
     internalServiceKey: resolveInternalServiceKey(process.env.INTERNAL_SERVICE_KEY, nodeEnv),
     // Messages are encrypted with keys derived from it; production refuses a missing or development key.
     encryptionKey: resolveEncryptionKey(process.env.ENCRYPTION_KEY, nodeEnv),

@@ -112,8 +112,37 @@ export type RealtimeEvent = N['RealtimeEvent'];
 export type ConversationKind = N['ConversationKind'];
 export type ConversationPage = N['ConversationPage'];
 export type MessagePage = N['MessagePage'];
+export type Attachment = N['Attachment'];
 export type InternalNote = N['InternalNote'];
 export type CallRequest = N['CallRequest'];
 export type CreateCallRequest = N['CreateCallRequest'];
+export type CallTopic = N['CallTopic'];
+export type CallRequestStatus = N['CallRequestStatus'];
+export type CallRequestPage = N['CallRequestPage'];
+export type ReportTarget = N['ReportTarget'];
 export type CreateReport = N['CreateReport'];
+export type Block = N['Block'];
+export type ModerationActionType = N['ModerationActionType'];
+export type CreateModerationAction = N['CreateModerationAction'];
+export type ModerationAction = N['ModerationAction'];
+export type ModerationQueueItem = N['ModerationQueueItem'];
+export type ModerationQueuePage = N['ModerationQueuePage'];
+export type Appeal = N['Appeal'];
 export type PrivacySettings = N['PrivacySettings'];
+export type ExportJob = N['ExportJob'];
+export type DeletionRequest = N['DeletionRequest'];
+
+
+export type NotificationChannel = components['schemas']['NotificationChannel'];
+export type NotificationCategory = components['schemas']['NotificationCategory'];
+export type NotificationStatus = components['schemas']['NotificationStatus'];
+export type Notification = components['schemas']['Notification'];
+export type PaginatedNotifications = components['schemas']['PaginatedNotifications'];
+export type ChannelPreferences = components['schemas']['ChannelPreferences'];
+export type QuietHoursConfig = components['schemas']['QuietHoursConfig'];
+export type NotificationPreferences = components['schemas']['NotificationPreferences'];
+export type UpdateNotificationPreferencesRequest = components['schemas']['UpdateNotificationPreferencesRequest'];
+export type InternalNotifyRequest = components['schemas']['InternalNotifyRequest'];
+export type MediaFile = components['schemas']['MediaFile'];
+
+

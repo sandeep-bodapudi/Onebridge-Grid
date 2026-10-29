@@ -10,6 +10,7 @@ export default tseslint.config(
       '**/node_modules/**',
       '**/.next/**',
       '**/.tmp/**',
+      '**/.agents/**',
       '**/storybook-static/**',
       'commitlint.config.js',
       'eslint.config.mjs',

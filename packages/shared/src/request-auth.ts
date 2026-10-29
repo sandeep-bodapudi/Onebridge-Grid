@@ -11,7 +11,7 @@
  * D-SERVICE-AUTH.
  */
 import crypto from 'node:crypto';
-import { Role, ROLES } from './rbac/roles.js';
+import { PlatformRole, Role, ROLES } from './rbac/roles.js';
 
 export class AuthenticationError extends Error {
   constructor(message: string) {
@@ -24,6 +24,7 @@ export interface VerifiedAccessToken {
   personId: string;
   sessionId?: string;
   expiresAt: number;
+  platformRoles?: PlatformRole[];
 }
 
 function base64UrlToBuffer(input: string): Buffer {
@@ -53,7 +54,7 @@ export function verifyAccessToken(
   const [headerB64, payloadB64, signature] = parts;
 
   let header: { alg?: string };
-  let payload: { sub?: string; sessionId?: string; type?: string; exp?: number };
+  let payload: { sub?: string; sessionId?: string; type?: string; exp?: number; platformRoles?: unknown };
   try {
     header = JSON.parse(base64UrlToBuffer(headerB64).toString('utf8'));
     payload = JSON.parse(base64UrlToBuffer(payloadB64).toString('utf8'));
@@ -75,7 +76,12 @@ export function verifyAccessToken(
     throw new AuthenticationError('Access token expired');
   }
 
-  return { personId: payload.sub, sessionId: payload.sessionId, expiresAt: payload.exp };
+  return {
+    personId: payload.sub,
+    sessionId: payload.sessionId,
+    expiresAt: payload.exp,
+    platformRoles: Array.isArray(payload.platformRoles) ? (payload.platformRoles as PlatformRole[]) : undefined,
+  };
 }
 
 export interface MembershipRole {
@@ -138,6 +144,7 @@ export interface AuthenticatedCaller {
   /** Undefined when the caller is not a member of tenantId (or no tenant was requested). */
   role?: Role;
   scope?: MembershipRole['scope'];
+  platformRoles?: PlatformRole[];
   /** 'token' in normal operation; 'test-headers' only under NODE_ENV=test. */
   via: 'token' | 'test-headers';
 }
@@ -164,17 +171,29 @@ export class RequestAuthenticator {
     const tenantId = headerValue(headers, 'x-tenant-id') || undefined;
 
     if (authorization && authorization.startsWith('Bearer ')) {
-      const { personId } = verifyAccessToken(authorization.slice('Bearer '.length).trim(), this.options.jwtSecret);
-      const membership = tenantId ? await this.options.roleLookup.getRole(personId, tenantId) : null;
-      return { personId, tenantId, role: membership?.role, scope: membership?.scope, via: 'token' };
+      const verified = verifyAccessToken(authorization.slice('Bearer '.length).trim(), this.options.jwtSecret);
+      const membership = tenantId ? await this.options.roleLookup.getRole(verified.personId, tenantId) : null;
+      return {
+        personId: verified.personId,
+        tenantId,
+        role: membership?.role,
+        scope: membership?.scope,
+        platformRoles: verified.platformRoles,
+        via: 'token',
+      };
     }
 
     if (this.options.trustTestHeaders) {
       const role = headerValue(headers, 'x-user-role');
+      const platformRolesHeader = headerValue(headers, 'x-platform-roles');
+      const platformRoles = platformRolesHeader
+        ? (platformRolesHeader.split(',').map((s) => s.trim()) as PlatformRole[])
+        : undefined;
       return {
         personId: headerValue(headers, 'x-user-id') || headerValue(headers, 'x-person-id') || 'system',
         tenantId,
         role: role && (ROLES as readonly string[]).includes(role.toLowerCase()) ? (role.toLowerCase() as Role) : undefined,
+        platformRoles,
         via: 'test-headers',
       };
     }

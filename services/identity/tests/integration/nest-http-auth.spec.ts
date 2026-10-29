@@ -166,4 +166,95 @@ describe('Real NestJS HTTP-Level Auth & Security Tests (Fix 1 & 2: AC-A8)', () =
       expect(res.body.detail).toContain('Invalid CSRF token');
     });
   });
+
+  describe('MFA Setup Security & Hole Fix (P1: D-MFA-SETUP-FIX)', () => {
+    const testUserId = 'usr_mfa_hole_test_01';
+
+    beforeAll(async () => {
+      const personRepo = (authService as unknown as { personRepo: { create: (p: unknown) => Promise<unknown> } }).personRepo;
+      await personRepo.create({
+        userId: testUserId,
+        phone: '+919999900011',
+        name: 'MFA Test User',
+        authProviders: ['otp'],
+        roles: [{ tenantId: 'tenant-acme', role: 'Owner', plan: 'Business' }],
+        mfa: { enabled: false },
+      });
+    });
+
+    it('refuses forged ticket ("x:usr_123") with 401 and invalid_ticket code', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/auth/mfa/setup')
+        .set('Origin', 'http://localhost:3000')
+        .send({ mfaTicket: `x:${testUserId}` });
+
+      expect(res.status).toBe(401);
+      expect(res.headers['content-type']).toContain('application/problem+json');
+      expect(res.body.code).toBe('invalid_ticket');
+    });
+
+    it('refuses random string ticket with 401 and invalid_ticket code', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/auth/mfa/setup')
+        .set('Origin', 'http://localhost:3000')
+        .send({ mfaTicket: 'completely-random-non-jwt-string' });
+
+      expect(res.status).toBe(401);
+      expect(res.headers['content-type']).toContain('application/problem+json');
+      expect(res.body.code).toBe('invalid_ticket');
+    });
+
+    it('refuses an access token used as an MFA ticket with 401 and invalid_ticket code', async () => {
+      const session = await authService.tokenService.createSessionFamily(testUserId, 'Mac', '127.0.0.1');
+      const res = await request(app.getHttpServer())
+        .post('/auth/mfa/setup')
+        .set('Origin', 'http://localhost:3000')
+        .send({ mfaTicket: session.accessToken });
+
+      expect(res.status).toBe(401);
+      expect(res.headers['content-type']).toContain('application/problem+json');
+      expect(res.body.code).toBe('invalid_ticket');
+    });
+
+    it('accepts legitimate MFA ticket and returns TOTP secret and otpauth URI', async () => {
+      const legitTicket = authService.tokenService.generateMfaTicket(testUserId);
+      const res = await request(app.getHttpServer())
+        .post('/auth/mfa/setup')
+        .set('Origin', 'http://localhost:3000')
+        .send({ mfaTicket: legitTicket });
+
+      expect(res.status).toBe(200);
+      expect(res.body.secret).toBeDefined();
+      expect(typeof res.body.secret).toBe('string');
+      expect(res.body.qrUri).toBeDefined();
+      expect(res.body.qrUri).toMatch(/^otpauth:\/\/totp\/OneBridge:/);
+
+      // Confirm MFA setup and login challenge with valid code
+      const validCode = authService.mfaService.generateCurrentCode(res.body.secret);
+      const verifyRes = await request(app.getHttpServer())
+        .post('/auth/mfa/verify')
+        .set('Origin', 'http://localhost:3000')
+        .send({ mfaTicket: legitTicket, code: validCode });
+
+      expect(verifyRes.status).toBe(200);
+      expect(verifyRes.body.accessToken).toBeDefined();
+
+      // Verify in personRepo that mfa.enabled is now true
+      const personRepo = (authService as unknown as { personRepo: { findById: (id: string) => Promise<{ mfa?: { enabled?: boolean } } | undefined> } }).personRepo;
+      const updatedPerson = await personRepo.findById(testUserId);
+      expect(updatedPerson?.mfa?.enabled).toBe(true);
+    });
+
+    it('refuses setup on account with already enabled MFA with 409 and mfa_already_enabled code', async () => {
+      const freshTicket = authService.tokenService.generateMfaTicket(testUserId);
+      const res = await request(app.getHttpServer())
+        .post('/auth/mfa/setup')
+        .set('Origin', 'http://localhost:3000')
+        .send({ mfaTicket: freshTicket });
+
+      expect(res.status).toBe(409);
+      expect(res.headers['content-type']).toContain('application/problem+json');
+      expect(res.body.code).toBe('mfa_already_enabled');
+    });
+  });
 });

@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { HttpException, HttpStatus } from '@nestjs/common';
 import { FakeOtpSender, PublishableEventBus, ProblemException, normalizePhoneToE164 } from '@onebridge/shared';
 import { OtpService } from './otp.service.js';
 import { TokenService } from './token.service.js';
@@ -201,11 +202,12 @@ export class AuthService {
     ipAddress: string,
     correlationId: string
   ): Promise<VerifyOtpResult> {
-    // 3. Check MFA Requirements (AC-8: Mandatory for Owner/Admin on Business plan)
+    // 3. Check MFA Requirements (AC-8: Mandatory for Owner/Admin on Business plan, and platform roles)
     const isOwnerOrAdmin = (person.roles || []).some(
       (r) => (r.role === 'Owner' || r.role === 'Admin') && r.plan === 'Business'
     );
-    const mfaEnforced = isOwnerOrAdmin || (person.mfa && person.mfa.enabled);
+    const hasPlatformRole = (person.platformRoles || []).length > 0;
+    const mfaEnforced = isOwnerOrAdmin || hasPlatformRole || (person.mfa && person.mfa.enabled);
 
     if (mfaEnforced) {
       if (!person.mfa || !person.mfa.enabled) {
@@ -276,15 +278,26 @@ export class AuthService {
       throw new Error('Invalid MFA verification code');
     }
 
+    if (!person.mfa.enabled) {
+      person.mfa.enabled = true;
+      await this.personRepo.update(person);
+    }
+
     const familyId = `fam_${crypto.randomBytes(12).toString('hex')}`;
     const sessionId = `ses_${crypto.randomBytes(12).toString('hex')}`;
+
+    const extraClaims: Record<string, unknown> = { mfaVerified: true };
+    if (person.platformRoles && person.platformRoles.length > 0) {
+      extraClaims.platformRoles = person.platformRoles;
+    }
 
     const tokens = await this.tokenService.createSessionFamily(
       userId,
       deviceLabel,
       ipAddress,
       familyId,
-      sessionId
+      sessionId,
+      extraClaims
     );
 
     await this.eventBus.publish({
@@ -328,12 +341,18 @@ export class AuthService {
     const familyId = `fam_${crypto.randomBytes(12).toString('hex')}`;
     const sessionId = `ses_${crypto.randomBytes(12).toString('hex')}`;
 
+    const setupClaims: Record<string, unknown> = { mfaVerified: true };
+    if (person.platformRoles && person.platformRoles.length > 0) {
+      setupClaims.platformRoles = person.platformRoles;
+    }
+
     const tokens = await this.tokenService.createSessionFamily(
       userId,
       deviceLabel,
       ipAddress,
       familyId,
-      sessionId
+      sessionId,
+      setupClaims
     );
 
     await this.eventBus.publish({
@@ -405,12 +424,22 @@ export class AuthService {
   }
 
   async setupMfaForUser(userId: string) {
-    const setup = this.mfaService.generateSetup(userId);
     const person = await this.personRepo.findById(userId);
-    if (person) {
-      person.mfa = { enabled: false, secret: setup.secret };
-      await this.personRepo.update(person);
+    if (!person) {
+      throw new HttpException(
+        { title: 'Not Found', detail: 'User not found', code: 'user_not_found' },
+        HttpStatus.NOT_FOUND
+      );
     }
+    if (person.mfa && person.mfa.enabled) {
+      throw new HttpException(
+        { title: 'Conflict', detail: 'MFA is already enabled on this account', code: 'mfa_already_enabled' },
+        HttpStatus.CONFLICT
+      );
+    }
+    const setup = this.mfaService.generateSetup(userId);
+    person.mfa = { enabled: false, secret: setup.secret };
+    await this.personRepo.update(person);
     return setup;
   }
 

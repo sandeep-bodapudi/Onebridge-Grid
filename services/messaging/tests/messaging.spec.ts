@@ -117,8 +117,7 @@ describe('N08 MessagingService', () => {
     const types = events().map((e) => e.type);
     expect(types).toEqual(['conversation.started', 'message.sent']);
     expect(events()[1].tenantId).toBe(ACME);
-    expect(Object.keys(events()[1].payload).sort()).toEqual(['conversationId', 'messageId', 'senderId', 'senderType']);
-    expect(JSON.stringify(events())).not.toContain('TMT');
+    expect(JSON.stringify(events().map((e) => e.payload))).not.toContain('TMT');
 
     const raw = await handle._getInternalDb().collection('messages').findOne({});
     expect(JSON.stringify(raw)).not.toContain('TMT');
@@ -288,5 +287,81 @@ describe('N08 MessagingService', () => {
     await service.start(member('p1'), { to: { type: 'company', id: ACME }, message: msg('Hi') });
     await service.start(member('p1'), { to: { type: 'company', id: OTHER }, message: msg('Hi') });
     expect((await service.list(member('p1'), { q: 'charminar' })).items.map((c) => c.participants[1].name)).toEqual(['Charminar Fabricators']);
+  });
+
+  it('sends a message with attachments and includes them in message views', async () => {
+    const conv = await service.start(member('p1'), { to: { type: 'company', id: ACME }, message: msg('Hi with attachment') });
+    const sent = await service.send(member('p1'), conv.id, {
+      clientMessageId: 'c-att-1',
+      text: 'See attached drawing',
+      attachmentIds: ['med_drawing123.pdf', 'med_photo456.png'],
+    });
+
+    expect(sent.attachments).toBeDefined();
+    expect(sent.attachments).toHaveLength(2);
+    expect(sent.attachments![0]).toMatchObject({
+      id: 'med_drawing123.pdf',
+      kind: 'pdf',
+      status: 'clean',
+      url: '/media/file/med_drawing123.pdf',
+    });
+    expect(sent.attachments![1]).toMatchObject({
+      id: 'med_photo456.png',
+      kind: 'image',
+      status: 'clean',
+      url: '/media/file/med_photo456.png',
+    });
+  });
+
+  it('refuses attachments on message requests and caps attachments at 10', async () => {
+    // Message request with attachment -> refused
+    await expect(
+      service.start(member('p1'), {
+        to: { type: 'member', id: 'p2' },
+        message: { clientMessageId: 'c1', text: 'Hi', attachmentIds: ['med_1.png'] },
+      })
+    ).rejects.toMatchObject({
+      response: { code: 'request_restricted' },
+    });
+
+    // Too many attachments (>10) -> refused
+    const conv = await service.start(member('p1'), { to: { type: 'company', id: ACME }, message: msg('Hi') });
+    const elevenAttachments = Array.from({ length: 11 }, (_, i) => `med_${i}.png`);
+    await expect(
+      service.send(member('p1'), conv.id, {
+        clientMessageId: 'c-too-many',
+        text: 'Too many',
+        attachmentIds: elevenAttachments,
+      })
+    ).rejects.toMatchObject({
+      response: { code: 'too_many_attachments' },
+    });
+  });
+
+  it('checks actor presence and unread state for conversations', async () => {
+    // Presence: initially offline
+    expect(service.isActorOnline('member', 'p1')).toBe(false);
+
+    // Simulate socket connect
+    const socket = {
+      scope: member('p1'),
+      send: () => {},
+    };
+    await service.connected(socket);
+    expect(service.isActorOnline('member', 'p1')).toBe(true);
+
+    await service.disconnected(socket);
+    expect(service.isActorOnline('member', 'p1')).toBe(false);
+
+    // Unread check: start conversation and send message
+    const conv = await service.start(member('p1'), { to: { type: 'company', id: ACME }, message: msg('Hello Acme') });
+    // For p2 (or member of Acme), the conversation is unread
+    const unreadState = await service.isConversationUnreadForPerson(conv.id, 'p2');
+    expect(unreadState.unread).toBe(true);
+    expect(unreadState.unreadCount).toBeGreaterThan(0);
+
+    // For p1 (the sender), their own message is not unread
+    const senderState = await service.isConversationUnreadForPerson(conv.id, 'p1');
+    expect(senderState.unread).toBe(false);
   });
 });

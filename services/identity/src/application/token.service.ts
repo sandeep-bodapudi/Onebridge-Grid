@@ -147,7 +147,8 @@ export class TokenService {
     deviceLabel: string,
     ipAddress: string,
     customFamilyId?: string,
-    customSessionId?: string
+    customSessionId?: string,
+    extraClaims?: Record<string, unknown>
   ): Promise<{ accessToken: string; refreshToken: string; session: Session }> {
     const familyId = customFamilyId || crypto.randomUUID();
     const sessionId = customSessionId || crypto.randomUUID();
@@ -155,7 +156,7 @@ export class TokenService {
 
     // 15 minutes access token
     const accessToken = this.signJwt(
-      { sub: userId, familyId, sessionId, type: 'access' },
+      { sub: userId, familyId, sessionId, type: 'access', ...(extraClaims || {}) },
       15 * 60
     );
 

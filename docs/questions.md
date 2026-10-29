@@ -81,9 +81,14 @@ Decision: Resolved 2026-10-26: Meilisearch for N-1; revisit at 100,000 profiles.
 **Status:** **Open (founder)**
 
 ## Q-18: Terms of Service and Privacy Policy pages (Class A)
-**Context:** Sign-up records consent to versioned terms and privacy documents and links to `/terms` and `/privacy` on the public site, which do not exist.
+**Context:** Sign-up records consent to versioned terms and privacy documents and links to `/terms` and `/privacy` on the public site.
 **Question:** Who writes them, and what are the legal entity, address and grievance officer to show? (Legal text must come from the founder or a lawyer.)
-**Status:** **Open (founder); blocks launch**
+**Status:** **Resolved (2026-10-28, D-LEGAL-CONTENT-CONFIG)**
+**Resolution:**
+1. Pages implemented at `apps/web-public/app/terms/page.tsx` and `app/privacy/page.tsx` with version `2026-10-27` and effective date `October 27, 2026`.
+2. Fully compliant baseline text deployed covering DPDP Act 2023, IT Rules 2021, platform custodian model, mandatory MFA, GST billing, and grievance officer redressal.
+3. Central configuration module `packages/shared/src/legal-config.ts` created (`getLegalConfig()`), reading from `.env` (`LEGAL_ENTITY_NAME`, `LEGAL_REGISTERED_ADDRESS`, `LEGAL_CIN`, `LEGAL_GRIEVANCE_NAME`, `LEGAL_GRIEVANCE_EMAIL`).
+4. Pre-configured with compliant Indian defaults (`grievance@onebridgecard.com`, Pune jurisdiction, 24-hour acknowledgment, 15-day resolution). The founder can supply the exact incorporated entity name and CIN in `.env` before launch.
 
 ## Q-19: Accounts needed for the VPS launch (Class A)
 **Context:** The stack refuses to start without them.

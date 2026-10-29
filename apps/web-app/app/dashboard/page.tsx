@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Building2, CircleUser, CreditCard, FileClock, Globe, Inbox, LayoutGrid, MessageSquare, Palette, Users } from 'lucide-react';
+import { Bell, Building2, CircleUser, CreditCard, FileClock, FileText, Globe, Inbox, LayoutGrid, MessageSquare, Palette, Settings, Shield, Users } from 'lucide-react';
 import { AppShell, Button, SpanMark, type NavItem } from '@onebridge/ui-kit';
 import type { BrandKit, Organization } from '@onebridge/api-contracts';
 import { apiClient } from '../../src/api-client';
@@ -68,6 +68,7 @@ export default function DashboardPage() {
   const [onboardingError, setOnboardingError] = useState<string | null>(null);
   const [onboardingBusy, setOnboardingBusy] = useState(false);
   const [takenGstin, setTakenGstin] = useState<string | null>(null);
+  const [unreadNotifications, setUnreadNotifications] = useState<number>(0);
 
   const loadProfile = useCallback(async () => {
     // Access token lives in memory only; after a reload, restore it from the
@@ -79,6 +80,10 @@ export default function DashboardPage() {
     const tenantId = me.activeTenant?.tenantId || me.activeTenant?.id || '';
     apiClient.setActiveTenantId(tenantId || null);
     setProfile(me);
+    apiClient
+      .getUnreadNotificationCount()
+      .then((res) => setUnreadNotifications(res.count))
+      .catch(() => undefined);
     if (tenantId) {
       const [organization, kit, seats, cards] = await Promise.all([
         apiClient.getOrganization(tenantId).catch(() => null),
@@ -105,7 +110,19 @@ export default function DashboardPage() {
     loadProfile()
       .catch(() => router.push('/login'))
       .finally(() => setLoading(false));
-    return () => window.removeEventListener('hashchange', onHash);
+
+    // Poll unread notification count every 60s per F22 spec
+    const interval = setInterval(() => {
+      apiClient
+        .getUnreadNotificationCount()
+        .then((res) => setUnreadNotifications(res.count))
+        .catch(() => undefined);
+    }, 60_000);
+
+    return () => {
+      window.removeEventListener('hashchange', onHash);
+      clearInterval(interval);
+    };
   }, [loadProfile, router]);
 
   const navigate = useCallback((next: Section) => {
@@ -222,6 +239,17 @@ export default function DashboardPage() {
             <OnboardingFlow labels={enOnboardingLabels} isLoading={onboardingBusy} error={onboardingError} onComplete={handleOnboardingComplete} />
           )}
         </div>
+        <footer className="mt-auto border-t border-sand-border/80 dark:border-white/10 py-6 text-center text-xs text-charcoal/60 dark:text-warm-paper/60">
+          <div className="flex items-center justify-center gap-4">
+            <a href={apiClient.publicPageUrl('/terms')} target="_blank" rel="noreferrer" className="hover:underline">
+              Terms of Service
+            </a>
+            <span>•</span>
+            <a href={apiClient.publicPageUrl('/privacy')} target="_blank" rel="noreferrer" className="hover:underline">
+              Privacy Policy
+            </a>
+          </div>
+        </footer>
       </main>
     );
   }
@@ -271,9 +299,17 @@ export default function DashboardPage() {
       navItems={navItems}
       onNavigate={(id) => navigate(id as Section)}
       onSignOut={handleLogout}
+      termsHref={apiClient.publicPageUrl('/terms')}
+      privacyHref={apiClient.publicPageUrl('/privacy')}
+      notificationCount={unreadNotifications}
+      onNotificationsClick={() => router.push('/notifications')}
       userMenuItems={[
+        { id: 'notifications', label: 'Notifications', href: '/notifications', icon: <Bell className="w-4 h-4" aria-hidden="true" /> },
         { id: 'messages', label: 'Messages', href: '/messages?inbox=company', icon: <MessageSquare className="w-4 h-4" aria-hidden="true" /> },
         { id: 'profile', label: 'My profile', href: '/profile', icon: <CircleUser className="w-4 h-4" aria-hidden="true" /> },
+        { id: 'notification-settings', label: 'Notification Settings', href: '/settings/notifications', icon: <Settings className="w-4 h-4" aria-hidden="true" /> },
+        { id: 'terms', label: 'Terms of Service', href: apiClient.publicPageUrl('/terms'), icon: <FileText className="w-4 h-4" aria-hidden="true" /> },
+        { id: 'privacy', label: 'Privacy Policy', href: apiClient.publicPageUrl('/privacy'), icon: <Shield className="w-4 h-4" aria-hidden="true" /> },
       ]}
     >
       <div data-testid="dashboard-container">

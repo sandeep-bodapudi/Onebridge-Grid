@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 
 export interface LeadPersonalData {
   name: string;
-  phone: string;
+  phone?: string;
   email?: string;
   company?: string;
   note?: string;
@@ -55,13 +55,19 @@ export function normalizePhoneToE164(phone: string): string {
 /**
  * Computes blind index for duplicate detection.
  * Per ADR-0002 point 3: HMAC-SHA256(indexKey, tenantId + "|" + E.164 phone).
+ * Handles synthetic tokens (e.g. chat:<conversationId>) gracefully.
  */
 export function computePhoneBlindIndex(options: {
   indexKey: string | Buffer;
   tenantId: string;
   phone: string;
 }): string {
-  const normalized = normalizePhoneToE164(options.phone);
+  let normalized: string;
+  try {
+    normalized = normalizePhoneToE164(options.phone);
+  } catch {
+    normalized = options.phone;
+  }
   const data = `${options.tenantId}|${normalized}`;
   return crypto.createHmac('sha256', options.indexKey).update(data, 'utf8').digest('hex');
 }

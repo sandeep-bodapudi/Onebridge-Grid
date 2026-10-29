@@ -303,3 +303,110 @@
 - Corners softened: control 10 px, panel 16 px, sheet 20 px (were 6 / 10 / 14; the token test now pins the new values).
 - Motion: four kinds only, as shared classes in the UI kit tokens: arrive (`ob-rise`), alive (`ob-pulse`), waiting (`ob-dot`) and the span (`ob-span`). Reduced motion ends each at its final frame.
 - Rollout order: foundations, landing page, company website, messages, dashboard and admin pages, sign-in, profiles, search and the visitor card.
+
+## D-MFA-SETUP-FIX: secure MFA ticket verification and client TOTP setup
+
+- Date: 2026-10-28 (P1 launch blocker from `docs/plans/pending-work.md`).
+- Problem: `POST /auth/mfa/setup` in `NestAuthController` accepted `body.mfaTicket` by splitting on `:` without cryptographic signature verification. Anyone who knew a target user's ID could call the endpoint, which overwrote `person.mfa = { enabled: false, secret }`, deactivating MFA and returning a new secret. Additionally, `AuthFlow.tsx` displayed a hardcoded static secret (`JBSWY3DPEHPK3PXP`) rather than the server's generated secret and did not render a QR code.
+- Fix:
+  1. `NestAuthController.setupMfa` now verifies `body.mfaTicket` via `this.authService.tokenService.verifyMfaTicket(body.mfaTicket)`. Forged tickets, random strings, expired tickets, and non-MFA tokens (e.g. access tokens) are refused with HTTP 401 `invalid_ticket`.
+  2. `AuthService.setupMfaForUser` verifies the user exists (404 `user_not_found`) and refuses to overwrite an account where MFA is already active with HTTP 409 `mfa_already_enabled`. Turning off MFA requires a separate re-authenticated flow.
+  3. `AuthService.verifyMfaAndCompleteLogin` now marks `person.mfa.enabled = true` on the person entity upon first successful TOTP challenge verification during login setup.
+  4. Web App: `apiClient.setupMfa(mfaTicket)` added; `AuthFlow` displays the dynamic secret and generates an `otpauth://` QR code via `qrcode`. The hardcoded dummy secret `JBSWY3DPEHPK3PXP` was completely removed. `login/page.tsx` calls `setupMfa` upon `mfa_setup_required` and passes the secret and QR URI to `AuthFlow`.
+  5. OpenAPI contracts updated with 401 and 409 responses for `POST /auth/mfa/setup`.
+
+## D-TERMS-PRIVACY-PAGES: static legal pages and DPDP Act 2023 compliance
+
+- Date: 2026-10-28 (P3 launch blocker from `docs/plans/pending-work.md`).
+- Problem: Sign-up records consent to versioned legal documents (`TERMS_VERSION = '2026-10-27'`, `PRIVACY_VERSION = '2026-10-27'`) and links to `/terms` and `/privacy` on the public site, which did not exist.
+- Resolution:
+  1. Exported `TERMS_VERSION`, `PRIVACY_VERSION`, and `LEGAL_EFFECTIVE_DATE` from `@onebridge/shared`, establishing a single source of truth across `web-app` and `web-public`.
+  2. Implemented static, accessible, readable `/terms` (`apps/web-public/app/terms/page.tsx`) and `/privacy` (`apps/web-public/app/privacy/page.tsx`) with full dark/light mode support, displaying version `2026-10-27` and effective date `October 27, 2026`.
+  3. Terms of Service codifies core platform rules: company owns identity, cards, and relationships; employees are custodians; mandatory MFA for Owner and Admin roles on Business plans and above; immutable short links; 18% Indian GST invoicing via Razorpay; statutory dispute resolution in Maharashtra courts.
+  4. Privacy Policy aligns with the Digital Personal Data Protection Act 2023 (DPDP Act) and the Information Technology Rules 2021: defines OneBridge Grid as Data Fiduciary, details AES-256-GCM encryption at rest, memory/httpOnly token handling, Data Principal rights (access, correction, erasure, nomination), and designates the official Grievance Officer (`grievance@onebridgecard.com`) with statutory redressal timelines (24 hours acknowledgment, 15 days resolution).
+  5. Added reusable `PublicHeader` and `PublicFooter` components to `apps/web-public`, ensuring touch targets $\ge 44$ px and accessible contrast.
+  6. Linked Terms and Privacy in `apps/web-public` (footer), `apps/web-app` home page, `AppShell` (desktop navigation rail and mobile drawer), and dashboard user menu.
+  7. Added comprehensive unit & integration tests in `apps/web-public/tests/terms-privacy.spec.tsx` (8 tests).
+
+## D-LEGAL-CONTENT-CONFIG: statutory legal entity and grievance officer configuration
+
+- Date: 2026-10-28 (P5 launch item from `docs/plans/pending-work.md`, Q-18).
+- Problem: The Terms of Service and Privacy Policy require corporate disclosures under Indian law (registered entity name, address, CIN, designated Grievance Officer details), which vary between corporate formation and deployment environments. Hardcoding these in JSX markup would require code redeployments to update corporate details.
+- Resolution:
+  1. Created `packages/shared/src/legal-config.ts` exporting `getLegalConfig()`, which centralizes statutory legal disclosure properties (`entityName`, `registeredAddress`, `cin`, `jurisdiction`, `grievanceOfficer`, `nodalEmail`, `supportEmail`).
+  2. Binds configuration dynamically to environment variables: `LEGAL_ENTITY_NAME`, `LEGAL_REGISTERED_ADDRESS`, `LEGAL_CIN`, `LEGAL_GRIEVANCE_NAME`, `LEGAL_GRIEVANCE_EMAIL`, `LEGAL_NODAL_EMAIL`, and `LEGAL_SUPPORT_EMAIL`.
+  3. Pre-configured with compliant statutory Indian defaults for launch (`OneBridge Grid`, Pune, Maharashtra jurisdiction, `grievance@onebridgecard.com`, 24-hour grievance acknowledgment, 15-day resolution).
+  4. Wired both `apps/web-public/app/terms/page.tsx` and `app/privacy/page.tsx` to read from `getLegalConfig()`.
+  5. Documented in `.env.production.example`. Resolved Q-18.
+  6. Added tests in `apps/web-public/tests/terms-privacy.spec.tsx` asserting configuration defaults and environmental overrides.
+
+## D-M1-FOUNDATIONS: F22 Notifications, Media Service, and N08 Chat Follow-ups
+
+- Date: 2026-10-29 (M1 Foundations from `docs/plans/pending-work.md` and `docs/plans/features-implementation-handoff.md`).
+- Scope completed:
+  1. **F22 Notifications Service (`services/notifications`, port 4008):**
+     - Global collections `notifications`, `notification_preferences`, `notification_deliveries` registered in mongo collection registry.
+     - Multi-channel delivery engine: In-App (MongoDB), Email (`SmtpEmailSender` / `ConsoleEmailSender`), Fake SMS, Fake WhatsApp, Fake Push.
+     - Event subscriber listening to `lead.created`, `invite.created`, `message.sent` (offline only check via messaging presence), `access_request.created`, `follow.created`, `conversation.assigned`, `kyb.status_changed`.
+     - Presence check & 10-minute delayed unread email: checks `/internal/presence` before dispatching `message.sent` notification. If recipient is online in chat, notification is suppressed; if offline, immediate push/in-app notification is sent and a 10-minute delayed unread check (`/internal/conversations/:id/unread`) is scheduled before sending an email notification.
+     - Sequential fallback dispatch: Push failure or quiet-hours suppression triggers dynamic fallback cascade **WhatsApp -> SMS -> Email** bounded by recipient preferences.
+     - Exponential backoff delivery retries: 1m, 5m, 30m, 2h, then marked failed, with retry handler `retryPendingDeliveries()`.
+     - F22 "Should" scheduled jobs: `sendUntouchedLeadReminders()` (24-hour uncontacted lead reminder) and `sendDailyDigest()` (collated activity summary).
+     - 100% bilingual template parity (EN & HI) with versioning. Notification text for `message_received` never leaks message body preview text in accordance with D-PRIVACY.
+     - Overnight quiet hours in IST (`Asia/Kolkata`, default 22:00–07:00) delaying non-urgent push/SMS/WhatsApp.
+     - No clear recipient contact stored in delivery logs (privacy compliance).
+     - Frontend UI: Bell badge on `AppShell` header and `MemberPageShell`, `/notifications` list with mark-as-read and filtering, `/settings/notifications` preference matrix, and 60-second polling interval in admin dashboard.
+  2. **Media Service (`services/media`, port 4012):**
+     - Multipart upload accepting images (JPEG, PNG, WebP) and PDF up to 25 MB.
+     - Magic-bytes inspection to prevent file extension spoofing.
+     - Image re-encoding via `sharp` to strip EXIF and GPS geolocation metadata.
+     - Malware scanner port with fake adapter identifying EICAR test signature; blocked files are never served.
+     - Local disk storage under `MEDIA_DIR` (`.data/media`).
+     - Service-to-service access grant model via `POST /internal/media/{id}/grant` and 5-minute HMAC-SHA256 signed download URLs.
+     - SSRF-safe link preview endpoint `GET /media/link-preview` powered by `@onebridge/shared/link-preview`, rejecting loopback, RFC 1918 private, link-local, RFC 4193, and cloud metadata (169.254.169.254) IPs with 3s timeout and 1MB size limit.
+     - Cleanup of expired temporary exports and blocked media via `cleanupExpiredMedia()`, exposed via `POST /internal/media/cleanup` (guarded by `x-service-key`).
+  3. **N08 Chat Follow-ups & Lead Hook (`services/cards`, `services/messaging`):**
+     - Made `phone?: string` optional in `LeadPersonalData` and supported non-phone synthetic tokens in `computePhoneBlindIndex`.
+     - Subscribed to `conversation.started` to generate lightweight chat leads in cards without visitor phone/email (D-CONTACT).
+     - Implemented company enquiry auto-routing via `/internal/orgs/{tenantId}/enquiry-route`.
+     - Added messaging attachment composer and bubble rendering for images and PDFs up to 10 files.
+  4. **Quality Gates:**
+     - `pnpm typecheck` 100% clean across all 18 workspace projects.
+     - `pnpm lint` 100% clean (0 errors, 0 warnings).
+     - Unit, domain, HTTP, and isolation tests passing across all touched packages.
+
+## D-M2-CONTACT-SAFETY: N11 Request a Call, F25 Ops Console, N09 Moderation & Blocking, N10 Privacy, Export & Deletion
+
+- Date: 2026-10-29 (M2 Contact and Safety from `docs/plans/pending-work.md` and approved `m2-implementation-plan.md`).
+- Scope completed:
+  1. **N11 Request a Call (`services/calls`, port 4013 & Web App):**
+     - Callback scheduling with 15–30m slots, AES-256-GCM encrypted requester phone number at rest.
+     - D-CONTACT phone confidentiality: requester's phone number is never displayed publicly, never exposed in logs or analytics, and is only revealed to the verified receiver upon explicit acceptance of the scheduled callback slot.
+     - Enforces 1 active open request limit per requester-receiver pair, 48h automatic expiry on unanswered callback requests.
+     - Full lifecycle states supported: `requested`, `scheduled`, `rescheduling`, `completed`, `missed`, `declined`, `cancelled`, `expired`.
+     - Cross-service cards integration: emits `call_request.created` which auto-ingests a qualified company lead in `services/cards` without leaking cleartext phone data.
+     - Web App UI: `CallRequestModal` with mandatory consent checkbox, phone number input, up to 3 slots, topic dropdown (`sales_enquiry`, `product_question`, `support`, `partnership`, `other`), language selection (`en`, `hi`); and `/calls` dashboard with slot acceptance, alternate slot proposal, outcome recording (`connected`, `unreachable`, `rescheduled`), and cancel/decline actions.
+  2. **F25 Ops Console Skeleton (`apps/admin-console`, port 3004, `basePath: '/ops'`):**
+     - Scaffolding Next.js 14 console with Span dark theme (`#131213`).
+     - Mandatory TOTP MFA enforcement via `OpsGuard` for internal operator roles: `ops_reviewer`, `fulfilment`, `support`, `super_admin`. Denies tenant-only roles (`owner`, `admin`, `member`).
+     - Complete immutable audit logging for all operator actions (queue inspections, tenant views, decision actions) via `/ops/audit`.
+     - Tenant directory inspection interface (`/ops/tenants`) for status, plan limits, KYC/KYB state, and seat counts.
+  3. **N09 Moderation, Reporting and Blocking (`services/moderation`, port 4009):**
+     - Anonymous abuse reporting across 8 target types (`member`, `company`, `post`, `comment`, `message`, `requirement`, `endorsement`, `call_request`).
+     - Automated scam/fraud triage priority: scam, fraud, harassment, and impersonation reports receive immediate high-priority scoring (`priorityScore: 100`) for SLA review.
+     - Bilateral block enforcement: `POST /blocks` creates bilateral restrictions preventing messaging, calls, social interactions, profile visibility, and search discovery between blocker and blocked parties. Blocks against self are rejected. Internal check endpoint `GET /internal/blocks/check` provides low-latency bilateral block evaluation for messaging and calls services.
+     - Ops moderation queue with action execution (`dismiss`, `remove_content`, `warn`, `restrict`, `suspend`, `ban`) with optional expiration.
+     - Reviewer independence rule strictly enforced on appeals (`403 Forbidden` if an appeal is decided by the same operator who took the original action).
+     - Public bilingual Community Rules page (`/community-rules`) in `apps/web-public`.
+  4. **N10 Privacy Settings, Data Export and Deletion (`services/profiles`, `services/identity`, `apps/web-app`, `apps/web-public`):**
+     - Member privacy controls (`GET|PUT /me/privacy`): profile visibility (`members`, `everyone`), search engine indexing toggle (`indexable`), discovery controls (`appearInSearch`, `showFollowLists`), messaging permissions (`everyone`, `followed_and_verified`, `nobody`), call request gating (`nobody`, `followed`, `verified_companies`), read receipts, and online status indicator.
+     - DPDP Act 2023 statutory data portability (`POST|GET /me/exports`): 7-day HMAC-signed JSON/ZIP archive download containing member profile, work history, credentials metadata, and privacy preferences.
+     - Statutory 14-day deletion grace period (`POST|DELETE /me/deletion`): requires 6-digit OTP verification; cancellation permitted within 14 days. Upon execution, member profile, personal work history, and session data are erased, and all associated organization seats are masked as `"Former member"` to preserve company operational continuity without retaining personal identifiers.
+     - Statutory DPDP 24-hour Grievance Redressal (`POST /grievances`): automated SLA calculation issuing statutory acknowledgment timestamp within 24 hours (IT Rules 2021 / DPDP Act 2023). Bilingual intake page deployed on public web at `/grievance`.
+  5. **Quality Gates:**
+     - `pnpm typecheck` 100% clean across all 21 workspace projects.
+     - `pnpm lint` 100% clean (0 errors, 0 warnings).
+     - Full test suites passing across `@onebridge/calls`, `@onebridge/moderation`, `@onebridge/profiles`, `@onebridge/admin-console`, and `@onebridge/web-app`.
+
+
+
