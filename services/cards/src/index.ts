@@ -24,6 +24,7 @@ export * from './infrastructure/revalidation-notifier.js';
 export * from './infrastructure/edge-kv-sync.js';
 export * from './presentation/short-link.controller.js';
 export * from './presentation/analytics-stub.controller.js';
+export * from './presentation/internal-cards.controller.js';
 export * from './cards.module.js';
 export * from './app.js';
 

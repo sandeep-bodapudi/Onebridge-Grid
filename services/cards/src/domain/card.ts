@@ -19,7 +19,7 @@ export function isCardTemplateId(value: unknown): value is CardTemplateId {
   return typeof value === 'string' && (CARD_TEMPLATE_IDS as readonly string[]).includes(value);
 }
 
-export type CardStatus = 'draft' | 'pending_approval' | 'published';
+export type CardStatus = 'draft' | 'pending_approval' | 'published' | 'deactivated';
 
 export type CardLanguage = 'en' | 'hi';
 
@@ -74,6 +74,8 @@ export interface CardProps {
   verifiedBadge: boolean;
   approvalRequired: boolean;
   publishedAt?: string;
+  deactivatedMessage?: string;
+  isDeactivated?: boolean;
   aggregateVersion: number;
   createdAt: string;
   updatedAt: string;

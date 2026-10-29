@@ -47,6 +47,7 @@ import { ShortLinkController } from './presentation/short-link.controller.js';
 import { AnalyticsStubController } from './presentation/analytics-stub.controller.js';
 import { PublicCardsController } from './presentation/public-cards.controller.js';
 import { DashboardController } from './presentation/dashboard.controller.js';
+import { InternalCardsController } from './presentation/internal-cards.controller.js';
 import { TenantAuthGuard, REQUEST_AUTHENTICATOR } from './presentation/guards/tenant-auth.guard.js';
 import { createRequestAuthenticator, resolveServiceJwtSecret, RequestAuthenticator } from '@onebridge/shared';
 
@@ -261,7 +262,9 @@ export class CardsModule implements OnModuleInit {
         eventBus: PublishableEventBus,
         revalidationNotifier: RevalidationNotifier,
         shortLinkService: ShortLinkService,
-        branchReadModelRepo?: MongoBranchReadModelRepository
+        branchReadModelRepo?: MongoBranchReadModelRepository,
+        leadRepo?: MongoLeadRepository,
+        analyticsRepo?: MongoAnalyticsEventRepository
       ) =>
         new CardsService(
           cardRepo,
@@ -271,7 +274,9 @@ export class CardsModule implements OnModuleInit {
           revalidationNotifier,
           shortLinkService,
           branchReadModelRepo,
-          config.webPublicUrl
+          config.webPublicUrl,
+          leadRepo,
+          analyticsRepo
         ),
       inject: [
         MongoCardRepository,
@@ -281,6 +286,8 @@ export class CardsModule implements OnModuleInit {
         'REVALIDATION_NOTIFIER',
         ShortLinkService,
         MongoBranchReadModelRepository,
+        MongoLeadRepository,
+        MongoAnalyticsEventRepository,
       ],
     };
 
@@ -430,6 +437,7 @@ export class CardsModule implements OnModuleInit {
         CompanyProfileController,
         PublicCompaniesController,
         InternalOrgEnquiryController,
+        InternalCardsController,
       ],
       providers: [
         envProvider,

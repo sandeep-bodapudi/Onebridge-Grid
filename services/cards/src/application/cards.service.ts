@@ -17,6 +17,8 @@ import {
   MongoBranchReadModelRepository,
 } from '../infrastructure/mongo-read-model.repositories.js';
 import { RevalidationNotifier } from '../infrastructure/revalidation-notifier.js';
+import { MongoLeadRepository } from '../infrastructure/mongo-lead.repository.js';
+import { MongoAnalyticsEventRepository } from '../infrastructure/mongo-analytics-event.repository.js';
 
 export class ProblemError extends Error {
   constructor(
@@ -54,7 +56,9 @@ export class CardsService {
     private readonly shortLinkService?: ShortLinkService,
     private readonly branchReadModelRepo?: MongoBranchReadModelRepository,
     /** apps/web-public origin (WEB_PUBLIC_URL); visitor pages live at /c/<slug>. */
-    private readonly publicBaseUrl = 'https://grid.onebridge.in'
+    private readonly publicBaseUrl = 'https://grid.onebridge.in',
+    private readonly leadRepo?: MongoLeadRepository,
+    private readonly analyticsEventRepo?: MongoAnalyticsEventRepository
   ) {}
 
   /**
@@ -487,4 +491,101 @@ export class CardsService {
 
     return saved;
   }
+
+  // =========================================================================
+  // F16 Offboarding Cards Repoint & Lead Stats
+  // =========================================================================
+  async repointOffboardedCard(
+    tenantId: string,
+    cardId: string,
+    options: {
+      visitorAction: 'deactivated_message' | 'redirect_successor' | 'redirect_company';
+      redirectUrl?: string;
+      customMessage?: string;
+    }
+  ): Promise<{ cardId: string; newDestinationUrl?: string }> {
+    return TenantContext.run(tenantId, async () => {
+      const card = await this.cardRepo.findById(cardId);
+      if (!card) {
+        throw new ProblemError(404, 'Not Found', `Card "${cardId}" not found`);
+      }
+
+      const updatedCard: CardProps = {
+        ...card,
+        status: 'deactivated',
+        isDeactivated: true,
+        deactivatedMessage: options.customMessage || 'This employee is no longer with the organization.',
+        updatedAt: new Date().toISOString(),
+      };
+      await this.cardRepo.save(updatedCard);
+
+      let destinationUrl = options.redirectUrl;
+      if (options.visitorAction === 'deactivated_message') {
+        destinationUrl = this.cardPageUrl(card.slug);
+      }
+
+      if (this.shortLinkService && destinationUrl) {
+        const shortLinks = await this.shortLinkService.listCardQrs(tenantId, cardId);
+        for (const sl of shortLinks) {
+          await this.shortLinkService.repointShortLink(tenantId, cardId, sl.id, {
+            destinationUrl,
+            callerRole: 'admin',
+            callerPersonId: 'system',
+          });
+        }
+      }
+
+      await this.revalidationNotifier.revalidateCard({
+        cardId: card.id,
+        slug: card.slug,
+        tenantId: card.tenantId,
+      });
+
+      return {
+        cardId,
+        newDestinationUrl: destinationUrl,
+      };
+    });
+  }
+
+  async getCardLeadStatsAndTransfer(
+    tenantId: string,
+    cardId: string,
+    transferToSeatId?: string
+  ): Promise<{ leadCount: number; viewsCount: number; savesCount: number; sharesCount: number }> {
+    return TenantContext.run(tenantId, async () => {
+      let leadCount = 0;
+      let viewsCount = 0;
+      let savesCount = 0;
+      let sharesCount = 0;
+
+      if (this.leadRepo) {
+        const leads = await this.leadRepo.listByCard(cardId);
+        leadCount = leads.length;
+
+        if (transferToSeatId && leads.length > 0) {
+          for (const lead of leads) {
+            lead.transferredToSeatId = transferToSeatId;
+            lead.updatedAt = new Date();
+            await this.leadRepo.save(lead);
+          }
+        }
+      }
+
+      if (this.analyticsEventRepo) {
+        const overview = await this.analyticsEventRepo.getCardOverviewMetrics(cardId);
+        viewsCount = overview.views;
+        savesCount = overview.saves;
+        sharesCount = await this.analyticsEventRepo.countByCardAndType(cardId, 'card_shared');
+      }
+
+      return {
+        leadCount,
+        viewsCount,
+        savesCount,
+        sharesCount,
+      };
+    });
+  }
 }
+

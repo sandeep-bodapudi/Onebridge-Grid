@@ -43,6 +43,7 @@ export interface LeadProps {
   phoneBlindIndex: string;
   indexVersion: number;
   consent: LeadConsent;
+  transferredToSeatId?: string;
   createdAt: Date;
   updatedAt: Date;
 }
