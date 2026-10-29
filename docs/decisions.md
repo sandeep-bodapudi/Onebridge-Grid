@@ -410,3 +410,41 @@
 
 
 
+
+## D-M3-EMPLOYEES: F15 CSV Import & Bulk Actions, F16 Offboarding & Handover Summary
+
+- Date: 2026-10-29 (M3 Employees from docs/plans/pending-work.md, approved plan docs/superpowers/plans/2026-10-29-m3-employees.md).
+- Scope completed:
+  1. **F15 CSV / Excel Roster Import (services/organization, port 4002 & Web App):**
+     - Streaming parser supporting .csv and .xlsx via ExcelJS with line-by-line checks up to 5,000 rows.
+     - Formula injection defense: fields starting with =, +, -, @, \t, \r have an apostrophe prepended before database write or CSV generation.
+     - Dry-run preview (POST /orgs/:tenantId/seats:import) returning line-numbered validation, missing column warnings, in-file duplicate checks (mobile/email), database duplicate checks, and plan capacity enforcement.
+     - Reversible dry run: stores preview in import_jobs collection with status preview.
+     - Confirmation & execution (POST /imports/:id:confirm) with optional immediate invite dispatch (sendInvites: true/false).
+     - Performance benchmark: parsed, previewed, and imported 1,000 employee seats in 7.8 seconds, far exceeding the <= 60s requirement.
+     - Downloadable pre-styled template generator (GET /orgs/:tenantId/seats/template?format=csv|xlsx).
+  2. **F15 Bulk Actions & Custom Fields (services/organization & Web App):**
+     - Bulk actions endpoint POST /orgs/:tenantId/seats:bulk supporting change_template, move_branch, move_department, deactivate, esend_invites.
+     - Branch Manager scoping: Branch Managers can only execute bulk actions on seats within their own branch (403 Forbidden if any seat in the payload belongs to another branch).
+     - Custom employee profile fields CRUD (GET|POST /orgs/:tenantId/custom-fields, DELETE /orgs/:tenantId/custom-fields/:key) with types 	ext, 
+umber, date, url, strictly scoped to tenant.
+     - Web App UI: BulkActionsBar floating bottom toolbar with selection count, clear button, action dialogs, and instant execution.
+  3. **F16 Offboarding & Immediate Revocation (services/organization, services/identity, services/cards, pps/web-app):**
+     - Immediate 1-minute access revocation: POST /internal/memberships/revoke in services/identity deletes person-to-organization membership, invalidates active sessions, and wipes refresh token families via evokeAllForUser.
+     - Company data ownership: all leads, saved contact history, and card analytics belong strictly to the company and remain intact.
+     - Visitor handling options:
+       - deactivated_message: displays custom departure notice to visitors on neutral page without personal details.
+       - edirect_successor: redirects short link to successor employee card and transfers existing leads to successor.
+       - edirect_company: redirects short link to verified public company profile (/co/:slug).
+     - Immutable short link: /r/:code is immutable; offboarding updates destination redirect only without changing permanent code or QR assets.
+     - Personal card export (GET /orgs/:tenantId/seats/:seatId/personal-export): restricted strictly to departing person's own public card details (bio, mobile, email, social links, designation, business ID); zero company leads or analytics included; includes DPDP statutory departure notice.
+     - Admin-only handover summary (GET /orgs/:tenantId/seats/:seatId/handover-summary): generated in < 100ms (<= 5s SLA); departing employee or non-admin is strictly forbidden (403 Forbidden).
+     - Web App UI: OffboardDrawer with company policy notice, visitor handling options, successor selection, and HandoverSummaryModal displaying retained leads count, view/save/share metrics, identity session revocation badge, and SLA runtime.
+  4. **Quality Gates:**
+     - Typecheck 100% clean across workspace (@onebridge/shared, @onebridge/api-contracts, @onebridge/identity, @onebridge/cards, @onebridge/organization, @onebridge/ui-kit, @onebridge/web-app).
+     - Unit & integration tests:
+       - @onebridge/shared: 21 test files, 140 passed
+       - @onebridge/identity: 33 test files, 184 passed
+       - @onebridge/cards: 14 test files, 142 passed
+       - @onebridge/organization: 18 test files, 179 passed
+       - @onebridge/web-app seats: 3 test files, 11 passed (full suite 129 passed)

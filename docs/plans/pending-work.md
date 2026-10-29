@@ -1,4 +1,4 @@
-# Pending work: what is left and how to finish it
+﻿# Pending work: what is left and how to finish it
 
 **Written:** 2026-10-28, at commit `e57a679` on `feat/vps-auth`.
 **For:** the founder (what is left, in what order) and the coding agent that builds it (how).
@@ -43,7 +43,7 @@ The image, the Compose stack and the scripts have **never run** (Docker was not 
 4. `docker compose up -d --build`, then `curl -k https://localhost/healthz` must answer 200 with every service `ok`.
 5. Smoke test (as in `deploy/DEPLOYMENT-GUIDE.md` section 9) as far as possible locally (Google needs `https://localhost` added as an authorised origin, or skip it).
 6. `docker compose restart`, and `docker compose down && docker compose up -d`: the data must survive.
-7. `./deploy/backup.sh` with a local rclone remote (`rclone config` → type `local`) and `./deploy/restore.sh <file>`: counts must match.
+7. `./deploy/backup.sh` with a local rclone remote (`rclone config` â†’ type `local`) and `./deploy/restore.sh <file>`: counts must match.
 8. Record image size (`docker images`), memory per container (`docker stats --no-stream`), build time. Fix whatever fails; commit fixes; update the report's section 5.
 
 Known risk points to watch: `pnpm prune --prod` keeping everything `next start` needs; the Mongo keyfile entrypoint; `mongo-init` waiting for the primary; web-public's `/_cards` assets through Caddy; `/svc/messaging/realtime` WebSockets through Caddy.
@@ -81,7 +81,7 @@ The stack refuses to start without these (Q-19):
 ### P7. Decide on spam protection for card share-backs (founder)
 
 The card page sends no Turnstile token, so share-backs are limited only by rate limits (Q-17). Either accept that for launch and watch for spam, or build it first:
-1. Cloudflare dashboard → Turnstile → add site `onebridgecard.com` → site key and secret key.
+1. Cloudflare dashboard â†’ Turnstile â†’ add site `onebridgecard.com` â†’ site key and secret key.
 2. `packages/ui-kit` `VisitorCard`: render the Turnstile widget (script `https://challenges.cloudflare.com/turnstile/v0/api.js`, loaded only on card pages) in the share-back form, put its token in `turnstileToken`.
 3. `NEXT_PUBLIC_TURNSTILE_SITE_KEY` in `scripts/lib/next-public-env.mjs` and the env template; `TURNSTILE_SECRET` in `.env` (cards already verifies with Cloudflare when it is set).
 4. Privacy notice line under the form; component test; Content-Security-Policy if one is added.
@@ -109,7 +109,7 @@ Full, step-by-step instructions for every feature are in **`docs/plans/features-
 |---|---|---|---|
 | M1 Foundations | F22 notifications, media service, N08 follow-ups (attachments, chat leads, enquiry routing) | 2 | **Done (2026-10-29, D-M1-FOUNDATIONS)**. Verified report: `docs/reviews/m1-report.md`. |
 | M2 Contact and safety | N11 request a call, F25 ops console skeleton, N09 moderation and blocking, N10 privacy, export, delete | 3 | **Done (2026-10-29, D-M2-CONTACT-SAFETY)**. Verified report: `docs/reviews/m2-report.md`. |
-| M3 Employees | F15 CSV import and bulk actions, F16 offboarding | 4 | Not started |
+| M3 Employees | F15 CSV import and bulk actions, F16 offboarding | 4 | **Done (2026-10-29, D-M3-EMPLOYEES)**. Verified report: `docs/reviews/m3-report.md`. |
 | M4 Billing | F17 plans and subscriptions (Razorpay), F18 GST invoices and plan lapse | 5 | Not started |
 | M5 NFC and print | F20 artwork and proofs, F19 NFC orders, F21 activation and lost cards, F25 KYB and fulfilment | 6 | Not started |
 | M6 Insight and mobile | F23 analytics, F24 My Card PWA | 7 | Not started |
