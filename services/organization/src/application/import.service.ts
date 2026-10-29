@@ -241,7 +241,11 @@ export class ImportService {
 
     // Trigger asynchronous execution
     setImmediate(() => {
-      this.executeImportBatch(tenantId, jobId).catch((err) => {
+      this.executeImportBatch(tenantId, jobId).catch((err: unknown) => {
+        const errName = (err as { name?: string })?.name;
+        if (errName === 'MongoNotConnectedError' || errName === 'MongoTopologyClosedError') {
+          return;
+        }
         console.error(`[ImportService] Error executing import job ${jobId}:`, err);
       });
     });
@@ -280,7 +284,7 @@ export class ImportService {
 
   async executeImportBatch(tenantId: string, jobId: string): Promise<void> {
     const job = await TenantContext.run(tenantId, () => this.importJobRepo.findById(jobId));
-    if (!job) return;
+    if (!job || job.status === 'completed' || job.status === 'processing') return;
 
     await TenantContext.run(tenantId, () =>
       this.importJobRepo.updateJob(jobId, { status: 'processing' })
