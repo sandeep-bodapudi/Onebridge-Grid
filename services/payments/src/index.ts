@@ -12,6 +12,7 @@ export * from './infrastructure/mongo-invoice-counter.repository.js';
 export * from './application/subscription.service.js';
 export * from './application/webhook.service.js';
 export * from './application/invoice.service.js';
+export * from './application/lapse.service.js';
 export * from './presentation/subscription.controller.js';
 export * from './presentation/webhook.controller.js';
 export * from './presentation/invoice.controller.js';

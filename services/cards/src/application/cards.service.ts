@@ -132,6 +132,31 @@ export class CardsService {
         | Record<string, unknown>
         | undefined;
 
+      // F18: Check if organization is fully lapsed (Day 31+) -> resolves to company basic profile
+      if (org?.planStatus === 'lapsed' || (org as any)?.subscriptionStatus === 'lapsed_redirect') {
+        const companySlug = org?.businessId || org?.slug || card.tenantId;
+        return {
+          cardId: card.id,
+          slug: card.slug,
+          status: 'lapsed',
+          templateId: card.templateId,
+          language: card.language,
+          verifiedBadge: card.verifiedBadge,
+          company: {
+            id: org?.tenantId || card.tenantId,
+            businessId: org?.businessId || '',
+            name: org?.name || 'OneBridge',
+            logoUrl: org?.logo,
+            brandColours: org?.brandColours,
+          },
+          sections: [],
+          actions: {
+            saveContactUrl: `/c/${card.slug}/vcard`,
+          },
+          redirectUrl: `/o/${companySlug}`,
+        } as any;
+      }
+
       // Check if employee is offboarded or card is deactivated
       if (
         seat?.status === 'offboarded' ||

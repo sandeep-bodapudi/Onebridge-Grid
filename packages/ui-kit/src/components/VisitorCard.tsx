@@ -74,7 +74,7 @@ export interface PublicCardOffboardedDetails {
 export interface VisitorCardData {
   cardId: string;
   slug: string;
-  status: 'published' | 'draft' | 'pending_approval' | 'inactive' | 'unactivated' | 'offboarded' | 'deactivated';
+  status: 'published' | 'draft' | 'pending_approval' | 'inactive' | 'unactivated' | 'offboarded' | 'deactivated' | 'lapsed';
   templateId: string;
   language: 'en' | 'hi';
   verifiedBadge: boolean;
@@ -382,7 +382,9 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
           ? 'unactivated'
           : data?.status === 'offboarded' || data?.status === 'deactivated'
             ? 'offboarded'
-            : 'ready';
+            : data?.status === 'lapsed'
+              ? 'plan_lapsed'
+              : 'ready';
 
   const resolvedCompanyName = companyName || data?.company?.name || 'OneBridge';
   const effectiveOffboardedDetails = propOffboardedDetails || data?.offboardedDetails;
@@ -432,6 +434,8 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
     );
   }
 
+
+
   if (effectiveState === 'offboarded') {
     const personName = effectiveOffboardedDetails?.personName || 'This person';
     const successorName = effectiveOffboardedDetails?.successorName;
@@ -471,14 +475,25 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
   }
 
   if (effectiveState === 'plan_lapsed') {
+    const companyProfileUrl = data?.company?.businessId ? `/o/${data.company.businessId}` : undefined;
     return (
       <StatePage
         themeClass={themeClass}
         icon={<Lock className="w-6 h-6" aria-hidden="true" />}
         title={t.cardPlanLapsedTitle}
         body={t.cardPlanLapsedBody}
-        footer="OneBridge Grid"
-      />
+        footer={`${resolvedCompanyName} · OneBridge Grid`}
+      >
+        {companyProfileUrl ? (
+          <a
+            href={companyProfileUrl}
+            className="inline-flex items-center justify-center gap-2 w-full min-h-[52px] bg-bridge-orange text-charcoal font-bold rounded-control"
+          >
+            <Globe className="w-5 h-5" aria-hidden="true" />
+            {resolvedCompanyName}
+          </a>
+        ) : null}
+      </StatePage>
     );
   }
 
