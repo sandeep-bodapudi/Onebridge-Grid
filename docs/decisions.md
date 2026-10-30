@@ -500,3 +500,55 @@
      - `@onebridge/web-app` billing: 1 test file, 11 tests passed (100%).
      - Root API runner (`tests/prod-api.spec.ts`): 4 tests passed (100%).
 
+---
+
+## D-M5-NFC-PRINT: F19 NFC Catalogue & Orders, F20 Printed Card Artwork & Proof Engine, F21 NFC Lifecycle & Neutral Pages, F25 Ops Fulfilment, KYB, Impersonation & Feature Flags
+
+- **Decision ID**: `D-M5-NFC-PRINT`
+- **Date**: 2026-10-30 (Milestone 5 execution from `docs/superpowers/plans/2026-10-30-m5-nfc-print.md`).
+- **Scope Completed**:
+  1. **F20 Printed Card Artwork, Design Families & Print PDF Engine (`services/cards`, port 4007):**
+     - Dimensions & Standards: Standard ISO 7810 ID-1 trim 90 x 54 mm, 3mm bleed canvas 96 x 60 mm, safe margin >= 4 mm, corner radius 3mm. Minimum text size 6 pt, minimum line stroke 0.25 pt, high-resolution vector PDF generation at 300 DPI (`generatePrintPdfBuffer` via `pdfkit`).
+     - Design families & materials:
+       - Small Business (`small_business`): Portrait front with large name, role, Business ID plate, phone, email, and keystone verified tag; Landscape back with 25mm QR code and company name. Supported on PVC and Wood.
+       - Medium Employee (`medium_employee`): Horizontal split with employee photo/monogram, Business ID, Department, and Branch; Back features 20mm QR and vCard save hint. Supported on PVC and Wood.
+       - Owner & Leadership (`owner_leadership`): Minimalist luxury card with embossed gold/silver foil typography, deep charcoal or wood backdrop, and discreet back QR. Supported on PVC, Wood, and Metal (Stainless Steel).
+     - Metal card invariant: Metal cards are strictly QR-only because RF signals from NFC chips cannot reliably penetrate solid conductive metal. Laser-engraved QR with mandatory "Metal card is QR-only" notice.
+     - Deterministic Proof Generation & Approval Gate: SHA-256 `proofHash` computed over normalized card details, brand kit, and design family. Customer must review front/back SVG proof and approve it (`POST /nfc/proofs/:id/approve`) before checkout. Any tamper or mismatch between approved proof hash and printing job fails with 422 Unprocessable Entity.
+  2. **F19 NFC Catalogue, Orders & Payment Integration (`packages/shared`, `services/payments`, port 4005):**
+     - Catalogue and pricing engine (`calculateNfcOrderPricing`):
+       - Matte PVC: ₹599/card (SAC/HSN 852352, 18% GST).
+       - Bamboo Wood: ₹999/card (SAC/HSN 852352, 18% GST).
+       - Stainless Steel Metal: ₹2,499/card (QR-only, SAC/HSN 852352, 18% GST).
+       - Replacement Card: ₹449/card (SAC/HSN 852352, 18% GST).
+     - Volume discount tiers:
+       - 1 to 49 cards: 0% discount.
+       - 50 to 249 cards: 10% volume discount.
+       - 250+ cards: 20% volume discount.
+     - Checkout Handshake: `POST /nfc/orders/:id/checkout` enforces proof approval invariant. Rejects with 422 Unprocessable Entity if `order.status !== 'proof_approved'`. Integrates with `RazorpayPaymentGateway`, captures via `POST /webhooks/razorpay`, automatically issues compliant GST tax invoice (HSN 852352) with gap-free sequence numbering (`OB-2627-NNNNN`).
+  3. **F21 NFC Chip Lifecycle, Activation & Lost Card Neutral Pages (`services/cards`, `apps/web-public`):**
+     - Chip lifecycle transitions: `unactivated` -> `active` -> `disabled` (or `reassigned`).
+     - Zero personal data on unactivated or lost cards: Deactivated or unactivated chips resolve to neutral pages (`/inactive` or `/activate/:uid`) with zero employee names, phones, or corporate contacts exposed.
+     - Edge cache invalidation: Activation and deactivation publish `nfc.chip_activated` and `nfc.chip_disabled` domain events and sync with Edge KV routing via `FakeEdgeShortLinkNotifier`.
+     - Replacement re-linking: Reassigning an employee's card disables the old chip, provisions the new chip with the existing short-link code (`shortLinkCode`), and preserves all company-owned leads and view analytics.
+  4. **F25 Ops Console Queues, Impersonation & Feature Flags (`services/organization`, `services/payments`, `services/identity`, `apps/admin-console`):**
+     - KYB Verification Queue (`/ops/kyb`): Operator queue for GSTIN, PAN, and certificate checks with `FakeGstVerifier`. Decision approval automatically updates organization `verifiedBadge: true` and emits `kyb.status_changed`.
+     - NFC Fulfilment Queue (`/ops/nfc`): Complete workflow from print assignment (`assign-vendor`), batch encoding export (`exportEncodingBatch`), mandatory 3-point QC checklist (`visualInspection`, `nfcChipRead`, `qrScanTest`), to courier dispatch with tracking (`dispatchOrder`).
+     - Consented Impersonation (`services/identity`, `/ops/impersonate`): 30-minute timeboxed session requiring valid customer ticket reference (`consentTicket`) and explicit reason. Issues dual-context JWT with `impersonatedBy: adminPersonId` and `sub: targetPersonId`. Terminated on-demand or after 30 minutes.
+     - Runtime Feature Flags (`/ops/flags`): Dynamic runtime flags with boolean toggles and tenant allowlists (`allowedTenants`), evaluating in memory with zero downtime.
+  5. **Customer Web App Management (`apps/web-app/src/features/nfc`):**
+     - NFC ordering wizard (`NfcOrderWizard`), material catalogue modal (`NfcCatalogueModal`), interactive SVG front/back proof approval modal (`ProofReviewModal`), order history and tracking timeline (`NfcOrderHistory`), and card security management (`NfcCardManager`).
+  6. **Quality Gates & Verification Evidence:**
+     - `pnpm typecheck`: 100% clean across all 20 packages (0 errors).
+     - `pnpm lint`: 100% clean across the workspace (0 errors, 0 warnings).
+     - Cross-tenant isolation tests:
+       - `services/cards/tests/proof-isolation.spec.ts`: 4/4 passed.
+       - `services/payments/tests/nfc-isolation.spec.ts`: 3/3 passed.
+     - Unit and integration tests:
+       - `@onebridge/cards`: 17 test files, 162 passed (100%).
+       - `@onebridge/payments`: 11 test files, 45 passed (100%).
+       - `@onebridge/identity`: 34 test files, 190 passed (100%).
+       - `@onebridge/organization`: 19 test files, 189 passed (100%).
+       - `@onebridge/admin-console`: 4 test files, 18 passed (100%).
+       - `@onebridge/web-app`: 25 test files, 145 passed (100%).
+       - `@onebridge/web-public`: 6 test files, 35 passed (100%).
