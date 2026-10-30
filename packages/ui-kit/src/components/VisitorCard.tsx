@@ -65,6 +65,7 @@ export interface PublicCardActions {
 
 export interface PublicCardOffboardedDetails {
   personName?: string;
+  customMessage?: string;
   successorName?: string;
   successorMessageUrl?: string;
   redirectUrl?: string;
@@ -73,7 +74,7 @@ export interface PublicCardOffboardedDetails {
 export interface VisitorCardData {
   cardId: string;
   slug: string;
-  status: 'published' | 'draft' | 'pending_approval' | 'inactive' | 'unactivated' | 'offboarded';
+  status: 'published' | 'draft' | 'pending_approval' | 'inactive' | 'unactivated' | 'offboarded' | 'deactivated';
   templateId: string;
   language: 'en' | 'hi';
   verifiedBadge: boolean;
@@ -99,7 +100,7 @@ export interface SharebackSubmitData {
 
 export interface VisitorCardProps {
   data?: VisitorCardData;
-  state?: 'ready' | 'loading' | 'unactivated' | 'inactive' | 'offboarded' | 'plan_lapsed' | 'not_found';
+  state?: 'ready' | 'loading' | 'unactivated' | 'inactive' | 'offboarded' | 'deactivated' | 'plan_lapsed' | 'not_found';
   companyName?: string;
   offboardedDetails?: PublicCardOffboardedDetails;
   isSlowConnection?: boolean;
@@ -374,12 +375,12 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
 
   const effectiveState =
     state !== 'ready'
-      ? state
+      ? (state === 'deactivated' ? 'offboarded' : state)
       : data?.status === 'inactive' || data?.status === 'draft' || data?.status === 'pending_approval'
         ? 'inactive'
         : data?.status === 'unactivated'
           ? 'unactivated'
-          : data?.status === 'offboarded'
+          : data?.status === 'offboarded' || data?.status === 'deactivated'
             ? 'offboarded'
             : 'ready';
 
@@ -435,12 +436,13 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
     const personName = effectiveOffboardedDetails?.personName || 'This person';
     const successorName = effectiveOffboardedDetails?.successorName;
     const successorUrl = effectiveOffboardedDetails?.successorMessageUrl || effectiveOffboardedDetails?.redirectUrl;
+    const departureMessage = effectiveOffboardedDetails?.customMessage || t.movedOnBody(successorName);
     return (
       <StatePage
         themeClass={themeClass}
         icon={<UserRoundX className="w-6 h-6" aria-hidden="true" />}
         title={t.movedOnTitle(personName)}
-        body={t.movedOnBody(successorName)}
+        body={departureMessage}
         footer={`${resolvedCompanyName} · OneBridge Grid`}
       >
         {successorName && successorUrl ? (
@@ -578,6 +580,30 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
               </li>
             ))}
           </ul>
+        </section>
+      );
+    }
+    if (section.type === 'custom_fields' && Array.isArray(c.items)) {
+      const items = c.items as Array<{ label: string; value: string; type?: string }>;
+      return (
+        <section key={idx} className={sectionBox} data-testid="card-custom-fields-section">
+          <h2 className={sectionTitle}>{c.title ? String(c.title) : 'Additional details'}</h2>
+          <dl className="grid gap-2">
+            {items.map((item, i) => (
+              <div key={i} className="flex justify-between items-center py-1 border-b border-sand-border/30 text-sm">
+                <dt className="text-charcoal/70 dark:text-sand/70">{item.label}</dt>
+                <dd className="font-medium text-charcoal dark:text-sand">
+                  {item.type === 'url' || item.type === 'link' || /^https?:\/\//i.test(item.value) ? (
+                    <a href={item.value} target="_blank" rel="noopener noreferrer" className="text-bridge-orange hover:underline inline-flex items-center gap-1">
+                      {item.value} <ExternalLink className="w-3 h-3" />
+                    </a>
+                  ) : (
+                    item.value
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </section>
       );
     }

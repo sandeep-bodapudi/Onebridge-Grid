@@ -1844,6 +1844,32 @@ export interface paths {
       };
     };
   };
+  "/imports/{id}/report": {
+    /** Download itemized CSV report of employee import job results (F15) */
+    get: {
+      parameters: {
+        header?: {
+          "X-Tenant-Id"?: string;
+        };
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        /** @description Downloadable CSV result report */
+        200: {
+          content: {
+            "text/csv": string;
+          };
+        };
+        404: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+  };
   "/orgs/{tenantId}/seats/template": {
     /** Download employee import CSV or XLSX template (F15) */
     get: {
@@ -3944,7 +3970,7 @@ export interface components {
       description: string;
     };
     /** @enum {string} */
-    CardSectionType: "about" | "products" | "services" | "portfolio" | "gallery" | "documents" | "social_links" | "company_info" | "branch_map";
+    CardSectionType: "about" | "products" | "services" | "portfolio" | "gallery" | "documents" | "social_links" | "company_info" | "branch_map" | "custom_fields";
     CardSection: {
       type: components["schemas"]["CardSectionType"];
       enabled: boolean;
@@ -4425,6 +4451,7 @@ export interface components {
       };
       offboardedDetails?: {
         personName?: string;
+        customMessage?: string;
         successorName?: string;
         successorMessageUrl?: string;
         redirectUrl?: string;
@@ -4693,13 +4720,19 @@ export interface components {
       results: components["schemas"]["BulkSeatActionResultItem"][];
     };
     /** @enum {string} */
-    CustomFieldType: "text" | "number" | "date" | "url";
+    CustomFieldType: "text" | "number" | "date" | "url" | "link" | "select";
     CustomFieldDefinition: {
       key: string;
       label: string;
       type: components["schemas"]["CustomFieldType"];
       required: boolean;
       description?: string;
+      /**
+       * @default internal
+       * @enum {string}
+       */
+      visibility?: "public" | "internal";
+      options?: string[];
     };
     /** @enum {string} */
     OffboardVisitorAction: "deactivated_message" | "redirect_successor" | "redirect_company";
