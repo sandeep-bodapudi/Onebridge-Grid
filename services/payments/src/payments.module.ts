@@ -20,6 +20,9 @@ import { LapseService } from './application/lapse.service.js';
 import { SubscriptionController } from './presentation/subscription.controller.js';
 import { WebhookController } from './presentation/webhook.controller.js';
 import { InvoiceController } from './presentation/invoice.controller.js';
+import { MongoNfcOrderRepository } from './infrastructure/mongo-nfc-order.repository.js';
+import { NfcOrderService } from './application/nfc-order.service.js';
+import { NfcOrderController } from './presentation/nfc-order.controller.js';
 
 export interface PaymentsModuleOptions {
   envConfig?: PaymentsConfig;
@@ -153,12 +156,32 @@ export class PaymentsModule implements OnModuleInit {
       inject: [MongoSubscriptionRepository, 'EVENT_BUS'],
     };
 
+    const nfcOrderRepoProvider = {
+      provide: MongoNfcOrderRepository,
+      useFactory: () => {
+        if (!options.connectionHandle) throw new Error('MongoConnectionHandle is required for MongoNfcOrderRepository');
+        return new MongoNfcOrderRepository(options.connectionHandle);
+      },
+    };
+
+    const nfcOrderServiceProvider = {
+      provide: NfcOrderService,
+      useFactory: (
+        orderRepo: MongoNfcOrderRepository,
+        counterRepo: MongoInvoiceCounterRepository,
+        eventBus: PublishableEventBus,
+        gateway: PaymentGateway
+      ) => new NfcOrderService(orderRepo, counterRepo, eventBus, undefined, gateway),
+      inject: [MongoNfcOrderRepository, MongoInvoiceCounterRepository, 'EVENT_BUS', 'PAYMENT_GATEWAY'],
+    };
+
     return {
       module: PaymentsModule,
       controllers: [
         SubscriptionController,
         WebhookController,
         InvoiceController,
+        NfcOrderController,
       ],
       providers: [
         envProvider,
@@ -172,16 +195,20 @@ export class PaymentsModule implements OnModuleInit {
         invoiceServiceProvider,
         webhookServiceProvider,
         lapseServiceProvider,
+        nfcOrderRepoProvider,
+        nfcOrderServiceProvider,
       ],
       exports: [
         SubscriptionService,
         WebhookService,
         InvoiceService,
         LapseService,
+        NfcOrderService,
         MongoSubscriptionRepository,
         MongoTransactionRepository,
         MongoInvoiceRepository,
         MongoInvoiceCounterRepository,
+        MongoNfcOrderRepository,
         'PAYMENT_GATEWAY',
         'EVENT_BUS',
       ],

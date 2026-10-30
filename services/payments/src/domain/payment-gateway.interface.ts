@@ -23,9 +23,25 @@ export interface UpdateGatewaySubscriptionResult {
   seats: number;
 }
 
+export interface CreateGatewayOrderParams {
+  amount: number;
+  currency: string;
+  receipt: string;
+  notes?: Record<string, string>;
+}
+
+export interface GatewayOrderResult {
+  id: string;
+  amount: number;
+  currency: string;
+  receipt?: string;
+  status: string;
+}
+
 export interface PaymentGateway {
   createSubscription(params: CreateGatewaySubscriptionParams): Promise<GatewaySubscriptionResult>;
   updateSubscriptionSeats(gatewaySubscriptionId: string, seats: number): Promise<UpdateGatewaySubscriptionResult>;
   cancelSubscription(gatewaySubscriptionId: string): Promise<boolean>;
+  createOrder?(params: CreateGatewayOrderParams): Promise<GatewayOrderResult>;
   verifyWebhookSignature(rawBody: string, signature: string, secret: string): boolean;
 }

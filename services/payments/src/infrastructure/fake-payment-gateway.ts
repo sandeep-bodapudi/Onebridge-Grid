@@ -66,6 +66,22 @@ export class FakePaymentGateway implements PaymentGateway {
     return true;
   }
 
+  async createOrder(params: {
+    amount: number;
+    currency: string;
+    receipt: string;
+    notes?: Record<string, string>;
+  }) {
+    const id = `order_fake_${Date.now()}_${this.idCounter++}`;
+    return {
+      id,
+      amount: params.amount,
+      currency: params.currency || 'INR',
+      receipt: params.receipt,
+      status: 'created',
+    };
+  }
+
   verifyWebhookSignature(rawBody: string, signature: string, secret: string): boolean {
     if (!signature || !secret) {
       return false;
