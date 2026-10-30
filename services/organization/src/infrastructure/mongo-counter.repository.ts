@@ -43,6 +43,41 @@ export class MongoCounterRepository extends TenantScopedRepository<CounterDoc> {
   }
 
   /**
+   * Atomically advances the sequence counter by a specified count (for bulk operations).
+   */
+  async advanceSequence(tenantId: string, type: CounterType, count: number): Promise<number> {
+    if (count <= 0) return this.getSequence(tenantId, type);
+    const filter = { tenantId, type } as Parameters<typeof this.findOneAndUpdate>[0];
+    const update = {
+      $inc: { seq: count },
+      $setOnInsert: {
+        id: ulid(),
+        tenantId,
+      },
+      $set: {
+        updatedAt: new Date().toISOString(),
+      },
+    } as unknown as Parameters<typeof this.findOneAndUpdate>[1];
+    const options = {
+      upsert: true,
+      returnDocument: 'after',
+    } as Parameters<typeof this.findOneAndUpdate>[2];
+
+    const result = await this.findOneAndUpdate(filter, update, options);
+    const doc =
+      result && 'seq' in result
+        ? (result as unknown as CounterDoc)
+        : (result as unknown as { value?: CounterDoc })?.value;
+
+    if (!doc || typeof doc.seq !== 'number') {
+      throw new Error(
+        `Failed to advance counter for entity type "${type}" in tenant "${tenantId}"`
+      );
+    }
+    return doc.seq;
+  }
+
+  /**
    * Returns current sequence without incrementing (0 if uninitialized).
    */
   async getSequence(tenantId: string, type: CounterType): Promise<number> {

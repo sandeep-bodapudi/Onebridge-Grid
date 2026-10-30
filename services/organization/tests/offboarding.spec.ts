@@ -6,10 +6,7 @@ import { connectMongo, MongoConnectionHandle, InMemoryEventBus, TenantContext } 
 import { createApp } from '../src/app.js';
 import { OrganizationEnvConfig } from '../src/config/env.js';
 import { IdentityInternalClient } from '../src/infrastructure/identity-internal.client.js';
-import {
-  CardsOffboardingClient,
-  FakeCardsOffboardingClient,
-} from '../src/infrastructure/cards-offboarding.client.js';
+import { FakeCardsOffboardingClient } from '../src/infrastructure/cards-offboarding.client.js';
 import { MongoSeatRepository } from '../src/infrastructure/mongo-seat.repository.js';
 import { MongoOrganizationRepository } from '../src/infrastructure/mongo-organization.repository.js';
 import { MongoHandoverSummaryRepository } from '../src/infrastructure/mongo-handover-summary.repository.js';

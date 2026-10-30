@@ -745,7 +745,7 @@ export class SeatsService {
       required?: boolean;
       description?: string;
     },
-    actorPersonId = 'system'
+    _actorPersonId = 'system'
   ): Promise<CustomFieldDoc> {
     if (!this.customFieldRepo) {
       throw new BadRequestException('Custom fields repository not configured');
@@ -800,7 +800,7 @@ export class SeatsService {
   async deleteCustomField(
     tenantId: string,
     key: string,
-    actorPersonId = 'system'
+    _actorPersonId = 'system'
   ): Promise<boolean> {
     if (!this.customFieldRepo) return false;
     return TenantContext.run(tenantId, () => this.customFieldRepo!.deleteByKey(key));
@@ -850,7 +850,6 @@ export class SeatsService {
     }
 
     // Validate redirect_successor
-    let targetSuccessor: SeatProps | null = null;
     if (input.visitorAction === 'redirect_successor') {
       if (!input.successorSeatId || input.successorSeatId.trim() === '') {
         throw new BadRequestException({
@@ -868,8 +867,8 @@ export class SeatsService {
           detail: 'Cannot set successor to the seat being offboarded',
         });
       }
-      targetSuccessor = await this.getSeat(tenantId, input.successorSeatId);
-      if (targetSuccessor.status === 'offboarded') {
+      const successor = await this.getSeat(tenantId, input.successorSeatId);
+      if (successor.status === 'offboarded') {
         throw new BadRequestException({
           type: 'https://tools.ietf.org/html/rfc7807',
           title: 'Bad Request',
@@ -941,7 +940,7 @@ export class SeatsService {
       tenantId,
       seatId,
       offboardedPersonId: existing.personId,
-      offboardedPersonName: existing.title,
+      offboardedPersonName: existing.holder?.name || existing.title,
       offboardedAt: now,
       visitorAction: input.visitorAction,
       redirectDestination,
@@ -1092,7 +1091,7 @@ export class SeatsService {
   async getPersonalCardExport(
     tenantId: string,
     seatId: string,
-    requesterPersonId?: string
+    _requesterPersonId?: string
   ): Promise<PersonalCardExportResponse> {
     const seat = await this.getSeat(tenantId, seatId);
     const org = await TenantContext.run(tenantId, () => this.orgRepo.findById(tenantId));

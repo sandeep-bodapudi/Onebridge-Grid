@@ -93,7 +93,7 @@ export async function parseEmployeeImportBuffer(
   const normalizedHeaderMap = new Map<string, number>(); // normalizedKey -> colNumber
   rawHeaders.forEach((raw, colNum) => {
     if (!raw) return;
-    const key = raw.toLowerCase().replace(/[\s_\-]+/g, '');
+    const key = raw.toLowerCase().replace(/[\s_-]+/g, '');
     normalizedHeaderMap.set(key, colNum);
   });
 
@@ -135,7 +135,7 @@ export async function parseEmployeeImportBuffer(
     const warnings: ImportRowWarning[] = [];
 
     const getCell = (colNamePattern: string): string => {
-      const colNum = normalizedHeaderMap.get(colNamePattern.toLowerCase().replace(/[\s_\-]+/g, ''));
+      const colNum = normalizedHeaderMap.get(colNamePattern.toLowerCase().replace(/[\s_-]+/g, ''));
       if (!colNum) return '';
       const cell = row.getCell(colNum);
       const val = cell.value;
@@ -228,7 +228,21 @@ export async function parseEmployeeImportBuffer(
       if (def.required && !val) {
         errors.push({ row: rowNumber, column: def.label, message: `${def.label} is required` });
       } else if (val) {
-        customFields[def.key] = val;
+        if (def.type === 'select' && def.options && def.options.length > 0) {
+          const match = def.options.find((opt) => opt.toLowerCase() === val.toLowerCase());
+          if (!match) {
+            errors.push({
+              row: rowNumber,
+              column: def.label,
+              message: `${def.label} must be one of: ${def.options.join(', ')}`,
+              value: val,
+            });
+          } else {
+            customFields[def.key] = match;
+          }
+        } else {
+          customFields[def.key] = val;
+        }
       }
     }
 

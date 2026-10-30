@@ -7,6 +7,7 @@ export interface ImportJobDoc {
   tenantId: string;
   status: ImportJobStatus;
   filename: string;
+  fileHash?: string;
   totalRows: number;
   validRows: number;
   invalidRows: number;

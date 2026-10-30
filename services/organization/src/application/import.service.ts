@@ -2,8 +2,8 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
-  ForbiddenException,
 } from '@nestjs/common';
+import { createHash } from 'node:crypto';
 import { ulid } from 'ulid';
 import { TenantContext, EventBus, Role } from '@onebridge/shared';
 import { MongoImportJobRepository } from '../infrastructure/mongo-import-job.repository.js';
@@ -12,7 +12,10 @@ import { MongoOrganizationRepository } from '../infrastructure/mongo-organizatio
 import { MongoBranchRepository } from '../infrastructure/mongo-branch.repository.js';
 import { MongoDepartmentRepository } from '../infrastructure/mongo-department.repository.js';
 import { MongoCustomFieldRepository } from '../infrastructure/mongo-custom-field.repository.js';
+import { MongoAuditRepository } from '../infrastructure/mongo-audit.repository.js';
+import { CounterService } from './counter.service.js';
 import { parseEmployeeImportBuffer } from '../domain/import-parser.js';
+import { sanitizeSpreadsheetCell } from '../domain/import-sanitizer.js';
 import { ImportJobDoc } from '../domain/import-job.js';
 import type {
   ImportPreviewResponse,
@@ -37,7 +40,9 @@ export class ImportService {
     private readonly branchRepo: MongoBranchRepository,
     private readonly departmentRepo: MongoDepartmentRepository,
     private readonly customFieldRepo: MongoCustomFieldRepository,
-    private readonly eventBus: EventBus
+    private readonly eventBus: EventBus,
+    private readonly counterService?: CounterService,
+    private readonly auditRepo?: MongoAuditRepository
   ) {}
 
   private async getPlanCapacity(tenantId: string): Promise<{ allowed: number; current: number }> {
@@ -165,11 +170,14 @@ export class ImportService {
     const wouldExceed = current + validRows > allowed;
 
     const jobId = ulid();
+    const fileHash = createHash('sha256').update(buffer).digest('hex');
+
     const doc: ImportJobDoc = {
       id: jobId,
       tenantId,
       status: 'preview',
       filename,
+      fileHash,
       totalRows: parsed.totalRows,
       validRows,
       invalidRows,
@@ -213,6 +221,26 @@ export class ImportService {
       throw new BadRequestException(`Import job is already in status "${job.status}" and cannot be re-confirmed`);
     }
 
+    // Idempotent check: if the exact same file hash was already successfully imported and completed
+    if (job.fileHash) {
+      const alreadyCompleted = await TenantContext.run(tenantId, () =>
+        this.importJobRepo.findCompletedByFileHash(job.fileHash!)
+      );
+      if (alreadyCompleted && alreadyCompleted.id !== jobId) {
+        return {
+          id: alreadyCompleted.id,
+          tenantId,
+          status: 'completed',
+          totalRows: alreadyCompleted.totalRows,
+          processedRows: alreadyCompleted.processedRows ?? 0,
+          successfulRows: alreadyCompleted.successfulRows ?? 0,
+          failedRows: alreadyCompleted.failedRows ?? 0,
+          createdAt: alreadyCompleted.createdAt.toISOString(),
+          completedAt: alreadyCompleted.completedAt?.toISOString(),
+        };
+      }
+    }
+
     if (
       ((userRole as string) === 'branch_manager' || (userRole as string) === 'BranchManager') &&
       job.branchId
@@ -228,7 +256,7 @@ export class ImportService {
     }
 
     // Move to pending status
-    const updated = await TenantContext.run(tenantId, () =>
+    await TenantContext.run(tenantId, () =>
       this.importJobRepo.updateJob(jobId, {
         status: 'pending',
         sendInvites: req.sendInvites,
@@ -297,9 +325,21 @@ export class ImportService {
     // Filter rows that were validated as valid or warning
     const validRows = job.previewRows.filter((r) => r.status === 'valid' || r.status === 'warning');
 
-    for (const row of validRows) {
+    const derivedSeatIds = this.counterService
+      ? await this.counterService.generateDerivedIdBlock(tenantId, 'seat', validRows.length)
+      : validRows.map(() => ulid());
+
+    for (let i = 0; i < validRows.length; i++) {
+      const row = validRows[i];
+      const seatId = derivedSeatIds[i];
       try {
-        const seatId = ulid();
+        const now = new Date().toISOString();
+        const cardBinding = {
+          cardId: `card_${seatId}`,
+          cardUrl: `https://onebridge.in/c/${seatId}`,
+          qrCodeUrl: `https://onebridge.in/qr/${seatId}`,
+        };
+
         await TenantContext.run(tenantId, async () => {
           await this.seatRepo.save({
             id: seatId,
@@ -318,10 +358,32 @@ export class ImportService {
               designation: row.designation,
               customFields: row.customFields,
             },
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
+            cardBinding,
+            createdAt: now,
+            updatedAt: now,
           });
         });
+
+        // Publish seat.created event per F08 & F15 AC
+        await this.eventBus.publish({
+          eventId: ulid(),
+          type: 'seat.created',
+          version: '1.0.0',
+          tenantId,
+          occurredAt: now,
+          correlationId: ulid(),
+          aggregateVersion: 1,
+          payload: {
+            orgId: tenantId,
+            seatId,
+            title: row.designation,
+            status: job.sendInvites ? 'invited' : 'vacant',
+            branchId: row.branch,
+            departmentId: row.department,
+            cardBinding,
+          },
+        });
+
         successfulRows++;
       } catch (err: unknown) {
         failedRows++;
@@ -346,6 +408,26 @@ export class ImportService {
       })
     );
 
+    // Record audit entry per F15 AC-17
+    if (this.auditRepo) {
+      await TenantContext.run(tenantId, () =>
+        this.auditRepo!.record({
+          id: ulid(),
+          tenantId,
+          action: 'seat.bulk_import',
+          entityType: 'import_job',
+          entityId: jobId,
+          actorPersonId: 'system',
+          after: {
+            totalRows: job.totalRows,
+            successfulRows,
+            failedRows,
+          },
+          occurredAt: new Date().toISOString(),
+        })
+      );
+    }
+
     // Emit import.completed event
     await this.eventBus.publish({
       eventId: ulid(),
@@ -363,5 +445,57 @@ export class ImportService {
       },
       aggregateVersion: 1,
     });
+  }
+
+  async getImportResultReportCsv(tenantId: string, jobId: string): Promise<string> {
+    const job = await TenantContext.run(tenantId, () => this.importJobRepo.findById(jobId));
+    if (!job) {
+      throw new NotFoundException(`Import job with ID ${jobId} not found`);
+    }
+
+    const headers = ['Row Number', 'Name', 'Designation', 'Branch', 'Department', 'Mobile', 'Email', 'Status', 'Reason'];
+    const lines: string[] = [headers.join(',')];
+
+    const execErrMap = new Map<number, string>();
+    if (job.executionErrors) {
+      for (const err of job.executionErrors) {
+        execErrMap.set(err.row, err.message);
+      }
+    }
+
+    for (const r of job.previewRows) {
+      let status: 'created' | 'skipped' | 'failed';
+      let reason: string;
+
+      if (execErrMap.has(r.rowNumber)) {
+        status = 'failed';
+        reason = execErrMap.get(r.rowNumber)!;
+      } else if (r.status === 'invalid') {
+        status = 'skipped';
+        reason = r.errors.map((e) => e.message).join('; ');
+      } else if (r.status === 'warning') {
+        status = job.status === 'completed' ? 'created' : 'skipped';
+        reason = r.warnings.map((w) => w.message).join('; ') || 'Imported with warnings';
+      } else {
+        status = job.status === 'completed' ? 'created' : 'skipped';
+        reason = job.status === 'completed' ? 'Successfully created seat' : 'Pending confirmation';
+      }
+
+      const rowValues = [
+        String(r.rowNumber),
+        sanitizeSpreadsheetCell(r.name || ''),
+        sanitizeSpreadsheetCell(r.designation || ''),
+        sanitizeSpreadsheetCell(r.branch || ''),
+        sanitizeSpreadsheetCell(r.department || ''),
+        sanitizeSpreadsheetCell(r.mobile || ''),
+        sanitizeSpreadsheetCell(r.email || ''),
+        status,
+        sanitizeSpreadsheetCell(reason),
+      ];
+
+      lines.push(rowValues.map((v) => `"${v.replace(/"/g, '""')}"`).join(','));
+    }
+
+    return lines.join('\r\n');
   }
 }

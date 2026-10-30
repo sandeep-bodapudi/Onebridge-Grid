@@ -159,4 +159,29 @@ export class ImportController {
 
     return this.importService.getImportJob(tenantId, id);
   }
+
+  @Get(['imports/:id/report', 'imports/:id\\:report'])
+  async downloadReport(
+    @Param('id') id: string,
+    @Headers('x-tenant-id') headerTenantId?: string,
+    @Req() req?: RequestLike,
+    @Res() res?: TemplateHttpResponse
+  ): Promise<void> {
+    const tenantId =
+      req?.user?.tenantId ||
+      headerTenantId ||
+      (typeof req?.headers?.['x-tenant-id'] === 'string' ? req.headers['x-tenant-id'] : undefined);
+
+    if (!tenantId) {
+      throw new ForbiddenException('Tenant identification is required to download import report');
+    }
+
+    const csvContent = await this.importService.getImportResultReportCsv(tenantId, id);
+
+    if (res) {
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', `attachment; filename="import_report_${id}.csv"`);
+      res.send(csvContent);
+    }
+  }
 }

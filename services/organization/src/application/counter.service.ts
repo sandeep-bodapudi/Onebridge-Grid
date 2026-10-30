@@ -45,6 +45,37 @@ export class CounterService {
     throw new Error(`Unsupported derived entity type: "${String(type)}"`);
   }
 
+  /**
+   * Generates a contiguous block of derived IDs atomically for bulk operations.
+   * Format: <BusinessID>-B<nn>, -D<nn>, or -E<nnnn>.
+   */
+  async generateDerivedIdBlock(tenantId: string, type: CounterType, count: number): Promise<string[]> {
+    if (count <= 0) return [];
+    const org = await TenantContext.run(tenantId, () => this.orgRepo.findById(tenantId));
+    if (!org) {
+      throw new NotFoundException(`Organization with id "${tenantId}" not found`);
+    }
+
+    const businessId = org.businessId;
+    const lastSeq = await TenantContext.run(tenantId, () =>
+      this.counterRepo.advanceSequence(tenantId, type, count)
+    );
+    const startSeq = lastSeq - count + 1;
+
+    const ids: string[] = [];
+    for (let i = 0; i < count; i++) {
+      const seq = startSeq + i;
+      if (type === 'branch') {
+        ids.push(formatBranchId(businessId, seq));
+      } else if (type === 'department') {
+        ids.push(formatDepartmentId(businessId, seq));
+      } else {
+        ids.push(formatSeatId(businessId, seq));
+      }
+    }
+    return ids;
+  }
+
   async getNextSequence(tenantId: string, type: CounterType): Promise<number> {
     return TenantContext.run(tenantId, () =>
       this.counterRepo.getNextSequence(tenantId, type)

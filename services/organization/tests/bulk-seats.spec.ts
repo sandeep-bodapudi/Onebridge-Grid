@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import { MongoClient, Db } from 'mongodb';
 import { ForbiddenException, BadRequestException } from '@nestjs/common';
-import { TenantContext, InMemoryEventBus } from '@onebridge/shared';
+import { connectMongo, disconnectMongo, MongoConnectionHandle, TenantContext, InMemoryEventBus } from '@onebridge/shared';
 import { MongoSeatRepository } from '../src/infrastructure/mongo-seat.repository.js';
 import { MongoOrganizationRepository } from '../src/infrastructure/mongo-organization.repository.js';
 import { MongoAuditRepository } from '../src/infrastructure/mongo-audit.repository.js';
@@ -17,8 +16,7 @@ const TENANT_B = 'TENANT-BULK-B';
 
 describe('F15 Bulk Actions & Custom Fields (SeatsService)', () => {
   let mongod: MongoMemoryServer;
-  let client: MongoClient;
-  let db: Db;
+  let connectionHandle: MongoConnectionHandle;
 
   let seatRepo: MongoSeatRepository;
   let orgRepo: MongoOrganizationRepository;
@@ -29,11 +27,23 @@ describe('F15 Bulk Actions & Custom Fields (SeatsService)', () => {
   let eventBus: InMemoryEventBus;
   let seatsService: SeatsService;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     mongod = await MongoMemoryServer.create();
-    client = new MongoClient(mongod.getUri());
-    await client.connect();
-    db = client.db('onebridge_bulk_test');
+    connectionHandle = await connectMongo(mongod.getUri(), 'onebridge_bulk_test');
+  });
+
+  afterAll(async () => {
+    await disconnectMongo();
+    await mongod.stop();
+  });
+
+  beforeEach(async () => {
+    const db = connectionHandle._getInternalDb();
+    await db.collection('seats').deleteMany({});
+    await db.collection('organizations').deleteMany({});
+    await db.collection('audit_logs').deleteMany({});
+    await db.collection('bulk_jobs').deleteMany({});
+    await db.collection('custom_field_definitions').deleteMany({});
 
     seatRepo = new MongoSeatRepository(db);
     orgRepo = new MongoOrganizationRepository(db);
@@ -65,11 +75,6 @@ describe('F15 Bulk Actions & Custom Fields (SeatsService)', () => {
         updatedAt: new Date(),
       });
     });
-  });
-
-  afterEach(async () => {
-    await client.close();
-    await mongod.stop();
   });
 
   // =========================================================================

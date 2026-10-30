@@ -8,6 +8,8 @@ export interface CustomFieldDoc {
   type: CustomFieldType;
   required: boolean;
   description?: string;
+  visibility?: 'public' | 'internal';
+  options?: string[];
   createdAt: Date;
   updatedAt: Date;
 }

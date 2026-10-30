@@ -8,6 +8,16 @@ export interface CardBindingProps {
   [key: string]: unknown;
 }
 
+export interface SeatHolderProps {
+  name?: string;
+  phone?: string;
+  email?: string;
+  whatsapp?: string;
+  designation?: string;
+  customFields?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
 export interface SeatProps {
   id: string; // derived ID <BusinessID>-E<nnnn>
   tenantId: string;
@@ -20,6 +30,7 @@ export interface SeatProps {
   status: SeatStatus;
   isReadOnly: boolean;
   cardBinding?: CardBindingProps;
+  holder?: SeatHolderProps;
   createdAt: string;
   updatedAt: string;
   [key: string]: unknown;

@@ -1,7 +1,6 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import { MongoClient, Db } from 'mongodb';
-import { TenantContext, InMemoryEventBus, Role } from '@onebridge/shared';
+import { connectMongo, disconnectMongo, MongoConnectionHandle, TenantContext, InMemoryEventBus } from '@onebridge/shared';
 import { MongoImportJobRepository } from '../src/infrastructure/mongo-import-job.repository';
 import { MongoSeatRepository } from '../src/infrastructure/mongo-seat.repository';
 import { MongoOrganizationRepository } from '../src/infrastructure/mongo-organization.repository';
@@ -14,8 +13,7 @@ const TENANT_ID = 'TENANT-IMPORT-TEST';
 
 describe('F15 ImportService: previewImport & validations', () => {
   let mongod: MongoMemoryServer;
-  let client: MongoClient;
-  let db: Db;
+  let connectionHandle: MongoConnectionHandle;
 
   let importJobRepo: MongoImportJobRepository;
   let seatRepo: MongoSeatRepository;
@@ -26,11 +24,24 @@ describe('F15 ImportService: previewImport & validations', () => {
   let eventBus: InMemoryEventBus;
   let importService: ImportService;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     mongod = await MongoMemoryServer.create();
-    client = new MongoClient(mongod.getUri());
-    await client.connect();
-    db = client.db('onebridge_test');
+    connectionHandle = await connectMongo(mongod.getUri(), 'onebridge_import_preview_test');
+  });
+
+  afterAll(async () => {
+    await disconnectMongo();
+    await mongod.stop();
+  });
+
+  beforeEach(async () => {
+    const db = connectionHandle._getInternalDb();
+    await db.collection('import_jobs').deleteMany({});
+    await db.collection('seats').deleteMany({});
+    await db.collection('organizations').deleteMany({});
+    await db.collection('branches').deleteMany({});
+    await db.collection('departments').deleteMany({});
+    await db.collection('custom_field_definitions').deleteMany({});
 
     importJobRepo = new MongoImportJobRepository(db);
     seatRepo = new MongoSeatRepository(db);
@@ -73,11 +84,6 @@ describe('F15 ImportService: previewImport & validations', () => {
         updatedAt: new Date(),
       });
     });
-  });
-
-  afterEach(async () => {
-    await client.close();
-    await mongod.stop();
   });
 
   it('generates dry-run preview and detects database duplicate mobiles', async () => {

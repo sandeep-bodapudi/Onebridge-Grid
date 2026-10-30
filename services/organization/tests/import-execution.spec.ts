@@ -1,21 +1,22 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import { MongoClient, Db } from 'mongodb';
-import { TenantContext, InMemoryEventBus } from '@onebridge/shared';
+import { connectMongo, disconnectMongo, MongoConnectionHandle, TenantContext, InMemoryEventBus, DomainEvent } from '@onebridge/shared';
 import { MongoImportJobRepository } from '../src/infrastructure/mongo-import-job.repository';
 import { MongoSeatRepository } from '../src/infrastructure/mongo-seat.repository';
 import { MongoOrganizationRepository } from '../src/infrastructure/mongo-organization.repository';
 import { MongoBranchRepository } from '../src/infrastructure/mongo-branch.repository';
 import { MongoDepartmentRepository } from '../src/infrastructure/mongo-department.repository';
 import { MongoCustomFieldRepository } from '../src/infrastructure/mongo-custom-field.repository';
+import { MongoCounterRepository } from '../src/infrastructure/mongo-counter.repository';
+import { MongoAuditRepository } from '../src/infrastructure/mongo-audit.repository';
+import { CounterService } from '../src/application/counter.service';
 import { ImportService } from '../src/application/import.service';
 
 const TENANT_ID = 'TENANT-IMPORT-EXEC-TEST';
 
 describe('F15 Import Confirmation, Batch Execution & Benchmark', () => {
   let mongod: MongoMemoryServer;
-  let client: MongoClient;
-  let db: Db;
+  let connectionHandle: MongoConnectionHandle;
 
   let importJobRepo: MongoImportJobRepository;
   let seatRepo: MongoSeatRepository;
@@ -23,14 +24,32 @@ describe('F15 Import Confirmation, Batch Execution & Benchmark', () => {
   let branchRepo: MongoBranchRepository;
   let departmentRepo: MongoDepartmentRepository;
   let customFieldRepo: MongoCustomFieldRepository;
+  let counterRepo: MongoCounterRepository;
+  let counterService: CounterService;
+  let auditRepo: MongoAuditRepository;
   let eventBus: InMemoryEventBus;
   let importService: ImportService;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     mongod = await MongoMemoryServer.create();
-    client = new MongoClient(mongod.getUri());
-    await client.connect();
-    db = client.db('onebridge_test');
+    connectionHandle = await connectMongo(mongod.getUri(), 'onebridge_import_exec_test');
+  });
+
+  afterAll(async () => {
+    await disconnectMongo();
+    await mongod.stop();
+  });
+
+  beforeEach(async () => {
+    const db = connectionHandle._getInternalDb();
+    await db.collection('import_jobs').deleteMany({});
+    await db.collection('seats').deleteMany({});
+    await db.collection('organizations').deleteMany({});
+    await db.collection('branches').deleteMany({});
+    await db.collection('departments').deleteMany({});
+    await db.collection('custom_field_definitions').deleteMany({});
+    await db.collection('counters').deleteMany({});
+    await db.collection('audit_logs').deleteMany({});
 
     importJobRepo = new MongoImportJobRepository(db);
     seatRepo = new MongoSeatRepository(db);
@@ -38,6 +57,9 @@ describe('F15 Import Confirmation, Batch Execution & Benchmark', () => {
     branchRepo = new MongoBranchRepository(db);
     departmentRepo = new MongoDepartmentRepository(db);
     customFieldRepo = new MongoCustomFieldRepository(db);
+    counterRepo = new MongoCounterRepository(db);
+    counterService = new CounterService(counterRepo, orgRepo);
+    auditRepo = new MongoAuditRepository(db);
     eventBus = new InMemoryEventBus();
 
     importService = new ImportService(
@@ -47,7 +69,9 @@ describe('F15 Import Confirmation, Batch Execution & Benchmark', () => {
       branchRepo,
       departmentRepo,
       customFieldRepo,
-      eventBus
+      eventBus,
+      counterService,
+      auditRepo
     );
 
     // Seed organization with business plan (up to 1,000 seats)
@@ -65,11 +89,6 @@ describe('F15 Import Confirmation, Batch Execution & Benchmark', () => {
     });
   });
 
-  afterEach(async () => {
-    await client.close();
-    await mongod.stop();
-  });
-
   it('confirms preview and creates seats synchronously or via batch execution', async () => {
     const csvData = [
       'name,designation,mobile,email',
@@ -84,7 +103,7 @@ describe('F15 Import Confirmation, Batch Execution & Benchmark', () => {
       userRole: 'Admin',
     });
 
-    const publishedEvents: any[] = [];
+    const publishedEvents: DomainEvent[] = [];
     eventBus.subscribe('import.completed', async (ev) => {
       publishedEvents.push(ev);
     });
@@ -107,11 +126,13 @@ describe('F15 Import Confirmation, Batch Execution & Benchmark', () => {
     expect(status.successfulRows).toBe(2);
     expect(status.failedRows).toBe(0);
 
-    // Verify seats were created in database with 'invited' status
+    // Verify seats were created in database with canonical derived IDs and 'invited' status
     const seats = await TenantContext.run(TENANT_ID, () => seatRepo.listSeats());
     expect(seats.length).toBe(2);
+    expect(seats[0].id).toBe('OB-EXEC-001-E0001');
     expect(seats[0].status).toBe('invited');
     expect(seats[0].title).toBe('Senior Designer');
+    expect(seats[1].id).toBe('OB-EXEC-001-E0002');
     expect(seats[1].status).toBe('invited');
     expect(seats[1].title).toBe('VP Engineering');
 
@@ -135,9 +156,15 @@ describe('F15 Import Confirmation, Batch Execution & Benchmark', () => {
     await expect(
       importService.confirmImport(TENANT_ID, preview.jobId, { sendInvites: false })
     ).rejects.toThrow(/already in status "pending"/i);
+
+    // Complete the batch so it doesn't leak into subsequent tests
+    await importService.executeImportBatch(TENANT_ID, preview.jobId);
   });
 
   it('benchmark: parses, previews, and imports 1,000 employee seats in <= 60 seconds', async () => {
+    // Ensure clean state for the 1,000 seat capacity check
+    await connectionHandle._getInternalDb().collection('seats').deleteMany({});
+
     const rows = ['name,designation,department,branch,mobile,email'];
     for (let i = 1; i <= 1000; i++) {
       const mobileNum = `98${String(i).padStart(8, '0')}`;
@@ -170,4 +197,65 @@ describe('F15 Import Confirmation, Batch Execution & Benchmark', () => {
     // Requirement: 1,000 rows imported in <= 60 seconds
     expect(elapsedSeconds).toBeLessThan(60);
   }, 70000);
+
+  it('enforces idempotency: confirming the same file hash twice does not create duplicate seats', async () => {
+    const csvData = [
+      'name,designation,mobile,email',
+      'Idempotent User,Analyst,9777777777,idem@example.com',
+    ].join('\n');
+
+    const preview1 = await importService.previewImport({
+      tenantId: TENANT_ID,
+      fileBase64: Buffer.from(csvData, 'utf-8').toString('base64'),
+      filename: 'idem.csv',
+      userRole: 'Admin',
+    });
+
+    await importService.confirmImport(TENANT_ID, preview1.jobId, { sendInvites: false });
+    await importService.executeImportBatch(TENANT_ID, preview1.jobId);
+
+    const initialSeats = await TenantContext.run(TENANT_ID, () => seatRepo.listSeats());
+    const countBefore = initialSeats.length;
+
+    // Second upload of identical file
+    const preview2 = await importService.previewImport({
+      tenantId: TENANT_ID,
+      fileBase64: Buffer.from(csvData, 'utf-8').toString('base64'),
+      filename: 'idem_again.csv',
+      userRole: 'Admin',
+    });
+
+    const confirm2 = await importService.confirmImport(TENANT_ID, preview2.jobId, { sendInvites: false });
+    expect(confirm2.status).toBe('completed');
+
+    const seatsAfter = await TenantContext.run(TENANT_ID, () => seatRepo.listSeats());
+    expect(seatsAfter.length).toBe(countBefore);
+  });
+
+  it('generates downloadable result report CSV with itemized created, skipped, and failed statuses', async () => {
+    const csvData = [
+      'name,designation,mobile,email',
+      '=cmd|123,Architect,9666666661,valid1@example.com',
+      'Invalid Row,Engineer,not-a-phone,valid2@example.com',
+    ].join('\n');
+
+    const preview = await importService.previewImport({
+      tenantId: TENANT_ID,
+      fileBase64: Buffer.from(csvData, 'utf-8').toString('base64'),
+      filename: 'report_test.csv',
+      userRole: 'Admin',
+    });
+
+    await importService.confirmImport(TENANT_ID, preview.jobId, { sendInvites: false });
+    await importService.executeImportBatch(TENANT_ID, preview.jobId);
+
+    const reportCsv = await importService.getImportResultReportCsv(TENANT_ID, preview.jobId);
+    expect(reportCsv).toContain('Row Number,Name,Designation,Branch,Department,Mobile,Email,Status,Reason');
+    // First row was sanitized with single quote for formula injection
+    expect(reportCsv).toContain("'=cmd|123");
+    expect(reportCsv).toContain('created');
+    // Second row was skipped
+    expect(reportCsv).toContain('skipped');
+    expect(reportCsv).toContain('Invalid Indian mobile');
+  });
 });

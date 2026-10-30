@@ -26,6 +26,10 @@ export class MongoImportJobRepository extends TenantScopedRepository<ImportJobDo
     return this.findOne({ id } as ImportJobFilter);
   }
 
+  async findCompletedByFileHash(fileHash: string): Promise<ImportJobDoc | null> {
+    return this.findOne({ fileHash, status: 'completed' } as ImportJobFilter);
+  }
+
   async updateJob(id: string, partial: Partial<ImportJobDoc>): Promise<ImportJobDoc | null> {
     const filter = { id } as ImportJobFilter;
     const existing = await this.findOne(filter);

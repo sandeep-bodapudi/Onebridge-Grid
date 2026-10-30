@@ -101,6 +101,44 @@ describe('F15 CSV/XLSX Parser & Duplicate Detection', () => {
     });
   });
 
+  it('validates select and link custom fields against allowed options', async () => {
+    const csvContent = [
+      'name,designation,mobile,Work Type,Portfolio',
+      'Valid Worker,Staff,9876543210,Remote,https://portfolio.dev',
+      'Invalid Worker,Staff,9876543211,UnknownType,https://portfolio.dev',
+    ].join('\n');
+
+    const customFields = [
+      {
+        key: 'work_type',
+        label: 'Work Type',
+        type: 'select' as const,
+        required: true,
+        options: ['Remote', 'Hybrid', 'Onsite'],
+      },
+      {
+        key: 'portfolio',
+        label: 'Portfolio',
+        type: 'link' as const,
+        required: false,
+      },
+    ];
+
+    const result = await parseEmployeeImportBuffer(
+      Buffer.from(csvContent, 'utf-8'),
+      'employees_select.csv',
+      customFields
+    );
+
+    expect(result.validRows).toBe(1);
+    expect(result.invalidRows).toBe(1);
+    expect(result.previewRows[0].customFields).toEqual({
+      work_type: 'Remote',
+      portfolio: 'https://portfolio.dev',
+    });
+    expect(result.previewRows[1].errors.some((e) => e.column === 'Work Type')).toBe(true);
+  });
+
   it('rejects files exceeding 5,000 rows', async () => {
     const rows = ['name,designation,mobile'];
     for (let i = 0; i < 5001; i++) {

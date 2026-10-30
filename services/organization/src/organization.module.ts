@@ -465,7 +465,9 @@ export class OrganizationModule implements OnModuleInit {
         branchRepo: MongoBranchRepository,
         deptRepo: MongoDepartmentRepository,
         customFieldRepo: MongoCustomFieldRepository,
-        eventBus: EventBus
+        eventBus: EventBus,
+        counterService: CounterService,
+        auditRepo: MongoAuditRepository
       ) =>
         new ImportService(
           importJobRepo,
@@ -474,7 +476,9 @@ export class OrganizationModule implements OnModuleInit {
           branchRepo,
           deptRepo,
           customFieldRepo,
-          eventBus
+          eventBus,
+          counterService,
+          auditRepo
         ),
       inject: [
         MongoImportJobRepository,
@@ -484,6 +488,8 @@ export class OrganizationModule implements OnModuleInit {
         MongoDepartmentRepository,
         MongoCustomFieldRepository,
         'EVENT_BUS',
+        CounterService,
+        MongoAuditRepository,
       ],
     };
 
