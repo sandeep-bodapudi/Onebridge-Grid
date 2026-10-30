@@ -53,6 +53,8 @@ describe('Notification Domain & Templates', () => {
       'message_received',
       'conversation_assigned',
       'kyb_status_changed',
+      'seat_offboarded_admin',
+      'seat_offboarded_person',
     ] as const;
 
     for (const t of templates) {

@@ -23,6 +23,7 @@ export class NotificationEventSubscriber {
     bus.subscribe('follow.created', (e) => this.handleFollowCreated(e));
     bus.subscribe('conversation.assigned', (e) => this.handleConversationAssigned(e));
     bus.subscribe('kyb.status_changed', (e) => this.handleKybStatusChanged(e));
+    bus.subscribe('seat.offboarded', (e) => this.handleSeatOffboarded(e));
   }
 
   private async handleLeadCreated(event: DomainEvent): Promise<void> {
@@ -247,5 +248,52 @@ export class NotificationEventSubscriber {
       data: { status: payload.status },
       actionUrl: '/dashboard/settings',
     });
+  }
+
+  private async handleSeatOffboarded(event: DomainEvent): Promise<void> {
+    const payload = event.payload as {
+      orgId: string;
+      seatId: string;
+      personId?: string;
+      visitorOption?: string;
+      successorSeatId?: string;
+    };
+
+    // 1. Notify organization admin
+    const adminRecipientId = `org_admin:${event.tenantId}`;
+    const adminPrefs = await this.notificationsService.getPreferences(event.tenantId, adminRecipientId);
+    const adminContent = renderNotification('seat_offboarded_admin', adminPrefs.locale, {
+      seatTitle: payload.seatId,
+    });
+
+    await this.notificationsService.dispatch(event.tenantId, {
+      recipientPersonId: adminRecipientId,
+      category: 'system',
+      title: adminContent.title,
+      body: adminContent.body,
+      data: {
+        seatId: payload.seatId,
+        visitorOption: payload.visitorOption,
+      },
+      actionUrl: `/dashboard/seats?offboarded=${encodeURIComponent(payload.seatId)}`,
+    });
+
+    // 2. Notify departing employee if a personId was associated
+    if (payload.personId) {
+      const personPrefs = await this.notificationsService.getPreferences(event.tenantId, payload.personId);
+      const personContent = renderNotification('seat_offboarded_person', personPrefs.locale, {
+        companyName: 'the organization',
+      });
+
+      await this.notificationsService.dispatch(event.tenantId, {
+        recipientPersonId: payload.personId,
+        category: 'system',
+        title: personContent.title,
+        body: personContent.body,
+        data: {
+          seatId: payload.seatId,
+        },
+      });
+    }
   }
 }

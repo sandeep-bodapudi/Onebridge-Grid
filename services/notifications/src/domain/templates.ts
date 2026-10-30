@@ -5,7 +5,9 @@ export type NotificationTemplateType =
   | 'follow_created'
   | 'message_received'
   | 'conversation_assigned'
-  | 'kyb_status_changed';
+  | 'kyb_status_changed'
+  | 'seat_offboarded_admin'
+  | 'seat_offboarded_person';
 
 export interface RenderedNotification {
   title: string;
@@ -45,6 +47,14 @@ const enTemplates: Record<NotificationTemplateType, (p: TemplateParams) => Rende
     title: 'Business verification update',
     body: `Your company verification status is now ${p.status || 'updated'}.`,
   }),
+  seat_offboarded_admin: (p) => ({
+    title: `Offboarding completed for ${p.seatTitle || 'employee'}`,
+    body: 'Access has been revoked, company leads and analytics retained, and visitor routing updated.',
+  }),
+  seat_offboarded_person: (p) => ({
+    title: `Your seat with ${p.companyName || 'the organization'} has ended`,
+    body: 'Your access has been revoked. You retain strictly your personal public card details under our privacy policy.',
+  }),
 };
 
 const hiTemplates: Record<NotificationTemplateType, (p: TemplateParams) => RenderedNotification> = {
@@ -77,6 +87,14 @@ const hiTemplates: Record<NotificationTemplateType, (p: TemplateParams) => Rende
   kyb_status_changed: (p) => ({
     title: 'व्यवसाय सत्यापन अपडेट',
     body: `आपकी कंपनी सत्यापन स्थिति अब ${p.status || 'अपडेट'} है।`,
+  }),
+  seat_offboarded_admin: (p) => ({
+    title: `${p.seatTitle || 'कर्मचारी'} का ऑफबोर्डिंग पूरा हुआ`,
+    body: 'एक्सेस रद्द कर दी गई है, कंपनी के लीड्स सुरक्षित हैं और विज़िटर रूटिंग अपडेट कर दी गई है।',
+  }),
+  seat_offboarded_person: (p) => ({
+    title: `${p.companyName || 'संगठन'} के साथ आपकी सीट समाप्त हो गई है`,
+    body: 'आपकी पहुंच समाप्त कर दी गई है। गोपनीयता नीति के तहत आप केवल अपने सार्वजनिक कार्ड विवरण रख सकते हैं।',
   }),
 };
 

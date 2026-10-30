@@ -399,4 +399,41 @@ describe('F22 Notifications Service HTTP & Event Handling', () => {
     // Push failed, so WhatsApp or SMS should have been attempted
     expect(whatsAppNotifier.sent.length + smsNotifier.sent.length).toBeGreaterThan(0);
   });
+
+  it('dispatches confirmation notices to admin and departing employee when seat.offboarded is published', async () => {
+    await eventBus.publish({
+      eventId: 'evt-seat-offboarded',
+      type: 'seat.offboarded',
+      version: '1.0.0',
+      tenantId: TENANT_A,
+      occurredAt: new Date().toISOString(),
+      correlationId: 'corr-offboard-1',
+      payload: {
+        orgId: TENANT_A,
+        seatId: 'seat-456',
+        personId: PERSON_1,
+        visitorOption: 'deactivated_message',
+      },
+    });
+
+    // Check notifications for departing employee (PERSON_1)
+    const listRes = await request(app.getHttpServer())
+      .get('/notifications')
+      .set('Authorization', 'Bearer user-1');
+    expect(listRes.body.items).toHaveLength(1);
+    const personNotif = listRes.body.items[0];
+    expect(personNotif.category).toBe('system');
+    expect(personNotif.title).toContain('Your seat with the organization has ended');
+    expect(personNotif.body).toContain('personal public card details');
+
+    // Check notifications for admin (org_admin:TENANT_A)
+    const db = handle._getInternalDb();
+    const adminNotif = await db.collection('notifications').findOne({
+      tenantId: TENANT_A,
+      recipientPersonId: `org_admin:${TENANT_A}`,
+    });
+    expect(adminNotif).toBeTruthy();
+    expect(adminNotif?.title).toContain('Offboarding completed');
+    expect(adminNotif?.body).toContain('Access has been revoked');
+  });
 });
