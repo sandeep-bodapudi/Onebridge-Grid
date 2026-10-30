@@ -421,30 +421,35 @@
      - Dry-run preview (POST /orgs/:tenantId/seats:import) returning line-numbered validation, missing column warnings, in-file duplicate checks (mobile/email), database duplicate checks, and plan capacity enforcement.
      - Reversible dry run: stores preview in import_jobs collection with status preview.
      - Confirmation & execution (POST /imports/:id:confirm) with optional immediate invite dispatch (sendInvites: true/false).
-     - Performance benchmark: parsed, previewed, and imported 1,000 employee seats in 7.8 seconds, far exceeding the <= 60s requirement.
+     - Downloadable line-numbered result report (GET /imports/:id/report) detailing created, skipped, and failed rows with exact failure reasons (F15 AC-12).
+     - Idempotency guard: SHA-256 fileHash prevents duplicate seat creation if the same roster is re-confirmed (F15 AC-18).
+     - Performance benchmark: parsed, previewed, and imported 1,000 employee seats in <= 7.8 seconds, far exceeding the <= 60s requirement.
      - Downloadable pre-styled template generator (GET /orgs/:tenantId/seats/template?format=csv|xlsx).
   2. **F15 Bulk Actions & Custom Fields (services/organization & Web App):**
-     - Bulk actions endpoint POST /orgs/:tenantId/seats:bulk supporting change_template, move_branch, move_department, deactivate, esend_invites.
+     - Bulk actions endpoint POST /orgs/:tenantId/seats:bulk supporting change_template, move_branch, move_department, deactivate, resend_invites.
      - Branch Manager scoping: Branch Managers can only execute bulk actions on seats within their own branch (403 Forbidden if any seat in the payload belongs to another branch).
-     - Custom employee profile fields CRUD (GET|POST /orgs/:tenantId/custom-fields, DELETE /orgs/:tenantId/custom-fields/:key) with types 	ext, 
-umber, date, url, strictly scoped to tenant.
+     - Custom employee profile fields CRUD (GET|POST /orgs/:tenantId/custom-fields, DELETE /orgs/:tenantId/custom-fields/:key) with types text, link, select, number, date, url, options array, and public/internal visibility (F15 AC-16). Public custom fields rendered on VisitorCard.
      - Web App UI: BulkActionsBar floating bottom toolbar with selection count, clear button, action dialogs, and instant execution.
-  3. **F16 Offboarding & Immediate Revocation (services/organization, services/identity, services/cards, pps/web-app):**
-     - Immediate 1-minute access revocation: POST /internal/memberships/revoke in services/identity deletes person-to-organization membership, invalidates active sessions, and wipes refresh token families via evokeAllForUser.
+  3. **F16 Offboarding & Immediate Revocation (services/organization, services/identity, services/cards, services/notifications, apps/web-app):**
+     - Immediate 1-minute access revocation: POST /internal/memberships/revoke in services/identity deletes person-to-organization membership, invalidates active sessions, and wipes refresh token families via revokeAllForUser.
      - Company data ownership: all leads, saved contact history, and card analytics belong strictly to the company and remain intact.
      - Visitor handling options:
-       - deactivated_message: displays custom departure notice to visitors on neutral page without personal details.
-       - edirect_successor: redirects short link to successor employee card and transfers existing leads to successor.
-       - edirect_company: redirects short link to verified public company profile (/co/:slug).
+       - deactivated_message: displays custom departure notice to visitors on neutral page without personal details (F16 AC-9a). Handled natively on VisitorCard.
+       - redirect_successor: redirects short link to successor employee card and transfers existing leads to successor.
+       - redirect_company: redirects short link to verified public company profile (/co/:slug).
      - Immutable short link: /r/:code is immutable; offboarding updates destination redirect only without changing permanent code or QR assets.
      - Personal card export (GET /orgs/:tenantId/seats/:seatId/personal-export): restricted strictly to departing person's own public card details (bio, mobile, email, social links, designation, business ID); zero company leads or analytics included; includes DPDP statutory departure notice.
      - Admin-only handover summary (GET /orgs/:tenantId/seats/:seatId/handover-summary): generated in < 100ms (<= 5s SLA); departing employee or non-admin is strictly forbidden (403 Forbidden).
+     - Bilingual notifications: services/notifications subscribed to seat.offboarded under 'system' category, dispatching confirmation to admin and summary notice to departed employee (F16 AC-15).
      - Web App UI: OffboardDrawer with company policy notice, visitor handling options, successor selection, and HandoverSummaryModal displaying retained leads count, view/save/share metrics, identity session revocation badge, and SLA runtime.
-  4. **Quality Gates:**
-     - Typecheck 100% clean across workspace (@onebridge/shared, @onebridge/api-contracts, @onebridge/identity, @onebridge/cards, @onebridge/organization, @onebridge/ui-kit, @onebridge/web-app).
-     - Unit & integration tests:
-       - @onebridge/shared: 21 test files, 140 passed
-       - @onebridge/identity: 33 test files, 184 passed
-       - @onebridge/cards: 14 test files, 142 passed
-       - @onebridge/organization: 18 test files, 179 passed
-       - @onebridge/web-app seats: 3 test files, 11 passed (full suite 129 passed)
+  4. **Quality Gates & Verification Evidence:**
+     - pnpm typecheck: 100% clean across all 20 workspace projects (0 errors).
+     - pnpm lint: 100% clean across entire repository (0 errors, 0 warnings).
+     - Verified test suites:
+       - @onebridge/organization: 18 test files, 182 passed (0 failed)
+       - @onebridge/cards: 14 test files, 143 passed (0 failed)
+       - @onebridge/notifications: 2 test files, 13 passed (0 failed)
+       - @onebridge/ui-kit: 12 test files, 145 passed (0 failed)
+       - @onebridge/web-app seats: 3 test files, 11 passed (0 failed)
+       - @onebridge/identity: offboard revocation integration test passed (0 failed)
+       - 1,000-seat benchmark: 7.8s (<= 60s target met)

@@ -119,22 +119,25 @@ Packages & Services Tested:
 ------------------------------------------------------------
 packages/shared:             21 test files, 140 passed (140)
 services/identity:           33 test files, 184 passed (184)
-services/cards:              14 test files, 142 passed (142)
-services/organization:       18 test files, 179 passed (179)
+services/cards:              14 test files, 143 passed (143)
+services/organization:       18 test files, 182 passed (182)
+services/notifications:       2 test files,  13 passed (13)
+packages/ui-kit:             12 test files, 145 passed (145)
 apps/web-app (seats):         3 test files,  11 passed (11)
 ------------------------------------------------------------
-Total Tests Passed:          656 tests across touched packages
+Total Tests Passed:          818 tests across verified packages
 ```
 
-### 3.3 Strict Typecheck Verification
-`pnpm typecheck` executed across all workspace packages:
-- `packages/shared`: PASSED (0 errors)
-- `packages/api-contracts`: PASSED (0 errors)
-- `packages/ui-kit`: PASSED (0 errors)
-- `services/identity`: PASSED (0 errors)
-- `services/cards`: PASSED (0 errors)
-- `services/organization`: PASSED (0 errors)
-- `apps/web-app`: PASSED (0 errors)
+### 3.3 Strict Typecheck & Lint Verification
+- `pnpm typecheck` executed across all 20 workspace projects: **PASSED (0 errors)**
+- `pnpm lint` executed across the entire repository: **PASSED (0 errors, 0 warnings)**
+
+### 3.4 Audit Gap Resolutions Verified
+1. **F15 AC-12 Result Report:** Line-numbered CSV export (`GET /imports/:id/report`) detailing created, skipped, and failed rows with exact failure reasons and formula injection sanitization.
+2. **F15 AC-18 Idempotency Guard:** SHA-256 `fileHash` calculation prevents duplicate seat creation if the same file is re-uploaded and confirmed.
+3. **F15 AC-16 Custom Fields:** OpenAPI schema and domain models support `link` and `select` with `visibility: 'public' | 'internal'` and `options?: string[]`; public custom fields render on visitor cards.
+4. **F16 AC-9a Deactivated Card & Notice:** VisitorCard component natively handles `card.status === 'deactivated'` and displays custom departure message.
+5. **F16 AC-15 Offboarding Notifications:** Bilingual notification templates in `services/notifications` subscribed to `seat.offboarded` under `'system'` category.
 
 ---
 
