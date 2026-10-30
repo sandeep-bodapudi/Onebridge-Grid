@@ -52,3 +52,9 @@ export * from './domain/handover-summary.js';
 export * from './infrastructure/mongo-handover-summary.repository.js';
 export * from './infrastructure/cards-offboarding.client.js';
 
+export * from './domain/kyb-verification.js';
+export * from './domain/gst-verifier.interface.js';
+export * from './infrastructure/fake-gst-verifier.js';
+export * from './infrastructure/mongo-kyb-verification.repository.js';
+export * from './application/kyb.service.js';
+export * from './presentation/kyb.controller.js';

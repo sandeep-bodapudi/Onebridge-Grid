@@ -66,6 +66,11 @@ import {
   HttpCardsOffboardingClient,
   FakeCardsOffboardingClient,
 } from './infrastructure/cards-offboarding.client.js';
+import { MongoKybVerificationRepository } from './infrastructure/mongo-kyb-verification.repository.js';
+import { FakeGstVerifier } from './infrastructure/fake-gst-verifier.js';
+import type { GstVerifier } from './domain/gst-verifier.interface.js';
+import { KybService } from './application/kyb.service.js';
+import { KybController } from './presentation/kyb.controller.js';
 
 export interface EventBusLike {
   publish: (event: unknown) => Promise<void>;
@@ -82,6 +87,7 @@ export interface OrganizationModuleOptions {
   inviteNotifier?: InviteNotifier;
   keyVault?: KeyVaultProvider;
   cardsOffboardingClient?: CardsOffboardingClient;
+  gstVerifier?: GstVerifier;
 }
 
 @Global()
@@ -506,6 +512,34 @@ export class OrganizationModule implements OnModuleInit {
         }),
     };
 
+    const kybRepoProvider = {
+      provide: MongoKybVerificationRepository,
+      useFactory: () => {
+        if (!options.connectionHandle) {
+          throw new Error('MongoConnectionHandle is required for MongoKybVerificationRepository');
+        }
+        return new MongoKybVerificationRepository(options.connectionHandle);
+      },
+    };
+
+    const gstVerifierProvider = {
+      provide: 'GST_VERIFIER',
+      useValue: options.gstVerifier || new FakeGstVerifier(),
+    };
+
+    const kybServiceProvider = {
+      provide: KybService,
+      useFactory: (
+        kybRepo: MongoKybVerificationRepository,
+        orgRepo: MongoOrganizationRepository,
+        gstVerifier: GstVerifier,
+        eventBus: EventBusLike
+      ) => {
+        return new KybService(kybRepo, orgRepo, gstVerifier, eventBus as unknown as EventBus);
+      },
+      inject: [MongoKybVerificationRepository, MongoOrganizationRepository, 'GST_VERIFIER', 'EVENT_BUS'],
+    };
+
     return {
       module: OrganizationModule,
       controllers: [
@@ -519,6 +553,7 @@ export class OrganizationModule implements OnModuleInit {
         MediaController,
         ImportController,
         BulkSeatsController,
+        KybController,
       ],
       providers: [
         envProvider,
@@ -553,6 +588,9 @@ export class OrganizationModule implements OnModuleInit {
         handoverSummaryRepoProvider,
         requestAuthenticatorProvider,
         TenantAuthGuard,
+        kybRepoProvider,
+        gstVerifierProvider,
+        kybServiceProvider,
       ],
       exports: [
         OrganizationService,
@@ -576,6 +614,9 @@ export class OrganizationModule implements OnModuleInit {
         MongoBulkJobRepository,
         MongoHandoverSummaryRepository,
         'CARDS_OFFBOARDING_CLIENT',
+        KybService,
+        MongoKybVerificationRepository,
+        'GST_VERIFIER',
       ],
     };
   }
