@@ -138,24 +138,6 @@ export class PaymentsModule implements OnModuleInit {
       inject: [MongoInvoiceRepository, MongoInvoiceCounterRepository, 'EVENT_BUS'],
     };
 
-    const webhookServiceProvider = {
-      provide: WebhookService,
-      useFactory: (
-        subRepo: MongoSubscriptionRepository,
-        txRepo: MongoTransactionRepository,
-        gateway: PaymentGateway,
-        eventBus: PublishableEventBus
-      ) => new WebhookService(subRepo, txRepo, gateway, eventBus, config.razorpayWebhookSecret || 'whsec_test'),
-      inject: [MongoSubscriptionRepository, MongoTransactionRepository, 'PAYMENT_GATEWAY', 'EVENT_BUS'],
-    };
-
-    const lapseServiceProvider = {
-      provide: LapseService,
-      useFactory: (subRepo: MongoSubscriptionRepository, eventBus: PublishableEventBus) =>
-        new LapseService(subRepo, eventBus),
-      inject: [MongoSubscriptionRepository, 'EVENT_BUS'],
-    };
-
     const nfcOrderRepoProvider = {
       provide: MongoNfcOrderRepository,
       useFactory: () => {
@@ -173,6 +155,41 @@ export class PaymentsModule implements OnModuleInit {
         gateway: PaymentGateway
       ) => new NfcOrderService(orderRepo, counterRepo, eventBus, undefined, gateway),
       inject: [MongoNfcOrderRepository, MongoInvoiceCounterRepository, 'EVENT_BUS', 'PAYMENT_GATEWAY'],
+    };
+
+    const webhookServiceProvider = {
+      provide: WebhookService,
+      useFactory: (
+        subRepo: MongoSubscriptionRepository,
+        txRepo: MongoTransactionRepository,
+        gateway: PaymentGateway,
+        eventBus: PublishableEventBus,
+        nfcOrderService?: NfcOrderService,
+        invoiceService?: InvoiceService
+      ) => new WebhookService(
+        subRepo,
+        txRepo,
+        gateway,
+        eventBus,
+        config.razorpayWebhookSecret || 'whsec_test',
+        nfcOrderService,
+        invoiceService
+      ),
+      inject: [
+        MongoSubscriptionRepository,
+        MongoTransactionRepository,
+        'PAYMENT_GATEWAY',
+        'EVENT_BUS',
+        NfcOrderService,
+        InvoiceService,
+      ],
+    };
+
+    const lapseServiceProvider = {
+      provide: LapseService,
+      useFactory: (subRepo: MongoSubscriptionRepository, eventBus: PublishableEventBus) =>
+        new LapseService(subRepo, eventBus),
+      inject: [MongoSubscriptionRepository, 'EVENT_BUS'],
     };
 
     return {

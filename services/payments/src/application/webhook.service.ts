@@ -4,6 +4,8 @@ import type { PaymentGateway } from '../domain/payment-gateway.interface.js';
 import { MongoSubscriptionRepository } from '../infrastructure/mongo-subscription.repository.js';
 import { MongoTransactionRepository } from '../infrastructure/mongo-transaction.repository.js';
 import type { SubscriptionStatus, PaymentTransactionDoc } from '../domain/subscription.js';
+import type { NfcOrderService } from './nfc-order.service.js';
+import type { InvoiceService } from './invoice.service.js';
 
 export interface WebhookResult {
   status: 'processed' | 'duplicate' | 'ignored_out_of_order' | 'ignored_unrecognized';
@@ -17,7 +19,9 @@ export class WebhookService {
     private readonly txRepo: MongoTransactionRepository,
     private readonly gateway: PaymentGateway,
     private readonly eventBus: EventBus,
-    private readonly webhookSecret: string
+    private readonly webhookSecret: string,
+    private readonly nfcOrderService?: NfcOrderService,
+    private readonly invoiceService?: InvoiceService
   ) {}
 
   async handleWebhook(
@@ -38,6 +42,40 @@ export class WebhookService {
     const existingTx = await this.txRepo.findByEventId(eventId);
     if (existingTx) {
       return { status: 'duplicate', eventId };
+    }
+
+    // Check if this is an NFC card order payment event
+    const paymentEntity = payload.payload?.payment?.entity;
+    const orderEntity = payload.payload?.order?.entity;
+    const nfcOrderId = paymentEntity?.notes?.orderId || orderEntity?.notes?.orderId;
+    const nfcType = paymentEntity?.notes?.type || orderEntity?.notes?.type;
+
+    if (nfcType === 'nfc_order' && nfcOrderId && this.nfcOrderService) {
+      const paymentId = paymentEntity?.id || `pay_${ulid()}`;
+      const tenantId = paymentEntity?.notes?.tenantId || orderEntity?.notes?.tenantId || 'unknown';
+
+      await this.nfcOrderService.handlePaymentSuccess(
+        nfcOrderId,
+        paymentId,
+        this.invoiceService
+      );
+
+      const txDoc: PaymentTransactionDoc = {
+        id: `tx_${ulid()}`,
+        tenantId,
+        gatewayPaymentId: paymentId,
+        gatewayOrderId: orderEntity?.id || paymentEntity?.order_id,
+        eventId,
+        eventType,
+        amountPaise: paymentEntity?.amount || 0,
+        status: 'captured',
+        rawPayload: payload,
+        createdAt: new Date(),
+        processedAt: new Date(),
+      };
+      await this.txRepo.save(txDoc);
+
+      return { status: 'processed', eventId };
     }
 
     const subEntity = payload.payload?.subscription?.entity;
