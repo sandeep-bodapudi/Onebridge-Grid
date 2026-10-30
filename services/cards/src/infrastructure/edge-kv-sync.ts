@@ -7,6 +7,10 @@ export interface EdgeShortLinkNotifier {
 export class FakeEdgeShortLinkNotifier implements EdgeShortLinkNotifier {
   public syncedLinks = new Map<string, ShortLinkProps>();
 
+  get syncedShortLinks(): ShortLinkProps[] {
+    return Array.from(this.syncedLinks.values());
+  }
+
   async syncShortLink(link: ShortLinkProps): Promise<void> {
     this.syncedLinks.set(link.code, link);
   }

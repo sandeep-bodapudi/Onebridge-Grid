@@ -35,5 +35,9 @@ export * from './domain/nfc-proof.js';
 export * from './infrastructure/mongo-nfc-proof.repository.js';
 export * from './application/proof.service.js';
 export * from './presentation/proof.controller.js';
+export * from './domain/nfc-chip.js';
+export * from './infrastructure/mongo-nfc-chip.repository.js';
+export * from './application/nfc-chip.service.js';
+export * from './presentation/nfc-chip.controller.js';
 
 
