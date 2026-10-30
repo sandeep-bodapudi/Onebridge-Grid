@@ -12,7 +12,6 @@ import {
   Clock,
   ArrowRight,
   X,
-  Building,
 } from 'lucide-react';
 
 export interface HandoverSummaryModalProps {

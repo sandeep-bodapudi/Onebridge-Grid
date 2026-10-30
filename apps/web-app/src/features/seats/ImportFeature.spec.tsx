@@ -208,6 +208,7 @@ describe('ImportModal and ImportPreview (F15)', () => {
 
     expect(screen.getByText(/Import completed/i)).toBeTruthy();
     expect(screen.getByText('2')).toBeTruthy();
+    expect(screen.getByTestId('download-import-result-report')).toBeTruthy();
     expect(onSuccess).toHaveBeenCalled();
   });
 });

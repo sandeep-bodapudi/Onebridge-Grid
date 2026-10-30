@@ -19,7 +19,7 @@ export const ImportModal: React.FC<ImportModalProps> = ({
   onClose,
   onSuccess,
 }) => {
-  const [file, setFile] = useState<File | null>(null);
+  const [_file, setFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<ImportPreviewResponse | null>(null);
@@ -129,7 +129,15 @@ export const ImportModal: React.FC<ImportModalProps> = ({
                   <span className="text-amber-400"> ({jobResult.failedRows} rows skipped with errors)</span>
                 )}
               </p>
-              <div className="pt-2">
+              <div className="flex items-center justify-center gap-3 pt-2">
+                <a
+                  href={`/api/imports/${jobResult.id}/report`}
+                  download={`import_report_${jobResult.id}.csv`}
+                  className="flex min-h-[44px] items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-medium text-white hover:bg-white/20"
+                  data-testid="download-import-result-report"
+                >
+                  <Download className="h-4 w-4" /> Download report
+                </a>
                 <button
                   type="button"
                   onClick={onClose}

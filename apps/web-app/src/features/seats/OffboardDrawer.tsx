@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import type { OffboardVisitorAction, HandoverSummaryResponse } from '@onebridge/api-contracts';
 import { apiClient } from '../../api-client';
-import { UserMinus, AlertTriangle, ShieldAlert, ArrowRight, X, Loader2 } from 'lucide-react';
+import { UserMinus, ShieldAlert, X, Loader2 } from 'lucide-react';
 
 export interface OffboardDrawerProps {
   tenantId: string;
