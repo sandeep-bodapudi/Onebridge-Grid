@@ -27,5 +27,13 @@ export * from './presentation/analytics-stub.controller.js';
 export * from './presentation/internal-cards.controller.js';
 export * from './cards.module.js';
 export * from './app.js';
+export * from './domain/print/card-dimensions.js';
+export * from './domain/print/design-families.js';
+export * from './domain/print/proof-generator.js';
+export * from './domain/print/print-pdf-generator.js';
+export * from './domain/nfc-proof.js';
+export * from './infrastructure/mongo-nfc-proof.repository.js';
+export * from './application/proof.service.js';
+export * from './presentation/proof.controller.js';
 
 

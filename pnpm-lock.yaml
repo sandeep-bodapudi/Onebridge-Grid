@@ -440,6 +440,9 @@ importers:
       mongodb:
         specifier: 6.9.0
         version: 6.9.0
+      pdfkit:
+        specifier: ^0.15.0
+        version: 0.15.2
       pngjs:
         specifier: ^7.0.0
         version: 7.0.0
@@ -462,6 +465,9 @@ importers:
       '@types/node':
         specifier: ^20.0.0
         version: 20.19.43
+      '@types/pdfkit':
+        specifier: ^0.13.5
+        version: 0.13.9
       '@types/pngjs':
         specifier: ^6.0.5
         version: 6.0.5

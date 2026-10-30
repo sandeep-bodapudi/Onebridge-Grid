@@ -48,6 +48,9 @@ import { AnalyticsStubController } from './presentation/analytics-stub.controlle
 import { PublicCardsController } from './presentation/public-cards.controller.js';
 import { DashboardController } from './presentation/dashboard.controller.js';
 import { InternalCardsController } from './presentation/internal-cards.controller.js';
+import { MongoNfcProofRepository } from './infrastructure/mongo-nfc-proof.repository.js';
+import { ProofService } from './application/proof.service.js';
+import { ProofController } from './presentation/proof.controller.js';
 import { TenantAuthGuard, REQUEST_AUTHENTICATOR } from './presentation/guards/tenant-auth.guard.js';
 import { createRequestAuthenticator, resolveServiceJwtSecret, RequestAuthenticator } from '@onebridge/shared';
 
@@ -413,6 +416,21 @@ export class CardsModule implements OnModuleInit {
       ],
     };
 
+    const nfcProofRepoProvider = {
+      provide: MongoNfcProofRepository,
+      useFactory: () => {
+        if (!options.connectionHandle) throw new Error('MongoConnectionHandle is required for MongoNfcProofRepository');
+        return new MongoNfcProofRepository(options.connectionHandle);
+      },
+    };
+
+    const proofServiceProvider = {
+      provide: ProofService,
+      useFactory: (proofRepo: MongoNfcProofRepository, eventBus: PublishableEventBus) =>
+        new ProofService(proofRepo, eventBus),
+      inject: [MongoNfcProofRepository, 'EVENT_BUS'],
+    };
+
     // D-SERVICE-AUTH: verifies identity access tokens and resolves the caller's role.
     const requestAuthenticatorProvider = {
       provide: REQUEST_AUTHENTICATOR,
@@ -438,6 +456,7 @@ export class CardsModule implements OnModuleInit {
         PublicCompaniesController,
         InternalOrgEnquiryController,
         InternalCardsController,
+        ProofController,
       ],
       providers: [
         envProvider,
@@ -462,6 +481,8 @@ export class CardsModule implements OnModuleInit {
         dashboardServiceProvider,
         companyProfileRepoProvider,
         companyProfileServiceProvider,
+        nfcProofRepoProvider,
+        proofServiceProvider,
         requestAuthenticatorProvider,
         TenantAuthGuard,
       ],
@@ -471,6 +492,7 @@ export class CardsModule implements OnModuleInit {
         SharebackService,
         ReadModelSyncService,
         CompanyProfileService,
+        ProofService,
         MongoCardRepository,
         MongoShortLinkRepository,
         MongoLeadRepository,
@@ -478,6 +500,7 @@ export class CardsModule implements OnModuleInit {
         MongoSeatReadModelRepository,
         MongoBranchReadModelRepository,
         MongoAnalyticsEventRepository,
+        MongoNfcProofRepository,
         'EVENT_BUS',
         'KEY_VAULT_PROVIDER',
         'RATE_LIMITER',

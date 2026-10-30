@@ -22,10 +22,11 @@ import { TenantAuthGuard } from './guards/tenant-auth.guard.js';
 
 export interface ResponseLike {
   status(code: number): this;
-  setHeader(name: string, value: string): this;
+  setHeader(name: string, value: string | number): this;
   send(body: unknown): this;
   json(body: unknown): this;
   redirect(statusOrUrl: number | string, url?: string): void;
+  end(chunk?: unknown): void;
 }
 
 interface RequestLike {
