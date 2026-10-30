@@ -1,11 +1,14 @@
 /**
- * Plan limits (N02, plan section 5.1). Values are the founder-approved
- * samples (Q-NET-3) and stay configurable here until F17 replaces this
- * table with the billing service's PlanLimits. `null` means unlimited.
+ * Plan limits (N02, F17). Centralized in @onebridge/shared.
+ * Re-exported here for domain ergonomics and backwards compatibility.
  */
-export type Plan = 'free' | 'starter' | 'business' | 'enterprise';
-
-export const PLANS: Plan[] = ['free', 'starter', 'business', 'enterprise'];
+import {
+  type Plan,
+  PLANS,
+  PLAN_CONFIGS,
+  isPlan,
+  nextPlanFor,
+} from '@onebridge/shared';
 
 export type LimitKey =
   | 'seats'
@@ -17,58 +20,52 @@ export type LimitKey =
   | 'requirement_responses_per_month'
   | 'relationships';
 
+export type { Plan };
+export { PLANS, isPlan, nextPlanFor };
+
 export const PLAN_LIMITS: Record<Plan, Record<LimitKey, number | null>> = {
   free: {
-    seats: 0,
-    branches: 1,
-    posts_per_month: 2,
-    catalogue_items: 10,
-    inbox_users: 1,
-    call_requests_per_month: 5,
-    requirement_responses_per_month: 3,
-    relationships: 0,
+    seats: PLAN_CONFIGS.free.limits.seats,
+    branches: PLAN_CONFIGS.free.limits.branches,
+    posts_per_month: PLAN_CONFIGS.free.limits.posts_per_month,
+    catalogue_items: PLAN_CONFIGS.free.limits.catalogue_items,
+    inbox_users: PLAN_CONFIGS.free.limits.inbox_users,
+    call_requests_per_month: PLAN_CONFIGS.free.limits.call_requests_per_month,
+    requirement_responses_per_month: PLAN_CONFIGS.free.limits.requirement_responses_per_month,
+    relationships: PLAN_CONFIGS.free.limits.relationships,
   },
   starter: {
-    seats: 25,
-    branches: 1,
-    posts_per_month: null,
-    catalogue_items: 50,
-    inbox_users: null,
-    call_requests_per_month: null,
-    requirement_responses_per_month: 20,
-    relationships: 10,
+    seats: PLAN_CONFIGS.starter.limits.seats,
+    branches: PLAN_CONFIGS.starter.limits.branches,
+    posts_per_month: PLAN_CONFIGS.starter.limits.posts_per_month,
+    catalogue_items: PLAN_CONFIGS.starter.limits.catalogue_items,
+    inbox_users: PLAN_CONFIGS.starter.limits.inbox_users,
+    call_requests_per_month: PLAN_CONFIGS.starter.limits.call_requests_per_month,
+    requirement_responses_per_month: PLAN_CONFIGS.starter.limits.requirement_responses_per_month,
+    relationships: PLAN_CONFIGS.starter.limits.relationships,
   },
   business: {
-    seats: 1000,
-    branches: null,
-    posts_per_month: null,
-    catalogue_items: null,
-    inbox_users: null,
-    call_requests_per_month: null,
-    requirement_responses_per_month: 100,
-    relationships: null,
+    seats: PLAN_CONFIGS.business.limits.seats,
+    branches: PLAN_CONFIGS.business.limits.branches,
+    posts_per_month: PLAN_CONFIGS.business.limits.posts_per_month,
+    catalogue_items: PLAN_CONFIGS.business.limits.catalogue_items,
+    inbox_users: PLAN_CONFIGS.business.limits.inbox_users,
+    call_requests_per_month: PLAN_CONFIGS.business.limits.call_requests_per_month,
+    requirement_responses_per_month: PLAN_CONFIGS.business.limits.requirement_responses_per_month,
+    relationships: PLAN_CONFIGS.business.limits.relationships,
   },
   enterprise: {
-    seats: null,
-    branches: null,
-    posts_per_month: null,
-    catalogue_items: null,
-    inbox_users: null,
-    call_requests_per_month: null,
-    requirement_responses_per_month: null,
-    relationships: null,
+    seats: PLAN_CONFIGS.enterprise.limits.seats,
+    branches: PLAN_CONFIGS.enterprise.limits.branches,
+    posts_per_month: PLAN_CONFIGS.enterprise.limits.posts_per_month,
+    catalogue_items: PLAN_CONFIGS.enterprise.limits.catalogue_items,
+    inbox_users: PLAN_CONFIGS.enterprise.limits.inbox_users,
+    call_requests_per_month: PLAN_CONFIGS.enterprise.limits.call_requests_per_month,
+    requirement_responses_per_month: PLAN_CONFIGS.enterprise.limits.requirement_responses_per_month,
+    relationships: PLAN_CONFIGS.enterprise.limits.relationships,
   },
 };
 
-export function isPlan(value: unknown): value is Plan {
-  return typeof value === 'string' && (PLANS as string[]).includes(value);
-}
-
 export function limitFor(plan: string | undefined, key: LimitKey): number | null {
   return PLAN_LIMITS[isPlan(plan) ? plan : 'starter'][key];
-}
-
-/** Which plan removes a limit, for "upgrade to" messages. */
-export function nextPlanFor(plan: string | undefined): string {
-  return plan === 'free' ? 'Starter' : 'Business';
 }
