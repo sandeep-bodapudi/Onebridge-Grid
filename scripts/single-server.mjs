@@ -85,12 +85,12 @@ start('public site', process.execPath, [nextBin('web-public'), 'start', '-p', St
   ASSET_PREFIX: PUBLIC_ASSET_PREFIX,
 });
 
-const ADMIN_PATHS = [/^\/$/, /^\/(login|signup|forgot-password|dashboard|demo-access|invite|profile|network|messages|notifications|settings)(\/|$)/, /^\/api\/demo-access(\/|$)/, /^\/_next\//, /^\/fonts\//, /^\/favicon\.ico$/];
+const ADMIN_PATHS = [/^\/$/, /^\/(login|signup|forgot-password|dashboard|demo-access|invite|profile|network|messages|notifications|settings|billing)(\/|$)/, /^\/api\/demo-access(\/|$)/, /^\/_next\//, /^\/fonts\//, /^\/favicon\.ico$/];
 
 function route(url) {
   const pathname = url.split('?')[0];
   if (pathname === '/healthz' || pathname === '/demo/reset') return { port: API_PORT, path: url };
-  const svc = url.match(/^\/svc(\/(identity|organization|cards|profiles|social|search|messaging|notifications|media)(\/.*)?)$/);
+  const svc = url.match(/^\/svc(\/(identity|organization|cards|profiles|social|search|messaging|notifications|media|payments)(\/.*)?)$/);
   if (svc) return { port: API_PORT, path: svc[1] };
   if (pathname.startsWith(`${PUBLIC_ASSET_PREFIX}/`)) return { port: PUBLIC_PORT, path: url.slice(PUBLIC_ASSET_PREFIX.length) };
   if (ADMIN_PATHS.some((re) => re.test(pathname))) return { port: ADMIN_PORT, path: url };

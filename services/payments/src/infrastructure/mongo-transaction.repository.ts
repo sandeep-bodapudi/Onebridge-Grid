@@ -47,4 +47,10 @@ export class MongoTransactionRepository extends TenantScopedRepository<PaymentTr
       this.find({ tenantId } as TxFilter, { sort: { createdAt: -1 } })
     );
   }
+
+  async createIndexes(): Promise<void> {
+    await this.createIndex({ id: 1 }, { unique: true });
+    await this.createIndex({ tenantId: 1 });
+    await this.createIndex({ eventId: 1 }, { sparse: true });
+  }
 }

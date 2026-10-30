@@ -47,4 +47,10 @@ export class MongoInvoiceRepository extends TenantScopedRepository<InvoiceDoc> {
       this.find({ tenantId } as InvoiceFilter, { sort: { issuedAt: -1 } })
     );
   }
+
+  async createIndexes(): Promise<void> {
+    await this.createIndex({ id: 1 }, { unique: true });
+    await this.createIndex({ tenantId: 1, invoiceNumber: 1 });
+    await this.createIndex({ invoiceNumber: 1 }, { unique: true });
+  }
 }

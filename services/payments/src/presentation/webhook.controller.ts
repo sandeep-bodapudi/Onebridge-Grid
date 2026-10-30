@@ -25,10 +25,12 @@ export class WebhookController {
       throw new BadRequestException('Missing x-razorpay-signature header');
     }
 
-    // Support both raw string or JSON parsed body
+    // Support Buffer, raw string or JSON parsed body
     const rawBody =
       typeof (req as any).rawBody === 'string'
         ? (req as any).rawBody
+        : Buffer.isBuffer((req as any).rawBody)
+        ? (req as any).rawBody.toString('utf8')
         : typeof body === 'string'
         ? body
         : JSON.stringify(body);

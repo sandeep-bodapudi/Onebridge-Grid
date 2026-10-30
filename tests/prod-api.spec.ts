@@ -31,4 +31,13 @@ describe('D-VPS-DEPLOY B2/B3: production API runner start-up checks', () => {
   it('needs GOOGLE_CLIENT_ID while Google sign-in is on (the default)', () => {
     expect(run({}).out).toContain('GOOGLE_CLIENT_ID');
   });
+
+  it('includes payments service in target definitions and services list', async () => {
+    const fs = await import('node:fs');
+    const prodApiSource = fs.readFileSync(runner, 'utf8');
+    expect(prodApiSource).toContain('payments: 4010');
+
+    const { SERVICES } = await import('../scripts/lib/next-public-env.mjs');
+    expect(SERVICES).toContain('payments');
+  });
 });

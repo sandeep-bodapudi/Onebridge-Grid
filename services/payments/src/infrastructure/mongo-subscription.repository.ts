@@ -89,4 +89,10 @@ export class MongoSubscriptionRepository extends TenantScopedRepository<Subscrip
     }
     return this.save(sub);
   }
+
+  async createIndexes(): Promise<void> {
+    await this.createIndex({ id: 1 }, { unique: true });
+    await this.createIndex({ tenantId: 1, status: 1 });
+    await this.createIndex({ gatewaySubscriptionId: 1 });
+  }
 }

@@ -53,4 +53,8 @@ export class MongoInvoiceCounterRepository extends GlobalRepository<InvoiceCount
     const formattedSeq = String(seq).padStart(5, '0');
     return `${prefix}-${fyCode}-${formattedSeq}`;
   }
+
+  async createIndexes(): Promise<void> {
+    await this.collection.createIndex({ id: 1 }, { unique: true, sparse: true });
+  }
 }

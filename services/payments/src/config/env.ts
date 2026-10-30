@@ -4,6 +4,7 @@ dotenv.config();
 export interface PaymentsConfig {
   nodeEnv: string;
   port: number;
+  appUrl: string;
   mongoUri: string;
   dbName: string;
   razorpayKeyId?: string;
@@ -17,6 +18,7 @@ export function loadPaymentsConfig(): PaymentsConfig {
   return {
     nodeEnv,
     port: parseInt(process.env.PORT || '4010', 10),
+    appUrl: process.env.APP_URL || 'http://localhost:3000',
     mongoUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/onebridge_grid',
     dbName: process.env.MONGODB_DB_NAME || 'onebridge_grid',
     razorpayKeyId: process.env.RAZORPAY_KEY_ID,
@@ -25,3 +27,5 @@ export function loadPaymentsConfig(): PaymentsConfig {
     useFakeGateway: process.env.USE_FAKE_PAYMENT_GATEWAY === 'true' || nodeEnv !== 'production',
   };
 }
+
+export const loadAndValidateEnv = loadPaymentsConfig;

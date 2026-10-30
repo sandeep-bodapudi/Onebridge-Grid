@@ -16,3 +16,5 @@ export * from './application/lapse.service.js';
 export * from './presentation/subscription.controller.js';
 export * from './presentation/webhook.controller.js';
 export * from './presentation/invoice.controller.js';
+export * from './payments.module.js';
+export * from './app.js';
