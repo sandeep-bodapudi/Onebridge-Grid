@@ -167,4 +167,18 @@ export type HandoverSummaryResponse = components['schemas']['HandoverSummaryResp
 export type PersonalPublicCardDetails = components['schemas']['PersonalPublicCardDetails'];
 export type PersonalCardExportResponse = components['schemas']['PersonalCardExportResponse'];
 
+// Milestone 4: Billing (F17 Plans & Subscriptions with Razorpay, F18 GST Invoices & Plan Lapse)
+export type PlanTier = components['schemas']['PlanTier'];
+export type BillingInterval = components['schemas']['BillingInterval'];
+export type PlanLimitsSchema = components['schemas']['PlanLimitsSchema'];
+export type PlanDetails = components['schemas']['PlanDetails'];
+export type SubscriptionStatus = components['schemas']['SubscriptionStatus'];
+export type SubscriptionResponse = components['schemas']['SubscriptionResponse'];
+export type CreateSubscriptionRequest = components['schemas']['CreateSubscriptionRequest'];
+export type UpdateSubscriptionSeatsRequest = components['schemas']['UpdateSubscriptionSeatsRequest'];
+export type InvoiceStatus = components['schemas']['InvoiceStatus'];
+export type InvoiceTaxType = components['schemas']['InvoiceTaxType'];
+export type InvoiceItem = components['schemas']['InvoiceItem'];
+export type InvoiceResponse = components['schemas']['InvoiceResponse'];
+
 

@@ -73,6 +73,11 @@ import type {
   OffboardSeatRequest,
   HandoverSummaryResponse,
   PersonalCardExportResponse,
+  PlanDetails,
+  SubscriptionResponse,
+  CreateSubscriptionRequest,
+  UpdateSubscriptionSeatsRequest,
+  InvoiceResponse,
 } from '@onebridge/api-contracts';
 
 /** D-AUTH-EMAIL: a problem+json answer from identity, with the code the screens act on. */
@@ -128,6 +133,7 @@ const MESSAGING_API_URL = process.env.NEXT_PUBLIC_MESSAGING_API_URL || 'http://l
 const NOTIFICATIONS_API_URL = process.env.NEXT_PUBLIC_NOTIFICATIONS_API_URL || 'http://localhost:4008';
 const MEDIA_API_URL = process.env.NEXT_PUBLIC_MEDIA_API_URL || 'http://localhost:4012';
 const CALLS_API_URL = process.env.NEXT_PUBLIC_CALLS_API_URL || 'http://localhost:4013';
+const PAYMENTS_API_URL = process.env.NEXT_PUBLIC_PAYMENTS_API_URL || 'http://localhost:4010';
 const CARDS_PUBLIC_API_URL = process.env.NEXT_PUBLIC_CARDS_API_URL || 'http://localhost:4003';
 const CARDS_API_URL = process.env.NEXT_PUBLIC_CARDS_API_URL || 'http://localhost:4003';
 // Empty means the public site shares this app's origin (single-service deployment, D-SINGLE-SERVICE).
@@ -2054,4 +2060,96 @@ export const apiClient = {
       'Could not submit grievance'
     );
   },
+
+  // ---- Payments & Billing Service (F17, F18) ----
+  async getBillingPlans(): Promise<PlanDetails[]> {
+    const res = await fetch(`${PAYMENTS_API_URL}/plans`, {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' },
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.title || 'Failed to fetch billing plans');
+    }
+    return res.json();
+  },
+
+  async getCurrentSubscription(): Promise<SubscriptionResponse | null> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    if (inMemoryActiveTenantId) headers['X-Tenant-Id'] = inMemoryActiveTenantId;
+
+    const res = await fetch(`${PAYMENTS_API_URL}/subscriptions/current`, {
+      method: 'GET',
+      headers,
+      credentials: 'include',
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.title || 'Failed to fetch current subscription');
+    }
+    return res.json();
+  },
+
+  async createSubscription(req: CreateSubscriptionRequest): Promise<SubscriptionResponse> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    if (inMemoryActiveTenantId) headers['X-Tenant-Id'] = inMemoryActiveTenantId;
+
+    const res = await fetch(`${PAYMENTS_API_URL}/subscriptions`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(req),
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.title || 'Failed to create subscription');
+    }
+    return res.json();
+  },
+
+  async updateSubscriptionSeats(
+    subscriptionId: string,
+    seats: number
+  ): Promise<SubscriptionResponse & { proration?: any }> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    if (inMemoryActiveTenantId) headers['X-Tenant-Id'] = inMemoryActiveTenantId;
+
+    const res = await fetch(`${PAYMENTS_API_URL}/subscriptions/${encodeURIComponent(subscriptionId)}`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({ seats }),
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.title || 'Failed to update subscription seats');
+    }
+    return res.json();
+  },
+
+  async listInvoices(): Promise<InvoiceResponse[]> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    if (inMemoryActiveTenantId) headers['X-Tenant-Id'] = inMemoryActiveTenantId;
+
+    const res = await fetch(`${PAYMENTS_API_URL}/invoices`, {
+      method: 'GET',
+      headers,
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.title || 'Failed to list invoices');
+    }
+    return res.json();
+  },
+
+  getInvoicePdfUrl(invoiceId: string): string {
+    return `${PAYMENTS_API_URL}/invoices/${encodeURIComponent(invoiceId)}/pdf`;
+  },
 };
+
