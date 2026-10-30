@@ -24,6 +24,12 @@ import { NestInternalController } from './presentation/nest-internal.controller.
 import { PasswordAuthController } from './presentation/password-auth.controller.js';
 import { ServiceKeyGuard } from './presentation/guards/service-key.guard.js';
 import { CsrfOriginGuard } from './presentation/guards/csrf-origin.guard.js';
+import { MongoImpersonationRepository } from './infrastructure/repositories/mongo-impersonation.repository.js';
+import { MongoFeatureFlagRepository } from './infrastructure/repositories/mongo-feature-flag.repository.js';
+import { ImpersonationService } from './application/impersonation.service.js';
+import { FeatureFlagService } from './application/feature-flag.service.js';
+import { ImpersonationController } from './presentation/impersonation.controller.js';
+import { FeatureFlagController } from './presentation/feature-flag.controller.js';
 
 export interface IdentityModuleOptions {
   envConfig?: IdentityEnvConfig;
@@ -90,7 +96,14 @@ export class IdentityModule {
 
     return {
       module: IdentityModule,
-      controllers: [NestAuthController, PasswordAuthController, NestMeController, NestInternalController],
+      controllers: [
+        NestAuthController,
+        PasswordAuthController,
+        NestMeController,
+        NestInternalController,
+        ImpersonationController,
+        FeatureFlagController,
+      ],
       providers: [
         envProvider,
         keyServiceProvider,
@@ -252,8 +265,51 @@ export class IdentityModule {
             MongoSessionRepository,
           ],
         },
+        {
+          provide: MongoImpersonationRepository,
+          useFactory: async (handle: MongoConnectionHandle) => {
+            const repo = new MongoImpersonationRepository(handle);
+            await repo.ensureIndexes();
+            return repo;
+          },
+          inject: [MongoConnectionHandle],
+        },
+        {
+          provide: MongoFeatureFlagRepository,
+          useFactory: async (handle: MongoConnectionHandle) => {
+            const repo = new MongoFeatureFlagRepository(handle);
+            await repo.ensureIndexes();
+            return repo;
+          },
+          inject: [MongoConnectionHandle],
+        },
+        {
+          provide: ImpersonationService,
+          useFactory: (repo: MongoImpersonationRepository, events: PublishableEventBus) => {
+            return new ImpersonationService(repo, config.jwtSecret, events);
+          },
+          inject: [MongoImpersonationRepository, IDENTITY_EVENT_BUS],
+        },
+        {
+          provide: FeatureFlagService,
+          useFactory: (repo: MongoFeatureFlagRepository) => {
+            return new FeatureFlagService(repo);
+          },
+          inject: [MongoFeatureFlagRepository],
+        },
       ],
-      exports: [AuthService, PasswordAuthService, MfaService, RbacService, TokenService, 'IDENTITY_ENV_CONFIG', MongoConnectionHandle, EMAIL_SENDER],
+      exports: [
+        AuthService,
+        PasswordAuthService,
+        MfaService,
+        RbacService,
+        TokenService,
+        ImpersonationService,
+        FeatureFlagService,
+        'IDENTITY_ENV_CONFIG',
+        MongoConnectionHandle,
+        EMAIL_SENDER,
+      ],
     };
   }
 }
