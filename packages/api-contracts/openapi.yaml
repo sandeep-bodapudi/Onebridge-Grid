@@ -3812,6 +3812,159 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
 
+  /plans:
+    get:
+      summary: List available plans, pricing, and limits (F17)
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlanDetails'
+
+  /subscriptions/current:
+    get:
+      summary: Get current tenant subscription status (F17)
+      parameters:
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResponse'
+        '404':
+          description: No subscription found
+
+  /subscriptions:
+    post:
+      summary: Create or checkout a subscription (F17)
+      parameters:
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSubscriptionRequest'
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResponse'
+
+  /subscriptions/{id}:
+    patch:
+      summary: Update subscription seats or plan frequency with proration (F17)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSubscriptionSeatsRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResponse'
+
+  /webhooks/razorpay:
+    post:
+      summary: Razorpay webhook ingestion (F17)
+      parameters:
+        - in: header
+          name: x-razorpay-signature
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Webhook processed successfully
+
+  /invoices:
+    get:
+      summary: List tenant GST tax invoices and credit notes (F18)
+      parameters:
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/InvoiceResponse'
+
+  /invoices/{id}:
+    get:
+      summary: Get detailed GST invoice document (F18)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceResponse'
+        '404':
+          description: Invoice not found
+
+  /invoices/{id}/pdf:
+    get:
+      summary: Download GST invoice PDF (F18)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Invoice not found
+
 components:
   schemas:
     AuthMethods:
@@ -5276,6 +5429,115 @@ components:
         companyName: { type: string }
         publicCardDetails: { $ref: '#/components/schemas/PersonalPublicCardDetails' }
         notice: { type: string }
+    PlanTier:
+      type: string
+      enum: [free, starter, business, enterprise]
+    BillingInterval:
+      type: string
+      enum: [monthly, annual]
+    PlanLimitsSchema:
+      type: object
+      properties:
+        seats: { type: integer, nullable: true }
+        branches: { type: integer, nullable: true }
+        catalogue_items: { type: integer, nullable: true }
+        analytics_retention_days: { type: integer, nullable: true }
+        posts_per_month: { type: integer, nullable: true }
+        inbox_users: { type: integer, nullable: true }
+        call_requests_per_month: { type: integer, nullable: true }
+        requirement_responses_per_month: { type: integer, nullable: true }
+        relationships: { type: integer, nullable: true }
+        mandatory_mfa: { type: boolean }
+    PlanDetails:
+      type: object
+      required: [id, name, description, priceMonthlyPaise, priceAnnualPaise, minSeats, maxSeats, limits]
+      properties:
+        id: { $ref: '#/components/schemas/PlanTier' }
+        name: { type: string }
+        description: { type: string }
+        priceMonthlyPaise: { type: integer }
+        priceAnnualPaise: { type: integer }
+        minSeats: { type: integer }
+        maxSeats: { type: integer, nullable: true }
+        limits: { $ref: '#/components/schemas/PlanLimitsSchema' }
+    SubscriptionStatus:
+      type: string
+      enum: [trialing, active, past_due, grace_period, lapsed_grace_ended, lapsed_redirect, cancelled]
+    SubscriptionResponse:
+      type: object
+      required: [id, tenantId, plan, status, seats, billingInterval, currentPeriodStart, currentPeriodEnd, cancelAtPeriodEnd, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        tenantId: { type: string }
+        plan: { $ref: '#/components/schemas/PlanTier' }
+        status: { $ref: '#/components/schemas/SubscriptionStatus' }
+        seats: { type: integer }
+        billingInterval: { $ref: '#/components/schemas/BillingInterval' }
+        currentPeriodStart: { type: string, format: date-time }
+        currentPeriodEnd: { type: string, format: date-time }
+        cancelAtPeriodEnd: { type: boolean }
+        razorpaySubscriptionId: { type: string }
+        dunningAttempts: { type: integer }
+        gracePeriodEndsAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CreateSubscriptionRequest:
+      type: object
+      required: [plan, seats, billingInterval]
+      properties:
+        plan: { $ref: '#/components/schemas/PlanTier' }
+        seats: { type: integer }
+        billingInterval: { $ref: '#/components/schemas/BillingInterval' }
+        paymentMethod: { type: string, enum: [upi, card, netbanking, invoice] }
+    UpdateSubscriptionSeatsRequest:
+      type: object
+      properties:
+        seats: { type: integer }
+        billingInterval: { $ref: '#/components/schemas/BillingInterval' }
+    InvoiceStatus:
+      type: string
+      enum: [draft, issued, paid, void, credited]
+    InvoiceTaxType:
+      type: string
+      enum: [cgst_sgst, igst]
+    InvoiceItem:
+      type: object
+      required: [description, hsnSac, quantity, unitPricePaise, amountPaise]
+      properties:
+        description: { type: string }
+        hsnSac: { type: string }
+        quantity: { type: integer }
+        unitPricePaise: { type: integer }
+        amountPaise: { type: integer }
+    InvoiceResponse:
+      type: object
+      required: [id, tenantId, invoiceNumber, status, customerName, taxType, subtotalPaise, totalTaxPaise, totalAmountPaise, financialYear, issuedAt]
+      properties:
+        id: { type: string }
+        tenantId: { type: string }
+        invoiceNumber: { type: string }
+        subscriptionId: { type: string }
+        status: { $ref: '#/components/schemas/InvoiceStatus' }
+        customerGstin: { type: string }
+        customerName: { type: string }
+        customerAddress: { type: string }
+        taxType: { $ref: '#/components/schemas/InvoiceTaxType' }
+        cgstRate: { type: number }
+        cgstAmountPaise: { type: integer }
+        sgstRate: { type: number }
+        sgstAmountPaise: { type: integer }
+        igstRate: { type: number }
+        igstAmountPaise: { type: integer }
+        subtotalPaise: { type: integer }
+        totalTaxPaise: { type: integer }
+        totalAmountPaise: { type: integer }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/InvoiceItem' }
+        pdfUrl: { type: string }
+        financialYear: { type: string }
+        issuedAt: { type: string, format: date-time }
+        paidAt: { type: string, format: date-time }
   securitySchemes:
     BearerAuth:
       type: http

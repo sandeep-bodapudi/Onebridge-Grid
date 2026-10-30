@@ -295,6 +295,26 @@ export const KNOWN_COLLECTIONS: Record<string, CollectionMetadata> = {
     classification: 'global',
     description: 'N10: Statutory DPDP Act 2023 / IT Rules 2021 grievances logged for grievance officer review',
   },
+  subscriptions: {
+    name: 'subscriptions',
+    classification: 'tenant-scoped',
+    description: 'F17: Tenant subscription states, plan tiers, seats, billing intervals, and renewal lifecycle',
+  },
+  invoices: {
+    name: 'invoices',
+    classification: 'tenant-scoped',
+    description: 'F18: GST-compliant tax invoices and credit notes with sequential FY numbering',
+  },
+  invoice_counters: {
+    name: 'invoice_counters',
+    classification: 'global',
+    description: 'F18: Consecutive gap-free tax invoice number counters per Indian financial year',
+  },
+  payment_transactions: {
+    name: 'payment_transactions',
+    classification: 'tenant-scoped',
+    description: 'F17: Razorpay payment gateway transaction records, webhook audit log and deduplication',
+  },
 };
 
 export const ALLOWLISTED_GLOBAL_COLLECTIONS = Object.values(KNOWN_COLLECTIONS)

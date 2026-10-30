@@ -1167,4 +1167,72 @@ components:
             mediaId: { type: string }
             status: { type: string, enum: [clean, blocked] }
         aggregateVersion: { type: integer }
+    PlanLimitsChangedEvent:
+      description: "F17. Real plan limits changed; consumers apply within 60s."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "plan_limits.changed" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [tenantId, plan, limits, effectiveAt]
+          properties:
+            tenantId: { type: string }
+            plan: { type: string, enum: [free, starter, business, enterprise] }
+            limits: { type: object }
+            effectiveAt: { type: string, format: date-time }
+        aggregateVersion: { type: integer }
+    SubscriptionStatusChangedEvent:
+      description: "F17 & F18. Subscription lifecycle event (payment success, failure, grace, lapse)."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "subscription.status_changed" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [tenantId, subscriptionId, plan, status, seats, occurredAt]
+          properties:
+            tenantId: { type: string }
+            subscriptionId: { type: string }
+            plan: { type: string, enum: [free, starter, business, enterprise] }
+            status: { type: string, enum: [trialing, active, past_due, grace_period, lapsed_grace_ended, lapsed_redirect, cancelled] }
+            previousStatus: { type: string }
+            seats: { type: integer }
+            billingInterval: { type: string, enum: [monthly, annual] }
+            gracePeriodEndsAt: { type: string, format: date-time }
+            occurredAt: { type: string, format: date-time }
+        aggregateVersion: { type: integer }
+    InvoiceIssuedEvent:
+      description: "F18. GST Tax Invoice issued."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "invoice.issued" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [tenantId, invoiceId, invoiceNumber, amountPaise, taxPaise, occurredAt]
+          properties:
+            tenantId: { type: string }
+            invoiceId: { type: string }
+            invoiceNumber: { type: string }
+            amountPaise: { type: integer }
+            taxPaise: { type: integer }
+            pdfUrl: { type: string }
+            occurredAt: { type: string, format: date-time }
+        aggregateVersion: { type: integer }
 

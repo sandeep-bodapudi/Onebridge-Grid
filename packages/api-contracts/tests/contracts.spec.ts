@@ -14,10 +14,23 @@ describe('API Contracts Validation', () => {
     expect(content).toContain('openapi: 3.');
   });
 
-  it('should verify events.yaml exists and is valid', () => {
+  it('should verify billing endpoints and schemas in openapi.yaml', () => {
+    const openapiPath = path.resolve(__dirname, '../openapi.yaml');
+    const content = fs.readFileSync(openapiPath, 'utf-8');
+    expect(content).toContain('/plans:');
+    expect(content).toContain('/subscriptions:');
+    expect(content).toContain('/webhooks/razorpay:');
+    expect(content).toContain('/invoices:');
+    expect(content).toContain('PlanDetails:');
+    expect(content).toContain('SubscriptionResponse:');
+    expect(content).toContain('InvoiceResponse:');
+  });
+
+  it('should verify billing events in events.yaml', () => {
     const eventsPath = path.resolve(__dirname, '../events.yaml');
-    expect(fs.existsSync(eventsPath)).toBe(true);
     const content = fs.readFileSync(eventsPath, 'utf-8');
-    expect(content.length).toBeGreaterThan(0);
+    expect(content).toContain('plan_limits.changed');
+    expect(content).toContain('subscription.status_changed');
+    expect(content).toContain('invoice.issued');
   });
 });

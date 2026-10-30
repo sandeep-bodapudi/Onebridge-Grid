@@ -49,6 +49,8 @@ describe('Collection Classification Registry & Base Class Guard', () => {
       'data_exports',
       'deletion_requests',
       'grievances',
+      // F18: Consecutive gap-free tax invoice number counter per Indian financial year.
+      'invoice_counters',
     ];
 
     expect(ALLOWLISTED_GLOBAL_COLLECTIONS.sort()).toEqual(expectedGlobals.sort());
@@ -64,6 +66,9 @@ describe('Collection Classification Registry & Base Class Guard', () => {
     expect(getCollectionClassification('bulk_jobs')).toBe('tenant-scoped');
     expect(getCollectionClassification('custom_field_definitions')).toBe('tenant-scoped');
     expect(getCollectionClassification('handover_summaries')).toBe('tenant-scoped');
+    expect(getCollectionClassification('subscriptions')).toBe('tenant-scoped');
+    expect(getCollectionClassification('invoices')).toBe('tenant-scoped');
+    expect(getCollectionClassification('payment_transactions')).toBe('tenant-scoped');
   });
 
   it('should fail with an error on unclassified collections', () => {

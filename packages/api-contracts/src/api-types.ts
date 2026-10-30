@@ -3512,6 +3512,172 @@ export interface paths {
      */
     post: operations["submitShareback"];
   };
+  "/plans": {
+    /** List available plans, pricing, and limits (F17) */
+    get: {
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["PlanDetails"][];
+          };
+        };
+      };
+    };
+  };
+  "/subscriptions/current": {
+    /** Get current tenant subscription status (F17) */
+    get: {
+      parameters: {
+        header: {
+          "X-Tenant-Id": string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["SubscriptionResponse"];
+          };
+        };
+        /** @description No subscription found */
+        404: {
+          content: never;
+        };
+      };
+    };
+  };
+  "/subscriptions": {
+    /** Create or checkout a subscription (F17) */
+    post: {
+      parameters: {
+        header: {
+          "X-Tenant-Id": string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["CreateSubscriptionRequest"];
+        };
+      };
+      responses: {
+        201: {
+          content: {
+            "application/json": components["schemas"]["SubscriptionResponse"];
+          };
+        };
+      };
+    };
+  };
+  "/subscriptions/{id}": {
+    /** Update subscription seats or plan frequency with proration (F17) */
+    patch: {
+      parameters: {
+        header: {
+          "X-Tenant-Id": string;
+        };
+        path: {
+          id: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["UpdateSubscriptionSeatsRequest"];
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["SubscriptionResponse"];
+          };
+        };
+      };
+    };
+  };
+  "/webhooks/razorpay": {
+    /** Razorpay webhook ingestion (F17) */
+    post: {
+      parameters: {
+        header: {
+          "x-razorpay-signature": string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": Record<string, never>;
+        };
+      };
+      responses: {
+        /** @description Webhook processed successfully */
+        200: {
+          content: never;
+        };
+      };
+    };
+  };
+  "/invoices": {
+    /** List tenant GST tax invoices and credit notes (F18) */
+    get: {
+      parameters: {
+        header: {
+          "X-Tenant-Id": string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["InvoiceResponse"][];
+          };
+        };
+      };
+    };
+  };
+  "/invoices/{id}": {
+    /** Get detailed GST invoice document (F18) */
+    get: {
+      parameters: {
+        header: {
+          "X-Tenant-Id": string;
+        };
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["InvoiceResponse"];
+          };
+        };
+        /** @description Invoice not found */
+        404: {
+          content: never;
+        };
+      };
+    };
+  };
+  "/invoices/{id}/pdf": {
+    /** Download GST invoice PDF (F18) */
+    get: {
+      parameters: {
+        header: {
+          "X-Tenant-Id": string;
+        };
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/pdf": string;
+          };
+        };
+        /** @description Invoice not found */
+        404: {
+          content: never;
+        };
+      };
+    };
+  };
 }
 
 export type webhooks = Record<string, never>;
@@ -4779,6 +4945,104 @@ export interface components {
       companyName: string;
       publicCardDetails: components["schemas"]["PersonalPublicCardDetails"];
       notice: string;
+    };
+    /** @enum {string} */
+    PlanTier: "free" | "starter" | "business" | "enterprise";
+    /** @enum {string} */
+    BillingInterval: "monthly" | "annual";
+    PlanLimitsSchema: {
+      seats?: number | null;
+      branches?: number | null;
+      catalogue_items?: number | null;
+      analytics_retention_days?: number | null;
+      posts_per_month?: number | null;
+      inbox_users?: number | null;
+      call_requests_per_month?: number | null;
+      requirement_responses_per_month?: number | null;
+      relationships?: number | null;
+      mandatory_mfa?: boolean;
+    };
+    PlanDetails: {
+      id: components["schemas"]["PlanTier"];
+      name: string;
+      description: string;
+      priceMonthlyPaise: number;
+      priceAnnualPaise: number;
+      minSeats: number;
+      maxSeats: number | null;
+      limits: components["schemas"]["PlanLimitsSchema"];
+    };
+    /** @enum {string} */
+    SubscriptionStatus: "trialing" | "active" | "past_due" | "grace_period" | "lapsed_grace_ended" | "lapsed_redirect" | "cancelled";
+    SubscriptionResponse: {
+      id: string;
+      tenantId: string;
+      plan: components["schemas"]["PlanTier"];
+      status: components["schemas"]["SubscriptionStatus"];
+      seats: number;
+      billingInterval: components["schemas"]["BillingInterval"];
+      /** Format: date-time */
+      currentPeriodStart: string;
+      /** Format: date-time */
+      currentPeriodEnd: string;
+      cancelAtPeriodEnd: boolean;
+      razorpaySubscriptionId?: string;
+      dunningAttempts?: number;
+      /** Format: date-time */
+      gracePeriodEndsAt?: string;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    CreateSubscriptionRequest: {
+      plan: components["schemas"]["PlanTier"];
+      seats: number;
+      billingInterval: components["schemas"]["BillingInterval"];
+      /** @enum {string} */
+      paymentMethod?: "upi" | "card" | "netbanking" | "invoice";
+    };
+    UpdateSubscriptionSeatsRequest: {
+      seats?: number;
+      billingInterval?: components["schemas"]["BillingInterval"];
+    };
+    /** @enum {string} */
+    InvoiceStatus: "draft" | "issued" | "paid" | "void" | "credited";
+    /** @enum {string} */
+    InvoiceTaxType: "cgst_sgst" | "igst";
+    InvoiceItem: {
+      description: string;
+      hsnSac: string;
+      quantity: number;
+      unitPricePaise: number;
+      amountPaise: number;
+    };
+    InvoiceResponse: {
+      id: string;
+      tenantId: string;
+      invoiceNumber: string;
+      subscriptionId?: string;
+      status: components["schemas"]["InvoiceStatus"];
+      customerGstin?: string;
+      customerName: string;
+      customerAddress?: string;
+      taxType: components["schemas"]["InvoiceTaxType"];
+      cgstRate?: number;
+      cgstAmountPaise?: number;
+      sgstRate?: number;
+      sgstAmountPaise?: number;
+      igstRate?: number;
+      igstAmountPaise?: number;
+      subtotalPaise: number;
+      totalTaxPaise: number;
+      totalAmountPaise: number;
+      items?: components["schemas"]["InvoiceItem"][];
+      pdfUrl?: string;
+      financialYear: string;
+      /** Format: date-time */
+      issuedAt: string;
+      /** Format: date-time */
+      paidAt?: string;
     };
   };
   responses: never;
