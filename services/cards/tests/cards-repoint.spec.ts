@@ -2,8 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import { INestApplication } from '@nestjs/common';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import { connectMongo, MongoConnectionHandle, InMemoryEventBus, DomainEvent, TenantContext } from '@onebridge/shared';
-import { ulid } from 'ulid';
+import { connectMongo, MongoConnectionHandle, InMemoryEventBus, TenantContext } from '@onebridge/shared';
 import { createApp } from '../src/app.js';
 import { CardsEnvConfig } from '../src/config/env.js';
 import { FakeRevalidationNotifier } from '../src/infrastructure/revalidation-notifier.js';
@@ -199,5 +198,30 @@ describe('F16 Offboarding Cards Repoint & Lead Handover (Internal Cards API)', (
     // Verify lead was transferred
     const lead = await TenantContext.run(TENANT_A, () => leadRepo.findById('LEAD-101'));
     expect(lead?.transferredToSeatId).toBe(SEAT_SUCCESSOR);
+  });
+
+  it('serves neutral offboarded visitor view with custom departure message and zero personal contacts for deactivated cards', async () => {
+    // Repoint with custom message
+    await request(app.getHttpServer())
+      .post('/internal/cards/repoint')
+      .set('x-service-key', SERVICE_KEY)
+      .send({
+        tenantId: TENANT_A,
+        cardId: SEAT_A,
+        visitorAction: 'deactivated_message',
+        customMessage: 'Alice has moved on to new ventures. Please reach out to sales@acme.example.com',
+      });
+
+    // Public card view
+    const publicRes = await request(app.getHttpServer()).get('/public/c/acme/alice');
+    expect(publicRes.status).toBe(200);
+    const view = publicRes.body;
+    expect(view.status).toBe('offboarded');
+    expect(view.offboardedDetails?.customMessage).toBe(
+      'Alice has moved on to new ventures. Please reach out to sales@acme.example.com'
+    );
+    // Security check: sections must be stripped (zero personal phone, email, socials)
+    expect(view.sections).toHaveLength(0);
+    expect(view.person).toBeUndefined();
   });
 });

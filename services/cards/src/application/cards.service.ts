@@ -132,8 +132,12 @@ export class CardsService {
         | Record<string, unknown>
         | undefined;
 
-      // Check if employee is offboarded
-      if (seat?.status === 'offboarded') {
+      // Check if employee is offboarded or card is deactivated
+      if (
+        seat?.status === 'offboarded' ||
+        card.status === 'deactivated' ||
+        card.isDeactivated
+      ) {
         const personName = (aboutSection?.name as string) || 'Employee';
         return {
           cardId: card.id,
@@ -163,6 +167,7 @@ export class CardsService {
           },
           offboardedDetails: {
             personName,
+            customMessage: card.deactivatedMessage,
             successorName: (aboutSection?.successorName as string) || undefined,
             successorMessageUrl: (aboutSection?.successorMessageUrl as string) || undefined,
             redirectUrl: (aboutSection?.redirectUrl as string) || undefined,
@@ -213,6 +218,24 @@ export class CardsService {
           order: s.order,
           content: s.content,
         }));
+
+      if (seat && (seat as unknown as { holder?: { customFields?: Record<string, unknown> } }).holder?.customFields) {
+        const cf = (seat as unknown as { holder?: { customFields?: Record<string, unknown> } }).holder?.customFields;
+        if (cf && Object.keys(cf).length > 0 && !publicSections.some((s) => s.type === 'custom_fields')) {
+          const items = Object.entries(cf).map(([label, value]) => ({
+            label,
+            value: String(value),
+          }));
+          publicSections.push({
+            type: 'custom_fields',
+            order: 99,
+            content: {
+              title: 'Additional details',
+              items,
+            },
+          });
+        }
+      }
 
       let cleanPhone = phone ? phone.replace(/[^0-9]/g, '') : undefined;
       if (cleanPhone) {

@@ -37,7 +37,7 @@ export const CARD_SECTION_TYPES = [
   'company_info',
   'branch_map',
 ] as const;
-export type CardSectionType = (typeof CARD_SECTION_TYPES)[number];
+export type CardSectionType = (typeof CARD_SECTION_TYPES)[number] | 'custom_fields';
 
 export interface CardSectionConfig {
   type: CardSectionType;
