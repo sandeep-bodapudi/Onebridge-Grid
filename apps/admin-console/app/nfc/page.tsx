@@ -146,7 +146,6 @@ const INITIAL_NFC_ORDERS: NfcFulfilmentOrder[] = [
 function NfcFulfilmentBody() {
   const [orders, setOrders] = useState<NfcFulfilmentOrder[]>(INITIAL_NFC_ORDERS);
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [selectedOrder, setSelectedOrder] = useState<NfcFulfilmentOrder | null>(null);
 
   // QC modal state
   const [qcModalOrder, setQcModalOrder] = useState<NfcFulfilmentOrder | null>(null);

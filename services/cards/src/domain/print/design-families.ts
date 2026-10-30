@@ -1,8 +1,6 @@
 import type { NfcDesignFamily, NfcMaterial } from '@onebridge/api-contracts';
-import { getContrastRatio, CHARCOAL, WARM_PAPER, WCAG_AA_MIN_RATIO } from '@onebridge/shared';
+import { getContrastRatio, WCAG_AA_MIN_RATIO } from '@onebridge/shared';
 import {
-  TRIM_WIDTH_MM,
-  TRIM_HEIGHT_MM,
   BLEED_MM,
   CANVAS_WIDTH_MM,
   CANVAS_HEIGHT_MM,
@@ -202,7 +200,7 @@ export function renderFrontSvg(params: CardArtworkParams): string {
 }
 
 export function renderBackSvg(params: CardArtworkParams): string {
-  const { family, material, companyName, qrUrl, brandColours, brandKitOverride } = params;
+  const { family, material, companyName, qrUrl: _qrUrl, brandColours, brandKitOverride } = params;
   const width = CANVAS_WIDTH_MM;
   const height = CANVAS_HEIGHT_MM;
 

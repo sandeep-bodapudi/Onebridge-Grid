@@ -1,28 +1,24 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { MongoClient, Db } from 'mongodb';
+import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import { InMemoryEventBus } from '@onebridge/shared';
+import { InMemoryEventBus, connectMongo, MongoConnectionHandle, disconnectMongo } from '@onebridge/shared';
 import { MongoNfcOrderRepository } from '../src/infrastructure/mongo-nfc-order.repository.js';
 import { MongoInvoiceCounterRepository } from '../src/infrastructure/mongo-invoice-counter.repository.js';
 import { NfcOrderService, CreateNfcOrderInput } from '../src/application/nfc-order.service.js';
 
 describe('F19 NFC Order Service & Volume Discounts Integration', () => {
   let mongod: MongoMemoryServer;
-  let client: MongoClient;
-  let db: Db;
+  let handle: MongoConnectionHandle;
   let orderRepo: MongoNfcOrderRepository;
   let counterRepo: MongoInvoiceCounterRepository;
   let eventBus: InMemoryEventBus;
   let orderService: NfcOrderService;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     mongod = await MongoMemoryServer.create();
-    client = new MongoClient(mongod.getUri());
-    await client.connect();
-    db = client.db('test_payments');
+    handle = await connectMongo(mongod.getUri(), 'test_payments');
 
-    orderRepo = new MongoNfcOrderRepository(db);
-    counterRepo = new MongoInvoiceCounterRepository(db);
+    orderRepo = new MongoNfcOrderRepository(handle);
+    counterRepo = new MongoInvoiceCounterRepository(handle);
     eventBus = new InMemoryEventBus();
 
     // Mock seat validator that marks 'seat-offboarded' and 'seat-vacant' as invalid
@@ -34,6 +30,16 @@ describe('F19 NFC Order Service & Volume Discounts Integration', () => {
     };
 
     orderService = new NfcOrderService(orderRepo, counterRepo, eventBus, seatValidator);
+  }, 120000);
+
+  afterAll(async () => {
+    await disconnectMongo();
+    if (mongod) await mongod.stop();
+  });
+
+  beforeEach(async () => {
+    await handle._getInternalDb().collection('nfc_orders').deleteMany({});
+    await handle._getInternalDb().collection('invoice_counters').deleteMany({});
   });
 
   const validAddress = {
@@ -126,7 +132,7 @@ describe('F19 NFC Order Service & Volume Discounts Integration', () => {
   });
 
   it('approves order proofs and transitions status from placed to proof_approved', async () => {
-    const publishedEvents: any[] = [];
+    const publishedEvents: { type: string; payload: Record<string, unknown> }[] = [];
     eventBus.subscribe('nfc.order_status_changed', async (e) => {
       publishedEvents.push(e);
     });

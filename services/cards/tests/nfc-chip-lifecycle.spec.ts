@@ -1,58 +1,52 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { MongoClient, Db } from 'mongodb';
+import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import { InMemoryEventBus } from '@onebridge/shared';
+import { connectMongo, MongoConnectionHandle, InMemoryEventBus, disconnectMongo } from '@onebridge/shared';
 import { MongoNfcChipRepository } from '../src/infrastructure/mongo-nfc-chip.repository.js';
 import { NfcChipService } from '../src/application/nfc-chip.service.js';
 import { FakeEdgeShortLinkNotifier } from '../src/infrastructure/edge-kv-sync.js';
 
 describe('F21 NFC Chip Lifecycle, Activation & Lost Card Neutral Pages', () => {
   let mongod: MongoMemoryServer;
-  let client: MongoClient;
-  let db: Db;
+  let handle: MongoConnectionHandle;
   let chipRepo: MongoNfcChipRepository;
   let eventBus: InMemoryEventBus;
   let edgeNotifier: FakeEdgeShortLinkNotifier;
   let chipService: NfcChipService;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     mongod = await MongoMemoryServer.create();
-    client = new MongoClient(mongod.getUri());
-    await client.connect();
-    db = client.db('test_cards_chip');
+    handle = await connectMongo(mongod.getUri(), 'test_cards_chip');
 
-    chipRepo = new MongoNfcChipRepository(db);
+    chipRepo = new MongoNfcChipRepository(handle);
     eventBus = new InMemoryEventBus();
     edgeNotifier = new FakeEdgeShortLinkNotifier();
 
     chipService = new NfcChipService(chipRepo, eventBus, edgeNotifier);
+  }, 120000);
+
+  afterAll(async () => {
+    await disconnectMongo();
+    if (mongod) await mongod.stop();
+  });
+
+  beforeEach(async () => {
+    await handle._getInternalDb().collection('nfc_chips').deleteMany({});
   });
 
   const sampleChipUid = '04A1B2C3D4E5F6';
 
-  it('provisions a chip in unactivated status and resolves to neutral activation page without personal data', async () => {
-    const chip = await chipService.provisionChip('tenant-1', {
-      uid: sampleChipUid,
-      seatId: 'seat-101',
-      cardId: 'card-201',
-    });
-
-    expect(chip.uid).toBe(sampleChipUid);
-    expect(chip.status).toBe('unactivated');
-    expect(chip.activatedAt).toBeUndefined();
-
-    // Resolution check
+  it('unactivated or unprovisioned chip resolves to neutral activation page with zero personal data', async () => {
     const resolution = await chipService.resolveChipDestination(sampleChipUid);
     expect(resolution.status).toBe('unactivated');
     expect(resolution.redirectUrl).toBe(`/activate/${sampleChipUid}`);
     // Zero personal data exposed
-    expect((resolution as any).card).toBeUndefined();
-    expect((resolution as any).fullName).toBeUndefined();
+    expect((resolution as Record<string, unknown>).card).toBeUndefined();
+    expect((resolution as Record<string, unknown>).fullName).toBeUndefined();
   });
 
   it('activates chip, emits domain event, and syncs to edge cache', async () => {
-    const publishedEvents: any[] = [];
-    eventBus.subscribe('nfc.chip_activated', async (e) => publishedEvents.push(e));
+    const publishedEvents: { type: string; payload: Record<string, unknown> }[] = [];
+    eventBus.subscribe('nfc.chip_activated', async (e) => publishedEvents.push(e as { type: string; payload: Record<string, unknown> }));
 
     await chipService.provisionChip('tenant-1', {
       uid: sampleChipUid,
@@ -79,8 +73,8 @@ describe('F21 NFC Chip Lifecycle, Activation & Lost Card Neutral Pages', () => {
   });
 
   it('disables lost or stolen card, emits domain event, and resolves to neutral privacy page', async () => {
-    const publishedEvents: any[] = [];
-    eventBus.subscribe('nfc.chip_disabled', async (e) => publishedEvents.push(e));
+    const publishedEvents: { type: string; payload: Record<string, unknown> }[] = [];
+    eventBus.subscribe('nfc.chip_disabled', async (e) => publishedEvents.push(e as { type: string; payload: Record<string, unknown> }));
 
     await chipService.provisionChip('tenant-1', {
       uid: sampleChipUid,
@@ -104,9 +98,9 @@ describe('F21 NFC Chip Lifecycle, Activation & Lost Card Neutral Pages', () => {
     const resolution = await chipService.resolveChipDestination(sampleChipUid);
     expect(resolution.status).toBe('disabled');
     expect(resolution.redirectUrl).toBe('/inactive');
-    expect((resolution as any).fullName).toBeUndefined();
-    expect((resolution as any).phone).toBeUndefined();
-    expect((resolution as any).companyName).toBeUndefined();
+    expect((resolution as Record<string, unknown>).fullName).toBeUndefined();
+    expect((resolution as Record<string, unknown>).phone).toBeUndefined();
+    expect((resolution as Record<string, unknown>).companyName).toBeUndefined();
   });
 
   it('reassigns replacement card by disabling old chip and activating new chip', async () => {

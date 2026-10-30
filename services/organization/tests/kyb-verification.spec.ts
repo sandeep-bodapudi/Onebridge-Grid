@@ -1,7 +1,6 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { MongoClient, Db } from 'mongodb';
+import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import { InMemoryEventBus, TenantContext } from '@onebridge/shared';
+import { InMemoryEventBus, TenantContext, connectMongo, MongoConnectionHandle, disconnectMongo } from '@onebridge/shared';
 import { MongoKybVerificationRepository } from '../src/infrastructure/mongo-kyb-verification.repository.js';
 import { MongoOrganizationRepository } from '../src/infrastructure/mongo-organization.repository.js';
 import { FakeGstVerifier } from '../src/infrastructure/fake-gst-verifier.js';
@@ -10,8 +9,7 @@ import type { SubmitKybInput } from '../src/domain/kyb-verification.js';
 
 describe('F25 KYB Verification Queue & Fake GSTIN Verifier', () => {
   let mongod: MongoMemoryServer;
-  let client: MongoClient;
-  let db: Db;
+  let handle: MongoConnectionHandle;
   let kybRepo: MongoKybVerificationRepository;
   let orgRepo: MongoOrganizationRepository;
   let gstVerifier: FakeGstVerifier;
@@ -20,18 +18,26 @@ describe('F25 KYB Verification Queue & Fake GSTIN Verifier', () => {
 
   const tenantId = 'tenant-org-100';
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     mongod = await MongoMemoryServer.create();
-    client = new MongoClient(mongod.getUri());
-    await client.connect();
-    db = client.db('test_org_kyb');
+    handle = await connectMongo(mongod.getUri(), 'test_org_kyb');
 
-    kybRepo = new MongoKybVerificationRepository(db);
-    orgRepo = new MongoOrganizationRepository(db);
+    kybRepo = new MongoKybVerificationRepository(handle);
+    orgRepo = new MongoOrganizationRepository(handle);
     gstVerifier = new FakeGstVerifier();
     eventBus = new InMemoryEventBus();
 
     kybService = new KybService(kybRepo, orgRepo, gstVerifier, eventBus);
+  }, 120000);
+
+  afterAll(async () => {
+    await disconnectMongo();
+    if (mongod) await mongod.stop();
+  });
+
+  beforeEach(async () => {
+    await handle._getInternalDb().collection('kyb_verifications').deleteMany({});
+    await handle._getInternalDb().collection('organizations').deleteMany({});
 
     // Seed organization
     await TenantContext.run(tenantId, async () => {
@@ -53,11 +59,6 @@ describe('F25 KYB Verification Queue & Fake GSTIN Verifier', () => {
         updatedAt: new Date().toISOString(),
       });
     });
-  });
-
-  afterEach(async () => {
-    if (client) await client.close();
-    if (mongod) await mongod.stop();
   });
 
   const validKybInput: SubmitKybInput = {
@@ -121,7 +122,7 @@ describe('F25 KYB Verification Queue & Fake GSTIN Verifier', () => {
   });
 
   it('rejects verification with required reason and emits domain event', async () => {
-    const publishedEvents: any[] = [];
+    const publishedEvents: { type: string; payload: Record<string, unknown> }[] = [];
     eventBus.subscribe('kyb.status_changed', async (e) => publishedEvents.push(e));
 
     const submitted = await kybService.submitKyb(tenantId, validKybInput);
@@ -157,7 +158,7 @@ describe('F25 KYB Verification Queue & Fake GSTIN Verifier', () => {
   });
 
   it('approves verification, verifies GSTIN data, updates org verifiedBadge, and emits domain event', async () => {
-    const publishedEvents: any[] = [];
+    const publishedEvents: { type: string; payload: Record<string, unknown> }[] = [];
     eventBus.subscribe('kyb.status_changed', async (e) => publishedEvents.push(e));
 
     const submitted = await kybService.submitKyb(tenantId, validKybInput);

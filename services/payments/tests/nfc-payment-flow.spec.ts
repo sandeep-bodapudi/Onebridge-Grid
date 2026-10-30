@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import crypto from 'node:crypto';
-import { MongoClient, Db } from 'mongodb';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import { InMemoryEventBus } from '@onebridge/shared';
+import { InMemoryEventBus, connectMongo, MongoConnectionHandle } from '@onebridge/shared';
 import { MongoNfcOrderRepository } from '../src/infrastructure/mongo-nfc-order.repository.js';
 import { MongoInvoiceCounterRepository } from '../src/infrastructure/mongo-invoice-counter.repository.js';
 import { MongoInvoiceRepository } from '../src/infrastructure/mongo-invoice.repository.js';
@@ -15,8 +14,7 @@ import { WebhookService } from '../src/application/webhook.service.js';
 
 describe('F19/F20 Proof Approval Handshake & Payment Flow Integration', () => {
   let mongod: MongoMemoryServer;
-  let client: MongoClient;
-  let db: Db;
+  let handle: MongoConnectionHandle;
   let orderRepo: MongoNfcOrderRepository;
   let counterRepo: MongoInvoiceCounterRepository;
   let invoiceRepo: MongoInvoiceRepository;
@@ -32,15 +30,13 @@ describe('F19/F20 Proof Approval Handshake & Payment Flow Integration', () => {
 
   beforeEach(async () => {
     mongod = await MongoMemoryServer.create();
-    client = new MongoClient(mongod.getUri());
-    await client.connect();
-    db = client.db('test_payments_flow');
+    handle = await connectMongo(mongod.getUri(), 'test_payments_flow');
 
-    orderRepo = new MongoNfcOrderRepository(db);
-    counterRepo = new MongoInvoiceCounterRepository(db);
-    invoiceRepo = new MongoInvoiceRepository(db);
-    subRepo = new MongoSubscriptionRepository(db);
-    txRepo = new MongoTransactionRepository(db);
+    orderRepo = new MongoNfcOrderRepository(handle);
+    counterRepo = new MongoInvoiceCounterRepository(handle);
+    invoiceRepo = new MongoInvoiceRepository(handle);
+    subRepo = new MongoSubscriptionRepository(handle);
+    txRepo = new MongoTransactionRepository(handle);
     gateway = new FakePaymentGateway();
     eventBus = new InMemoryEventBus();
 
@@ -57,6 +53,11 @@ describe('F19/F20 Proof Approval Handshake & Payment Flow Integration', () => {
     );
   });
 
+  afterEach(async () => {
+    if (handle) await handle.close();
+    if (mongod) await mongod.stop();
+  });
+
   const validAddress = {
     line1: 'OneBridge Campus, Electronic City',
     city: 'Bengaluru',
@@ -67,7 +68,7 @@ describe('F19/F20 Proof Approval Handshake & Payment Flow Integration', () => {
   };
 
   it('enforces strict proof approval gate, payment webhook capture, and automatic GST invoice issuance', async () => {
-    const publishedEvents: any[] = [];
+    const publishedEvents: { type: string; payload: Record<string, unknown> }[] = [];
     eventBus.subscribe('nfc.order_status_changed', async (e) => publishedEvents.push(e));
     eventBus.subscribe('invoice.issued', async (e) => publishedEvents.push(e));
 

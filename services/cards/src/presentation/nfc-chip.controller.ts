@@ -29,8 +29,8 @@ export class NfcChipController {
     }
     try {
       return await this.chipService.activateChip(tenantId, uid, userId || 'admin', body.targetUrl);
-    } catch (err: any) {
-      throw new BadRequestException(err.message);
+    } catch (err: unknown) {
+      throw new BadRequestException((err as Error).message);
     }
   }
 
@@ -51,8 +51,8 @@ export class NfcChipController {
         body?.reason || 'lost',
         userId || 'admin'
       );
-    } catch (err: any) {
-      throw new BadRequestException(err.message);
+    } catch (err: unknown) {
+      throw new BadRequestException((err as Error).message);
     }
   }
 
@@ -76,8 +76,8 @@ export class NfcChipController {
         reassignedBy: userId || 'admin',
         targetUrl: body.targetUrl,
       });
-    } catch (err: any) {
-      throw new BadRequestException(err.message);
+    } catch (err: unknown) {
+      throw new BadRequestException((err as Error).message);
     }
   }
 

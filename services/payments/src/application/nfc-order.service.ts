@@ -1,11 +1,13 @@
 import { ulid } from 'ulid';
 import type { EventBus } from '@onebridge/shared';
 import { calculateNfcOrderPricing, getNfcCatalogueItem } from '@onebridge/shared';
-import type { NfcMaterial, NfcDesignFamily, NfcOrderStatus } from '@onebridge/api-contracts';
+import type { NfcMaterial, NfcDesignFamily } from '@onebridge/api-contracts';
 import type { PaymentGateway } from '../domain/payment-gateway.interface.js';
 import { MongoNfcOrderRepository } from '../infrastructure/mongo-nfc-order.repository.js';
 import { MongoInvoiceCounterRepository } from '../infrastructure/mongo-invoice-counter.repository.js';
-import type { NfcOrderDoc, NfcOrderItemDoc, ShippingAddress, CourierTracking } from '../domain/nfc-order.js';
+import type { NfcOrderDoc, NfcOrderItemDoc, ShippingAddress } from '../domain/nfc-order.js';
+import type { CreateInvoiceParams } from './invoice.service.js';
+import type { InvoiceDoc } from '../domain/invoice.js';
 
 export interface CreateNfcOrderItemInput {
   seatId: string;
@@ -195,7 +197,7 @@ export class NfcOrderService {
     orderId: string,
     razorpayPaymentId: string,
     invoiceService?: {
-      createInvoice: (params: any) => Promise<any>;
+      createInvoice: (params: CreateInvoiceParams) => Promise<InvoiceDoc>;
     }
   ): Promise<NfcOrderDoc> {
     const order = await this.orderRepo.findByIdGlobal(orderId);
@@ -275,7 +277,7 @@ export class NfcOrderService {
   }
 
   async assignVendor(orderId: string, vendorName: string, notes?: string): Promise<NfcOrderDoc> {
-    const order = await this.getOpsOrderById(orderId);
+    await this.getOpsOrderById(orderId);
     const now = new Date().toISOString();
 
     const updated = await this.orderRepo.updateGlobal(orderId, {

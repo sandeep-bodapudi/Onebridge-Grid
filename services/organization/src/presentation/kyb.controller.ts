@@ -24,7 +24,7 @@ export class KybController {
   ) {
     try {
       return await this.kybService.submitKyb(tenantId, body);
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (err instanceof KybError) {
         throw new HttpException(
           {
@@ -93,7 +93,7 @@ export class KybController {
   ) {
     try {
       return await this.kybService.decideKyb(id, body);
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (err instanceof KybError) {
         throw new HttpException(
           {

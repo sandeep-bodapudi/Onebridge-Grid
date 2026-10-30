@@ -33,8 +33,8 @@ export class NfcOrderController {
     }
     try {
       return await this.orderService.createOrder(tenantId, body);
-    } catch (err: any) {
-      throw new BadRequestException(err.message);
+    } catch (err: unknown) {
+      throw new BadRequestException((err as Error).message);
     }
   }
 
@@ -65,8 +65,8 @@ export class NfcOrderController {
   ) {
     try {
       return await this.orderService.approveOrderProofs(tenantId, id);
-    } catch (err: any) {
-      throw new BadRequestException(err.message);
+    } catch (err: unknown) {
+      throw new BadRequestException((err as Error).message);
     }
   }
 
@@ -77,11 +77,12 @@ export class NfcOrderController {
   ) {
     try {
       return await this.orderService.checkoutOrder(tenantId, id);
-    } catch (err: any) {
-      if (err.message.includes('cannot be paid before proof approval')) {
-        throw new UnprocessableEntityException(err.message);
+    } catch (err: unknown) {
+      const msg = (err as Error).message || '';
+      if (msg.includes('cannot be paid before proof approval')) {
+        throw new UnprocessableEntityException(msg);
       }
-      throw new BadRequestException(err.message);
+      throw new BadRequestException(msg);
     }
   }
 
@@ -102,8 +103,8 @@ export class NfcOrderController {
   async getOpsOrder(@Param('id') id: string) {
     try {
       return await this.orderService.getOpsOrderById(id);
-    } catch (err: any) {
-      throw new NotFoundException(err.message);
+    } catch (err: unknown) {
+      throw new NotFoundException((err as Error).message);
     }
   }
 
@@ -122,8 +123,8 @@ export class NfcOrderController {
   async exportEncodingBatch(@Param('id') id: string) {
     try {
       return await this.orderService.exportEncodingBatch(id);
-    } catch (err: any) {
-      throw new NotFoundException(err.message);
+    } catch (err: unknown) {
+      throw new NotFoundException((err as Error).message);
     }
   }
 

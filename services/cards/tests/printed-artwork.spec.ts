@@ -16,15 +16,12 @@ import {
   validatePrintArtworkDimensions,
 } from '../src/domain/print/card-dimensions.js';
 import {
-  renderFrontSvg,
-  renderBackSvg,
   generateCardProof,
 } from '../src/domain/print/proof-generator.js';
 import { generatePrintPdfBuffer } from '../src/domain/print/print-pdf-generator.js';
-import { InMemoryEventBus } from '@onebridge/shared';
+import { InMemoryEventBus, connectMongo, MongoConnectionHandle } from '@onebridge/shared';
 import { ProofService } from '../src/application/proof.service.js';
 import { MongoNfcProofRepository } from '../src/infrastructure/mongo-nfc-proof.repository.js';
-import { MongoClient, Db } from 'mongodb';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 
 describe('F20 Printed Card Artwork & Proof Engine', () => {
@@ -231,27 +228,24 @@ describe('F20 Printed Card Artwork & Proof Engine', () => {
 
   describe('Proof Service & Repository Integration', () => {
     let mongod: MongoMemoryServer;
-    let client: MongoClient;
-    let db: Db;
+    let handle: MongoConnectionHandle;
     let proofRepo: MongoNfcProofRepository;
     let eventBus: InMemoryEventBus;
     let proofService: ProofService;
 
     beforeEach(async () => {
       mongod = await MongoMemoryServer.create();
-      client = new MongoClient(mongod.getUri());
-      await client.connect();
-      db = client.db('test_cards');
+      handle = await connectMongo(mongod.getUri(), 'test_cards');
 
-      proofRepo = new MongoNfcProofRepository(db);
+      proofRepo = new MongoNfcProofRepository(handle);
       eventBus = new InMemoryEventBus();
       proofService = new ProofService(proofRepo, eventBus);
     });
 
     it('generates, approves, and retrieves print-ready proof with domain event emission', async () => {
-      const publishedEvents: any[] = [];
+      const publishedEvents: { type: string; payload: Record<string, unknown> }[] = [];
       eventBus.subscribe('nfc.proof_approved', async (e) => {
-        publishedEvents.push(e);
+        publishedEvents.push(e as { type: string; payload: Record<string, unknown> });
       });
 
       const proof = await proofService.generateProof('tenant-123', {
@@ -285,7 +279,7 @@ describe('F20 Printed Card Artwork & Proof Engine', () => {
       expect(Buffer.isBuffer(pdf)).toBe(true);
       expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
 
-      await client.close();
+      await handle.close();
       await mongod.stop();
     });
   });

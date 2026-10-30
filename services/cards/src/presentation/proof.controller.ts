@@ -65,8 +65,8 @@ export class ProofController {
       res.setHeader('Content-Disposition', `inline; filename="proof-${id}.pdf"`);
       res.setHeader('Content-Length', pdfBuffer.length);
       res.end(pdfBuffer);
-    } catch (err: any) {
-      throw new NotFoundException(err.message || `Proof ${id} not found`);
+    } catch (err: unknown) {
+      throw new NotFoundException((err as Error).message || `Proof ${id} not found`);
     }
   }
 }

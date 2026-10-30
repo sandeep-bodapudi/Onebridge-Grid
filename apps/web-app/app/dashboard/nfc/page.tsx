@@ -18,17 +18,17 @@ export default function NfcDashboardPage() {
         if (!apiClient.getAccessToken()) {
           await apiClient.silentRefresh();
         }
-        const me: any = await apiClient.getMe();
+        const me = (await apiClient.getMe()) as { activeTenant?: { tenantId?: string; id?: string } };
         const activeTenantId = me.activeTenant?.tenantId || me.activeTenant?.id || '';
         setTenantId(activeTenantId);
 
         if (activeTenantId) {
           const cardSummaries = await apiClient.listCardSummaries(activeTenantId).catch(() => []);
-          const mappedCards: CardOption[] = cardSummaries.map((c: any) => ({
+          const mappedCards: CardOption[] = cardSummaries.map((c) => ({
             id: c.id,
             seatId: c.seatId || c.id,
             name: c.name || 'Cardholder',
-            roleTitle: c.title || c.role || undefined,
+            roleTitle: (c as { title?: string; role?: string }).title || (c as { role?: string }).role || undefined,
           }));
           setCards(mappedCards);
         }

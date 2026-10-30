@@ -57,8 +57,11 @@ export function validateMongoUri(
 let cachedHandle: MongoConnectionHandle | null = null;
 
 export async function connectMongo(uri: string, dbName?: string): Promise<MongoConnectionHandle> {
-  if (cachedHandle) {
+  if (cachedHandle && cachedHandle.isConnected) {
     return cachedHandle;
+  }
+  if (cachedHandle && !cachedHandle.isConnected) {
+    cachedHandle = null;
   }
 
   const client = new MongoClient(uri);

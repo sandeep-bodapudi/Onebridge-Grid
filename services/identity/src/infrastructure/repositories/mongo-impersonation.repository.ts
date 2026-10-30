@@ -32,11 +32,11 @@ export class MongoImpersonationRepository {
       adminPersonId,
       expiresAt: { $gt: now },
       revokedAt: { $exists: false },
-    } as any);
+    } as unknown as Parameters<typeof this.repo.findOne>[0]);
   }
 
   async revoke(id: string): Promise<void> {
     const now = new Date().toISOString();
-    await this.repo.updateOne({ id }, { $set: { revokedAt: now } } as any);
+    await this.repo.updateOne({ id }, { $set: { revokedAt: now } } as unknown as Parameters<typeof this.repo.updateOne>[1]);
   }
 }

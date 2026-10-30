@@ -9,11 +9,14 @@ export class MongoConnectionHandle {
     this.#db = db;
   }
 
+  #closed = false;
+
   get isConnected(): boolean {
-    return true;
+    return !this.#closed;
   }
 
   async close(): Promise<void> {
+    this.#closed = true;
     await this.#client.close();
   }
 

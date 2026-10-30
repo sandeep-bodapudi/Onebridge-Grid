@@ -20,7 +20,7 @@ export class ImpersonationController {
   async startSession(@Body() body: CreateImpersonationInput) {
     try {
       return await this.impersonationService.startSession(body);
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (err instanceof ImpersonationError) {
         throw new HttpException(
           {
@@ -42,7 +42,7 @@ export class ImpersonationController {
     try {
       await this.impersonationService.terminateSession(id);
       return { success: true, terminatedAt: new Date().toISOString() };
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (err instanceof ImpersonationError) {
         throw new HttpException(
           {
@@ -62,7 +62,7 @@ export class ImpersonationController {
   async validateSession(@Param('id') id: string) {
     try {
       return await this.impersonationService.validateSession(id);
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (err instanceof ImpersonationError) {
         throw new HttpException(
           {

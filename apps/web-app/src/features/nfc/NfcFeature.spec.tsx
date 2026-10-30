@@ -1,12 +1,10 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { NfcFeature } from './NfcFeature';
 import { NfcOrderWizard } from './NfcOrderWizard';
-import { ProofReviewModal } from './ProofReviewModal';
 import { NfcCardManager } from './NfcCardManager';
-import { NfcOrderHistory } from './NfcOrderHistory';
 
 describe('F19, F20, F21 Physical NFC & Printed Cards Web-App Feature', () => {
   const mockCards = [

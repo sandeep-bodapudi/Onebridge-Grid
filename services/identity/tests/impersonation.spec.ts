@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { MongoClient, Db } from 'mongodb';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
+import { connectMongo, MongoConnectionHandle, disconnectMongo } from '@onebridge/shared';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { MongoImpersonationRepository } from '../src/infrastructure/repositories/mongo-impersonation.repository.js';
 import { MongoFeatureFlagRepository } from '../src/infrastructure/repositories/mongo-feature-flag.repository.js';
@@ -8,8 +8,7 @@ import { FeatureFlagService } from '../src/application/feature-flag.service.js';
 
 describe('F25 Consented Impersonation & Runtime Feature Flags', () => {
   let mongod: MongoMemoryServer;
-  let client: MongoClient;
-  let db: Db;
+  let handle: MongoConnectionHandle;
   let impersonationRepo: MongoImpersonationRepository;
   let flagRepo: MongoFeatureFlagRepository;
   let impersonationService: ImpersonationService;
@@ -17,22 +16,25 @@ describe('F25 Consented Impersonation & Runtime Feature Flags', () => {
 
   const jwtSecret = 'test-jwt-secret-at-least-32-chars-long-123456';
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     mongod = await MongoMemoryServer.create();
-    client = new MongoClient(mongod.getUri());
-    await client.connect();
-    db = client.db('test_identity_ops');
+    handle = await connectMongo(mongod.getUri(), 'test_identity_ops');
 
-    impersonationRepo = new MongoImpersonationRepository(db);
-    flagRepo = new MongoFeatureFlagRepository(db);
+    impersonationRepo = new MongoImpersonationRepository(handle);
+    flagRepo = new MongoFeatureFlagRepository(handle);
 
     impersonationService = new ImpersonationService(impersonationRepo, jwtSecret);
     flagService = new FeatureFlagService(flagRepo);
+  }, 120000);
+
+  afterAll(async () => {
+    await disconnectMongo();
+    if (mongod) await mongod.stop();
   });
 
-  afterEach(async () => {
-    if (client) await client.close();
-    if (mongod) await mongod.stop();
+  beforeEach(async () => {
+    await handle._getInternalDb().collection('impersonation_sessions').deleteMany({});
+    await handle._getInternalDb().collection('feature_flags').deleteMany({});
   });
 
   describe('Consented Impersonation', () => {

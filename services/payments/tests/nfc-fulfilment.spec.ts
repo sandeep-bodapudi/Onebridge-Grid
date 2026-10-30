@@ -1,7 +1,6 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { MongoClient, Db } from 'mongodb';
+import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import { InMemoryEventBus } from '@onebridge/shared';
+import { InMemoryEventBus, connectMongo, MongoConnectionHandle, disconnectMongo } from '@onebridge/shared';
 import { MongoNfcOrderRepository } from '../src/infrastructure/mongo-nfc-order.repository.js';
 import { MongoInvoiceCounterRepository } from '../src/infrastructure/mongo-invoice-counter.repository.js';
 import { NfcOrderService } from '../src/application/nfc-order.service.js';
@@ -9,28 +8,29 @@ import type { NfcOrderDoc } from '../src/domain/nfc-order.js';
 
 describe('F25 NFC Fulfilment Queue, QC Checklist & Courier Dispatch', () => {
   let mongod: MongoMemoryServer;
-  let client: MongoClient;
-  let db: Db;
+  let handle: MongoConnectionHandle;
   let orderRepo: MongoNfcOrderRepository;
   let counterRepo: MongoInvoiceCounterRepository;
   let eventBus: InMemoryEventBus;
   let orderService: NfcOrderService;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     mongod = await MongoMemoryServer.create();
-    client = new MongoClient(mongod.getUri());
-    await client.connect();
-    db = client.db('test_payments_fulfilment');
+    handle = await connectMongo(mongod.getUri(), 'test_payments_fulfilment');
 
-    orderRepo = new MongoNfcOrderRepository(db);
-    counterRepo = new MongoInvoiceCounterRepository(db);
+    orderRepo = new MongoNfcOrderRepository(handle);
+    counterRepo = new MongoInvoiceCounterRepository(handle);
     eventBus = new InMemoryEventBus();
     orderService = new NfcOrderService(orderRepo, counterRepo, eventBus);
+  }, 120000);
+
+  afterAll(async () => {
+    await disconnectMongo();
+    if (mongod) await mongod.stop();
   });
 
-  afterEach(async () => {
-    if (client) await client.close();
-    if (mongod) await mongod.stop();
+  beforeEach(async () => {
+    await handle._getInternalDb().collection('nfc_orders').deleteMany({});
   });
 
   const sampleOrder: NfcOrderDoc = {
@@ -142,7 +142,7 @@ describe('F25 NFC Fulfilment Queue, QC Checklist & Courier Dispatch', () => {
   });
 
   it('dispatches order with courier and tracking number, transitions status and emits domain event', async () => {
-    const publishedEvents: any[] = [];
+    const publishedEvents: { type: string; payload: Record<string, unknown> }[] = [];
     eventBus.subscribe('nfc.order_status_changed', async (e) => publishedEvents.push(e));
 
     await orderRepo.create({ ...sampleOrder, status: 'qc' });
@@ -168,7 +168,7 @@ describe('F25 NFC Fulfilment Queue, QC Checklist & Courier Dispatch', () => {
   });
 
   it('marks order delivered and emits domain event', async () => {
-    const publishedEvents: any[] = [];
+    const publishedEvents: { type: string; payload: Record<string, unknown> }[] = [];
     eventBus.subscribe('nfc.order_status_changed', async (e) => publishedEvents.push(e));
 
     await orderRepo.create({ ...sampleOrder, status: 'dispatched' });

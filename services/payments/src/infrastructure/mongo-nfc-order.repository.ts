@@ -28,7 +28,7 @@ export class MongoNfcOrderRepository extends TenantScopedRepository<NfcOrderDoc>
     return TenantContext.run(tenantId, async () => {
       const docs = await this.find(
         { tenantId } as unknown as Parameters<typeof this.find>[0],
-        { sort: { createdAt: -1 } } as any
+        { sort: { createdAt: -1 } } as unknown as Parameters<typeof this.find>[1]
       );
       return docs as unknown as NfcOrderDoc[];
     });
@@ -42,12 +42,12 @@ export class MongoNfcOrderRepository extends TenantScopedRepository<NfcOrderDoc>
     const filter = status && status !== 'all' ? { status } : {};
     const [items, total] = await Promise.all([
       this.collection
-        .find(filter as any)
+        .find(filter as unknown as Parameters<typeof this.collection.find>[0])
         .sort({ createdAt: 1 })
         .skip(offset)
         .limit(limit)
         .toArray(),
-      this.collection.countDocuments(filter as any),
+      this.collection.countDocuments(filter as unknown as Parameters<typeof this.collection.countDocuments>[0]),
     ]);
     return {
       items: items as unknown as NfcOrderDoc[],

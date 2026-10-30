@@ -2154,13 +2154,13 @@ export const apiClient = {
   },
 
   // --- NFC & Physical Cards (F19, F20, F21) ---
-  async listNfcCatalogue(): Promise<any[]> {
+  async listNfcCatalogue(): Promise<Record<string, unknown>[]> {
     const res = await fetch(`${PAYMENTS_API_URL}/nfc/catalogue`);
     if (!res.ok) throw new Error('Failed to fetch NFC catalogue');
     return res.json();
   },
 
-  async createNfcOrder(tenantId: string, req: any): Promise<any> {
+  async createNfcOrder(tenantId: string, req: Record<string, unknown>): Promise<Record<string, unknown>> {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
     headers['X-Tenant-Id'] = tenantId || inMemoryActiveTenantId || '';
@@ -2178,7 +2178,7 @@ export const apiClient = {
     return res.json();
   },
 
-  async listNfcOrders(tenantId: string): Promise<any[]> {
+  async listNfcOrders(tenantId: string): Promise<Record<string, unknown>[]> {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
     headers['X-Tenant-Id'] = tenantId || inMemoryActiveTenantId || '';
@@ -2195,7 +2195,7 @@ export const apiClient = {
     return res.json();
   },
 
-  async getNfcOrder(tenantId: string, id: string): Promise<any> {
+  async getNfcOrder(tenantId: string, id: string): Promise<Record<string, unknown>> {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
     headers['X-Tenant-Id'] = tenantId || inMemoryActiveTenantId || '';
@@ -2209,7 +2209,7 @@ export const apiClient = {
     return res.json();
   },
 
-  async approveNfcOrderProof(tenantId: string, id: string): Promise<any> {
+  async approveNfcOrderProof(tenantId: string, id: string): Promise<Record<string, unknown>> {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
     headers['X-Tenant-Id'] = tenantId || inMemoryActiveTenantId || '';
@@ -2226,7 +2226,7 @@ export const apiClient = {
     return res.json();
   },
 
-  async checkoutNfcOrder(tenantId: string, id: string): Promise<any> {
+  async checkoutNfcOrder(tenantId: string, id: string): Promise<Record<string, unknown>> {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
     headers['X-Tenant-Id'] = tenantId || inMemoryActiveTenantId || '';
@@ -2243,7 +2243,7 @@ export const apiClient = {
     return res.json();
   },
 
-  async disableNfcChip(tenantId: string, uid: string, reason = 'lost'): Promise<any> {
+  async disableNfcChip(tenantId: string, uid: string, reason = 'lost'): Promise<Record<string, unknown>> {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
     headers['X-Tenant-Id'] = tenantId || inMemoryActiveTenantId || '';
@@ -2261,7 +2261,7 @@ export const apiClient = {
     return res.json();
   },
 
-  async getChipStatus(tenantId: string, uid: string): Promise<any> {
+  async getChipStatus(tenantId: string, uid: string): Promise<Record<string, unknown>> {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
     if (tenantId) headers['X-Tenant-Id'] = tenantId;

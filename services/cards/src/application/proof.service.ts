@@ -78,7 +78,7 @@ export class ProofService {
   }
 
   async approveProof(tenantId: string, id: string, approvedBy: string): Promise<NfcProofDoc> {
-    const existing = await this.getProofById(tenantId, id);
+    await this.getProofById(tenantId, id);
     const approvedAt = new Date().toISOString();
 
     const updated = await this.proofRepo.update(tenantId, id, {

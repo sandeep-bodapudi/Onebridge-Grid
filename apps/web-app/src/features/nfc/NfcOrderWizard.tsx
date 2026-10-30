@@ -39,7 +39,7 @@ export const NfcOrderWizard: React.FC<NfcOrderWizardProps> = ({
   tenantId,
   cards,
   onOrderCreated,
-  onCancel,
+  onCancel: _onCancel,
 }) => {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [selectedMaterial, setSelectedMaterial] = useState<NfcMaterial>('pvc');

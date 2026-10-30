@@ -15,7 +15,7 @@ describe('F25 KYB Verification Queue UI', () => {
   };
 
   it('renders KYB queue table and displays pending applications for ops reviewer', () => {
-    render(<KybPage />);
+    render(<KybPage session={reviewerSession} />);
 
     expect(screen.getByText('KYB Verification Queue')).toBeDefined();
     expect(screen.getByText('Bharat Logistics & Express Private Limited')).toBeDefined();
@@ -23,7 +23,7 @@ describe('F25 KYB Verification Queue UI', () => {
   });
 
   it('filters queue by status', () => {
-    render(<KybPage />);
+    render(<KybPage session={reviewerSession} />);
 
     const select = screen.getByRole('combobox');
     fireEvent.change(select, { target: { value: 'verified' } });
@@ -33,7 +33,7 @@ describe('F25 KYB Verification Queue UI', () => {
   });
 
   it('opens review modal and allows approving an application', () => {
-    render(<KybPage />);
+    render(<KybPage session={reviewerSession} />);
 
     // Click Review on first pending item
     const reviewButtons = screen.getAllByText('Review');
