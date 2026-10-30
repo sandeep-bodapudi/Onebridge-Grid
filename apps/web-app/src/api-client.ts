@@ -2152,5 +2152,127 @@ export const apiClient = {
   getInvoicePdfUrl(invoiceId: string): string {
     return `${PAYMENTS_API_URL}/invoices/${encodeURIComponent(invoiceId)}/pdf`;
   },
+
+  // --- NFC & Physical Cards (F19, F20, F21) ---
+  async listNfcCatalogue(): Promise<any[]> {
+    const res = await fetch(`${PAYMENTS_API_URL}/nfc/catalogue`);
+    if (!res.ok) throw new Error('Failed to fetch NFC catalogue');
+    return res.json();
+  },
+
+  async createNfcOrder(tenantId: string, req: any): Promise<any> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    headers['X-Tenant-Id'] = tenantId || inMemoryActiveTenantId || '';
+
+    const res = await fetch(`${PAYMENTS_API_URL}/nfc/orders`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(req),
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.message || 'Failed to create NFC order');
+    }
+    return res.json();
+  },
+
+  async listNfcOrders(tenantId: string): Promise<any[]> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    headers['X-Tenant-Id'] = tenantId || inMemoryActiveTenantId || '';
+
+    const res = await fetch(`${PAYMENTS_API_URL}/nfc/orders`, {
+      method: 'GET',
+      headers,
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.message || 'Failed to list NFC orders');
+    }
+    return res.json();
+  },
+
+  async getNfcOrder(tenantId: string, id: string): Promise<any> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    headers['X-Tenant-Id'] = tenantId || inMemoryActiveTenantId || '';
+
+    const res = await fetch(`${PAYMENTS_API_URL}/nfc/orders/${encodeURIComponent(id)}`, {
+      method: 'GET',
+      headers,
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error(`NFC order ${id} not found`);
+    return res.json();
+  },
+
+  async approveNfcOrderProof(tenantId: string, id: string): Promise<any> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    headers['X-Tenant-Id'] = tenantId || inMemoryActiveTenantId || '';
+
+    const res = await fetch(`${PAYMENTS_API_URL}/nfc/orders/${encodeURIComponent(id)}/approve-proof`, {
+      method: 'POST',
+      headers,
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.message || 'Failed to approve NFC proof');
+    }
+    return res.json();
+  },
+
+  async checkoutNfcOrder(tenantId: string, id: string): Promise<any> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    headers['X-Tenant-Id'] = tenantId || inMemoryActiveTenantId || '';
+
+    const res = await fetch(`${PAYMENTS_API_URL}/nfc/orders/${encodeURIComponent(id)}/checkout`, {
+      method: 'POST',
+      headers,
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.message || 'Failed to checkout NFC order');
+    }
+    return res.json();
+  },
+
+  async disableNfcChip(tenantId: string, uid: string, reason = 'lost'): Promise<any> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    headers['X-Tenant-Id'] = tenantId || inMemoryActiveTenantId || '';
+
+    const res = await fetch(`${CARDS_API_URL}/nfc/chips/${encodeURIComponent(uid)}/disable`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ reason }),
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.message || 'Failed to disable NFC chip');
+    }
+    return res.json();
+  },
+
+  async getChipStatus(tenantId: string, uid: string): Promise<any> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    if (tenantId) headers['X-Tenant-Id'] = tenantId;
+
+    const res = await fetch(`${CARDS_API_URL}/nfc/chips/${encodeURIComponent(uid)}/status`, {
+      method: 'GET',
+      headers,
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error(`Chip ${uid} not found`);
+    return res.json();
+  },
 };
 
