@@ -181,4 +181,21 @@ export type InvoiceTaxType = components['schemas']['InvoiceTaxType'];
 export type InvoiceItem = components['schemas']['InvoiceItem'];
 export type InvoiceResponse = components['schemas']['InvoiceResponse'];
 
+// Milestone 5: NFC & Print (F20 Printed Card Artwork, F19 NFC Orders, F21 Chip Lifecycle, F25 Ops Console)
+export type NfcMaterial = components['schemas']['NfcMaterial'];
+export type NfcDesignFamily = components['schemas']['NfcDesignFamily'];
+export type NfcOrderStatus = components['schemas']['NfcOrderStatus'];
+export type NfcChipStatus = components['schemas']['NfcChipStatus'];
+export type KybStatus = components['schemas']['KybStatus'];
+export type NfcCatalogueItem = components['schemas']['NfcCatalogueItem'];
+export type NfcProofResponse = components['schemas']['NfcProofResponse'];
+export type CreateNfcProofRequest = components['schemas']['CreateNfcProofRequest'];
+export type NfcOrderItem = components['schemas']['NfcOrderItem'];
+export type NfcOrderResponse = components['schemas']['NfcOrderResponse'];
+export type CreateNfcOrderRequest = components['schemas']['CreateNfcOrderRequest'];
+export type NfcChipResponse = components['schemas']['NfcChipResponse'];
+export type KybQueueItem = components['schemas']['KybQueueItem'];
+export type KybDecisionRequest = components['schemas']['KybDecisionRequest'];
+
+
 

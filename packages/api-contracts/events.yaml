@@ -1235,4 +1235,117 @@ components:
             pdfUrl: { type: string }
             occurredAt: { type: string, format: date-time }
         aggregateVersion: { type: integer }
+    NfcProofApprovedEvent:
+      description: "F20. Customer approved front/back print proof."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "nfc.proof_approved" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [tenantId, proofId, proofHash, approvedBy, approvedAt]
+          properties:
+            tenantId: { type: string }
+            proofId: { type: string }
+            proofHash: { type: string }
+            approvedBy: { type: string }
+            approvedAt: { type: string, format: date-time }
+        aggregateVersion: { type: integer }
+    NfcOrderStatusChangedEvent:
+      description: "F19. Order progression (placed, proof_approved, printing, encoding, qc, dispatched, delivered)."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "nfc.order_status_changed" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [tenantId, orderId, orderNumber, status, occurredAt]
+          properties:
+            tenantId: { type: string }
+            orderId: { type: string }
+            orderNumber: { type: string }
+            status: { type: string, enum: [placed, proof_approved, printing, encoding, qc, dispatched, delivered] }
+            previousStatus: { type: string }
+            trackingNumber: { type: string }
+            trackingUrl: { type: string }
+            occurredAt: { type: string, format: date-time }
+        aggregateVersion: { type: integer }
+    NfcChipActivatedEvent:
+      description: "F21. Chip bound to employee seat."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "nfc.chip_activated" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [tenantId, uid, seatId, cardId, activatedBy, activatedAt]
+          properties:
+            tenantId: { type: string }
+            uid: { type: string }
+            seatId: { type: string }
+            cardId: { type: string }
+            activatedBy: { type: string }
+            activatedAt: { type: string, format: date-time }
+        aggregateVersion: { type: integer }
+    NfcChipDisabledEvent:
+      description: "F21. Chip disabled (lost/stolen)."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "nfc.chip_disabled" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [tenantId, uid, seatId, cardId, reason, disabledBy, disabledAt]
+          properties:
+            tenantId: { type: string }
+            uid: { type: string }
+            seatId: { type: string }
+            cardId: { type: string }
+            reason: { type: string }
+            disabledBy: { type: string }
+            disabledAt: { type: string, format: date-time }
+        aggregateVersion: { type: integer }
+    KybStatusChangedEvent:
+      description: "F25. Business KYB status changed (GSTIN verified/rejected)."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "kyb.status_changed" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [tenantId, gstin, legalName, status, verifiedBadge, occurredAt]
+          properties:
+            tenantId: { type: string }
+            gstin: { type: string }
+            legalName: { type: string }
+            status: { type: string, enum: [pending, verified, rejected] }
+            verifiedBadge: { type: boolean }
+            reviewedBy: { type: string }
+            occurredAt: { type: string, format: date-time }
+        aggregateVersion: { type: integer }
 

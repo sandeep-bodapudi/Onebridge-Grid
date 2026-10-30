@@ -33,4 +33,28 @@ describe('API Contracts Validation', () => {
     expect(content).toContain('subscription.status_changed');
     expect(content).toContain('invoice.issued');
   });
+
+  it('should verify NFC, print proofs, chip lifecycle, and KYB schemas in openapi.yaml', () => {
+    const openapiPath = path.resolve(__dirname, '../openapi.yaml');
+    const content = fs.readFileSync(openapiPath, 'utf-8');
+    expect(content).toContain('/nfc/proofs:');
+    expect(content).toContain('/nfc/orders:');
+    expect(content).toContain('/nfc/catalogue:');
+    expect(content).toContain('/nfc/chips/{uid}/activate:');
+    expect(content).toContain('/ops/kyb:');
+    expect(content).toContain('NfcProofResponse:');
+    expect(content).toContain('NfcOrderResponse:');
+    expect(content).toContain('NfcChipResponse:');
+    expect(content).toContain('KybQueueItem:');
+  });
+
+  it('should verify M5 NFC and KYB domain events in events.yaml', () => {
+    const eventsPath = path.resolve(__dirname, '../events.yaml');
+    const content = fs.readFileSync(eventsPath, 'utf-8');
+    expect(content).toContain('nfc.proof_approved');
+    expect(content).toContain('nfc.order_status_changed');
+    expect(content).toContain('nfc.chip_activated');
+    expect(content).toContain('nfc.chip_disabled');
+    expect(content).toContain('kyb.status_changed');
+  });
 });

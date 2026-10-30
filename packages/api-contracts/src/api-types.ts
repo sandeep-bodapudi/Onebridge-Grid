@@ -3678,6 +3678,432 @@ export interface paths {
       };
     };
   };
+  "/nfc/catalogue": {
+    /** Get NFC cards catalogue and pricing (F19) */
+    get: {
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["NfcCatalogueItem"][];
+          };
+        };
+      };
+    };
+  };
+  "/nfc/proofs": {
+    /** Generate front and back vector print proof (F20) */
+    post: {
+      parameters: {
+        header: {
+          "X-Tenant-Id": string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["CreateNfcProofRequest"];
+        };
+      };
+      responses: {
+        201: {
+          content: {
+            "application/json": components["schemas"]["NfcProofResponse"];
+          };
+        };
+      };
+    };
+  };
+  "/nfc/proofs/{id}": {
+    /** Get print proof details (F20) */
+    get: {
+      parameters: {
+        header: {
+          "X-Tenant-Id": string;
+        };
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["NfcProofResponse"];
+          };
+        };
+        /** @description Proof not found */
+        404: {
+          content: never;
+        };
+      };
+    };
+  };
+  "/nfc/proofs/{id}/approve": {
+    /** Approve print proof (F20) */
+    post: {
+      parameters: {
+        header: {
+          "X-Tenant-Id": string;
+        };
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["NfcProofResponse"];
+          };
+        };
+      };
+    };
+  };
+  "/nfc/proofs/{id}/print.pdf": {
+    /** Download 300 DPI print-ready PDF with bleed and crop marks (F20, Ops/Internal) */
+    get: {
+      parameters: {
+        header: {
+          "X-Tenant-Id": string;
+        };
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/pdf": string;
+          };
+        };
+        /** @description Proof not found */
+        404: {
+          content: never;
+        };
+      };
+    };
+  };
+  "/nfc/orders": {
+    /** List tenant NFC orders (F19) */
+    get: {
+      parameters: {
+        header: {
+          "X-Tenant-Id": string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["NfcOrderResponse"][];
+          };
+        };
+      };
+    };
+    /** Create NFC card order (F19) */
+    post: {
+      parameters: {
+        header: {
+          "X-Tenant-Id": string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["CreateNfcOrderRequest"];
+        };
+      };
+      responses: {
+        201: {
+          content: {
+            "application/json": components["schemas"]["NfcOrderResponse"];
+          };
+        };
+      };
+    };
+  };
+  "/nfc/orders/{id}": {
+    /** Get NFC order details (F19) */
+    get: {
+      parameters: {
+        header: {
+          "X-Tenant-Id": string;
+        };
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["NfcOrderResponse"];
+          };
+        };
+        /** @description Order not found */
+        404: {
+          content: never;
+        };
+      };
+    };
+  };
+  "/nfc/orders/{id}/approve-proof": {
+    /** Approve line item proofs for order before payment (F19, F20) */
+    post: {
+      parameters: {
+        header: {
+          "X-Tenant-Id": string;
+        };
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["NfcOrderResponse"];
+          };
+        };
+      };
+    };
+  };
+  "/nfc/chips/{uid}/activate": {
+    /** Bind and activate NFC chip to seat (F21) */
+    post: {
+      parameters: {
+        header: {
+          "X-Tenant-Id": string;
+        };
+        path: {
+          uid: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["NfcChipResponse"];
+          };
+        };
+        /** @description Unauthorized to activate chip */
+        403: {
+          content: never;
+        };
+        /** @description Chip already activated */
+        409: {
+          content: never;
+        };
+      };
+    };
+  };
+  "/nfc/chips/{uid}/disable": {
+    /** Disable lost or stolen NFC chip (F21) */
+    post: {
+      parameters: {
+        header: {
+          "X-Tenant-Id": string;
+        };
+        path: {
+          uid: string;
+        };
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            reason?: string;
+          };
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["NfcChipResponse"];
+          };
+        };
+      };
+    };
+  };
+  "/nfc/chips/{uid}/reassign": {
+    /** Reassign NFC chip to another seat (F21) */
+    post: {
+      parameters: {
+        header: {
+          "X-Tenant-Id": string;
+        };
+        path: {
+          uid: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            newSeatId: string;
+          };
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["NfcChipResponse"];
+          };
+        };
+      };
+    };
+  };
+  "/nfc/chips/{uid}/status": {
+    /** Check NFC chip status (F21) */
+    get: {
+      parameters: {
+        path: {
+          uid: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["NfcChipResponse"];
+          };
+        };
+      };
+    };
+  };
+  "/ops/kyb": {
+    /** List pending KYB verifications (F25) */
+    get: {
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["KybQueueItem"][];
+          };
+        };
+      };
+    };
+  };
+  "/ops/kyb/{id}/decide": {
+    /** Approve or reject KYB verification (F25) */
+    post: {
+      parameters: {
+        path: {
+          id: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["KybDecisionRequest"];
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["KybQueueItem"];
+          };
+        };
+      };
+    };
+  };
+  "/ops/nfc-orders": {
+    /** List NFC fulfilment orders queue (F25) */
+    get: {
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["NfcOrderResponse"][];
+          };
+        };
+      };
+    };
+  };
+  "/ops/nfc-orders/{id}/assign-vendor": {
+    /** Assign vendor to NFC print batch (F25) */
+    post: {
+      parameters: {
+        path: {
+          id: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            vendorName: string;
+          };
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["NfcOrderResponse"];
+          };
+        };
+      };
+    };
+  };
+  "/ops/nfc-orders/{id}/encoding-batch": {
+    /** Export NDEF encoding payloads for order batch (F25) */
+    get: {
+      parameters: {
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": {
+                seatId: string;
+                chipUid: string;
+                ndefUrl: string;
+              }[];
+          };
+        };
+      };
+    };
+  };
+  "/ops/nfc-orders/{id}/qc": {
+    /** Submit physical and electrical QC checklist (F25) */
+    post: {
+      parameters: {
+        path: {
+          id: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            cmykProofMatches: boolean;
+            qrReadable: boolean;
+            nfcLocked: boolean;
+            notes?: string;
+          };
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["NfcOrderResponse"];
+          };
+        };
+      };
+    };
+  };
+  "/ops/nfc-orders/{id}/dispatch": {
+    /** Dispatch order with courier tracking (F25) */
+    post: {
+      parameters: {
+        path: {
+          id: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            courier: string;
+            trackingNumber: string;
+            trackingUrl?: string;
+          };
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["NfcOrderResponse"];
+          };
+        };
+      };
+    };
+  };
 }
 
 export type webhooks = Record<string, never>;
@@ -5043,6 +5469,137 @@ export interface components {
       issuedAt: string;
       /** Format: date-time */
       paidAt?: string;
+    };
+    /** @enum {string} */
+    NfcMaterial: "pvc" | "wood" | "metal";
+    /** @enum {string} */
+    NfcDesignFamily: "small_business" | "medium_employee" | "owner_leadership";
+    /** @enum {string} */
+    NfcOrderStatus: "placed" | "proof_approved" | "printing" | "encoding" | "qc" | "dispatched" | "delivered";
+    /** @enum {string} */
+    NfcChipStatus: "unactivated" | "active" | "disabled";
+    /** @enum {string} */
+    KybStatus: "pending" | "verified" | "rejected";
+    NfcCatalogueItem: {
+      material: components["schemas"]["NfcMaterial"];
+      unitPricePaise: number;
+      replacementPricePaise: number;
+      description: string;
+      features: string[];
+      requiresQrOnlyNotice: boolean;
+    };
+    NfcProofResponse: {
+      id: string;
+      tenantId: string;
+      seatId: string;
+      cardId: string;
+      family: components["schemas"]["NfcDesignFamily"];
+      material: components["schemas"]["NfcMaterial"];
+      frontSvg: string;
+      backSvg: string;
+      proofHash: string;
+      /** Format: date-time */
+      approvedAt?: string;
+      approvedBy?: string;
+    };
+    CreateNfcProofRequest: {
+      seatId: string;
+      family: components["schemas"]["NfcDesignFamily"];
+      material: components["schemas"]["NfcMaterial"];
+      brandKitOverride?: {
+        primaryColor?: string;
+        accentColor?: string;
+        fontFamily?: string;
+      };
+    };
+    NfcOrderItem: {
+      seatId: string;
+      cardId: string;
+      material: components["schemas"]["NfcMaterial"];
+      family: components["schemas"]["NfcDesignFamily"];
+      proofId: string;
+      proofHash: string;
+      unitPricePaise: number;
+    };
+    NfcOrderResponse: {
+      id: string;
+      tenantId: string;
+      orderNumber: string;
+      items: components["schemas"]["NfcOrderItem"][];
+      subtotalPaise: number;
+      discountPaise: number;
+      taxPaise: number;
+      totalPaise: number;
+      shippingAddress: {
+        line1: string;
+        line2?: string;
+        city: string;
+        state: string;
+        postalCode: string;
+        recipientName?: string;
+        phone?: string;
+      };
+      status: components["schemas"]["NfcOrderStatus"];
+      tracking?: {
+        courier?: string;
+        trackingNumber?: string;
+        awbUrl?: string;
+      };
+      invoiceId?: string;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    CreateNfcOrderRequest: {
+      items: {
+          seatId: string;
+          cardId: string;
+          material: components["schemas"]["NfcMaterial"];
+          family: components["schemas"]["NfcDesignFamily"];
+          proofId: string;
+          proofHash: string;
+        }[];
+      shippingAddress: {
+        line1: string;
+        line2?: string;
+        city: string;
+        state: string;
+        postalCode: string;
+        recipientName?: string;
+        phone?: string;
+      };
+    };
+    NfcChipResponse: {
+      uid: string;
+      tenantId: string;
+      seatId: string;
+      cardId: string;
+      status: components["schemas"]["NfcChipStatus"];
+      /** Format: date-time */
+      activatedAt?: string;
+      /** Format: date-time */
+      disabledAt?: string;
+      disabledReason?: string;
+    };
+    KybQueueItem: {
+      id: string;
+      tenantId: string;
+      companyName: string;
+      gstin: string;
+      legalName: string;
+      status: components["schemas"]["KybStatus"];
+      documentUrl?: string;
+      /** Format: date-time */
+      slaExpiresAt: string;
+      reviewedBy?: string;
+      /** Format: date-time */
+      reviewedAt?: string;
+    };
+    KybDecisionRequest: {
+      /** @enum {string} */
+      decision: "verified" | "rejected";
+      reason?: string;
     };
   };
   responses: never;

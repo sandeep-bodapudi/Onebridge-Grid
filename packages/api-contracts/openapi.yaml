@@ -3965,6 +3965,414 @@ paths:
         '404':
           description: Invoice not found
 
+  /nfc/catalogue:
+    get:
+      summary: Get NFC cards catalogue and pricing (F19)
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NfcCatalogueItem'
+
+  /nfc/proofs:
+    post:
+      summary: Generate front and back vector print proof (F20)
+      parameters:
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateNfcProofRequest'
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NfcProofResponse'
+
+  /nfc/proofs/{id}:
+    get:
+      summary: Get print proof details (F20)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NfcProofResponse'
+        '404':
+          description: Proof not found
+
+  /nfc/proofs/{id}/approve:
+    post:
+      summary: Approve print proof (F20)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NfcProofResponse'
+
+  /nfc/proofs/{id}/print.pdf:
+    get:
+      summary: Download 300 DPI print-ready PDF with bleed and crop marks (F20, Ops/Internal)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Proof not found
+
+  /nfc/orders:
+    get:
+      summary: List tenant NFC orders (F19)
+      parameters:
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NfcOrderResponse'
+    post:
+      summary: Create NFC card order (F19)
+      parameters:
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateNfcOrderRequest'
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NfcOrderResponse'
+
+  /nfc/orders/{id}:
+    get:
+      summary: Get NFC order details (F19)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NfcOrderResponse'
+        '404':
+          description: Order not found
+
+  /nfc/orders/{id}/approve-proof:
+    post:
+      summary: Approve line item proofs for order before payment (F19, F20)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NfcOrderResponse'
+
+  /nfc/chips/{uid}/activate:
+    post:
+      summary: Bind and activate NFC chip to seat (F21)
+      parameters:
+        - in: path
+          name: uid
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NfcChipResponse'
+        '403':
+          description: Unauthorized to activate chip
+        '409':
+          description: Chip already activated
+
+  /nfc/chips/{uid}/disable:
+    post:
+      summary: Disable lost or stolen NFC chip (F21)
+      parameters:
+        - in: path
+          name: uid
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NfcChipResponse'
+
+  /nfc/chips/{uid}/reassign:
+    post:
+      summary: Reassign NFC chip to another seat (F21)
+      parameters:
+        - in: path
+          name: uid
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [newSeatId]
+              properties:
+                newSeatId: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NfcChipResponse'
+
+  /nfc/chips/{uid}/status:
+    get:
+      summary: Check NFC chip status (F21)
+      parameters:
+        - in: path
+          name: uid
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NfcChipResponse'
+
+  /ops/kyb:
+    get:
+      summary: List pending KYB verifications (F25)
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/KybQueueItem'
+
+  /ops/kyb/{id}/decide:
+    post:
+      summary: Approve or reject KYB verification (F25)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KybDecisionRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KybQueueItem'
+
+  /ops/nfc-orders:
+    get:
+      summary: List NFC fulfilment orders queue (F25)
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NfcOrderResponse'
+
+  /ops/nfc-orders/{id}/assign-vendor:
+    post:
+      summary: Assign vendor to NFC print batch (F25)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [vendorName]
+              properties:
+                vendorName: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NfcOrderResponse'
+
+  /ops/nfc-orders/{id}/encoding-batch:
+    get:
+      summary: Export NDEF encoding payloads for order batch (F25)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [seatId, chipUid, ndefUrl]
+                  properties:
+                    seatId: { type: string }
+                    chipUid: { type: string }
+                    ndefUrl: { type: string }
+
+  /ops/nfc-orders/{id}/qc:
+    post:
+      summary: Submit physical and electrical QC checklist (F25)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cmykProofMatches, qrReadable, nfcLocked]
+              properties:
+                cmykProofMatches: { type: boolean }
+                qrReadable: { type: boolean }
+                nfcLocked: { type: boolean }
+                notes: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NfcOrderResponse'
+
+  /ops/nfc-orders/{id}/dispatch:
+    post:
+      summary: Dispatch order with courier tracking (F25)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [courier, trackingNumber]
+              properties:
+                courier: { type: string }
+                trackingNumber: { type: string }
+                trackingUrl: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NfcOrderResponse'
+
 components:
   schemas:
     AuthMethods:
@@ -5538,6 +5946,168 @@ components:
         financialYear: { type: string }
         issuedAt: { type: string, format: date-time }
         paidAt: { type: string, format: date-time }
+    NfcMaterial:
+      type: string
+      enum: [pvc, wood, metal]
+    NfcDesignFamily:
+      type: string
+      enum: [small_business, medium_employee, owner_leadership]
+    NfcOrderStatus:
+      type: string
+      enum: [placed, proof_approved, printing, encoding, qc, dispatched, delivered]
+    NfcChipStatus:
+      type: string
+      enum: [unactivated, active, disabled]
+    KybStatus:
+      type: string
+      enum: [pending, verified, rejected]
+    NfcCatalogueItem:
+      type: object
+      required: [material, unitPricePaise, replacementPricePaise, description, features, requiresQrOnlyNotice]
+      properties:
+        material: { $ref: '#/components/schemas/NfcMaterial' }
+        unitPricePaise: { type: integer }
+        replacementPricePaise: { type: integer }
+        description: { type: string }
+        features:
+          type: array
+          items: { type: string }
+        requiresQrOnlyNotice: { type: boolean }
+    NfcProofResponse:
+      type: object
+      required: [id, tenantId, seatId, cardId, family, material, frontSvg, backSvg, proofHash]
+      properties:
+        id: { type: string }
+        tenantId: { type: string }
+        seatId: { type: string }
+        cardId: { type: string }
+        family: { $ref: '#/components/schemas/NfcDesignFamily' }
+        material: { $ref: '#/components/schemas/NfcMaterial' }
+        frontSvg: { type: string }
+        backSvg: { type: string }
+        proofHash: { type: string }
+        approvedAt: { type: string, format: date-time }
+        approvedBy: { type: string }
+    CreateNfcProofRequest:
+      type: object
+      required: [seatId, family, material]
+      properties:
+        seatId: { type: string }
+        family: { $ref: '#/components/schemas/NfcDesignFamily' }
+        material: { $ref: '#/components/schemas/NfcMaterial' }
+        brandKitOverride:
+          type: object
+          properties:
+            primaryColor: { type: string }
+            accentColor: { type: string }
+            fontFamily: { type: string }
+    NfcOrderItem:
+      type: object
+      required: [seatId, cardId, material, family, proofId, proofHash, unitPricePaise]
+      properties:
+        seatId: { type: string }
+        cardId: { type: string }
+        material: { $ref: '#/components/schemas/NfcMaterial' }
+        family: { $ref: '#/components/schemas/NfcDesignFamily' }
+        proofId: { type: string }
+        proofHash: { type: string }
+        unitPricePaise: { type: integer }
+    NfcOrderResponse:
+      type: object
+      required: [id, tenantId, orderNumber, items, subtotalPaise, discountPaise, taxPaise, totalPaise, shippingAddress, status, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        tenantId: { type: string }
+        orderNumber: { type: string }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/NfcOrderItem' }
+        subtotalPaise: { type: integer }
+        discountPaise: { type: integer }
+        taxPaise: { type: integer }
+        totalPaise: { type: integer }
+        shippingAddress:
+          type: object
+          required: [line1, city, state, postalCode]
+          properties:
+            line1: { type: string }
+            line2: { type: string }
+            city: { type: string }
+            state: { type: string }
+            postalCode: { type: string }
+            recipientName: { type: string }
+            phone: { type: string }
+        status: { $ref: '#/components/schemas/NfcOrderStatus' }
+        tracking:
+          type: object
+          properties:
+            courier: { type: string }
+            trackingNumber: { type: string }
+            awbUrl: { type: string }
+        invoiceId: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CreateNfcOrderRequest:
+      type: object
+      required: [items, shippingAddress]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [seatId, cardId, material, family, proofId, proofHash]
+            properties:
+              seatId: { type: string }
+              cardId: { type: string }
+              material: { $ref: '#/components/schemas/NfcMaterial' }
+              family: { $ref: '#/components/schemas/NfcDesignFamily' }
+              proofId: { type: string }
+              proofHash: { type: string }
+        shippingAddress:
+          type: object
+          required: [line1, city, state, postalCode]
+          properties:
+            line1: { type: string }
+            line2: { type: string }
+            city: { type: string }
+            state: { type: string }
+            postalCode: { type: string }
+            recipientName: { type: string }
+            phone: { type: string }
+    NfcChipResponse:
+      type: object
+      required: [uid, tenantId, seatId, cardId, status]
+      properties:
+        uid: { type: string }
+        tenantId: { type: string }
+        seatId: { type: string }
+        cardId: { type: string }
+        status: { $ref: '#/components/schemas/NfcChipStatus' }
+        activatedAt: { type: string, format: date-time }
+        disabledAt: { type: string, format: date-time }
+        disabledReason: { type: string }
+    KybQueueItem:
+      type: object
+      required: [id, tenantId, companyName, gstin, legalName, status, slaExpiresAt]
+      properties:
+        id: { type: string }
+        tenantId: { type: string }
+        companyName: { type: string }
+        gstin: { type: string }
+        legalName: { type: string }
+        status: { $ref: '#/components/schemas/KybStatus' }
+        documentUrl: { type: string }
+        slaExpiresAt: { type: string, format: date-time }
+        reviewedBy: { type: string }
+        reviewedAt: { type: string, format: date-time }
+    KybDecisionRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [verified, rejected]
+        reason: { type: string }
   securitySchemes:
     BearerAuth:
       type: http

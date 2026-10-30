@@ -315,6 +315,36 @@ export const KNOWN_COLLECTIONS: Record<string, CollectionMetadata> = {
     classification: 'tenant-scoped',
     description: 'F17: Razorpay payment gateway transaction records, webhook audit log and deduplication',
   },
+  nfc_proofs: {
+    name: 'nfc_proofs',
+    classification: 'tenant-scoped',
+    description: 'F20: Printed card artwork and proofs with front/back SVG, specs, and approval signature',
+  },
+  nfc_orders: {
+    name: 'nfc_orders',
+    classification: 'tenant-scoped',
+    description: 'F19: NFC card orders, items, shipping address, Razorpay payment reference, and tracking',
+  },
+  nfc_chips: {
+    name: 'nfc_chips',
+    classification: 'tenant-scoped',
+    description: 'F21: Physical NFC chip UIDs, assigned seat/card mapping, and activation/revocation states',
+  },
+  kyb_verifications: {
+    name: 'kyb_verifications',
+    classification: 'tenant-scoped',
+    description: 'F25: Ops KYB company verification queue records with GSTIN and SLA timers',
+  },
+  impersonation_sessions: {
+    name: 'impersonation_sessions',
+    classification: 'global',
+    description: 'F25: Consented ops admin impersonation sessions with strict 30-minute timebox',
+  },
+  feature_flags: {
+    name: 'feature_flags',
+    classification: 'global',
+    description: 'F25: Global runtime feature flags and canary rollout configurations',
+  },
 };
 
 export const ALLOWLISTED_GLOBAL_COLLECTIONS = Object.values(KNOWN_COLLECTIONS)
