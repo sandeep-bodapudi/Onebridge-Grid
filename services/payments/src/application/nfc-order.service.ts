@@ -257,4 +257,184 @@ export class NfcOrderService {
 
     return updated;
   }
+
+  async listOpsOrders(
+    status?: string,
+    limit: number = 50,
+    offset: number = 0
+  ): Promise<{ items: NfcOrderDoc[]; total: number }> {
+    return this.orderRepo.listAllForOps(status, limit, offset);
+  }
+
+  async getOpsOrderById(orderId: string): Promise<NfcOrderDoc> {
+    const order = await this.orderRepo.findByIdGlobal(orderId);
+    if (!order) {
+      throw new Error(`NFC Order "${orderId}" not found`);
+    }
+    return order;
+  }
+
+  async assignVendor(orderId: string, vendorName: string, notes?: string): Promise<NfcOrderDoc> {
+    const order = await this.getOpsOrderById(orderId);
+    const now = new Date().toISOString();
+
+    const updated = await this.orderRepo.updateGlobal(orderId, {
+      vendor: {
+        vendorName: vendorName.trim(),
+        assignedAt: now,
+        notes: notes?.trim(),
+      },
+      status: 'printing',
+    });
+
+    if (!updated) {
+      throw new Error(`Failed to assign vendor to order "${orderId}"`);
+    }
+
+    return updated;
+  }
+
+  async exportEncodingBatch(orderId: string): Promise<{
+    orderNumber: string;
+    totalCards: number;
+    items: Array<{
+      cardId: string;
+      seatId: string;
+      material: string;
+      family: string;
+      proofHash: string;
+      ndefUrl: string;
+    }>;
+  }> {
+    const order = await this.getOpsOrderById(orderId);
+    const items = order.items.map((item) => ({
+      cardId: item.cardId,
+      seatId: item.seatId,
+      material: item.material,
+      family: item.family,
+      proofHash: item.proofHash,
+      ndefUrl: `https://obg.in/r/${item.cardId}`,
+    }));
+
+    return {
+      orderNumber: order.orderNumber,
+      totalCards: items.length,
+      items,
+    };
+  }
+
+  async recordQualityCheck(
+    orderId: string,
+    qc: {
+      checkedBy: string;
+      visualInspection: boolean;
+      nfcChipRead: boolean;
+      qrScanTest: boolean;
+      notes?: string;
+    }
+  ): Promise<NfcOrderDoc> {
+    const order = await this.getOpsOrderById(orderId);
+    const now = new Date().toISOString();
+    const passed = Boolean(qc.visualInspection && qc.nfcChipRead && qc.qrScanTest);
+
+    const updated = await this.orderRepo.updateGlobal(orderId, {
+      qc: {
+        checkedBy: qc.checkedBy,
+        checkedAt: now,
+        passed,
+        visualInspection: qc.visualInspection,
+        nfcChipRead: qc.nfcChipRead,
+        qrScanTest: qc.qrScanTest,
+        notes: qc.notes?.trim(),
+      },
+      status: passed ? 'qc' : order.status,
+    });
+
+    if (!updated) {
+      throw new Error(`Failed to record QC for order "${orderId}"`);
+    }
+
+    return updated;
+  }
+
+  async dispatchOrder(
+    orderId: string,
+    dispatch: {
+      courier: string;
+      trackingNumber: string;
+      awbUrl?: string;
+      dispatchedBy: string;
+    }
+  ): Promise<NfcOrderDoc> {
+    const order = await this.getOpsOrderById(orderId);
+    const now = new Date().toISOString();
+
+    const updated = await this.orderRepo.updateGlobal(orderId, {
+      status: 'dispatched',
+      dispatchedAt: now,
+      tracking: {
+        courier: dispatch.courier.trim(),
+        trackingNumber: dispatch.trackingNumber.trim(),
+        awbUrl: dispatch.awbUrl?.trim(),
+      },
+    });
+
+    if (!updated) {
+      throw new Error(`Failed to dispatch order "${orderId}"`);
+    }
+
+    await this.eventBus.publish({
+      eventId: ulid(),
+      type: 'nfc.order_status_changed',
+      version: 1,
+      tenantId: updated.tenantId,
+      occurredAt: now,
+      correlationId: ulid(),
+      payload: {
+        orderId: updated.id,
+        orderNumber: updated.orderNumber,
+        status: 'dispatched',
+        previousStatus: order.status,
+        courier: dispatch.courier,
+        trackingNumber: dispatch.trackingNumber,
+        occurredAt: now,
+      },
+      aggregateVersion: 1,
+    });
+
+    return updated;
+  }
+
+  async markDelivered(orderId: string): Promise<NfcOrderDoc> {
+    const order = await this.getOpsOrderById(orderId);
+    const now = new Date().toISOString();
+
+    const updated = await this.orderRepo.updateGlobal(orderId, {
+      status: 'delivered',
+      deliveredAt: now,
+    });
+
+    if (!updated) {
+      throw new Error(`Failed to mark order "${orderId}" delivered`);
+    }
+
+    await this.eventBus.publish({
+      eventId: ulid(),
+      type: 'nfc.order_status_changed',
+      version: 1,
+      tenantId: updated.tenantId,
+      occurredAt: now,
+      correlationId: ulid(),
+      payload: {
+        orderId: updated.id,
+        orderNumber: updated.orderNumber,
+        status: 'delivered',
+        previousStatus: order.status,
+        occurredAt: now,
+      },
+      aggregateVersion: 1,
+    });
+
+    return updated;
+  }
 }

@@ -34,9 +34,25 @@ export class MongoNfcOrderRepository extends TenantScopedRepository<NfcOrderDoc>
     });
   }
 
-  async listAllForOps(): Promise<NfcOrderDoc[]> {
-    const docs = await this.collection.find({} as any, { sort: { createdAt: -1 } } as any).toArray();
-    return docs as unknown as NfcOrderDoc[];
+  async listAllForOps(
+    status?: string,
+    limit: number = 50,
+    offset: number = 0
+  ): Promise<{ items: NfcOrderDoc[]; total: number }> {
+    const filter = status && status !== 'all' ? { status } : {};
+    const [items, total] = await Promise.all([
+      this.collection
+        .find(filter as any)
+        .sort({ createdAt: 1 })
+        .skip(offset)
+        .limit(limit)
+        .toArray(),
+      this.collection.countDocuments(filter as any),
+    ]);
+    return {
+      items: items as unknown as NfcOrderDoc[],
+      total,
+    };
   }
 
   async update(tenantId: string, id: string, update: Partial<NfcOrderDoc>): Promise<NfcOrderDoc | null> {

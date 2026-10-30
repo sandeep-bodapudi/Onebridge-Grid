@@ -17,6 +17,22 @@ export interface CourierTracking {
   awbUrl?: string;
 }
 
+export interface QcChecklist {
+  checkedBy: string;
+  checkedAt: string;
+  passed: boolean;
+  visualInspection: boolean;
+  nfcChipRead: boolean;
+  qrScanTest: boolean;
+  notes?: string;
+}
+
+export interface VendorAssignment {
+  vendorName: string;
+  assignedAt: string;
+  notes?: string;
+}
+
 export interface NfcOrderItemDoc {
   seatId: string;
   cardId: string;
@@ -39,7 +55,11 @@ export interface NfcOrderDoc {
   totalPaise: number;
   shippingAddress: ShippingAddress;
   status: NfcOrderStatus;
+  vendor?: VendorAssignment;
+  qc?: QcChecklist;
   tracking?: CourierTracking;
+  dispatchedAt?: string;
+  deliveredAt?: string;
   invoiceId?: string;
   razorpayOrderId?: string;
   razorpayPaymentId?: string;
