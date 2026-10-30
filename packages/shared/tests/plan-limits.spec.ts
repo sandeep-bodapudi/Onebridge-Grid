@@ -1,15 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import {
   PLANS,
-  PLAN_CONFIGS,
   getPlanLimits,
   getPlanPricing,
   calculateProration,
   isPlan,
   limitFor,
   nextPlanFor,
-  type Plan,
-  type LimitKey,
 } from '../src/limits/plans.js';
 
 describe('PlanLimits Configuration (F17)', () => {

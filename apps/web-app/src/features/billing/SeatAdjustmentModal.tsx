@@ -51,8 +51,8 @@ export function SeatAdjustmentModal({
       setError(null);
       await onConfirm(seats);
       onClose();
-    } catch (err: any) {
-      setError(err?.message || 'Failed to update seats');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to update seats');
     } finally {
       setIsSubmitting(false);
     }

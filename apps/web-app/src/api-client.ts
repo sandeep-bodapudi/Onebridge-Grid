@@ -2113,15 +2113,16 @@ export const apiClient = {
   async updateSubscriptionSeats(
     subscriptionId: string,
     seats: number
-  ): Promise<SubscriptionResponse & { proration?: any }> {
+  ): Promise<SubscriptionResponse & { proration?: Record<string, unknown> }> {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
     if (inMemoryActiveTenantId) headers['X-Tenant-Id'] = inMemoryActiveTenantId;
 
+    const payload: UpdateSubscriptionSeatsRequest = { seats };
     const res = await fetch(`${PAYMENTS_API_URL}/subscriptions/${encodeURIComponent(subscriptionId)}`, {
       method: 'PATCH',
       headers,
-      body: JSON.stringify({ seats }),
+      body: JSON.stringify(payload),
       credentials: 'include',
     });
     if (!res.ok) {

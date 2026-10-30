@@ -13,6 +13,14 @@ export interface RazorpayGatewayConfig {
   webhookSecret: string;
 }
 
+interface RazorpaySubscriptionClient {
+  subscriptions: {
+    create(params: Record<string, unknown>): Promise<{ id: string; short_url?: string }>;
+    update(id: string, params: Record<string, unknown>): Promise<{ id: string; quantity?: number }>;
+    cancel(id: string, cancelAtCycleEnd?: boolean): Promise<unknown>;
+  };
+}
+
 export class RazorpayPaymentGateway implements PaymentGateway {
   private client: Razorpay;
   private webhookSecret: string;
@@ -25,10 +33,14 @@ export class RazorpayPaymentGateway implements PaymentGateway {
     this.webhookSecret = config.webhookSecret;
   }
 
+  private get subClient(): RazorpaySubscriptionClient {
+    return this.client as unknown as RazorpaySubscriptionClient;
+  }
+
   async createSubscription(params: CreateGatewaySubscriptionParams): Promise<GatewaySubscriptionResult> {
     // In Razorpay subscriptions, plan_id maps to created Razorpay plan
     // Here we invoke client.subscriptions.create
-    const res = await (this.client as any).subscriptions.create({
+    const res = await this.subClient.subscriptions.create({
       plan_id: params.plan,
       total_count: params.interval === 'annual' ? 10 : 120, // max recurring billing cycles
       quantity: params.seats,
@@ -46,7 +58,7 @@ export class RazorpayPaymentGateway implements PaymentGateway {
   }
 
   async updateSubscriptionSeats(gatewaySubscriptionId: string, seats: number): Promise<UpdateGatewaySubscriptionResult> {
-    const res = await (this.client as any).subscriptions.update(gatewaySubscriptionId, {
+    const res = await this.subClient.subscriptions.update(gatewaySubscriptionId, {
       quantity: seats,
     });
     return {
@@ -56,7 +68,7 @@ export class RazorpayPaymentGateway implements PaymentGateway {
   }
 
   async cancelSubscription(gatewaySubscriptionId: string): Promise<boolean> {
-    await (this.client as any).subscriptions.cancel(gatewaySubscriptionId, false);
+    await this.subClient.subscriptions.cancel(gatewaySubscriptionId, false);
     return true;
   }
 

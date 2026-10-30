@@ -1,14 +1,13 @@
 import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import { MongoClient } from 'mongodb';
+import { connectMongo, MongoConnectionHandle, FakeEventBus } from '@onebridge/shared';
 import { MongoSubscriptionRepository } from '../src/infrastructure/mongo-subscription.repository.js';
 import { SubscriptionService } from '../src/application/subscription.service.js';
 import { FakePaymentGateway } from '../src/infrastructure/fake-payment-gateway.js';
-import { FakeEventBus } from '@onebridge/shared';
 
 describe('SubscriptionService (F17)', () => {
   let mongod: MongoMemoryServer;
-  let client: MongoClient;
+  let handle: MongoConnectionHandle;
   let repo: MongoSubscriptionRepository;
   let gateway: FakePaymentGateway;
   let eventBus: FakeEventBus;
@@ -16,17 +15,15 @@ describe('SubscriptionService (F17)', () => {
 
   beforeEach(async () => {
     mongod = await MongoMemoryServer.create();
-    client = new MongoClient(mongod.getUri());
-    await client.connect();
-    const db = client.db('test_payments');
-    repo = new MongoSubscriptionRepository(db);
+    handle = await connectMongo(mongod.getUri(), 'test_payments');
+    repo = new MongoSubscriptionRepository(handle);
     gateway = new FakePaymentGateway();
     eventBus = new FakeEventBus();
     service = new SubscriptionService(repo, gateway, eventBus);
   });
 
   afterAll(async () => {
-    if (client) await client.close();
+    if (handle) await handle.close();
     if (mongod) await mongod.stop();
   });
 
@@ -105,7 +102,10 @@ describe('SubscriptionService (F17)', () => {
 
     // Emitted plan_limits.changed event
     const planLimitsEvent = eventBus.calls.find(
-      (c: any) => c.args.event?.type === 'plan_limits.changed' || c.args.type === 'plan_limits.changed'
+      (c: { args: unknown }) => {
+        const args = c.args as { type?: string; event?: { type?: string } } | undefined;
+        return args?.event?.type === 'plan_limits.changed' || args?.type === 'plan_limits.changed';
+      }
     );
     expect(planLimitsEvent).toBeDefined();
   });

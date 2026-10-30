@@ -21,14 +21,14 @@ export class LapseService {
       }
 
       const failureDate = sub.metadata?.paymentFailedAt
-        ? new Date(sub.metadata.paymentFailedAt as any)
+        ? new Date(String(sub.metadata.paymentFailedAt))
         : sub.currentPeriodEnd;
 
       const elapsedMs = Math.max(0, now.getTime() - failureDate.getTime());
       const elapsedDays = Math.floor(elapsedMs / 86400000);
 
-      let newStatus: SubscriptionStatus = sub.status;
-      let dunningLevel = (sub.metadata?.dunningLevel as number) || 0;
+      let newStatus: SubscriptionStatus;
+      let dunningLevel: number;
 
       if (elapsedDays < 7) {
         // 7-day grace period

@@ -41,8 +41,8 @@ export function BillingFeature({ userRole = 'owner' }: BillingFeatureProps) {
       if (sub?.billingInterval) {
         setInterval(sub.billingInterval);
       }
-    } catch (err: any) {
-      setError(err?.message || 'Failed to load billing details');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load billing details');
     } finally {
       setIsLoading(false);
     }
@@ -67,8 +67,8 @@ export function BillingFeature({ userRole = 'owner' }: BillingFeatureProps) {
       setSubscription(updated);
       setIsPlanModalOpen(false);
       await loadData();
-    } catch (err: any) {
-      alert(err?.message || 'Failed to upgrade plan');
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : 'Failed to upgrade plan');
     }
   };
 

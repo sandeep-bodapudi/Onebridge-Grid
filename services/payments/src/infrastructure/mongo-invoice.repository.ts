@@ -29,9 +29,13 @@ export class MongoInvoiceRepository extends TenantScopedRepository<InvoiceDoc> {
   async findById(id: string): Promise<InvoiceDoc | null> {
     const activeTenant = TenantContext.getTenantId();
     if (!activeTenant) {
-      return this.collection.findOne({ id } as unknown as Parameters<typeof this.collection.findOne>[0]);
+      return this.findByIdGlobal(id);
     }
     return this.findOne({ id } as InvoiceFilter);
+  }
+
+  async findByIdGlobal(id: string): Promise<InvoiceDoc | null> {
+    return this.collection.findOne({ id } as unknown as Parameters<typeof this.collection.findOne>[0]);
   }
 
   async findByInvoiceNumber(invoiceNumber: string): Promise<InvoiceDoc | null> {

@@ -1,30 +1,27 @@
 import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import { MongoClient } from 'mongodb';
+import { connectMongo, MongoConnectionHandle, FakeEventBus } from '@onebridge/shared';
 import { MongoSubscriptionRepository } from '../src/infrastructure/mongo-subscription.repository.js';
 import { LapseService } from '../src/application/lapse.service.js';
-import { FakeEventBus } from '@onebridge/shared';
 import type { SubscriptionDoc } from '../src/domain/subscription.js';
 
 describe('Dunning & Plan Lapse Timeline (F17, F18)', () => {
   let mongod: MongoMemoryServer;
-  let client: MongoClient;
+  let handle: MongoConnectionHandle;
   let repo: MongoSubscriptionRepository;
   let eventBus: FakeEventBus;
   let lapseService: LapseService;
 
   beforeEach(async () => {
     mongod = await MongoMemoryServer.create();
-    client = new MongoClient(mongod.getUri());
-    await client.connect();
-    const db = client.db('test_payments_lapse');
-    repo = new MongoSubscriptionRepository(db);
+    handle = await connectMongo(mongod.getUri(), 'test_payments_lapse');
+    repo = new MongoSubscriptionRepository(handle);
     eventBus = new FakeEventBus();
     lapseService = new LapseService(repo, eventBus);
   });
 
   afterAll(async () => {
-    if (client) await client.close();
+    if (handle) await handle.close();
     if (mongod) await mongod.stop();
   });
 
@@ -93,8 +90,10 @@ describe('Dunning & Plan Lapse Timeline (F17, F18)', () => {
 
     // Emitted status changed
     const statusEvt = eventBus.calls.find(
-      (c: any) =>
-        (c.args.event?.status || c.args.status) === 'lapsed_grace_ended'
+      (c: { args: unknown }) => {
+        const args = c.args as { status?: string; event?: { status?: string } } | undefined;
+        return (args?.event?.status || args?.status) === 'lapsed_grace_ended';
+      }
     );
     expect(statusEvt).toBeDefined();
   });
@@ -152,8 +151,10 @@ describe('Dunning & Plan Lapse Timeline (F17, F18)', () => {
 
     // Verify event emitted
     const restoreEvt = eventBus.calls.find(
-      (c: any) =>
-        (c.args.event?.status || c.args.status) === 'active'
+      (c: { args: unknown }) => {
+        const args = c.args as { status?: string; event?: { status?: string } } | undefined;
+        return (args?.event?.status || args?.status) === 'active';
+      }
     );
     expect(restoreEvt).toBeDefined();
   });

@@ -29,9 +29,13 @@ export class MongoTransactionRepository extends TenantScopedRepository<PaymentTr
   async findById(id: string): Promise<PaymentTransactionDoc | null> {
     const activeTenant = TenantContext.getTenantId();
     if (!activeTenant) {
-      return this.collection.findOne({ id } as unknown as Parameters<typeof this.collection.findOne>[0]);
+      return this.findByIdGlobal(id);
     }
     return this.findOne({ id } as TxFilter);
+  }
+
+  async findByIdGlobal(id: string): Promise<PaymentTransactionDoc | null> {
+    return this.collection.findOne({ id } as unknown as Parameters<typeof this.collection.findOne>[0]);
   }
 
   async findByEventId(eventId: string): Promise<PaymentTransactionDoc | null> {

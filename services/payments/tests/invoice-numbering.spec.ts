@@ -1,29 +1,26 @@
 import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import { MongoClient, Db } from 'mongodb';
+import { connectMongo, MongoConnectionHandle } from '@onebridge/shared';
 import { MongoInvoiceCounterRepository } from '../src/infrastructure/mongo-invoice-counter.repository.js';
 import { getFinancialYearCode } from '../src/domain/invoice.js';
 
 describe('Invoice Gap-Free FY Numbering (F18)', () => {
   let mongod: MongoMemoryServer;
-  let client: MongoClient;
-  let db: Db;
+  let handle: MongoConnectionHandle;
   let counterRepo: MongoInvoiceCounterRepository;
 
   beforeAll(async () => {
     mongod = await MongoMemoryServer.create();
-    client = new MongoClient(mongod.getUri());
-    await client.connect();
-    db = client.db('test_invoice_counters');
+    handle = await connectMongo(mongod.getUri(), 'test_invoice_counters');
   });
 
   beforeEach(async () => {
-    await db.collection('invoice_counters').deleteMany({});
-    counterRepo = new MongoInvoiceCounterRepository(db);
+    await handle._getInternalDb().collection('invoice_counters').deleteMany({});
+    counterRepo = new MongoInvoiceCounterRepository(handle);
   });
 
   afterAll(async () => {
-    if (client) await client.close();
+    if (handle) await handle.close();
     if (mongod) await mongod.stop();
   });
 

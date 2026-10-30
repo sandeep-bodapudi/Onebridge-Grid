@@ -10,6 +10,10 @@ import {
 } from '@nestjs/common';
 import { WebhookService } from '../application/webhook.service.js';
 
+interface RequestLike {
+  rawBody?: Buffer | string;
+}
+
 @Controller('webhooks')
 export class WebhookController {
   constructor(private readonly webhookService: WebhookService) {}
@@ -18,8 +22,8 @@ export class WebhookController {
   @HttpCode(HttpStatus.OK)
   async handleRazorpayWebhook(
     @Headers('x-razorpay-signature') signature: string,
-    @Body() body: any,
-    @Req() req: any
+    @Body() body: Record<string, unknown>,
+    @Req() req: RequestLike
   ) {
     if (!signature) {
       throw new BadRequestException('Missing x-razorpay-signature header');
@@ -27,15 +31,15 @@ export class WebhookController {
 
     // Support Buffer, raw string or JSON parsed body
     const rawBody =
-      typeof (req as any).rawBody === 'string'
-        ? (req as any).rawBody
-        : Buffer.isBuffer((req as any).rawBody)
-        ? (req as any).rawBody.toString('utf8')
+      typeof req.rawBody === 'string'
+        ? req.rawBody
+        : Buffer.isBuffer(req.rawBody)
+        ? req.rawBody.toString('utf8')
         : typeof body === 'string'
         ? body
         : JSON.stringify(body);
 
-    const eventId = body?.id;
+    const eventId = typeof body?.id === 'string' ? body.id : undefined;
     const result = await this.webhookService.handleWebhook(rawBody, signature, eventId);
     return { status: 'ok', result };
   }

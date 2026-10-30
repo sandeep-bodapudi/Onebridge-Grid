@@ -1,4 +1,4 @@
-import { Module, DynamicModule, Global, OnModuleInit, Inject, Optional } from '@nestjs/common';
+import { Module, DynamicModule, Global, OnModuleInit, Optional } from '@nestjs/common';
 import {
   MongoConnectionHandle,
   PublishableEventBus,

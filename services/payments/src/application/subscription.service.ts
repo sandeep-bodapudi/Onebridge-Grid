@@ -7,10 +7,11 @@ import {
   calculateProration,
   type ProrationResult,
   EventBus,
+  TenantContext,
 } from '@onebridge/shared';
 import type { PaymentGateway } from '../domain/payment-gateway.interface.js';
 import { MongoSubscriptionRepository } from '../infrastructure/mongo-subscription.repository.js';
-import type { SubscriptionDoc, SubscriptionStatus } from '../domain/subscription.js';
+import type { SubscriptionDoc } from '../domain/subscription.js';
 
 export interface CreateSubscriptionInput {
   plan: Plan;
@@ -102,10 +103,11 @@ export class SubscriptionService {
     newSeats: number,
     options?: UpdateSeatsOptions
   ): Promise<{ subscription: SubscriptionDoc; proration: ProrationResult }> {
-    const sub = await this.subRepo.findById(subscriptionId);
-    if (!sub || sub.tenantId !== tenantId) {
-      throw new Error(`Subscription not found: ${subscriptionId}`);
-    }
+    return TenantContext.run(tenantId, async () => {
+      const sub = await this.subRepo.findById(subscriptionId);
+      if (!sub || sub.tenantId !== tenantId) {
+        throw new Error(`Subscription not found: ${subscriptionId}`);
+      }
 
     this.validateSeatBounds(sub.plan, newSeats);
 
@@ -172,7 +174,8 @@ export class SubscriptionService {
       occurredAt: new Date().toISOString(),
     });
 
-    return { subscription: updated, proration };
+      return { subscription: updated, proration };
+    });
   }
 
   async getCurrentSubscription(tenantId: string): Promise<SubscriptionDoc | null> {

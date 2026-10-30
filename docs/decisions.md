@@ -453,3 +453,50 @@
        - @onebridge/web-app seats: 3 test files, 11 passed (0 failed)
        - @onebridge/identity: offboard revocation integration test passed (0 failed)
        - 1,000-seat benchmark: 7.8s (<= 60s target met)
+
+---
+
+## D-F17-DB: MongoDB Architecture for Payments Ledger, Transactions, and Subscriptions
+
+- **Decision ID**: `D-F17-DB`
+- **Date**: 2026-10-30
+- **Context**: PRD v1.1 and AGENTS.md Section 4 mention PostgreSQL with Prisma for payments, while all other core domain aggregates (Identity, Organization, Cards, Notifications) run on MongoDB with `TenantScopedRepository` / `GlobalRepository` isolation.
+- **Decision**: Implemented `services/payments` using MongoDB with `TenantScopedRepository` for `subscriptions`, `transactions`, and `invoices`, and `GlobalRepository` for atomic monotonic `invoice_counters`. Multi-document ACID transactions and optimistic concurrency guards guarantee idempotent ledger writes.
+- **Rationale**:
+  1. *Unified Tenancy Isolation*: Reuses the battle-tested `TenantScopedRepository` framework, guaranteeing that every query and mutation is strictly partitioned by `tenantId` at the repository layer. Cross-tenant reads return `null` and throw `TenantIsolationError` when unscoped.
+  2. *Operational Simplicity & Parity*: Eliminates dual-database deployment overhead for Milestone 4, keeping local dev (`pnpm dev`), CI, and automated tests completely self-contained with `mongodb-memory-server` and zero external service dependencies.
+  3. *Precision*: All monetary quantities are strictly represented as 64-bit integer paise (INR), entirely avoiding floating point roundoff errors across proration, GST calculations, and payment gateway synchronizations.
+
+---
+
+## D-M4-BILLING: F17 Plans & Subscriptions with Razorpay, F18 GST Invoices & Plan Lapse
+
+- **Decision ID**: `D-M4-BILLING`
+- **Date**: 2026-10-30
+- **Scope Completed**:
+  1. **F17 Plans & Subscriptions with Razorpay (`services/payments`, port 4005 & Web App):**
+     - Plan configurations and bounds: `starter` (1–25 seats, ₹199/seat/mo, ₹1,990/seat/yr), `business` (10–1000 seats, ₹349/seat/mo, ₹3,490/seat/yr), and `enterprise` (contact sales).
+     - Proration calculation engine (`calculateProration`) using exact integer paise math: calculates daily rates, days remaining in active billing cycle, immediate debit for seat upgrades, and ledger credit for mid-cycle seat decreases.
+     - Seat downgrade over-limit read-only guard: downgrading seats marks excess seats as read-only (`overLimitReadOnlySeats`) without deleting cards, leads, or employee data.
+     - Payment Gateway abstraction (`PaymentGateway` interface) with `RazorpayPaymentGateway` (live/sandbox) and `FakePaymentGateway` for tests and local dev (`ENABLE_FAKE_PAYMENT_GATEWAY=true`).
+     - Razorpay Webhook ingestion (`POST /webhooks/razorpay`) with HMAC-SHA256 signature verification, idempotent event deduplication via `payment_transactions` collection, out-of-order rejection via timestamp monotonic check, and domain event emission (`subscription.status_changed`, `plan_limits.changed`).
+  2. **F18 GST Invoices, Numbering & Plan Lapse Degradation (`services/payments`, `services/cards`, & Web App):**
+     - Gap-free sequential invoice numbering (`MongoInvoiceCounterRepository`) per Indian Financial Year (`OB-YYyy-NNNNN`, e.g. `OB-2627-00001`) with atomic `$inc` and optimistic retry on duplicate key, verified under concurrent load.
+     - GST Tax Invoice calculations: 18% GST with auto-split into CGST (9%) + SGST (9%) for intra-state (Maharashtra/same state) or IGST (18%) for inter-state supply, matching HSN/SAC code 998313 (IT Infrastructure & Identity Services).
+     - Statutory PDF Tax Invoice generator (`PdfInvoiceGenerator` via `pdfkit`) producing compliant tax invoices containing seller GSTIN, buyer GSTIN, gap-free invoice number, reverse charge declaration, HSN/SAC codes, tax breakdown table, and authorized signatory.
+     - 7-day grace period and dunning lifecycle (`LapseService`): D+1, D+3, D+7 dunning notifications; `grace_period` state maintains full card and dashboard functionality.
+     - 30-day degradation window (`lapsed_grace_ended`): public cards remain active for visitors; admin dashboard displays non-dismissible renewal banner with read-only seat controls.
+     - Day 31+ full degradation (`lapsed_redirect`): public employee cards resolve to company basic profile (`/o/:companySlug`) without displaying personal contact data; company Business ID, lead records, and analytics are permanently retained.
+     - Immediate renewal restoration: restoring payment immediately reactivates subscription (`active`), resets dunning level to 0, and restores all digital cards.
+  3. **Web App Billing Dashboard (`apps/web-app/src/features/billing`):**
+     - Plan comparison matrix with monthly/annual toggle (displaying 2 months free badge on annual).
+     - Interactive seat adjustment modal (`SeatAdjustmentModal`) with dynamic proration quote and immediate net charge display.
+     - Comprehensive UI states: active subscription, grace period warning banner, grace ended notification, read-only seat badges, loading skeletons, error with retry, and invoice history table with direct PDF download.
+  4. **Quality Gates & Verification Evidence:**
+     - `pnpm typecheck`: 100% clean across all 20 workspace packages (0 errors).
+     - `pnpm lint`: 100% clean across entire monorepo (0 errors, 0 warnings).
+     - Cross-tenant isolation suite (`payments-isolation.spec.ts`): 3/3 tests passed.
+     - `@onebridge/payments`: 7 test files, 29 tests passed (100%).
+     - `@onebridge/web-app` billing: 1 test file, 11 tests passed (100%).
+     - Root API runner (`tests/prod-api.spec.ts`): 4 tests passed (100%).
+

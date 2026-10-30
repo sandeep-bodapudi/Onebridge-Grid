@@ -133,7 +133,7 @@ export class CardsService {
         | undefined;
 
       // F18: Check if organization is fully lapsed (Day 31+) -> resolves to company basic profile
-      if (org?.planStatus === 'lapsed' || (org as any)?.subscriptionStatus === 'lapsed_redirect') {
+      if (org?.planStatus === 'lapsed' || (org as unknown as Record<string, unknown>)?.subscriptionStatus === 'lapsed_redirect') {
         const companySlug = org?.businessId || org?.slug || card.tenantId;
         return {
           cardId: card.id,
@@ -154,7 +154,7 @@ export class CardsService {
             saveContactUrl: `/c/${card.slug}/vcard`,
           },
           redirectUrl: `/o/${companySlug}`,
-        } as any;
+        } as unknown as PublicCardResponse;
       }
 
       // Check if employee is offboarded or card is deactivated

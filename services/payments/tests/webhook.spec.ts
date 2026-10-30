@@ -1,16 +1,15 @@
 import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import { MongoClient } from 'mongodb';
 import crypto from 'node:crypto';
+import { connectMongo, MongoConnectionHandle, FakeEventBus } from '@onebridge/shared';
 import { MongoSubscriptionRepository } from '../src/infrastructure/mongo-subscription.repository.js';
 import { MongoTransactionRepository } from '../src/infrastructure/mongo-transaction.repository.js';
 import { WebhookService } from '../src/application/webhook.service.js';
 import { FakePaymentGateway } from '../src/infrastructure/fake-payment-gateway.js';
-import { FakeEventBus } from '@onebridge/shared';
 
 describe('Razorpay Webhook Ingestion (F17)', () => {
   let mongod: MongoMemoryServer;
-  let client: MongoClient;
+  let handle: MongoConnectionHandle;
   let subRepo: MongoSubscriptionRepository;
   let txRepo: MongoTransactionRepository;
   let gateway: FakePaymentGateway;
@@ -20,18 +19,16 @@ describe('Razorpay Webhook Ingestion (F17)', () => {
 
   beforeEach(async () => {
     mongod = await MongoMemoryServer.create();
-    client = new MongoClient(mongod.getUri());
-    await client.connect();
-    const db = client.db('test_payments_webhook');
-    subRepo = new MongoSubscriptionRepository(db);
-    txRepo = new MongoTransactionRepository(db);
+    handle = await connectMongo(mongod.getUri(), 'test_payments_webhook');
+    subRepo = new MongoSubscriptionRepository(handle);
+    txRepo = new MongoTransactionRepository(handle);
     gateway = new FakePaymentGateway();
     eventBus = new FakeEventBus();
     webhookService = new WebhookService(subRepo, txRepo, gateway, eventBus, webhookSecret);
   });
 
   afterAll(async () => {
-    if (client) await client.close();
+    if (handle) await handle.close();
     if (mongod) await mongod.stop();
   });
 
@@ -180,14 +177,18 @@ describe('Razorpay Webhook Ingestion (F17)', () => {
 
     await webhookService.handleWebhook(rawBody, signature, 'event_evt_003');
 
-    const statusChangedEvent = eventBus.calls.find(
-      (c: any) =>
-        c.args.event?.type === 'subscription.status_changed' ||
-        c.args.type === 'subscription.status_changed'
-    );
+    const statusChangedEvent = eventBus.calls.find((c: { args: unknown }) => {
+      const args = c.args as { type?: string; event?: { type?: string } } | undefined;
+      return (
+        args?.event?.type === 'subscription.status_changed' ||
+        args?.type === 'subscription.status_changed'
+      );
+    });
     expect(statusChangedEvent).toBeDefined();
-    const eventPayload = statusChangedEvent.args.event || statusChangedEvent.args;
-    expect(eventPayload.tenantId).toBe('tenant_wh_3');
-    expect(eventPayload.status).toBe('active');
+    const eventPayload =
+      (statusChangedEvent?.args as { event?: { tenantId?: string; status?: string }; tenantId?: string; status?: string })?.event ||
+      (statusChangedEvent?.args as { tenantId?: string; status?: string });
+    expect(eventPayload?.tenantId).toBe('tenant_wh_3');
+    expect(eventPayload?.status).toBe('active');
   });
 });

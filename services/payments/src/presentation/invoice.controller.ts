@@ -10,6 +10,11 @@ import {
 import { InvoiceService } from '../application/invoice.service.js';
 import type { InvoiceDoc } from '../domain/invoice.js';
 
+interface HttpResponseWriter {
+  setHeader(name: string, value: string | number): void;
+  end(chunk?: Buffer | Uint8Array | string): void;
+}
+
 @Controller('invoices')
 export class InvoiceController {
   constructor(private readonly invoiceService: InvoiceService) {}
@@ -42,7 +47,7 @@ export class InvoiceController {
   async getInvoicePdf(
     @Headers('x-tenant-id') tenantId: string,
     @Param('id') id: string,
-    @Res() res: any
+    @Res() res: HttpResponseWriter
   ) {
     if (!tenantId) {
       throw new BadRequestException('Missing X-Tenant-Id header');
