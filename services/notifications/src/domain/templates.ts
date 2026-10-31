@@ -7,7 +7,12 @@ export type NotificationTemplateType =
   | 'conversation_assigned'
   | 'kyb_status_changed'
   | 'seat_offboarded_admin'
-  | 'seat_offboarded_person';
+  | 'seat_offboarded_person'
+  | 'card_saved_milestone'
+  | 'nfc_order_status'
+  | 'billing_invoice'
+  | 'security_alert'
+  | 'lead_untouched_24h';
 
 export interface RenderedNotification {
   title: string;
@@ -55,6 +60,26 @@ const enTemplates: Record<NotificationTemplateType, (p: TemplateParams) => Rende
     title: `Your seat with ${p.companyName || 'the organization'} has ended`,
     body: 'Your access has been revoked. You retain strictly your personal public card details under our privacy policy.',
   }),
+  card_saved_milestone: (p) => ({
+    title: `Milestone: ${p.milestoneCount || 50} contacts saved!`,
+    body: `Your digital business card has been saved by ${p.milestoneCount || 50} visitors.`,
+  }),
+  nfc_order_status: (p) => ({
+    title: `NFC Order ${p.orderNumber || ''} Update`,
+    body: `Your card order status is now ${p.orderStatus || 'updated'}.`,
+  }),
+  billing_invoice: (p) => ({
+    title: `Invoice ${p.invoiceNumber || ''} Ready`,
+    body: `Your invoice for ₹${p.amountRupees || '0'} has been issued.`,
+  }),
+  security_alert: (p) => ({
+    title: 'Security Alert: New Login',
+    body: `A new login was detected from ${p.deviceOrLocation || 'an unusual device'}. If this wasn't you, revoke access immediately.`,
+  }),
+  lead_untouched_24h: (_p) => ({
+    title: 'Follow-up Reminder: Untouched Lead',
+    body: 'A lead received over 24 hours ago has had no follow-up yet.',
+  }),
 };
 
 const hiTemplates: Record<NotificationTemplateType, (p: TemplateParams) => RenderedNotification> = {
@@ -96,6 +121,26 @@ const hiTemplates: Record<NotificationTemplateType, (p: TemplateParams) => Rende
     title: `${p.companyName || 'संगठन'} के साथ आपकी सीट समाप्त हो गई है`,
     body: 'आपकी पहुंच समाप्त कर दी गई है। गोपनीयता नीति के तहत आप केवल अपने सार्वजनिक कार्ड विवरण रख सकते हैं।',
   }),
+  card_saved_milestone: (p) => ({
+    title: `मील का पत्थर: ${p.milestoneCount || 50} संपर्क सहेजे गए!`,
+    body: `आपके डिजिटल बिज़नेस कार्ड को ${p.milestoneCount || 50} आगंतुकों द्वारा सहेजा गया है।`,
+  }),
+  nfc_order_status: (p) => ({
+    title: `NFC कार्ड ऑर्डर ${p.orderNumber || ''} अपडेट`,
+    body: `आपके कार्ड ऑर्डर की स्थिति अब ${p.orderStatus || 'अपडेट'} है।`,
+  }),
+  billing_invoice: (p) => ({
+    title: `चालान ${p.invoiceNumber || ''} तैयार है`,
+    body: `₹${p.amountRupees || '0'} का आपका चालान जारी कर दिया गया है।`,
+  }),
+  security_alert: (p) => ({
+    title: 'सुरक्षा चेतावनी: नया लॉगिन',
+    body: `${p.deviceOrLocation || 'एक असामान्य उपकरण'} से नया लॉगिन दर्ज किया गया। यदि यह आप नहीं हैं, तो तुरंत पहुंच रद्द करें।`,
+  }),
+  lead_untouched_24h: (_p) => ({
+    title: 'फ़ॉलो-अप रिमाइंडर: अनिर्धारित लीड',
+    body: '24 घंटे से अधिक समय पहले प्राप्त लीड पर अभी तक कोई कार्रवाई नहीं हुई है।',
+  }),
 };
 
 export function renderNotification(
@@ -105,5 +150,11 @@ export function renderNotification(
 ): RenderedNotification {
   const dictionary = locale === 'hi' ? hiTemplates : enTemplates;
   const renderer = dictionary[type] || enTemplates[type];
+  if (!renderer) {
+    return {
+      title: 'Notification',
+      body: 'You have a new update.',
+    };
+  }
   return renderer(params);
 }

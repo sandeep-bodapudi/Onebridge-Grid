@@ -8,7 +8,12 @@ export type NotificationCategory =
   | 'follow'
   | 'assignment'
   | 'kyb'
-  | 'system';
+  | 'system'
+  | 'security'
+  | 'billing'
+  | 'nfc'
+  | 'milestone'
+  | 'legal';
 
 export type NotificationStatus = 'unread' | 'read' | 'archived';
 
@@ -79,6 +84,11 @@ export function defaultNotificationPreferences(
       assignment: defaultChannelPreferences(),
       kyb: defaultChannelPreferences(),
       system: defaultChannelPreferences(),
+      security: defaultChannelPreferences(),
+      billing: defaultChannelPreferences(),
+      nfc: defaultChannelPreferences(),
+      milestone: defaultChannelPreferences(),
+      legal: defaultChannelPreferences(),
     },
     quietHours: {
       enabled: true,

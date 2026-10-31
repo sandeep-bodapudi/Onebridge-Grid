@@ -71,8 +71,9 @@ export class NotificationsService {
         ? input.channelsOverride.filter((c) => configuredChannels.includes(c))
         : configuredChannels;
 
-      // 3. Evaluate quiet hours
-      const inQuietHours = isWithinQuietHours(now, prefs.quietHours);
+      // 3. Evaluate quiet hours (Critical security alerts and legal notices bypass quiet hours)
+      const isCritical = input.category === 'security' || input.category === 'legal';
+      const inQuietHours = !isCritical && isWithinQuietHours(now, prefs.quietHours);
 
       const notificationId = ulid();
       const notification: NotificationProps = {
@@ -282,9 +283,15 @@ export class NotificationsService {
         }
       };
 
-      // Sequential fallback when push is requested (F22 spec 2.1 #6):
-      // Push -> WhatsApp -> SMS -> Email
-      if (targetChannels.includes('push')) {
+      // For critical alerts (security and legal), broadcast across all configured channels immediately
+      if (isCritical) {
+        if (targetChannels.includes('push')) await sendPush();
+        if (targetChannels.includes('sms')) await sendSms();
+        if (targetChannels.includes('whatsapp')) await sendWhatsApp();
+        if (targetChannels.includes('email')) await sendEmail();
+      } else if (targetChannels.includes('push')) {
+        // Sequential fallback when push is requested (F22 spec 2.1 #6):
+        // Push -> WhatsApp -> SMS -> Email
         const pushDelivered = await sendPush();
         if (!pushDelivered) {
           let fallbackSatisfied = false;
