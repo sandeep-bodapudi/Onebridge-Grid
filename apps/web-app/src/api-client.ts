@@ -78,6 +78,11 @@ import type {
   CreateSubscriptionRequest,
   UpdateSubscriptionSeatsRequest,
   InvoiceResponse,
+  AnalyticsSummary,
+  AnalyticsTimeseriesPoint,
+  AnalyticsTimeseriesResponse,
+  AnalyticsLeaderboardEntry,
+  AnalyticsLeaderboardResponse,
 } from '@onebridge/api-contracts';
 
 /** D-AUTH-EMAIL: a problem+json answer from identity, with the code the screens act on. */
@@ -136,6 +141,7 @@ const CALLS_API_URL = process.env.NEXT_PUBLIC_CALLS_API_URL || 'http://localhost
 const PAYMENTS_API_URL = process.env.NEXT_PUBLIC_PAYMENTS_API_URL || 'http://localhost:4010';
 const CARDS_PUBLIC_API_URL = process.env.NEXT_PUBLIC_CARDS_API_URL || 'http://localhost:4003';
 const CARDS_API_URL = process.env.NEXT_PUBLIC_CARDS_API_URL || 'http://localhost:4003';
+const ANALYTICS_API_URL = process.env.NEXT_PUBLIC_ANALYTICS_API_URL || 'http://localhost:4011';
 // Empty means the public site shares this app's origin (single-service deployment, D-SINGLE-SERVICE).
 const WEB_PUBLIC_URL = process.env.NEXT_PUBLIC_WEB_PUBLIC_URL ?? 'http://localhost:3001';
 const publicBase = (): string => WEB_PUBLIC_URL || (typeof window !== 'undefined' ? window.location.origin : '');
@@ -2273,6 +2279,56 @@ export const apiClient = {
     });
     if (!res.ok) throw new Error(`Chip ${uid} not found`);
     return res.json();
+  },
+
+  /** F23: Analytics methods (port 4011) */
+  analyticsHeaders(tenantId?: string, json = false): Record<string, string> {
+    const headers: Record<string, string> = {};
+    if (json) headers['Content-Type'] = 'application/json';
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    const activeTenant = tenantId || inMemoryActiveTenantId;
+    if (activeTenant) headers['X-Tenant-Id'] = activeTenant;
+    return headers;
+  },
+
+  async analyticsRequest<T>(path: string, init: RequestInit, tenantId?: string, fallbackError = 'Request failed'): Promise<T> {
+    const res = await fetch(`${ANALYTICS_API_URL}${path}`, {
+      ...init,
+      headers: { ...this.analyticsHeaders(tenantId, Boolean(init.body)), ...(init.headers as Record<string, string> | undefined) },
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.title || fallbackError);
+    }
+    return res.json() as Promise<T>;
+  },
+
+  async getAnalyticsSummary(params: { tenantId?: string; cardId?: string; branchId?: string; periodDays?: number }): Promise<AnalyticsSummary> {
+    const query = new URLSearchParams();
+    if (params.cardId) query.set('cardId', params.cardId);
+    if (params.branchId) query.set('branchId', params.branchId);
+    if (params.periodDays) query.set('periodDays', String(params.periodDays));
+    const qs = query.toString();
+    return this.analyticsRequest<AnalyticsSummary>(`/analytics/summary${qs ? `?${qs}` : ''}`, { method: 'GET' }, params.tenantId, 'Could not load analytics summary');
+  },
+
+  async getAnalyticsTimeseries(params: { tenantId?: string; cardId?: string; branchId?: string; periodDays?: number }): Promise<AnalyticsTimeseriesResponse> {
+    const query = new URLSearchParams();
+    if (params.cardId) query.set('cardId', params.cardId);
+    if (params.branchId) query.set('branchId', params.branchId);
+    if (params.periodDays) query.set('periodDays', String(params.periodDays));
+    const qs = query.toString();
+    return this.analyticsRequest<AnalyticsTimeseriesResponse>(`/analytics/timeseries${qs ? `?${qs}` : ''}`, { method: 'GET' }, params.tenantId, 'Could not load analytics timeseries');
+  },
+
+  async getAnalyticsLeaderboard(params: { tenantId?: string; branchId?: string; periodDays?: number; limit?: number }): Promise<AnalyticsLeaderboardResponse> {
+    const query = new URLSearchParams();
+    if (params.branchId) query.set('branchId', params.branchId);
+    if (params.periodDays) query.set('periodDays', String(params.periodDays));
+    if (params.limit) query.set('limit', String(params.limit));
+    const qs = query.toString();
+    return this.analyticsRequest<AnalyticsLeaderboardResponse>(`/analytics/leaderboard${qs ? `?${qs}` : ''}`, { method: 'GET' }, params.tenantId, 'Could not load analytics leaderboard');
   },
 };
 

@@ -210,7 +210,11 @@ export class OfflineSyncQueue {
     }
   }
 
-  async getRecentLeads(): Promise<
+  async getPendingQueueCount(): Promise<number> {
+    return this.db.count('sync_queue');
+  }
+
+  async getRecentLeads(limit?: number): Promise<
     Array<{
       id: string;
       cardId: string;
@@ -245,6 +249,6 @@ export class OfflineSyncQueue {
     );
 
     decryptedList.sort((a, b) => b.capturedAt.localeCompare(a.capturedAt));
-    return decryptedList;
+    return typeof limit === 'number' ? decryptedList.slice(0, limit) : decryptedList;
   }
 }

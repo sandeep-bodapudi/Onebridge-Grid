@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Bell, Building2, CircleUser, CreditCard, FileClock, FileText, Globe, Inbox, LayoutGrid, MessageSquare, Palette, Settings, Shield, Users } from 'lucide-react';
+import { BarChart3, Bell, Building2, CircleUser, CreditCard, FileClock, FileText, Globe, Inbox, LayoutGrid, MessageSquare, Palette, Settings, Shield, Users } from 'lucide-react';
 import { AppShell, Button, SpanMark, type NavItem } from '@onebridge/ui-kit';
 import type { BrandKit, Organization } from '@onebridge/api-contracts';
 import { apiClient } from '../../src/api-client';
@@ -14,6 +14,7 @@ import { CardsFeature } from '../../src/features/cards';
 import { QrFeature } from '../../src/features/qr-codes';
 import { OverviewFeature } from '../../src/features/overview';
 import { LeadsFeature } from '../../src/features/leads';
+import { AnalyticsFeature } from '../../src/features/analytics';
 import { CompanyPageFeature } from '../../src/features/company-page';
 import { AccessRequestsPanel, RequestAccessForm } from '../../src/features/access-requests';
 import { OnboardingFlow, enOnboardingLabels, type OnboardingFormData } from '../../src/features/onboarding';
@@ -35,13 +36,14 @@ export interface UserProfile {
   };
 }
 
-type Section = 'overview' | 'cards' | 'seats' | 'leads' | 'nfc' | 'company' | 'structure' | 'brand' | 'audit';
+type Section = 'overview' | 'cards' | 'seats' | 'leads' | 'analytics' | 'nfc' | 'company' | 'structure' | 'brand' | 'audit';
 
 const SECTION_META: Record<Section, { title: string; description: string }> = {
   overview: { title: 'Overview', description: 'How your cards are doing and what to do next.' },
   cards: { title: 'Card studio', description: 'Edit each person’s card, publish it and get its QR code.' },
   seats: { title: 'People', description: 'Seats, the people in them and their cards.' },
   leads: { title: 'Leads', description: 'Visitors who shared their details.' },
+  analytics: { title: 'Analytics', description: 'Engagement metrics, card scans, and team performance.' },
   nfc: { title: 'NFC & Print', description: 'Order physical NFC cards, inspect proofs, and manage hardware security.' },
   company: { title: 'Company page', description: 'Your public page: catalogue, work, people and enquiries.' },
   structure: { title: 'Branches and teams', description: 'Locations, departments and teams.' },
@@ -265,8 +267,8 @@ export default function DashboardPage() {
       ? ['company', 'structure', 'brand', 'audit']
       : ['company']
     : isAdmin
-      ? (['overview', 'cards', 'seats', ...(leadsEnabled ? (['leads'] as Section[]) : []), 'nfc', 'company', 'structure', 'brand', 'audit'] as Section[])
-      : ['overview', 'cards'];
+      ? (['overview', 'cards', 'seats', ...(leadsEnabled ? (['leads'] as Section[]) : []), 'analytics', 'nfc', 'company', 'structure', 'brand', 'audit'] as Section[])
+      : ['overview', 'cards', 'analytics'];
   const current = visible.includes(section) ? section : visible[0];
 
   const icons: Record<Section, React.ReactNode> = {
@@ -274,13 +276,14 @@ export default function DashboardPage() {
     cards: <CreditCard aria-hidden="true" />,
     seats: <Users aria-hidden="true" />,
     leads: <Inbox aria-hidden="true" />,
+    analytics: <BarChart3 aria-hidden="true" />,
     nfc: <CreditCard aria-hidden="true" />,
     company: <Globe aria-hidden="true" />,
     structure: <Building2 aria-hidden="true" />,
     brand: <Palette aria-hidden="true" />,
     audit: <FileClock aria-hidden="true" />,
   };
-  const primary: Section[] = isFree ? ['company', 'structure', 'brand'] : leadsEnabled ? ['overview', 'cards', 'seats', 'leads'] : ['overview', 'cards', 'seats'];
+  const primary: Section[] = isFree ? ['company', 'structure', 'brand'] : leadsEnabled ? ['overview', 'cards', 'seats', 'leads', 'analytics'] : ['overview', 'cards', 'seats', 'analytics'];
   const navItems: NavItem[] = visible.map((id) => ({
     id,
     label: SECTION_META[id].title,
@@ -379,6 +382,8 @@ export default function DashboardPage() {
         ) : null}
 
         {current === 'leads' && leadsEnabled ? <LeadsFeature tenantId={activeOrgId} /> : null}
+
+        {current === 'analytics' ? <AnalyticsFeature tenantId={activeOrgId} userRole={role} /> : null}
 
         {current === 'nfc' ? <NfcFeature tenantId={activeOrgId} /> : null}
 
