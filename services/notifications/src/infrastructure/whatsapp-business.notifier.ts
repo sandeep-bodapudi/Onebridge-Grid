@@ -40,7 +40,7 @@ export class WhatsAppBusinessNotifier implements WhatsAppNotifier {
         components: [
           {
             type: 'body',
-            parameters: Object.entries(params).map(([key, value]) => ({
+            parameters: Object.values(params).map((value) => ({
               type: 'text',
               text: String(value ?? ''),
             })),

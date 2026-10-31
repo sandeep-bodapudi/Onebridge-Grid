@@ -5,16 +5,18 @@ import {
 } from '../src/domain/templates.js';
 import { NotificationsService } from '../src/application/notifications.service.js';
 import {
-  NotificationCategory,
-  NotificationChannel,
-  defaultNotificationPreferences,
-} from '../src/domain/notification.js';
-import {
+  DeliveryLog,
   FakePushNotifier,
   FakeSmsNotifier,
   FakeWhatsAppNotifier,
 } from '../src/domain/channels.js';
 import { ConsoleEmailSender } from '@onebridge/shared';
+import {
+  MongoDeliveryLogRepository,
+  MongoNotificationPreferencesRepository,
+  MongoNotificationRepository,
+} from '../src/infrastructure/mongo-notification.repository.js';
+import { ContactLookup } from '../src/infrastructure/identity-contact.client.js';
 
 describe('Bilingual Templates & Quiet Hours Security Bypass Policy', () => {
   describe('Bilingual Template Completeness & Devanagari Parity', () => {
@@ -73,16 +75,16 @@ describe('Bilingual Templates & Quiet Hours Security Bypass Policy', () => {
   });
 
   describe('Critical Alert Quiet Hours Bypass Engine', () => {
-    let notifRepo: any;
-    let prefsRepo: any;
-    let logsRepo: any;
-    let contactLookup: any;
+    let notifRepo: unknown;
+    let prefsRepo: unknown;
+    let logsRepo: unknown;
+    let contactLookup: unknown;
     let smsNotifier: FakeSmsNotifier;
     let pushNotifier: FakePushNotifier;
     let whatsAppNotifier: FakeWhatsAppNotifier;
     let service: NotificationsService;
 
-    const loggedDeliveries: any[] = [];
+    const loggedDeliveries: DeliveryLog[] = [];
 
     beforeEach(() => {
       loggedDeliveries.length = 0;
@@ -127,10 +129,10 @@ describe('Bilingual Templates & Quiet Hours Security Bypass Policy', () => {
       whatsAppNotifier = new FakeWhatsAppNotifier();
 
       service = new NotificationsService(
-        notifRepo,
-        prefsRepo,
-        logsRepo,
-        contactLookup,
+        notifRepo as MongoNotificationRepository,
+        prefsRepo as MongoNotificationPreferencesRepository,
+        logsRepo as MongoDeliveryLogRepository,
+        contactLookup as ContactLookup,
         new ConsoleEmailSender(),
         smsNotifier,
         whatsAppNotifier,

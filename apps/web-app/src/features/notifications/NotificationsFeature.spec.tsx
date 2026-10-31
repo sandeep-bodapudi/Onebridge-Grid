@@ -164,28 +164,7 @@ describe('NotificationsFeature & NotificationSettingsFeature', () => {
     };
 
     vi.spyOn(apiClient, 'getNotificationPreferences').mockResolvedValue(mockPrefs);
-    vi.spyOn(apiClient, 'updateNotificationPreferences').mockImplementation(async (patch) => ({
-      ...mockPrefs,
-      locale: patch.locale ?? mockPrefs.locale,
-      channels: {
-        lead: { ...mockPrefs.channels.lead, ...patch.channels?.lead },
-        invite: { ...mockPrefs.channels.invite, ...patch.channels?.invite },
-        message: { ...mockPrefs.channels.message, ...patch.channels?.message },
-        access_request: { ...mockPrefs.channels.access_request, ...patch.channels?.access_request },
-        follow: { ...mockPrefs.channels.follow, ...patch.channels?.follow },
-        assignment: { ...mockPrefs.channels.assignment, ...patch.channels?.assignment },
-        kyb: { ...mockPrefs.channels.kyb, ...patch.channels?.kyb },
-        milestone: { ...mockPrefs.channels.milestone, ...patch.channels?.milestone },
-        nfc: { ...mockPrefs.channels.nfc, ...patch.channels?.nfc },
-        billing: { ...mockPrefs.channels.billing, ...patch.channels?.billing },
-        security: { ...mockPrefs.channels.security, ...patch.channels?.security },
-        legal: { ...mockPrefs.channels.legal, ...patch.channels?.legal },
-      },
-      quietHours: {
-        ...mockPrefs.quietHours,
-        ...patch.quietHours,
-      },
-    }));
+    vi.spyOn(apiClient, 'updateNotificationPreferences').mockResolvedValue(mockPrefs);
 
     render(<NotificationSettingsFeature />);
 

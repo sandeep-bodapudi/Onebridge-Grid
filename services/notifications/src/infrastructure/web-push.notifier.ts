@@ -7,14 +7,29 @@ export interface WebPushNotifierOptions {
   mockPushSender?: (subscription: unknown, payload: string) => Promise<boolean>;
 }
 
+const EMAIL_REGEX = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+const PHONE_REGEX = /(?<!\d)(?:\+91|91|0)?[\s-]?[6-9](?:[\s-]?\d){9}(?!\d)/;
+
+export function assertNoPiiInPayload(payload: {
+  title: string;
+  body: string;
+  url?: string;
+  data?: Record<string, unknown>;
+}): void {
+  const dataString = payload.data ? JSON.stringify(payload.data) : '';
+  const textToCheck = `${payload.title} ${payload.body} ${dataString}`;
+  if (EMAIL_REGEX.test(textToCheck) || PHONE_REGEX.test(textToCheck)) {
+    throw new Error(
+      'PII Leakage Rejected: PII detected in push payload (phone or email forbidden in push notification)'
+    );
+  }
+}
+
 export class WebPushNotifier implements PushNotifier {
   private readonly vapidPublicKey: string;
   private readonly vapidPrivateKey: string;
   private readonly subject: string;
   private readonly mockPushSender?: (subscription: unknown, payload: string) => Promise<boolean>;
-
-  private static readonly EMAIL_REGEX = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
-  private static readonly PHONE_REGEX = /(?:\+91|91|0)?[6-9]\d{9}/;
 
   constructor(options: WebPushNotifierOptions = {}) {
     this.vapidPublicKey = options.vapidPublicKey || process.env.VAPID_PUBLIC_KEY || '';
@@ -25,21 +40,16 @@ export class WebPushNotifier implements PushNotifier {
 
   async send(
     personId: string,
-    payload: { title: string; body: string; url?: string }
+    payload: { title: string; body: string; url?: string; data?: Record<string, unknown> }
   ): Promise<boolean> {
     // 1. Strict Zero-PII Invariant Check (F22 Acceptance Criteria #14 & #27)
-    const textToCheck = `${payload.title} ${payload.body}`;
-    if (WebPushNotifier.EMAIL_REGEX.test(textToCheck)) {
-      throw new Error('PII detected in push payload: phone or email forbidden');
-    }
-    if (WebPushNotifier.PHONE_REGEX.test(textToCheck)) {
-      throw new Error('PII detected in push payload: phone or email forbidden');
-    }
+    assertNoPiiInPayload(payload);
 
     const pushPayload = JSON.stringify({
       title: payload.title,
       body: payload.body,
       url: payload.url || '/notifications',
+      data: payload.data,
       timestamp: Date.now(),
     });
 

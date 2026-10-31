@@ -1,10 +1,11 @@
-import { TenantScopedRepository, MongoConnectionHandle } from '@onebridge/shared';
+import { TenantScopedRepository, MongoConnectionHandle, TenantIsolationError } from '@onebridge/shared';
 import {
   NotificationProps,
   NotificationPreferencesProps,
   NotificationStatus,
+  NotificationChannel,
 } from '../domain/notification.js';
-import { DeliveryLog } from '../domain/channels.js';
+import { DeliveryLog, DeliveryStatus } from '../domain/channels.js';
 
 export interface NotificationDoc extends NotificationProps {
   [key: string]: unknown;
@@ -114,6 +115,11 @@ export class MongoNotificationPreferencesRepository extends TenantScopedReposito
 
   async savePreferences(preferences: NotificationPreferencesProps): Promise<void> {
     const activeTenantId = this.getActiveTenantId();
+    if (preferences.tenantId && preferences.tenantId !== activeTenantId) {
+      throw new TenantIsolationError(
+        `TenantIsolationError: Cannot save preferences with mismatched tenantId: expected ${activeTenantId}, got ${preferences.tenantId}`
+      );
+    }
     const doc: NotificationPreferencesDoc = {
       ...preferences,
       tenantId: activeTenantId,

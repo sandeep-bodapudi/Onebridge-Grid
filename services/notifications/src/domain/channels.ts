@@ -39,7 +39,10 @@ export interface WhatsAppNotifier {
 }
 
 export interface PushNotifier {
-  send(personId: string, payload: { title: string; body: string; url?: string }): Promise<boolean>;
+  send(
+    personId: string,
+    payload: { title: string; body: string; url?: string; data?: Record<string, unknown> }
+  ): Promise<boolean>;
 }
 
 export class FakeSmsNotifier implements SmsNotifier {
@@ -65,7 +68,10 @@ export class FakeWhatsAppNotifier implements WhatsAppNotifier {
 export class FakePushNotifier implements PushNotifier {
   public sent: Array<{ personId: string; title: string; timestamp: string }> = [];
 
-  async send(personId: string, payload: { title: string; body: string; url?: string }): Promise<boolean> {
+  async send(
+    personId: string,
+    payload: { title: string; body: string; url?: string; data?: Record<string, unknown> }
+  ): Promise<boolean> {
     this.sent.push({ personId, title: payload.title, timestamp: new Date().toISOString() });
     return true;
   }

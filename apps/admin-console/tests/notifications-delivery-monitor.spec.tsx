@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
 import React from 'react';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import NotificationsDeliveryPage from '../app/notifications/page';
 
 describe('F22 Admin Console: Notification Delivery Monitor & Failure Triage', () => {

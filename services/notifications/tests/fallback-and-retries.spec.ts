@@ -1,23 +1,26 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { EmailSender } from '@onebridge/shared';
 import { NotificationsService } from '../src/application/notifications.service.js';
+import { calculateNextRetry, DeliveryLog, SmsNotifier, WhatsAppNotifier, PushNotifier } from '../src/domain/channels.js';
 import {
-  calculateNextRetry,
-  RETRY_BACKOFF_SECONDS,
-} from '../src/domain/channels.js';
-import { ConsoleEmailSender } from '@onebridge/shared';
+  MongoDeliveryLogRepository,
+  MongoNotificationPreferencesRepository,
+  MongoNotificationRepository,
+} from '../src/infrastructure/mongo-notification.repository.js';
+import { ContactLookup } from '../src/infrastructure/identity-contact.client.js';
 
 describe('Sequential Fallback Routing & Delivery Retry Worker', () => {
-  let notifRepo: any;
-  let prefsRepo: any;
-  let logsRepo: any;
-  let contactLookup: any;
-  let emailSender: any;
-  let smsNotifier: any;
-  let whatsAppNotifier: any;
-  let pushNotifier: any;
+  let notifRepo: unknown;
+  let prefsRepo: unknown;
+  let logsRepo: unknown;
+  let contactLookup: unknown;
+  let emailSender: unknown;
+  let smsNotifier: unknown;
+  let whatsAppNotifier: unknown;
+  let pushNotifier: unknown;
   let service: NotificationsService;
 
-  const loggedDeliveries: any[] = [];
+  const loggedDeliveries: DeliveryLog[] = [];
 
   beforeEach(() => {
     loggedDeliveries.length = 0;
@@ -86,14 +89,14 @@ describe('Sequential Fallback Routing & Delivery Retry Worker', () => {
     };
 
     service = new NotificationsService(
-      notifRepo,
-      prefsRepo,
-      logsRepo,
-      contactLookup,
-      emailSender,
-      smsNotifier,
-      whatsAppNotifier,
-      pushNotifier
+      notifRepo as MongoNotificationRepository,
+      prefsRepo as MongoNotificationPreferencesRepository,
+      logsRepo as MongoDeliveryLogRepository,
+      contactLookup as ContactLookup,
+      emailSender as EmailSender,
+      smsNotifier as SmsNotifier,
+      whatsAppNotifier as WhatsAppNotifier,
+      pushNotifier as PushNotifier
     );
   });
 

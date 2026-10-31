@@ -1,5 +1,5 @@
 import { SmsNotifier } from '../domain/channels.js';
-import { formatDltMessage, DltTemplateKey, DLT_REGISTRY } from './dlt-templates.js';
+import { formatDltMessage, DltTemplateKey } from './dlt-templates.js';
 
 export interface Msg91SmsNotifierOptions {
   authKey?: string;

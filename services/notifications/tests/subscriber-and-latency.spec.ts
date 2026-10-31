@@ -2,20 +2,27 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { InMemoryEventBus } from '@onebridge/shared';
 import { NotificationEventSubscriber } from '../src/application/notification-event-subscriber.js';
 import { NotificationsService } from '../src/application/notifications.service.js';
-import { FakePushNotifier, FakeSmsNotifier, FakeWhatsAppNotifier } from '../src/domain/channels.js';
+import { DeliveryLog, FakePushNotifier, FakeSmsNotifier, FakeWhatsAppNotifier } from '../src/domain/channels.js';
 import { ConsoleEmailSender } from '@onebridge/shared';
+import { NotificationProps } from '../src/domain/notification.js';
+import {
+  MongoDeliveryLogRepository,
+  MongoNotificationPreferencesRepository,
+  MongoNotificationRepository,
+} from '../src/infrastructure/mongo-notification.repository.js';
+import { ContactLookup } from '../src/infrastructure/identity-contact.client.js';
 
 describe('Notification Event Subscriber & SLA Latency Benchmarking', () => {
   let eventBus: InMemoryEventBus;
-  let notifRepo: any;
-  let prefsRepo: any;
-  let logsRepo: any;
-  let contactLookup: any;
+  let notifRepo: unknown;
+  let prefsRepo: unknown;
+  let logsRepo: unknown;
+  let contactLookup: unknown;
   let service: NotificationsService;
   let subscriber: NotificationEventSubscriber;
 
-  const dispatchedNotifications: any[] = [];
-  const loggedDeliveries: any[] = [];
+  const dispatchedNotifications: NotificationProps[] = [];
+  const loggedDeliveries: DeliveryLog[] = [];
 
   beforeEach(() => {
     dispatchedNotifications.length = 0;
@@ -63,10 +70,10 @@ describe('Notification Event Subscriber & SLA Latency Benchmarking', () => {
     };
 
     service = new NotificationsService(
-      notifRepo,
-      prefsRepo,
-      logsRepo,
-      contactLookup,
+      notifRepo as MongoNotificationRepository,
+      prefsRepo as MongoNotificationPreferencesRepository,
+      logsRepo as MongoDeliveryLogRepository,
+      contactLookup as ContactLookup,
       new ConsoleEmailSender(),
       new FakeSmsNotifier(),
       new FakeWhatsAppNotifier(),

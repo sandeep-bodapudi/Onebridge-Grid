@@ -7,7 +7,7 @@ import {
 import { Msg91SmsNotifier } from '../src/infrastructure/msg91-sms.notifier.js';
 import { WhatsAppBusinessNotifier } from '../src/infrastructure/whatsapp-business.notifier.js';
 import { WebPushNotifier } from '../src/infrastructure/web-push.notifier.js';
-import { FakeSmsNotifier, FakeWhatsAppNotifier, FakePushNotifier } from '../src/domain/channels.js';
+import { FakeSmsNotifier } from '../src/domain/channels.js';
 
 describe('TRAI DLT Registry & Production Channel Adapters', () => {
   describe('TRAI DLT Template Registry', () => {
@@ -56,9 +56,13 @@ describe('TRAI DLT Registry & Production Channel Adapters', () => {
     });
 
     it('Msg91SmsNotifier formats DLT parameters and integrates with SMS interface', async () => {
-      let dispatchedPayload: Record<string, unknown> | null = null;
+      interface Msg91Payload {
+        template_id: string;
+        recipients: Array<{ mobiles: string }>;
+      }
+      let dispatchedPayload: Msg91Payload | null = null;
       const fakePoster = async (_url: string, body: Record<string, unknown>) => {
-        dispatchedPayload = body;
+        dispatchedPayload = body as unknown as Msg91Payload;
         return { type: 'success', message: 'SMS submitted' };
       };
 
@@ -71,16 +75,19 @@ describe('TRAI DLT Registry & Production Channel Adapters', () => {
       const ok = await notifier.sendDlt('+919876543210', 'lead_created', ['Visitor', 'https://onebridge.in/l/1']);
       expect(ok).toBe(true);
       expect(dispatchedPayload).toBeDefined();
-      expect((dispatchedPayload as any).template_id).toBe(DLT_REGISTRY.lead_created.templateId);
-      expect((dispatchedPayload as any).recipients[0].mobiles).toBe('919876543210');
+      expect(dispatchedPayload?.template_id).toBe(DLT_REGISTRY.lead_created.templateId);
+      expect(dispatchedPayload?.recipients[0].mobiles).toBe('919876543210');
     });
   });
 
   describe('WhatsAppBusinessNotifier', () => {
     it('formats Meta/MSG91 WhatsApp template namespace and parameters', async () => {
-      let dispatchedPayload: Record<string, unknown> | null = null;
+      interface WhatsAppPayload {
+        template: { name: string };
+      }
+      let dispatchedPayload: WhatsAppPayload | null = null;
       const fakePoster = async (_url: string, body: Record<string, unknown>) => {
-        dispatchedPayload = body;
+        dispatchedPayload = body as unknown as WhatsAppPayload;
         return { status: 'sent' };
       };
 
@@ -97,7 +104,7 @@ describe('TRAI DLT Registry & Production Channel Adapters', () => {
 
       expect(ok).toBe(true);
       expect(dispatchedPayload).toBeDefined();
-      expect((dispatchedPayload as any).template.name).toBe('lead_received_v1');
+      expect(dispatchedPayload?.template.name).toBe('lead_received_v1');
     });
   });
 

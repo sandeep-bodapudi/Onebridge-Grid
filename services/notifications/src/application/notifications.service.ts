@@ -255,6 +255,7 @@ export class NotificationsService {
             title: input.title,
             body: input.body,
             url: input.actionUrl,
+            data: input.data,
           });
           if (ok) {
             await this.deliveryLogsRepo.logDelivery({
