@@ -552,3 +552,51 @@
        - `@onebridge/admin-console`: 4 test files, 18 passed (100%).
        - `@onebridge/web-app`: 25 test files, 145 passed (100%).
        - `@onebridge/web-public`: 6 test files, 35 passed (100%).
+
+---
+
+## D-M6-NOTIFICATIONS: F22 Multi-Channel Communication Engine, TRAI DLT SMS, Web Push Zero-PII Invariant, Quiet Hours Security Bypass, Fallback Routing & Ops Delivery Log Monitor
+
+- **Decision ID**: `D-M6-NOTIFICATIONS`
+- **Date**: 2026-10-31 (Milestone 6 execution from `docs/superpowers/plans/2026-10-31-m6-notifications.md`).
+- **Scope Completed**:
+  1. **API Contracts & Domain Events (`packages/api-contracts`):**
+     - Added OpenAPI 3.1 definitions for `/ops/notifications/delivery-logs` with `PaginatedDeliveryLogs`, `NotificationDeliveryLog`, and `/ops/notifications/delivery-logs/retry`.
+     - Added domain event schemas in `events.yaml`: `card.saved_milestone`, `notification.delivered`, `notification.failed`, and `lead.untouched_24h`.
+     - Regenerated clients and TypeScript typings via `pnpm contracts:gen`.
+  2. **TRAI DLT Template Registry & Production Channel Adapters (`services/notifications`, port 4008):**
+     - Implemented `services/notifications/src/infrastructure/dlt-templates.ts`: registered DLT templates under Principal Entity ID (PE-ID) `1101550000000002001`, Header `ONEBRD`, and exact `{#var#}` variable injection with strict variable count validation preventing Indian telecom carrier dropouts.
+     - Production channel adapters:
+       - `Msg91SmsNotifier`: Formats DLT parameters (`template_id`, `recipients`, `mobiles`, `var1`, `var2`) and sends SMS via MSG91 flow API.
+       - `WhatsAppBusinessNotifier`: Formats Meta/MSG91 WhatsApp template namespace and parameters.
+       - `WebPushNotifier`: RFC 8291/8292 VAPID push notifier with strict Zero-PII invariant enforcement.
+       - Environment-based fallback: All adapters automatically fall back to fakes (`FakeSmsNotifier`, `FakeWhatsAppNotifier`, `FakePushNotifier`, `ConsoleEmailSender`) in test and local environments.
+  3. **Zero-PII Push Payload Privacy Invariant (`services/notifications`):**
+     - Web Push payloads strictly serialize only `{ title, body, url, data, timestamp }`.
+     - Hard regex validator `assertNoPiiInPayload` rejects any payload containing email addresses (`EMAIL_REGEX`) or Indian phone numbers (`PHONE_REGEX` with negative lookbehind and lookahead digit boundaries: `/(?<!\d)(?:\+91|91|0)?[\s-]?[6-9](?:[\s-]?\d){9}(?!\d)/`). Raw phone numbers and emails are never passed to OS notification banners or push gateways.
+  4. **Bilingual Templates & Quiet Hours Security Bypass Policy (`services/notifications`):**
+     - 100% bilingual template parity (English and Hindi) across all 14 template types with Devanagari script verification.
+     - Quiet hours evaluation (default 22:00 to 07:00 IST in `Asia/Kolkata`): non-urgent notifications suppress interruptive external channels (Push, SMS, WhatsApp) while preserving in-app notifications.
+     - Critical alert invariant: Security alerts (`category: 'security'`) and legal notices (`category: 'legal'`) bypass quiet hours unconditionally and broadcast immediately across all configured channels.
+  5. **Event Subscriptions & SLA Latency Guarantee (<10s) (`services/notifications`):**
+     - Subscribed to `lead.created`, `card.saved_milestone`, `nfc.order_status_changed`, `billing.payment_succeeded`, `billing.invoice_created`, `billing.subscription_lapsed`, `security.alert`, and `lead.untouched_24h`.
+     - Benchmark verification: lead notifications reach owner in under 500 ms (well within the statutory <10s SLA).
+  6. **Sequential Fallback Routing & Exponential Retry Backoff (`services/notifications`):**
+     - Dynamic fallback chain: Push failure or suppression cascades sequentially: **Push → WhatsApp → SMS → Email**, respecting user preferences.
+     - Exponential backoff intervals (`calculateNextRetry`): 1m, 5m, 30m, 2h, then marked permanently failed. Retry worker `retryPendingDeliveries()` processes pending attempts with retry count limits.
+  7. **Admin Ops Console Delivery Log Monitor (`apps/admin-console`, `/notifications`):**
+     - Ops delivery dashboard displaying delivery health summary cards (Sent, Failed, Retry Pending, Suppressed Quiet Hours), recent delivery logs table with status pills, failure triage modal, channel/status filters, and single/bulk retry execution. Guarded by `<OpsGuard requiredRole="ops_reviewer">`.
+  8. **Customer Web App Notification Center (`apps/web-app`):**
+     - Header notification bell with live unread badge count pill.
+     - Dropdown / notification center with unread filtering, mark-as-read, and deep links.
+     - Preferences matrix supporting 12 notification categories with quiet hours configuration and bilingual language toggle.
+  9. **Quality Gates & Verification Evidence:**
+     - `pnpm typecheck`: 100% clean across all 20 packages (0 errors).
+     - `pnpm lint`: 100% clean across entire monorepo (0 errors, 0 warnings).
+     - Cross-tenant isolation suite (`notifications-isolation.spec.ts`): 7/7 passed.
+     - Zero-PII privacy verification suite (`push-privacy.spec.ts`): 5/5 passed.
+     - Full test suites:
+       - `@onebridge/notifications`: 8 test files, 48 passed (100%).
+       - `@onebridge/api-contracts`: 1 test file, 6 passed (100%).
+       - `@onebridge/admin-console`: 5 test files, 24 passed (100%).
+       - `@onebridge/web-app`: 25 test files, 145 passed (100%).
