@@ -18,18 +18,26 @@ import { AnalyticsEnvConfig, loadAndValidateEnv } from './config/env.js';
 import { AnalyticsStore } from './domain/analytics-store.interface.js';
 import { MongoAnalyticsStore } from './infrastructure/mongo-analytics-store.js';
 import { AnalyticsIngestionService } from './application/analytics-ingestion.service.js';
+import {
+  AnalyticsQueryService,
+  CardMembershipLookup,
+} from './application/analytics-query.service.js';
+import { RetentionCleaner } from './application/retention-cleaner.js';
 import { AnalyticsIngestionController } from './presentation/analytics-ingestion.controller.js';
+import { AnalyticsQueryController } from './presentation/analytics-query.controller.js';
 import {
   TenantAuthGuard,
   REQUEST_AUTHENTICATOR,
 } from './presentation/guards/tenant-auth.guard.js';
 
 export const ANALYTICS_STORE = 'ANALYTICS_STORE';
+export const CARD_MEMBERSHIP_LOOKUP = 'CARD_MEMBERSHIP_LOOKUP';
 
 export interface AnalyticsModuleOptions {
   envConfig?: AnalyticsEnvConfig;
   connectionHandle?: MongoConnectionHandle;
   analyticsStore?: AnalyticsStore;
+  cardMembershipLookup?: CardMembershipLookup;
   eventBus?: PublishableEventBus;
   requestAuthenticator?: RequestAuthenticator;
 }
@@ -81,12 +89,33 @@ export class AnalyticsModule implements OnModuleInit {
       },
     };
 
+    const cardLookupProvider = {
+      provide: CARD_MEMBERSHIP_LOOKUP,
+      useValue: options.cardMembershipLookup,
+    };
+
     const ingestionServiceProvider = {
       provide: AnalyticsIngestionService,
       useFactory: (store: AnalyticsStore, bus: PublishableEventBus) => {
         return new AnalyticsIngestionService(store, config.analyticsSalt, bus);
       },
       inject: [ANALYTICS_STORE, 'EVENT_BUS'],
+    };
+
+    const queryServiceProvider = {
+      provide: AnalyticsQueryService,
+      useFactory: (store: AnalyticsStore, lookup?: CardMembershipLookup) => {
+        return new AnalyticsQueryService(store, lookup);
+      },
+      inject: [ANALYTICS_STORE, { token: CARD_MEMBERSHIP_LOOKUP, optional: true }],
+    };
+
+    const retentionCleanerProvider = {
+      provide: RetentionCleaner,
+      useFactory: (store: AnalyticsStore) => {
+        return new RetentionCleaner(store);
+      },
+      inject: [ANALYTICS_STORE],
     };
 
     const requestAuthenticatorProvider = {
@@ -104,18 +133,23 @@ export class AnalyticsModule implements OnModuleInit {
 
     return {
       module: AnalyticsModule,
-      controllers: [AnalyticsIngestionController],
+      controllers: [AnalyticsIngestionController, AnalyticsQueryController],
       providers: [
         envProvider,
         eventBusProvider,
         storeProvider,
+        cardLookupProvider,
         ingestionServiceProvider,
+        queryServiceProvider,
+        retentionCleanerProvider,
         requestAuthenticatorProvider,
         TenantAuthGuard,
       ],
       exports: [
         ANALYTICS_STORE,
         AnalyticsIngestionService,
+        AnalyticsQueryService,
+        RetentionCleaner,
         TenantAuthGuard,
         REQUEST_AUTHENTICATOR,
         'EVENT_BUS',
