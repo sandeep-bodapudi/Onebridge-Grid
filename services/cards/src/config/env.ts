@@ -33,6 +33,8 @@ export interface CardsEnvConfig {
   turnstileSecret?: string;
   /** EMAIL_PROVIDER, SMTP_* and EMAIL_* settings for lead emails. */
   emailEnv?: Record<string, string | undefined>;
+  /** Analytics service base URL for telemetry dispatch. */
+  analyticsApiUrl?: string;
 }
 
 export function loadAndValidateEnv(): CardsEnvConfig {
@@ -53,6 +55,7 @@ export function loadAndValidateEnv(): CardsEnvConfig {
     appUrl: process.env.APP_URL || 'http://localhost:3000',
     mongoUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/onebridge_dev',
     webPublicUrl,
+    analyticsApiUrl: process.env.ANALYTICS_API_URL || 'http://localhost:4011',
     // On the VPS short links are served by web-public at <site>/r/<code> (no obg.in edge worker).
     shortLinkBaseUrl: process.env.SHORT_LINK_BASE_URL || (nodeEnv === 'production' ? `${webPublicUrl.replace(/\/+$/, '')}/r` : 'https://obg.in'),
     demoLeadsPanel: process.env.DEMO_LEADS_PANEL === 'true',

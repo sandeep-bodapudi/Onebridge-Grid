@@ -39,5 +39,8 @@ export * from './domain/nfc-chip.js';
 export * from './infrastructure/mongo-nfc-chip.repository.js';
 export * from './application/nfc-chip.service.js';
 export * from './presentation/nfc-chip.controller.js';
+export * from './application/telemetry-dispatcher.js';
+export * from './application/lead-sync.service.js';
+export * from './presentation/lead.controller.js';
 
 

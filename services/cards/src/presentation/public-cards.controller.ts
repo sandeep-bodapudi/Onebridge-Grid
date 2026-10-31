@@ -13,6 +13,7 @@ import {
   UnprocessableEntityException,
   HttpException,
   Optional,
+  Inject,
 } from '@nestjs/common';
 import { CacheStore } from '@onebridge/shared';
 import { CardsService, ProblemError } from '../application/cards.service.js';
@@ -25,6 +26,7 @@ import {
   InvalidSharebackError,
 } from '../application/shareback.service.js';
 import { ConsentRequiredError } from '../domain/lead.js';
+import { TelemetryDispatcher } from '../application/telemetry-dispatcher.js';
 
 export interface ResponseLike {
   status(code: number): this;
@@ -91,7 +93,8 @@ export class PublicCardsController {
 
   constructor(
     private readonly cardsService: CardsService,
-    @Optional() private readonly sharebackService?: SharebackService
+    @Optional() private readonly sharebackService?: SharebackService,
+    @Optional() @Inject('TELEMETRY_DISPATCHER') private readonly telemetryDispatcher?: TelemetryDispatcher
   ) {}
 
   setCacheStore(cacheStore: CacheStore): void {
@@ -102,32 +105,36 @@ export class PublicCardsController {
   async getVCardMulti(
     @Param('orgSlug') orgSlug: string,
     @Param('cardSlug') cardSlug: string,
+    @Req() req: { headers?: Record<string, string>; query?: Record<string, string> },
     @Res() res: ResponseLike
   ): Promise<void> {
-    await this.handleVCard(`${orgSlug}/${cardSlug}`, res);
+    await this.handleVCard(`${orgSlug}/${cardSlug}`, req, res);
   }
 
   @Get(':slug/vcard')
   async getVCardSingle(
     @Param('slug') slug: string,
+    @Req() req: { headers?: Record<string, string>; query?: Record<string, string> },
     @Res() res: ResponseLike
   ): Promise<void> {
-    await this.handleVCard(slug, res);
+    await this.handleVCard(slug, req, res);
   }
 
   @Get(':orgSlug/:cardSlug')
   async getCardMulti(
     @Param('orgSlug') orgSlug: string,
-    @Param('cardSlug') cardSlug: string
+    @Param('cardSlug') cardSlug: string,
+    @Req() req: { headers?: Record<string, string>; query?: Record<string, string> }
   ) {
-    return this.handleCard(`${orgSlug}/${cardSlug}`);
+    return this.handleCard(`${orgSlug}/${cardSlug}`, req);
   }
 
   @Get(':slug')
   async getCardSingle(
-    @Param('slug') slug: string
+    @Param('slug') slug: string,
+    @Req() req: { headers?: Record<string, string>; query?: Record<string, string> }
   ) {
-    return this.handleCard(slug);
+    return this.handleCard(slug, req);
   }
 
   @Post(':orgSlug/:cardSlug/shareback')
@@ -155,21 +162,61 @@ export class PublicCardsController {
     await this.handleShareback(slug, source, sourceTag, body, req, res);
   }
 
-  private async handleCard(slug: string) {
+  private async handleCard(
+    slug: string,
+    req?: { headers?: Record<string, string>; query?: Record<string, string> }
+  ) {
     try {
-      return await this.cardsService.getPublicCardView(slug);
+      const cardView = await this.cardsService.getPublicCardView(slug);
+      if (this.telemetryDispatcher && cardView?.cardId && cardView?.company?.id) {
+        const sourceTag =
+          (req?.query?.sourceTag || req?.query?.source || 'direct') as string;
+        this.telemetryDispatcher.dispatch(
+          {
+            eventType: 'card_viewed',
+            cardId: cardView.cardId,
+            tenantId: cardView.company.id,
+            sourceTag,
+          },
+          req?.headers
+        );
+      }
+      return cardView;
     } catch (err: unknown) {
       toHttpException(err);
     }
   }
 
-  private async handleVCard(slug: string, res: ResponseLike): Promise<void> {
+  private async handleVCard(
+    slug: string,
+    req: { headers?: Record<string, string>; query?: Record<string, string> },
+    res: ResponseLike
+  ): Promise<void> {
     try {
       const { vcard, filename } = await this.cardsService.getPublicCardVCard(slug);
       res.setHeader('Content-Type', 'text/vcard; charset=utf-8');
       res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
       res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400');
       res.status(200).send(vcard);
+
+      if (this.telemetryDispatcher) {
+        try {
+          const card = await this.cardsService.getPublicCardView(slug);
+          if (card?.cardId && card?.company?.id) {
+            this.telemetryDispatcher.dispatch(
+              {
+                eventType: 'contact_saved',
+                cardId: card.cardId,
+                tenantId: card.company.id,
+                sourceTag: 'vcard',
+              },
+              req?.headers
+            );
+          }
+        } catch {
+          // Non-blocking telemetry
+        }
+      }
     } catch (err: unknown) {
       toHttpException(err);
     }

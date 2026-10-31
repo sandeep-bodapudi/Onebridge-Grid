@@ -54,6 +54,12 @@ import { ProofController } from './presentation/proof.controller.js';
 import { MongoNfcChipRepository } from './infrastructure/mongo-nfc-chip.repository.js';
 import { NfcChipService } from './application/nfc-chip.service.js';
 import { NfcChipController } from './presentation/nfc-chip.controller.js';
+import { LeadController } from './presentation/lead.controller.js';
+import { LeadSyncService } from './application/lead-sync.service.js';
+import {
+  TelemetryDispatcher,
+  HttpTelemetryDispatcher,
+} from './application/telemetry-dispatcher.js';
 import { TenantAuthGuard, REQUEST_AUTHENTICATOR } from './presentation/guards/tenant-auth.guard.js';
 import { createRequestAuthenticator, resolveServiceJwtSecret, RequestAuthenticator } from '@onebridge/shared';
 
@@ -67,6 +73,7 @@ export interface CardsModuleOptions {
   rateLimiter?: RateLimiter;
   turnstileValidator?: TurnstileValidator;
   leadNotifier?: LeadNotifier;
+  telemetryDispatcher?: TelemetryDispatcher;
   /** Overrides the token-verifying authenticator (tests). */
   requestAuthenticator?: RequestAuthenticator;
 }
@@ -465,6 +472,41 @@ export class CardsModule implements OnModuleInit {
         }),
     };
 
+    const telemetryDispatcherProvider = {
+      provide: 'TELEMETRY_DISPATCHER',
+      useValue:
+        options.telemetryDispatcher ||
+        new HttpTelemetryDispatcher(
+          config.analyticsApiUrl || 'http://localhost:4011',
+          options.eventBus
+        ),
+    };
+
+    const leadSyncServiceProvider = {
+      provide: LeadSyncService,
+      useFactory: (
+        cardRepo: MongoCardRepository,
+        leadRepo: MongoLeadRepository,
+        keyVault: KeyVaultProvider,
+        eventBus: PublishableEventBus,
+        telemetryDispatcher?: TelemetryDispatcher
+      ) =>
+        new LeadSyncService(
+          cardRepo,
+          leadRepo,
+          keyVault,
+          eventBus,
+          telemetryDispatcher
+        ),
+      inject: [
+        MongoCardRepository,
+        MongoLeadRepository,
+        'KEY_VAULT_PROVIDER',
+        'EVENT_BUS',
+        { token: 'TELEMETRY_DISPATCHER', optional: true },
+      ],
+    };
+
     return {
       module: CardsModule,
       controllers: [
@@ -479,6 +521,7 @@ export class CardsModule implements OnModuleInit {
         InternalCardsController,
         ProofController,
         NfcChipController,
+        LeadController,
       ],
       providers: [
         envProvider,
@@ -489,6 +532,8 @@ export class CardsModule implements OnModuleInit {
         rateLimiterProvider,
         turnstileValidatorProvider,
         leadNotifierProvider,
+        telemetryDispatcherProvider,
+        leadSyncServiceProvider,
         cardRepoProvider,
         shortLinkRepoProvider,
         leadRepoProvider,
@@ -514,6 +559,7 @@ export class CardsModule implements OnModuleInit {
         CardsService,
         ShortLinkService,
         SharebackService,
+        LeadSyncService,
         ReadModelSyncService,
         CompanyProfileService,
         ProofService,
@@ -532,6 +578,7 @@ export class CardsModule implements OnModuleInit {
         'RATE_LIMITER',
         'TURNSTILE_VALIDATOR',
         'LEAD_NOTIFIER',
+        'TELEMETRY_DISPATCHER',
       ],
     };
   }

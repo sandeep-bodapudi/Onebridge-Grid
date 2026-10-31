@@ -71,14 +71,24 @@ function toHttpException(err: unknown): never {
   throw err;
 }
 
+import { Optional, Inject } from '@nestjs/common';
+import { TelemetryDispatcher } from '../application/telemetry-dispatcher.js';
+
 @Controller()
 export class ShortLinkController {
   private idempotencyStore = new InMemoryCacheStore();
 
-  constructor(private readonly shortLinkService: ShortLinkService) {}
+  constructor(
+    private readonly shortLinkService: ShortLinkService,
+    @Optional() @Inject('TELEMETRY_DISPATCHER') private readonly telemetryDispatcher?: TelemetryDispatcher
+  ) {}
 
   @Get('r/:code')
-  async resolveRedirect(@Param('code') code: string, @Res() res: ResponseLike): Promise<void> {
+  async resolveRedirect(
+    @Param('code') code: string,
+    @Req() req: RequestLike,
+    @Res() res: ResponseLike
+  ): Promise<void> {
     const link = await this.shortLinkService.resolveShortLinkByCode(code);
     if (!link) {
       res.status(404).setHeader('Content-Type', 'text/html; charset=utf-8').send(NEUTRAL_INACTIVE_HTML);
@@ -88,6 +98,19 @@ export class ShortLinkController {
     if (link.status !== 'active') {
       res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8').send(NEUTRAL_INACTIVE_HTML);
       return;
+    }
+
+    if (this.telemetryDispatcher && link.targetId && link.tenantId) {
+      const eventType = link.source === 'nfc' ? 'nfc_tapped' : 'qr_scanned';
+      this.telemetryDispatcher.dispatch(
+        {
+          eventType,
+          cardId: link.targetId,
+          tenantId: link.tenantId,
+          sourceTag: link.source || 'qr',
+        },
+        req?.headers
+      );
     }
 
     res.redirect(302, link.destinationUrl);
