@@ -42,6 +42,9 @@ import {
   SmsNotifier,
   WhatsAppNotifier,
 } from './domain/channels.js';
+import { Msg91SmsNotifier } from './infrastructure/msg91-sms.notifier.js';
+import { WhatsAppBusinessNotifier } from './infrastructure/whatsapp-business.notifier.js';
+import { WebPushNotifier } from './infrastructure/web-push.notifier.js';
 import {
   NotificationsController,
   REQUEST_AUTHENTICATOR,
@@ -100,9 +103,21 @@ export class NotificationsModule implements OnModuleInit {
 
     const emailSender =
       options.emailSender || createEmailSender(config.emailEnv ?? {}, config.nodeEnv);
-    const smsNotifier = options.smsNotifier || new FakeSmsNotifier();
-    const whatsAppNotifier = options.whatsAppNotifier || new FakeWhatsAppNotifier();
-    const pushNotifier = options.pushNotifier || new FakePushNotifier();
+    const smsNotifier =
+      options.smsNotifier ||
+      (config.nodeEnv === 'production' && process.env.MSG91_AUTH_KEY
+        ? new Msg91SmsNotifier()
+        : new FakeSmsNotifier());
+    const whatsAppNotifier =
+      options.whatsAppNotifier ||
+      (config.nodeEnv === 'production' && process.env.WHATSAPP_AUTH_KEY
+        ? new WhatsAppBusinessNotifier()
+        : new FakeWhatsAppNotifier());
+    const pushNotifier =
+      options.pushNotifier ||
+      (config.nodeEnv === 'production' && process.env.VAPID_PUBLIC_KEY
+        ? new WebPushNotifier()
+        : new FakePushNotifier());
     const contactLookup =
       options.contactLookup ||
       (config.nodeEnv === 'test'
