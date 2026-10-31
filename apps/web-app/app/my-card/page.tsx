@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiClient } from '../../src/api-client';
 import { MyCardScreen } from '../../src/features/my-card';
-import type { Card, CardSummary, Organization } from '@onebridge/api-contracts';
+import type { CardSummary } from '@onebridge/api-contracts';
 
 export default function MyCardPage() {
   const router = useRouter();

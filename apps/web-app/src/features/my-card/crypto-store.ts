@@ -10,7 +10,7 @@ export interface KeyStorage {
 
 function bufferToBase64(buffer: ArrayBuffer | Uint8Array): string {
   if (typeof Buffer !== 'undefined') {
-    return Buffer.from(buffer as any).toString('base64');
+    return Buffer.from(buffer as unknown as ArrayBuffer).toString('base64');
   }
   const bytes = new Uint8Array(buffer);
   let binary = '';

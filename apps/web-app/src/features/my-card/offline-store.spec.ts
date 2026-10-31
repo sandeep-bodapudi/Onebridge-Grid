@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { MemoryIDBAdapter } from './indexed-db.js';
+import { MemoryIDBAdapter } from './indexed-db';
 import {
   getOrCreateCryptoKey,
   encryptLeadPayload,
   decryptLeadPayload,
-} from './crypto-store.js';
-import { OfflineSyncQueue, MAX_OFFLINE_LEADS } from './offline-sync-queue.js';
+} from './crypto-store';
+import { OfflineSyncQueue, MAX_OFFLINE_LEADS } from './offline-sync-queue';
 
 describe('WebCrypto Encrypted Offline Lead Store & Sync Queue (F24 PWA)', () => {
   let db: MemoryIDBAdapter;
@@ -91,19 +91,19 @@ describe('WebCrypto Encrypted Offline Lead Store & Sync Queue (F24 PWA)', () => 
         phone: '+91 98111 22233',
       });
 
-      const mockFetch: any = async (_url: string, init: any) => {
-        const body = JSON.parse(init.body);
+      const mockFetch: typeof fetch = async (_url: string | URL | Request, init?: RequestInit) => {
+        const body = JSON.parse((init?.body as string) || '{}');
         expect(body.items).toHaveLength(1);
         expect(body.items[0].idempotencyKey).toBe(item1.id);
-        return {
-          ok: true,
-          json: async () => ({
+        return new Response(
+          JSON.stringify({
             synced: 1,
             duplicates: 0,
             failed: 0,
             leadIds: [item1.id],
           }),
-        };
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
       };
 
       const syncResult = await queue.flushQueue(mockFetch);
@@ -125,7 +125,7 @@ describe('WebCrypto Encrypted Offline Lead Store & Sync Queue (F24 PWA)', () => 
         phone: '+91 98222 33344',
       });
 
-      const failingFetch: any = async () => {
+      const failingFetch: typeof fetch = async () => {
         throw new Error('Network offline');
       };
 
@@ -133,7 +133,7 @@ describe('WebCrypto Encrypted Offline Lead Store & Sync Queue (F24 PWA)', () => 
       expect(syncResult.failed).toBe(1);
 
       // Item remains in queue with incremented retryCount and future nextRetryAt
-      const queued = await db.getAll<any>('sync_queue');
+      const queued = await db.getAll<{ retryCount: number; nextRetryAt: number }>('sync_queue');
       expect(queued).toHaveLength(1);
       expect(queued[0].retryCount).toBe(1);
       expect(queued[0].nextRetryAt).toBeGreaterThan(Date.now());

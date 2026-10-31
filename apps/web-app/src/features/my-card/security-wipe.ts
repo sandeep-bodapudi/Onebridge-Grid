@@ -33,7 +33,7 @@ export function checkStaleHeartbeat(
 /**
  * Records current timestamp as last active heartbeat.
  */
-export function recordLastOnline(storage: Storage = typeof window !== 'undefined' ? window.localStorage : (null as any)): void {
+export function recordLastOnline(storage: Storage | null = typeof window !== 'undefined' ? window.localStorage : null): void {
   if (!storage) return;
   try {
     storage.setItem(LAST_ONLINE_KEY, new Date().toISOString());

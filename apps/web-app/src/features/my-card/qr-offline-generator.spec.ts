@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { generateOfflineQrSvg } from './qr-offline-generator.js';
+import { generateOfflineQrSvg } from './qr-offline-generator';
 
 describe('Offline QR Generator (F24 PWA)', () => {
   it('generates valid SVG markup in under 300ms', async () => {

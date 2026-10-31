@@ -3,7 +3,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   Download,
-  Share2,
   Copy,
   Check,
   Radio,
@@ -13,14 +12,12 @@ import {
   Wifi,
   WifiOff,
   Clock,
-  Shield,
   Smartphone,
   X,
-  ExternalLink,
 } from 'lucide-react';
 import { Button, SpanMark, cn } from '@onebridge/ui-kit';
 import { generateOfflineQrSvg } from './qr-offline-generator';
-import { OfflineSyncQueue, AddOfflineLeadInput, MAX_OFFLINE_LEADS } from './offline-sync-queue';
+import { OfflineSyncQueue } from './offline-sync-queue';
 import { usePwaInstall } from './usePwaInstall';
 import { executeSecurityWipe, recordLastOnline, checkStaleHeartbeat } from './security-wipe';
 
@@ -44,8 +41,8 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
   designation,
   companyName,
   businessId,
-  phone,
-  email,
+  phone: _phone,
+  email: _email,
   shortUrl,
   brandColor = '#1B2A4A',
   vcardUrl,

@@ -1,4 +1,3 @@
-import { cardsServiceUrl } from '../../../lib/cards-service';
 import { NextRequest } from 'next/server';
 import { isBotUserAgent } from '@onebridge/shared';
 

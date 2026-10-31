@@ -307,7 +307,7 @@ describe('Analytics Ingestion Engine', () => {
           'user-agent': 'Mozilla/5.0 Android',
           'x-tenant-id': 'tenant-header',
         },
-      } as any;
+      };
 
       const result = await controller.ingestEvents(
         {

@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import {
   LocalKeyVaultProvider,
   InMemoryEventBus,
-  TenantContext,
 } from '@onebridge/shared';
 import { LeadSyncService } from '../src/application/lead-sync.service.js';
 import { FakeTelemetryDispatcher } from '../src/application/telemetry-dispatcher.js';
@@ -66,8 +65,8 @@ describe('LeadSyncService (F24 Offline Lead Batch Sync)', () => {
     eventBus = new InMemoryEventBus();
     telemetry = new FakeTelemetryDispatcher();
     service = new LeadSyncService(
-      cardRepo as any,
-      leadRepo as any,
+      cardRepo as unknown as Parameters<typeof LeadSyncService.prototype.constructor>[0],
+      leadRepo as unknown as Parameters<typeof LeadSyncService.prototype.constructor>[1],
       keyVault,
       eventBus,
       telemetry

@@ -1,10 +1,10 @@
-import { IDBAdapter, getMyCardDB } from './indexed-db.js';
+import { IDBAdapter, getMyCardDB } from './indexed-db';
 import {
   getOrCreateCryptoKey,
   encryptLeadPayload,
   decryptLeadPayload,
   EncryptedData,
-} from './crypto-store.js';
+} from './crypto-store';
 
 export const MAX_OFFLINE_LEADS = 50;
 
@@ -235,7 +235,7 @@ export class OfflineSyncQueue {
             cardId: r.cardId,
             status: r.status,
             capturedAt: r.capturedAt,
-            leadData: decrypted as any,
+            leadData: decrypted as { name?: string; phone?: string; company?: string; email?: string; note?: string },
           };
         } catch {
           return {

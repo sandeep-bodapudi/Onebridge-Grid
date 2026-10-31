@@ -1,13 +1,13 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { MemoryIDBAdapter } from './indexed-db.js';
+import { MemoryIDBAdapter } from './indexed-db';
 import {
   executeSecurityWipe,
   checkStaleHeartbeat,
   recordLastOnline,
   LAST_ONLINE_KEY,
   MY_CARD_STORES,
-} from './security-wipe.js';
-import { urlBase64ToUint8Array, subscribeToWebPush } from './web-push-client.js';
+} from './security-wipe';
+import { urlBase64ToUint8Array, subscribeToWebPush } from './web-push-client';
 
 class MockStorage implements Storage {
   private store = new Map<string, string>();

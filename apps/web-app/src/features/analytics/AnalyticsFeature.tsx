@@ -2,14 +2,12 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import {
-  Users,
   Eye,
   Download,
   Share2,
   TrendingUp,
   RefreshCw,
   Award,
-  Smartphone,
   QrCode,
   Radio,
   Globe,

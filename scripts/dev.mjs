@@ -49,6 +49,8 @@ const DEV_DEFAULTS = {
   IDENTITY_API_URL: 'http://localhost:4001',
   CARDS_SERVICE_URL: 'http://localhost:4003',
   NEXT_PUBLIC_CARDS_API_URL: 'http://localhost:4003',
+  ANALYTICS_SERVICE_URL: 'http://localhost:4011',
+  NEXT_PUBLIC_ANALYTICS_API_URL: 'http://localhost:4011',
   DEMO_LEADS_PANEL: 'true',
   NEXT_PUBLIC_DEMO_LEADS_PANEL: 'true',
 };
@@ -56,7 +58,7 @@ for (const [key, value] of Object.entries(DEV_DEFAULTS)) {
   if (!process.env[key]) process.env[key] = value;
 }
 
-const PORTS = { identity: 4001, organization: 4002, cards: 4003, profiles: 4004, social: 4005, search: 4006, messaging: 4007 };
+const PORTS = { identity: 4001, organization: 4002, cards: 4003, profiles: 4004, social: 4005, search: 4006, messaging: 4007, analytics: 4011 };
 
 const mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/onebridge_dev';
 const isLocal = mongoUri.includes('localhost') || mongoUri.includes('127.0.0.1') || mongoUri.includes('::1');
@@ -119,7 +121,7 @@ function startNextApp(name, filter, port) {
 
 async function main() {
   runSync('Building shared packages', ['--filter', '@onebridge/shared', '--filter', '@onebridge/api-contracts', 'run', 'build']);
-  runSync('Building services', ['--filter', '@onebridge/identity', '--filter', '@onebridge/organization', '--filter', '@onebridge/cards', '--filter', '@onebridge/profiles', '--filter', '@onebridge/social', '--filter', '@onebridge/search', '--filter', '@onebridge/messaging', 'run', 'build']);
+  runSync('Building services', ['--filter', '@onebridge/identity', '--filter', '@onebridge/organization', '--filter', '@onebridge/cards', '--filter', '@onebridge/profiles', '--filter', '@onebridge/social', '--filter', '@onebridge/search', '--filter', '@onebridge/messaging', '--filter', '@onebridge/analytics', 'run', 'build']);
 
   await ensureMongo();
 
@@ -140,6 +142,8 @@ async function main() {
   const searchEnv = await importDist('services/search/dist/config/env.js');
   const messaging = await importDist('services/messaging/dist/app.js');
   const messagingEnv = await importDist('services/messaging/dist/config/env.js');
+  const analytics = await importDist('services/analytics/dist/app.js');
+  const analyticsEnv = await importDist('services/analytics/dist/config/env.js');
 
   mongoHandle = await shared.connectMongo(activeMongoUri);
 
@@ -206,6 +210,15 @@ async function main() {
   await messagingApp.listen(PORTS.messaging);
   nestApps.push(messagingApp);
 
+  // F23 analytics: consumes domain events and aggregates metrics
+  const analyticsApp = await analytics.createApp({
+    envConfig: { ...analyticsEnv.loadAndValidateEnv(), port: PORTS.analytics },
+    connectionHandle: mongoHandle,
+    eventBus,
+  });
+  await analyticsApp.listen(PORTS.analytics);
+  nestApps.push(analyticsApp);
+
   const organizationApp = await organization.createApp({
     envConfig: { ...organizationEnv.loadAndValidateEnv(), port: PORTS.organization },
     connectionHandle: mongoHandle,
@@ -226,7 +239,7 @@ async function main() {
   );
   log(`Organization seed: created ${orgSeed.created.length}, already present ${orgSeed.skipped.length}`);
 
-  log(`Services ready: identity :${PORTS.identity}, organization :${PORTS.organization}, cards :${PORTS.cards}, profiles :${PORTS.profiles}, social :${PORTS.social}, search :${PORTS.search}, messaging :${PORTS.messaging} (shared event bus)`);
+  log(`Services ready: identity :${PORTS.identity}, organization :${PORTS.organization}, cards :${PORTS.cards}, profiles :${PORTS.profiles}, social :${PORTS.social}, search :${PORTS.search}, messaging :${PORTS.messaging}, analytics :${PORTS.analytics} (shared event bus)`);
 
   startNextApp('web-app', '@onebridge/web-app', WEB_APP_PORT);
   startNextApp('web-public', '@onebridge/web-public', WEB_PUBLIC_PORT);

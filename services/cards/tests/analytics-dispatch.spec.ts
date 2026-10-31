@@ -3,8 +3,16 @@ import {
   FakeTelemetryDispatcher,
   HttpTelemetryDispatcher,
 } from '../src/application/telemetry-dispatcher.js';
-import { PublicCardsController } from '../src/presentation/public-cards.controller.js';
-import { ShortLinkController } from '../src/presentation/short-link.controller.js';
+import {
+  PublicCardsController,
+  ResponseLike,
+} from '../src/presentation/public-cards.controller.js';
+import {
+  ShortLinkController,
+  ResponseLike as ShortLinkResponseLike,
+} from '../src/presentation/short-link.controller.js';
+import { CardsService } from '../src/application/cards.service.js';
+import { ShortLinkService } from '../src/application/short-link.service.js';
 
 describe('Public Visitor Telemetry Dispatch (F23 / F24)', () => {
   let dispatcher: FakeTelemetryDispatcher;
@@ -30,12 +38,12 @@ describe('Public Visitor Telemetry Dispatch (F23 / F24)', () => {
 
   describe('PublicCardsController Telemetry', () => {
     it('dispatches card_viewed on public card view', async () => {
-      const mockCardsService: any = {
+      const mockCardsService = {
         getPublicCardView: async () => ({
           cardId: 'card-view-123',
           company: { id: 'tenant-abc' },
         }),
-      };
+      } as unknown as CardsService;
 
       const controller = new PublicCardsController(mockCardsService, undefined, dispatcher);
       await controller.getCardSingle('acme/alice', {
@@ -53,7 +61,7 @@ describe('Public Visitor Telemetry Dispatch (F23 / F24)', () => {
     });
 
     it('dispatches contact_saved on vcard download', async () => {
-      const mockCardsService: any = {
+      const mockCardsService = {
         getPublicCardVCard: async () => ({
           vcard: 'BEGIN:VCARD\nEND:VCARD',
           filename: 'alice.vcf',
@@ -62,13 +70,14 @@ describe('Public Visitor Telemetry Dispatch (F23 / F24)', () => {
           cardId: 'card-view-123',
           company: { id: 'tenant-abc' },
         }),
-      };
+      } as unknown as CardsService;
 
-      const res: any = {
+      const res = {
         setHeader: () => res,
         status: () => res,
         send: () => res,
-      };
+        json: () => res,
+      } as unknown as ResponseLike;
 
       const controller = new PublicCardsController(mockCardsService, undefined, dispatcher);
       await controller.getVCardSingle('acme/alice', { headers: {} }, res);
@@ -85,7 +94,7 @@ describe('Public Visitor Telemetry Dispatch (F23 / F24)', () => {
 
   describe('ShortLinkController Telemetry', () => {
     it('dispatches qr_scanned or nfc_tapped on shortlink redirect', async () => {
-      const mockShortLinkService: any = {
+      const mockShortLinkService = {
         resolveShortLinkByCode: async (code: string) => {
           if (code === 'qr123') {
             return {
@@ -107,14 +116,16 @@ describe('Public Visitor Telemetry Dispatch (F23 / F24)', () => {
           }
           return null;
         },
-      };
+      } as unknown as ShortLinkService;
 
-      const res: any = {
+      const res = {
         redirect: () => {},
         status: () => res,
         setHeader: () => res,
         send: () => res,
-      };
+        json: () => res,
+        end: () => {},
+      } as unknown as ShortLinkResponseLike;
 
       const controller = new ShortLinkController(mockShortLinkService, dispatcher);
 

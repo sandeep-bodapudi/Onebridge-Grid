@@ -600,3 +600,66 @@
        - `@onebridge/api-contracts`: 1 test file, 6 passed (100%).
        - `@onebridge/admin-console`: 5 test files, 24 passed (100%).
        - `@onebridge/web-app`: 25 test files, 145 passed (100%).
+
+---
+
+## D-M7-INSIGHT-MOBILE: F23 Analytics Engine, Bot-Filtered Zero-Cookie Hashing, Role-Scoped Aggregates, F24 My Card PWA, WebCrypto Encrypted Offline Lead Store & Statutory Security Wipe
+
+- **Decision ID**: `D-M7-INSIGHT-MOBILE`
+- **Date**: 2026-10-31 (Milestone 7 execution: F23 Analytics & F24 My Card PWA).
+- **Scope Completed**:
+  1. **API Contracts & MongoDB Collections (`packages/api-contracts`):**
+     - Added OpenAPI 3.1 definitions for `/analytics/events`, `/analytics/summary`, `/analytics/timeseries`, `/analytics/leaderboard`, and `/cards/leads:sync`.
+     - Data models registered in `packages/shared/src/mongo/collection-registry.ts`: `analytics_events` (tenant-scoped), `analytics_daily_rollups` (tenant-scoped), `push_subscriptions` (tenant-scoped).
+     - Regenerated clients and TypeScript typings via `pnpm contracts:gen`.
+  2. **Analytics Ingestion Service (`services/analytics`, port 4011):**
+     - High-throughput ingestion pipeline with automated bot filtering (using `@onebridge/shared` `isBotUserAgent` rejecting search crawlers, preview bots, monitoring probes).
+     - Daily rotating salted session hashing: `HMAC-SHA256(IP + UserAgent, Salt_YYYY-MM-DD)`. Zero visitor cookies, zero fingerprinting, zero persistent tracking across days.
+     - `TenantScopedRepository` for `analytics_events` and `analytics_daily_rollups`.
+     - Ingestion deduplication: deduplicates `(tenantId, cardId, sessionHash, eventType)` per UTC calendar day.
+     - Daily atomic rollups: increments `views`, `uniqueVisitors`, `saves`, `leads`, `shares`, `qrScans`, `nfcTaps`, and `sourceCounts.{sourceTag}` using MongoDB `$inc`.
+  3. **Role-Scoped Analytics Queries & Retention Engine (`services/analytics`):**
+     - `AnalyticsQueryService`:
+       - `owner` / `admin`: org-wide summary, timeseries (`views`, `saves`, `leads`), and top-card leaderboard.
+       - `branch_manager`: scoped to cards belonging to own branch.
+       - `employee`: strictly restricted to own assigned cards (`cardIds: [ownCardId]`).
+     - `RetentionCleaner`: statutory retention pruning enforced by plan (`starter`: 90 days, `business`: 365 days, `enterprise`: 730 days). Prunes raw telemetry events older than the plan threshold while preserving daily rollup aggregates.
+  4. **Visitor Telemetry Dispatch & Batch Lead Sync (`services/cards`):**
+     - Fire-and-forget visitor telemetry dispatcher:
+       - `card_viewed` on `GET /c/:slug` (with `sourceTag` from query parameter: `qr`, `nfc`, `direct`, `social`).
+       - `contact_saved` on `GET /c/:slug/vcard`.
+       - `qr_scanned` / `nfc_tapped` on `GET /s/:code` short-link redirection.
+     - Resilience: HTTP failure swallows errors gracefully with structured logging without blocking visitor page loads or redirects.
+     - `POST /cards/leads:sync` batch endpoint in `services/cards`: processes batches of offline captured leads with per-item idempotency keys, blind phone indexing, WebCrypto AES-256-GCM encryption at rest, spam rate limiting, and emits `lead.created` domain events.
+  5. **My Card PWA Shell, Scoped Service Worker & Offline QR (`apps/web-app`):**
+     - Web App Manifest `public/my-card-manifest.json` configured with `scope: "/my-card/"`, `start_url: "/my-card"`, `display: "standalone"`, `theme_color: "#1B2A4A"`.
+     - Strictly scoped Service Worker `public/my-card-sw.js`:
+       - Registered strictly at `/my-card/`, completely isolated from `/dashboard/*` and `/c/*`.
+       - Cache-first strategy for precached shell assets (`/my-card`, `/my-card-manifest.json`).
+       - LRU image cache capped at 60 profile photos.
+       - Network-first for `/api/*` with fallback for offline detection.
+       - Push event listener handling Zero-PII alerts.
+     - Sub-300ms SVG QR Generator (`qr-offline-generator.ts`): generates vector SVG markup offline without external network or canvas dependencies, styled with brand colors.
+  6. **Non-Extractable WebCrypto Lead Storage & Offline Sync Queue (`apps/web-app`):**
+     - WebCrypto non-extractable AES-256-GCM key (`extractable: false`) generated client-side and persisted in IndexedDB `key_store`. Key material cannot be extracted or read via devtools.
+     - IndexedDB store `OneBridgeMyCardDB` with object stores: `leads`, `sync_queue`, `key_store`, `meta`.
+     - Strict 50-lead storage boundary: rejects additions when queue reaches 50 pending leads to safeguard mobile device storage and prevent data loss.
+     - Exponential backoff sync queue: automatic flush on `window.addEventListener('online')` with retry intervals and idempotency protection.
+  7. **Statutory Security Wipe & PWA In-Context Install Flow (`apps/web-app`):**
+     - `executeSecurityWipe`: clears all client IndexedDB stores (`leads`, `sync_queue`, `key_store`, `meta`), CacheStorage caches (`my-card-shell-v1`, `my-card-images-v1`), unregisters the service worker, and wipes local/session storage.
+     - Triggered automatically on:
+       1. Employee offboarding / seat revocation
+       2. Explicit user sign-out
+       3. Subscription lapse
+       4. Stale heartbeat (> 14 days off-grid)
+     - `usePwaInstall`: captures `beforeinstallprompt`, detects iOS Safari standalone mode vs Android Chromium, provides install instructions and in-app prompt triggers.
+     - Web Push VAPID client: registers push subscription with RFC 8291/8292 keys without transmitting PII.
+  8. **Customer Analytics Dashboard & Mobile-First My Card Screen (`apps/web-app`):**
+     - `AnalyticsFeature.tsx`: admin analytics view with date range filter (7d, 30d, 90d), KPI summary cards (Total Views, Unique Visitors, Contact Saves, Leads Generated, Total Shares), channel breakdown pie/bars (QR, NFC, Direct, Social), timeseries trend bars, top cards leaderboard, and empty/loading states.
+     - `MyCardScreen.tsx`: mobile-first PWA interface featuring offline badge indicator, high-contrast dynamic QR card, one-tap quick share options (WhatsApp, Native Web Share, Copy Link, vCard download, NFC tap prompt), quick lead capture form ("Add Lead"), and recent offline leads list with sync badges.
+     - Strictly complies with design tokens: charcoal text on orange `#F37021`, deep orange `#A04E08` on light surfaces, minimum 44px touch targets.
+  9. **Quality Gates & Verification Evidence:**
+     - `pnpm typecheck`: 100% clean across all 20 packages (0 errors).
+     - `pnpm lint`: 100% clean across entire monorepo (0 errors, 0 warnings).
+     - Cross-tenant isolation suite (`services/analytics/tests/analytics-isolation.spec.ts`): 5/5 passed.
+     - Total M7 unit and integration tests: 54/54 passed (23 in analytics, 8 in cards, 23 in web-app).

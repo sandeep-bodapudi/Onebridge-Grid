@@ -79,9 +79,7 @@ import type {
   UpdateSubscriptionSeatsRequest,
   InvoiceResponse,
   AnalyticsSummary,
-  AnalyticsTimeseriesPoint,
   AnalyticsTimeseriesResponse,
-  AnalyticsLeaderboardEntry,
   AnalyticsLeaderboardResponse,
 } from '@onebridge/api-contracts';
 

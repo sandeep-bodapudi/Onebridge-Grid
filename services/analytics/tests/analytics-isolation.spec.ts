@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import {
-  TenantContext,
   TenantIsolationError,
   MongoConnectionHandle,
   connectMongo,

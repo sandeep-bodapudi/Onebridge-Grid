@@ -1,9 +1,11 @@
-import { Db } from 'mongodb';
 import {
   TenantScopedRepository,
   MongoConnectionHandle,
   TenantContext,
   TenantIsolationError,
+  Filter,
+  UpdateFilter,
+  OptionalUnlessRequiredId,
 } from '@onebridge/shared';
 import {
   RawAnalyticsEventDoc,
@@ -20,19 +22,14 @@ import {
 export class MongoAnalyticsStore implements AnalyticsStore {
   private readonly eventsRepo: TenantScopedRepository<RawAnalyticsEventDoc>;
   private readonly rollupsRepo: TenantScopedRepository<DailyRollupDoc>;
-  private readonly internalDb: Db;
 
-  constructor(dbOrHandle: Db | MongoConnectionHandle) {
-    this.internalDb =
-      dbOrHandle instanceof MongoConnectionHandle
-        ? dbOrHandle._getInternalDb()
-        : dbOrHandle;
+  constructor(dbOrHandle: MongoConnectionHandle | unknown) {
     this.eventsRepo = new TenantScopedRepository<RawAnalyticsEventDoc>(
-      dbOrHandle,
+      dbOrHandle as MongoConnectionHandle,
       'analytics_events'
     );
     this.rollupsRepo = new TenantScopedRepository<DailyRollupDoc>(
-      dbOrHandle,
+      dbOrHandle as MongoConnectionHandle,
       'analytics_daily_rollups'
     );
   }
@@ -67,7 +64,7 @@ export class MongoAnalyticsStore implements AnalyticsStore {
   async recordEvents(tenantId: string, events: RawAnalyticsEventDoc[]): Promise<void> {
     if (events.length === 0) return;
     await TenantContext.run(tenantId, async () => {
-      const docsToInsert = events.map((event) => {
+      const docsToInsert: OptionalUnlessRequiredId<RawAnalyticsEventDoc>[] = events.map((event) => {
         if (event.tenantId && event.tenantId !== tenantId) {
           throw new TenantIsolationError(
             `TenantIsolationError: Event tenantId "${event.tenantId}" does not match target tenantId "${tenantId}"`
@@ -78,7 +75,7 @@ export class MongoAnalyticsStore implements AnalyticsStore {
           tenantId,
         };
       });
-      await this.eventsRepo.insertMany(docsToInsert as any);
+      await this.eventsRepo.insertMany(docsToInsert);
     });
   }
 
@@ -111,9 +108,15 @@ export class MongoAnalyticsStore implements AnalyticsStore {
           updateDoc.$inc = incFields;
         }
 
+        const filter: Filter<DailyRollupDoc> = {
+          tenantId,
+          cardId: inc.cardId,
+          date: inc.date,
+        };
+
         await this.rollupsRepo.updateOne(
-          { tenantId, cardId: inc.cardId, date: inc.date } as any,
-          updateDoc as any,
+          filter,
+          updateDoc as UpdateFilter<DailyRollupDoc>,
           { upsert: true }
         );
       }
@@ -129,13 +132,14 @@ export class MongoAnalyticsStore implements AnalyticsStore {
     return await TenantContext.run(tenantId, async () => {
       const startOfDay = new Date(`${date}T00:00:00.000Z`);
       const endOfDay = new Date(`${date}T23:59:59.999Z`);
-      const count = await this.eventsRepo.countDocuments({
+      const filter: Filter<RawAnalyticsEventDoc> = {
         tenantId,
         cardId,
         sessionHash,
         eventType: 'card_viewed',
-        occurredAt: { $gte: startOfDay, $lte: endOfDay },
-      } as any);
+        occurredAt: { $gte: startOfDay, $lte: endOfDay } as unknown as Date,
+      };
+      const count = await this.eventsRepo.countDocuments(filter);
       return count > 0;
     });
   }
@@ -147,15 +151,15 @@ export class MongoAnalyticsStore implements AnalyticsStore {
     endDate: string
   ): Promise<AnalyticsSummaryResult> {
     return await TenantContext.run(tenantId, async () => {
-      const filter: Record<string, unknown> = {
+      const filter: Filter<DailyRollupDoc> = {
         tenantId,
-        date: { $gte: startDate, $lte: endDate },
+        date: { $gte: startDate, $lte: endDate } as unknown as string,
       };
       if (cardIds && cardIds.length > 0) {
-        filter.cardId = { $in: cardIds };
+        filter.cardId = { $in: cardIds } as unknown as string;
       }
 
-      const rollups = await this.rollupsRepo.find(filter as any);
+      const rollups = await this.rollupsRepo.find(filter);
 
       let totalViews = 0;
       let uniqueVisitors = 0;
@@ -206,15 +210,15 @@ export class MongoAnalyticsStore implements AnalyticsStore {
     endDate: string
   ): Promise<TimeseriesPointResult[]> {
     return await TenantContext.run(tenantId, async () => {
-      const filter: Record<string, unknown> = {
+      const filter: Filter<DailyRollupDoc> = {
         tenantId,
-        date: { $gte: startDate, $lte: endDate },
+        date: { $gte: startDate, $lte: endDate } as unknown as string,
       };
       if (cardIds && cardIds.length > 0) {
-        filter.cardId = { $in: cardIds };
+        filter.cardId = { $in: cardIds } as unknown as string;
       }
 
-      const rollups = await this.rollupsRepo.find(filter as any);
+      const rollups = await this.rollupsRepo.find(filter);
       const dateMap = new Map<string, { views: number; saves: number; leads: number }>();
 
       for (const r of rollups) {
@@ -243,15 +247,15 @@ export class MongoAnalyticsStore implements AnalyticsStore {
     endDate: string
   ): Promise<LeaderboardEntryResult[]> {
     return await TenantContext.run(tenantId, async () => {
-      const filter: Record<string, unknown> = {
+      const filter: Filter<DailyRollupDoc> = {
         tenantId,
-        date: { $gte: startDate, $lte: endDate },
+        date: { $gte: startDate, $lte: endDate } as unknown as string,
       };
       if (cardIds && cardIds.length > 0) {
-        filter.cardId = { $in: cardIds };
+        filter.cardId = { $in: cardIds } as unknown as string;
       }
 
-      const rollups = await this.rollupsRepo.find(filter as any);
+      const rollups = await this.rollupsRepo.find(filter);
       const cardMap = new Map<string, { views: number; saves: number; leads: number }>();
 
       for (const r of rollups) {
@@ -273,9 +277,12 @@ export class MongoAnalyticsStore implements AnalyticsStore {
   }
 
   async purgeRawEventsBefore(olderThan: Date): Promise<number> {
-    const res = await this.internalDb
-      .collection('analytics_events')
-      .deleteMany({ createdAt: { $lt: olderThan } });
+    const rawRepo = this.eventsRepo as unknown as {
+      collection: {
+        deleteMany: (filter: { createdAt: { $lt: Date } }) => Promise<{ deletedCount: number }>;
+      };
+    };
+    const res = await rawRepo.collection.deleteMany({ createdAt: { $lt: olderThan } });
     return res.deletedCount;
   }
 }
