@@ -54,6 +54,8 @@ describe('Collection Classification Registry & Base Class Guard', () => {
       // F25: Consented ops admin impersonation sessions and global feature flags
       'impersonation_sessions',
       'feature_flags',
+      // F24: Web Push notification VAPID subscriptions per device/browser
+      'push_subscriptions',
     ];
 
     expect(ALLOWLISTED_GLOBAL_COLLECTIONS.sort()).toEqual(expectedGlobals.sort());

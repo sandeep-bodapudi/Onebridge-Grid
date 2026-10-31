@@ -2176,23 +2176,26 @@ export interface paths {
     };
   };
   "/analytics/events": {
-    /** Ingest analytics events */
+    /**
+     * Ingest a batch of analytics events
+     * @description F23. Ingest up to 100 card, QR, NFC, or visitor interaction events.
+     */
     post: {
-      requestBody?: {
+      requestBody: {
         content: {
-          "application/json": components["schemas"]["AnalyticsEvent"][];
+          "application/json": components["schemas"]["IngestAnalyticsEventsRequest"];
         };
       };
       responses: {
-        /** @description Events queued for processing */
-        202: {
-          content: never;
-        };
-        /** @description Validation error */
-        400: {
+        /** @description Ingestion status */
+        200: {
           content: {
-            "application/problem+json": components["schemas"]["ProblemDetails"];
+            "application/json": components["schemas"]["IngestAnalyticsEventsResponse"];
           };
+        };
+        /** @description Invalid request payload */
+        400: {
+          content: never;
         };
       };
     };
@@ -4113,6 +4116,141 @@ export interface paths {
       };
     };
   };
+  "/analytics/summary": {
+    /**
+     * Get analytics summary
+     * @description F23. Returns aggregated counts for views, saves, leads, shares, and source breakdown.
+     */
+    get: {
+      parameters: {
+        query?: {
+          cardId?: string;
+          branchId?: string;
+          period?: "7d" | "30d" | "90d";
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["AnalyticsSummary"];
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          content: never;
+        };
+        /** @description Forbidden outside role scope */
+        403: {
+          content: never;
+        };
+      };
+    };
+  };
+  "/analytics/timeseries": {
+    /**
+     * Get analytics timeseries
+     * @description F23. Returns daily time-bucketed counts for views, saves, and leads.
+     */
+    get: {
+      parameters: {
+        query?: {
+          cardId?: string;
+          branchId?: string;
+          period?: "7d" | "30d" | "90d";
+          interval?: "day";
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["AnalyticsTimeseriesResponse"];
+          };
+        };
+      };
+    };
+  };
+  "/analytics/leaderboard": {
+    /**
+     * Get employee card leaderboard
+     * @description F23. Returns top-performing employee cards ranked by views, saves, or leads (Admin/Branch Manager only).
+     */
+    get: {
+      parameters: {
+        query?: {
+          branchId?: string;
+          limit?: number;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["AnalyticsLeaderboardResponse"];
+          };
+        };
+        /** @description Forbidden for non-admin/manager roles */
+        403: {
+          content: never;
+        };
+      };
+    };
+  };
+  "/leads:sync": {
+    /**
+     * Batch sync offline leads
+     * @description F24. Batch upload manual leads collected offline from My Card PWA.
+     */
+    post: {
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["BatchSyncLeadsRequest"];
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["BatchSyncLeadsResponse"];
+          };
+        };
+      };
+    };
+  };
+  "/push-subscriptions": {
+    /**
+     * Register Web Push subscription
+     * @description F24/F22. Registers a browser VAPID Web Push subscription for the authenticated user.
+     */
+    post: {
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["PushSubscriptionRequest"];
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["PushSubscriptionResponse"];
+          };
+        };
+      };
+    };
+    /**
+     * Unregister Web Push subscription
+     * @description F24/F22. Removes a browser Web Push subscription.
+     */
+    delete: {
+      parameters: {
+        query: {
+          endpoint: string;
+        };
+      };
+      responses: {
+        /** @description Subscription deleted */
+        204: {
+          content: never;
+        };
+      };
+    };
+  };
 }
 
 export type webhooks = Record<string, never>;
@@ -5672,6 +5810,97 @@ export interface components {
       /** @enum {string} */
       decision: "verified" | "rejected";
       reason?: string;
+    };
+    /** @enum {string} */
+    AnalyticsEventType: "card_viewed" | "qr_scanned" | "nfc_tapped" | "contact_saved" | "cta_clicked" | "doc_downloaded" | "link_clicked" | "shareback_submitted";
+    AnalyticsEventItem: {
+      eventType: components["schemas"]["AnalyticsEventType"];
+      cardId: string;
+      tenantId?: string;
+      sourceTag?: string;
+      city?: string;
+      deviceType?: string;
+      /** Format: date-time */
+      occurredAt: string;
+    };
+    IngestAnalyticsEventsRequest: {
+      events: components["schemas"]["AnalyticsEventItem"][];
+    };
+    IngestAnalyticsEventsResponse: {
+      ingested: number;
+      failed: number;
+    };
+    AnalyticsSummary: {
+      totalViews: number;
+      uniqueVisitors: number;
+      contactSaves: number;
+      leadsGenerated: number;
+      shares: number;
+      period: string;
+      sourceBreakdown: {
+        qr?: number;
+        nfc?: number;
+        direct?: number;
+        social?: number;
+      };
+    };
+    AnalyticsTimeseriesPoint: {
+      date: string;
+      views: number;
+      saves: number;
+      leads: number;
+    };
+    AnalyticsTimeseriesResponse: {
+      points: components["schemas"]["AnalyticsTimeseriesPoint"][];
+      period: string;
+      interval: string;
+    };
+    AnalyticsLeaderboardEntry: {
+      rank: number;
+      cardId: string;
+      seatId: string;
+      personName: string;
+      branchName?: string;
+      views: number;
+      saves: number;
+      leads: number;
+    };
+    AnalyticsLeaderboardResponse: {
+      entries: components["schemas"]["AnalyticsLeaderboardEntry"][];
+    };
+    BatchSyncLeadItem: {
+      idempotencyKey: string;
+      cardId: string;
+      name: string;
+      phone: string;
+      email?: string;
+      company?: string;
+      note?: string;
+      /** Format: date-time */
+      capturedAt: string;
+    };
+    BatchSyncLeadsRequest: {
+      items: components["schemas"]["BatchSyncLeadItem"][];
+    };
+    BatchSyncLeadsResponse: {
+      synced: number;
+      duplicates: number;
+      failed: number;
+      leadIds: string[];
+    };
+    PushSubscriptionKeys: {
+      p256dh: string;
+      auth: string;
+    };
+    PushSubscriptionRequest: {
+      endpoint: string;
+      keys: components["schemas"]["PushSubscriptionKeys"];
+    };
+    PushSubscriptionResponse: {
+      id: string;
+      endpoint: string;
+      /** Format: date-time */
+      createdAt: string;
     };
   };
   responses: never;

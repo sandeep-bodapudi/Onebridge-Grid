@@ -345,6 +345,16 @@ export const KNOWN_COLLECTIONS: Record<string, CollectionMetadata> = {
     classification: 'global',
     description: 'F25: Global runtime feature flags and canary rollout configurations',
   },
+  analytics_daily_rollups: {
+    name: 'analytics_daily_rollups',
+    classification: 'tenant-scoped',
+    description: 'F23: Aggregated daily counts per card, event type, and source tag',
+  },
+  push_subscriptions: {
+    name: 'push_subscriptions',
+    classification: 'global',
+    description: 'F24: Web Push notification VAPID subscriptions per device/browser',
+  },
 };
 
 export const ALLOWLISTED_GLOBAL_COLLECTIONS = Object.values(KNOWN_COLLECTIONS)

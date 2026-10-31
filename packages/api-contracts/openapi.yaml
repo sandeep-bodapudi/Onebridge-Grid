@@ -2390,24 +2390,24 @@ paths:
           description: OK
   /analytics/events:
     post:
-      summary: Ingest analytics events
+      summary: Ingest a batch of analytics events
+      description: F23. Ingest up to 100 card, QR, NFC, or visitor interaction events.
+      tags: [Analytics]
       requestBody:
+        required: true
         content:
           application/json:
             schema:
-              type: array
-              maxItems: 100
-              items:
-                $ref: '#/components/schemas/AnalyticsEvent'
+              $ref: '#/components/schemas/IngestAnalyticsEventsRequest'
       responses:
-        '202':
-          description: Events queued for processing
-        '400':
-          description: Validation error
+        '200':
+          description: Ingestion status
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: '#/components/schemas/ProblemDetails'
+                $ref: '#/components/schemas/IngestAnalyticsEventsResponse'
+        '400':
+          description: Invalid request payload
   /notifications:
     get:
       summary: List notifications for the current user
@@ -4384,6 +4384,133 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedDeliveryLogs'
+  /analytics/summary:
+    get:
+      summary: Get analytics summary
+      description: F23. Returns aggregated counts for views, saves, leads, shares, and source breakdown.
+      tags: [Analytics]
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: cardId
+          schema: { type: string }
+        - in: query
+          name: branchId
+          schema: { type: string }
+        - in: query
+          name: period
+          schema: { type: string, enum: [7d, 30d, 90d], default: 7d }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsSummary'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden outside role scope
+  /analytics/timeseries:
+    get:
+      summary: Get analytics timeseries
+      description: F23. Returns daily time-bucketed counts for views, saves, and leads.
+      tags: [Analytics]
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: cardId
+          schema: { type: string }
+        - in: query
+          name: branchId
+          schema: { type: string }
+        - in: query
+          name: period
+          schema: { type: string, enum: [7d, 30d, 90d], default: 7d }
+        - in: query
+          name: interval
+          schema: { type: string, enum: [day], default: day }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsTimeseriesResponse'
+  /analytics/leaderboard:
+    get:
+      summary: Get employee card leaderboard
+      description: F23. Returns top-performing employee cards ranked by views, saves, or leads (Admin/Branch Manager only).
+      tags: [Analytics]
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: branchId
+          schema: { type: string }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10 }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsLeaderboardResponse'
+        '403':
+          description: Forbidden for non-admin/manager roles
+  /leads:sync:
+    post:
+      summary: Batch sync offline leads
+      description: F24. Batch upload manual leads collected offline from My Card PWA.
+      tags: [Cards]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchSyncLeadsRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchSyncLeadsResponse'
+  /push-subscriptions:
+    post:
+      summary: Register Web Push subscription
+      description: F24/F22. Registers a browser VAPID Web Push subscription for the authenticated user.
+      tags: [Notifications]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushSubscriptionRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PushSubscriptionResponse'
+    delete:
+      summary: Unregister Web Push subscription
+      description: F24/F22. Removes a browser Web Push subscription.
+      tags: [Notifications]
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: endpoint
+          required: true
+          schema: { type: string }
+      responses:
+        '204':
+          description: Subscription deleted
 
 components:
   schemas:
@@ -6168,6 +6295,144 @@ components:
           type: string
           enum: [verified, rejected]
         reason: { type: string }
+    AnalyticsEventType:
+      type: string
+      enum:
+        - card_viewed
+        - qr_scanned
+        - nfc_tapped
+        - contact_saved
+        - cta_clicked
+        - doc_downloaded
+        - link_clicked
+        - shareback_submitted
+    AnalyticsEventItem:
+      type: object
+      required: [eventType, cardId, occurredAt]
+      properties:
+        eventType: { $ref: '#/components/schemas/AnalyticsEventType' }
+        cardId: { type: string }
+        tenantId: { type: string }
+        sourceTag: { type: string }
+        city: { type: string }
+        deviceType: { type: string }
+        occurredAt: { type: string, format: date-time }
+    IngestAnalyticsEventsRequest:
+      type: object
+      required: [events]
+      properties:
+        events:
+          type: array
+          items: { $ref: '#/components/schemas/AnalyticsEventItem' }
+          maxItems: 100
+    IngestAnalyticsEventsResponse:
+      type: object
+      required: [ingested, failed]
+      properties:
+        ingested: { type: integer }
+        failed: { type: integer }
+    AnalyticsSummary:
+      type: object
+      required: [totalViews, uniqueVisitors, contactSaves, leadsGenerated, shares, period, sourceBreakdown]
+      properties:
+        totalViews: { type: integer }
+        uniqueVisitors: { type: integer }
+        contactSaves: { type: integer }
+        leadsGenerated: { type: integer }
+        shares: { type: integer }
+        period: { type: string }
+        sourceBreakdown:
+          type: object
+          properties:
+            qr: { type: integer }
+            nfc: { type: integer }
+            direct: { type: integer }
+            social: { type: integer }
+    AnalyticsTimeseriesPoint:
+      type: object
+      required: [date, views, saves, leads]
+      properties:
+        date: { type: string }
+        views: { type: integer }
+        saves: { type: integer }
+        leads: { type: integer }
+    AnalyticsTimeseriesResponse:
+      type: object
+      required: [points, period, interval]
+      properties:
+        points:
+          type: array
+          items: { $ref: '#/components/schemas/AnalyticsTimeseriesPoint' }
+        period: { type: string }
+        interval: { type: string }
+    AnalyticsLeaderboardEntry:
+      type: object
+      required: [rank, cardId, seatId, personName, views, saves, leads]
+      properties:
+        rank: { type: integer }
+        cardId: { type: string }
+        seatId: { type: string }
+        personName: { type: string }
+        branchName: { type: string }
+        views: { type: integer }
+        saves: { type: integer }
+        leads: { type: integer }
+    AnalyticsLeaderboardResponse:
+      type: object
+      required: [entries]
+      properties:
+        entries:
+          type: array
+          items: { $ref: '#/components/schemas/AnalyticsLeaderboardEntry' }
+    BatchSyncLeadItem:
+      type: object
+      required: [idempotencyKey, cardId, name, phone, capturedAt]
+      properties:
+        idempotencyKey: { type: string }
+        cardId: { type: string }
+        name: { type: string }
+        phone: { type: string }
+        email: { type: string }
+        company: { type: string }
+        note: { type: string }
+        capturedAt: { type: string, format: date-time }
+    BatchSyncLeadsRequest:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/BatchSyncLeadItem' }
+          maxItems: 50
+    BatchSyncLeadsResponse:
+      type: object
+      required: [synced, duplicates, failed, leadIds]
+      properties:
+        synced: { type: integer }
+        duplicates: { type: integer }
+        failed: { type: integer }
+        leadIds:
+          type: array
+          items: { type: string }
+    PushSubscriptionKeys:
+      type: object
+      required: [p256dh, auth]
+      properties:
+        p256dh: { type: string }
+        auth: { type: string }
+    PushSubscriptionRequest:
+      type: object
+      required: [endpoint, keys]
+      properties:
+        endpoint: { type: string }
+        keys: { $ref: '#/components/schemas/PushSubscriptionKeys' }
+    PushSubscriptionResponse:
+      type: object
+      required: [id, endpoint, createdAt]
+      properties:
+        id: { type: string }
+        endpoint: { type: string }
+        createdAt: { type: string, format: date-time }
   securitySchemes:
     BearerAuth:
       type: http

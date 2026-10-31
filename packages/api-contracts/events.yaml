@@ -1431,4 +1431,46 @@ components:
             createdAt: { type: string, format: date-time }
             elapsedHours: { type: number }
         aggregateVersion: { type: integer }
+    AnalyticsEventRecordedEvent:
+      description: "F23. Analytics event recorded."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "analytics.event_recorded" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [eventType, cardId, occurredAt]
+          properties:
+            eventType: { type: string }
+            cardId: { type: string }
+            sourceTag: { type: string }
+            city: { type: string }
+            deviceType: { type: string }
+            occurredAt: { type: string, format: date-time }
+        aggregateVersion: { type: integer }
+    LeadSyncedEvent:
+      description: "F24/F13. Offline lead synced from My Card PWA."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "lead.synced" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [leadId, cardId, idempotencyKey, syncedAt]
+          properties:
+            leadId: { type: string }
+            cardId: { type: string }
+            idempotencyKey: { type: string }
+            syncedAt: { type: string, format: date-time }
+        aggregateVersion: { type: integer }
 

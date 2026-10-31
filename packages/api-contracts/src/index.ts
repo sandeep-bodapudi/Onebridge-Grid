@@ -200,5 +200,22 @@ export type NfcChipResponse = components['schemas']['NfcChipResponse'];
 export type KybQueueItem = components['schemas']['KybQueueItem'];
 export type KybDecisionRequest = components['schemas']['KybDecisionRequest'];
 
+// Milestone 7: Insight & Mobile (F23 Analytics & F24 My Card PWA)
+export type AnalyticsEventType = components['schemas']['AnalyticsEventType'];
+export type AnalyticsEventItem = components['schemas']['AnalyticsEventItem'];
+export type IngestAnalyticsEventsRequest = components['schemas']['IngestAnalyticsEventsRequest'];
+export type IngestAnalyticsEventsResponse = components['schemas']['IngestAnalyticsEventsResponse'];
+export type AnalyticsSummary = components['schemas']['AnalyticsSummary'];
+export type AnalyticsTimeseriesPoint = components['schemas']['AnalyticsTimeseriesPoint'];
+export type AnalyticsTimeseriesResponse = components['schemas']['AnalyticsTimeseriesResponse'];
+export type AnalyticsLeaderboardEntry = components['schemas']['AnalyticsLeaderboardEntry'];
+export type AnalyticsLeaderboardResponse = components['schemas']['AnalyticsLeaderboardResponse'];
+export type BatchSyncLeadItem = components['schemas']['BatchSyncLeadItem'];
+export type BatchSyncLeadsRequest = components['schemas']['BatchSyncLeadsRequest'];
+export type BatchSyncLeadsResponse = components['schemas']['BatchSyncLeadsResponse'];
+export type PushSubscriptionKeys = components['schemas']['PushSubscriptionKeys'];
+export type PushSubscriptionRequest = components['schemas']['PushSubscriptionRequest'];
+export type PushSubscriptionResponse = components['schemas']['PushSubscriptionResponse'];
+
 
 
