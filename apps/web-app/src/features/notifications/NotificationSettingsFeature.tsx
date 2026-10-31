@@ -14,7 +14,19 @@ import type {
   UpdateNotificationPreferencesRequest,
 } from '@onebridge/api-contracts';
 
-type ConfigurableCategory = 'lead' | 'invite' | 'message' | 'access_request' | 'follow' | 'assignment' | 'kyb';
+type ConfigurableCategory =
+  | 'lead'
+  | 'invite'
+  | 'message'
+  | 'access_request'
+  | 'follow'
+  | 'assignment'
+  | 'kyb'
+  | 'milestone'
+  | 'nfc'
+  | 'billing'
+  | 'security'
+  | 'legal';
 
 const CATEGORIES: Array<{ id: ConfigurableCategory; label: string; desc: string }> = [
   { id: 'lead', label: 'New leads', desc: 'When someone shares details via your digital cards' },
@@ -24,6 +36,11 @@ const CATEGORIES: Array<{ id: ConfigurableCategory; label: string; desc: string 
   { id: 'follow', label: 'Followers', desc: 'When a member or company follows your profile' },
   { id: 'assignment', label: 'Enquiry assignments', desc: 'Customer enquiries routed to your seat' },
   { id: 'kyb', label: 'Business verification', desc: 'KYB verification status updates' },
+  { id: 'milestone', label: 'Card milestones', desc: 'Card view and contact save milestones' },
+  { id: 'nfc', label: 'NFC order status', desc: 'Card printing, encoding, and courier tracking' },
+  { id: 'billing', label: 'Billing & invoices', desc: 'Subscription receipts, GST invoices, and renewal alerts' },
+  { id: 'security', label: 'Security alerts', desc: 'New logins, MFA changes, and password updates (bypasses quiet hours)' },
+  { id: 'legal', label: 'Legal & compliance', desc: 'Terms updates and compliance notices (bypasses quiet hours)' },
 ];
 
 export const NotificationSettingsFeature: React.FC = () => {
@@ -242,7 +259,7 @@ export const NotificationSettingsFeature: React.FC = () => {
             <div>
               <h2 className="text-base font-bold text-warm-paper">Quiet Hours</h2>
               <p className="text-xs text-warm-paper/60">
-                Silence SMS, WhatsApp and Push alerts overnight. In-app alerts remain available.
+                Silence SMS, WhatsApp and Push alerts overnight. Critical security alerts and legal notices always bypass quiet hours.
               </p>
             </div>
           </div>

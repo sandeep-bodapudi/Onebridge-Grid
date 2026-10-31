@@ -148,6 +148,11 @@ describe('NotificationsFeature & NotificationSettingsFeature', () => {
         follow: { in_app: true, email: true, sms: true, whatsapp: true, push: true },
         assignment: { in_app: true, email: true, sms: true, whatsapp: true, push: true },
         kyb: { in_app: true, email: true, sms: true, whatsapp: true, push: true },
+        milestone: { in_app: true, email: true, sms: true, whatsapp: true, push: true },
+        nfc: { in_app: true, email: true, sms: true, whatsapp: true, push: true },
+        billing: { in_app: true, email: true, sms: true, whatsapp: true, push: true },
+        security: { in_app: true, email: true, sms: true, whatsapp: true, push: true },
+        legal: { in_app: true, email: true, sms: true, whatsapp: true, push: true },
       },
       quietHours: {
         enabled: true,
@@ -170,6 +175,11 @@ describe('NotificationsFeature & NotificationSettingsFeature', () => {
         follow: { ...mockPrefs.channels.follow, ...patch.channels?.follow },
         assignment: { ...mockPrefs.channels.assignment, ...patch.channels?.assignment },
         kyb: { ...mockPrefs.channels.kyb, ...patch.channels?.kyb },
+        milestone: { ...mockPrefs.channels.milestone, ...patch.channels?.milestone },
+        nfc: { ...mockPrefs.channels.nfc, ...patch.channels?.nfc },
+        billing: { ...mockPrefs.channels.billing, ...patch.channels?.billing },
+        security: { ...mockPrefs.channels.security, ...patch.channels?.security },
+        legal: { ...mockPrefs.channels.legal, ...patch.channels?.legal },
       },
       quietHours: {
         ...mockPrefs.quietHours,
@@ -185,6 +195,11 @@ describe('NotificationsFeature & NotificationSettingsFeature', () => {
 
     expect(screen.getByTestId('notification-settings-page')).toBeTruthy();
     expect(screen.getByText('Quiet Hours')).toBeTruthy();
+    expect(screen.getByText(/Critical security alerts and legal notices always bypass quiet hours/i)).toBeTruthy();
+    expect(screen.getByText('Security alerts')).toBeTruthy();
+    expect(screen.getByText('Card milestones')).toBeTruthy();
+    expect(screen.getByText('NFC order status')).toBeTruthy();
+    expect(screen.getByText('Billing & invoices')).toBeTruthy();
 
     // Change language to Hindi
     const hiBtn = screen.getByTestId('locale-hi-btn');

@@ -2,13 +2,18 @@
 
 import React, { useEffect, useState } from 'react';
 import {
+  Award,
   Bell,
   CheckCheck,
+  CreditCard,
+  FileText,
   Mail,
   MessageSquare,
+  Radio,
   RefreshCw,
   Settings,
   Shield,
+  ShieldAlert,
   UserCheck,
   UserPlus,
 } from 'lucide-react';
@@ -27,6 +32,16 @@ function categoryIcon(category: NotificationCategory) {
       return <UserCheck className="w-5 h-5 text-amber-400 shrink-0" aria-hidden="true" />;
     case 'kyb':
       return <Shield className="w-5 h-5 text-purple-400 shrink-0" aria-hidden="true" />;
+    case 'security':
+      return <ShieldAlert className="w-5 h-5 text-rose-400 shrink-0" aria-hidden="true" />;
+    case 'billing':
+      return <CreditCard className="w-5 h-5 text-emerald-400 shrink-0" aria-hidden="true" />;
+    case 'nfc':
+      return <Radio className="w-5 h-5 text-blue-400 shrink-0" aria-hidden="true" />;
+    case 'milestone':
+      return <Award className="w-5 h-5 text-amber-400 shrink-0" aria-hidden="true" />;
+    case 'legal':
+      return <FileText className="w-5 h-5 text-slate-400 shrink-0" aria-hidden="true" />;
     default:
       return <Bell className="w-5 h-5 text-warm-paper/70 shrink-0" aria-hidden="true" />;
   }
