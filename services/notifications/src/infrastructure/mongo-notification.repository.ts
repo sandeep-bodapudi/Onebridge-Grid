@@ -166,11 +166,16 @@ export class MongoDeliveryLogRepository extends TenantScopedRepository<DeliveryL
   }
 
   async findRecentDeliveries(
-    filterOptions: { status?: DeliveryStatus; channel?: NotificationChannel } = {},
+    filterOptions: { status?: DeliveryStatus; channel?: NotificationChannel; tenantId?: string } = {},
     pagination: { limit?: number; offset?: number } = {}
   ): Promise<{ items: DeliveryLog[]; total: number }> {
     const activeTenantId = this.getActiveTenantId();
-    const query: Record<string, unknown> = { tenantId: activeTenantId };
+    const query: Record<string, unknown> = {};
+    if (activeTenantId !== 'global') {
+      query.tenantId = activeTenantId;
+    } else if (filterOptions.tenantId) {
+      query.tenantId = filterOptions.tenantId;
+    }
     if (filterOptions.status) query.status = filterOptions.status;
     if (filterOptions.channel) query.channel = filterOptions.channel;
 
@@ -188,18 +193,24 @@ export class MongoDeliveryLogRepository extends TenantScopedRepository<DeliveryL
     };
   }
 
-  async findDeliveryStats(): Promise<{
+  async findDeliveryStats(tenantIdFilter?: string): Promise<{
     sent: number;
     failed: number;
     retryPending: number;
     suppressedQuietHours: number;
   }> {
     const activeTenantId = this.getActiveTenantId();
+    const baseQuery: Record<string, unknown> = {};
+    if (activeTenantId !== 'global') {
+      baseQuery.tenantId = activeTenantId;
+    } else if (tenantIdFilter) {
+      baseQuery.tenantId = tenantIdFilter;
+    }
     const [sent, failed, retryPending, suppressedQuietHours] = await Promise.all([
-      this.collection.countDocuments({ tenantId: activeTenantId, status: 'sent' }),
-      this.collection.countDocuments({ tenantId: activeTenantId, status: 'failed' }),
-      this.collection.countDocuments({ tenantId: activeTenantId, status: 'retry_pending' }),
-      this.collection.countDocuments({ tenantId: activeTenantId, status: 'suppressed_quiet_hours' }),
+      this.collection.countDocuments({ ...baseQuery, status: 'sent' }),
+      this.collection.countDocuments({ ...baseQuery, status: 'failed' }),
+      this.collection.countDocuments({ ...baseQuery, status: 'retry_pending' }),
+      this.collection.countDocuments({ ...baseQuery, status: 'suppressed_quiet_hours' }),
     ]);
 
     return { sent, failed, retryPending, suppressedQuietHours };

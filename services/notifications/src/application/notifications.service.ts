@@ -417,7 +417,7 @@ export class NotificationsService {
 
   async listDeliveries(
     tenantId: string,
-    filterOptions: { status?: DeliveryStatus; channel?: NotificationChannel } = {},
+    filterOptions: { status?: DeliveryStatus; channel?: NotificationChannel; tenantId?: string } = {},
     pagination: { limit?: number; offset?: number } = {}
   ): Promise<{ items: DeliveryLog[]; total: number }> {
     return TenantContext.run(tenantId, async () => {
@@ -425,14 +425,14 @@ export class NotificationsService {
     });
   }
 
-  async getDeliveryStats(tenantId: string): Promise<{
+  async getDeliveryStats(tenantId: string, tenantIdFilter?: string): Promise<{
     sent: number;
     failed: number;
     retryPending: number;
     suppressedQuietHours: number;
   }> {
     return TenantContext.run(tenantId, async () => {
-      return this.deliveryLogsRepo.findDeliveryStats();
+      return this.deliveryLogsRepo.findDeliveryStats(tenantIdFilter);
     });
   }
 

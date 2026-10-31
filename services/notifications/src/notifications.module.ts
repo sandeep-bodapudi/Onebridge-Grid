@@ -51,6 +51,7 @@ import {
 } from './presentation/notifications.controller.js';
 import { PreferencesController } from './presentation/preferences.controller.js';
 import { InternalNotificationsController } from './presentation/internal-notifications.controller.js';
+import { OpsNotificationsController } from './presentation/ops-notifications.controller.js';
 import { ServiceKeyGuard } from './presentation/guards/service-key.guard.js';
 
 export interface NotificationsModuleOptions {
@@ -135,6 +136,7 @@ export class NotificationsModule implements OnModuleInit {
         NotificationsController,
         PreferencesController,
         InternalNotificationsController,
+        OpsNotificationsController,
       ],
       providers: [
         { provide: 'NOTIFICATIONS_ENV_CONFIG', useValue: config },
