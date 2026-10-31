@@ -24,6 +24,10 @@ export class NotificationEventSubscriber {
     bus.subscribe('conversation.assigned', (e) => this.handleConversationAssigned(e));
     bus.subscribe('kyb.status_changed', (e) => this.handleKybStatusChanged(e));
     bus.subscribe('seat.offboarded', (e) => this.handleSeatOffboarded(e));
+    bus.subscribe('card.saved_milestone', (e) => this.handleCardSavedMilestone(e));
+    bus.subscribe('nfc.order_status_changed', (e) => this.handleNfcOrderStatusChanged(e));
+    bus.subscribe('billing.invoice_created', (e) => this.handleBillingInvoiceCreated(e));
+    bus.subscribe('security.alert', (e) => this.handleSecurityAlert(e));
   }
 
   private async handleLeadCreated(event: DomainEvent): Promise<void> {
@@ -295,5 +299,128 @@ export class NotificationEventSubscriber {
         },
       });
     }
+  }
+
+  private async handleCardSavedMilestone(event: DomainEvent): Promise<void> {
+    const payload = event.payload as {
+      cardId: string;
+      seatId: string;
+      ownerPersonId?: string;
+      milestoneCount: number;
+    };
+
+    let recipientPersonId = payload.ownerPersonId;
+    if (!recipientPersonId && payload.seatId && this.seatLookup) {
+      recipientPersonId = (await this.seatLookup.personIdOfSeat(event.tenantId, payload.seatId)) ?? undefined;
+    }
+
+    if (!recipientPersonId) {
+      recipientPersonId = payload.seatId || 'unknown_owner';
+    }
+
+    const prefs = await this.notificationsService.getPreferences(event.tenantId, recipientPersonId);
+    const content = renderNotification('card_saved_milestone', prefs.locale, {
+      milestoneCount: payload.milestoneCount,
+    });
+
+    await this.notificationsService.dispatch(event.tenantId, {
+      recipientPersonId,
+      category: 'milestone',
+      title: content.title,
+      body: content.body,
+      data: {
+        cardId: payload.cardId,
+        seatId: payload.seatId,
+        milestoneCount: payload.milestoneCount,
+      },
+      actionUrl: `/dashboard?cardId=${encodeURIComponent(payload.cardId)}`,
+    });
+  }
+
+  private async handleNfcOrderStatusChanged(event: DomainEvent): Promise<void> {
+    const payload = event.payload as {
+      tenantId: string;
+      orderId: string;
+      orderNumber: string;
+      status: string;
+      recipientPersonId?: string;
+      trackingNumber?: string;
+    };
+
+    const recipientPersonId = payload.recipientPersonId || `admin:${event.tenantId}`;
+    const prefs = await this.notificationsService.getPreferences(event.tenantId, recipientPersonId);
+    const content = renderNotification('nfc_order_status', prefs.locale, {
+      orderNumber: payload.orderNumber,
+      orderStatus: payload.status,
+    });
+
+    await this.notificationsService.dispatch(event.tenantId, {
+      recipientPersonId,
+      category: 'nfc',
+      title: content.title,
+      body: content.body,
+      data: {
+        orderId: payload.orderId,
+        orderNumber: payload.orderNumber,
+        status: payload.status,
+        trackingNumber: payload.trackingNumber,
+      },
+      actionUrl: '/dashboard/nfc',
+    });
+  }
+
+  private async handleBillingInvoiceCreated(event: DomainEvent): Promise<void> {
+    const payload = event.payload as {
+      tenantId: string;
+      invoiceId: string;
+      invoiceNumber: string;
+      amountRupees: string;
+      recipientPersonId?: string;
+    };
+
+    const recipientPersonId = payload.recipientPersonId || `admin:${event.tenantId}`;
+    const prefs = await this.notificationsService.getPreferences(event.tenantId, recipientPersonId);
+    const content = renderNotification('billing_invoice', prefs.locale, {
+      invoiceNumber: payload.invoiceNumber,
+      amountRupees: payload.amountRupees,
+    });
+
+    await this.notificationsService.dispatch(event.tenantId, {
+      recipientPersonId,
+      category: 'billing',
+      title: content.title,
+      body: content.body,
+      data: {
+        invoiceId: payload.invoiceId,
+        invoiceNumber: payload.invoiceNumber,
+        amountRupees: payload.amountRupees,
+      },
+      actionUrl: '/dashboard/billing',
+    });
+  }
+
+  private async handleSecurityAlert(event: DomainEvent): Promise<void> {
+    const payload = event.payload as {
+      tenantId: string;
+      recipientPersonId: string;
+      deviceOrLocation?: string;
+    };
+
+    const recipientPersonId = payload.recipientPersonId || `admin:${event.tenantId}`;
+    const prefs = await this.notificationsService.getPreferences(event.tenantId, recipientPersonId);
+    const content = renderNotification('security_alert', prefs.locale, {
+      deviceOrLocation: payload.deviceOrLocation,
+    });
+
+    await this.notificationsService.dispatch(event.tenantId, {
+      recipientPersonId,
+      category: 'security',
+      title: content.title,
+      body: content.body,
+      data: {
+        deviceOrLocation: payload.deviceOrLocation,
+      },
+      actionUrl: '/settings/security',
+    });
   }
 }
