@@ -57,4 +57,20 @@ describe('API Contracts Validation', () => {
     expect(content).toContain('nfc.chip_disabled');
     expect(content).toContain('kyb.status_changed');
   });
+
+  it('should verify M6 notification schemas, endpoints, and events', () => {
+    const openapiPath = path.resolve(__dirname, '../openapi.yaml');
+    const openapiContent = fs.readFileSync(openapiPath, 'utf-8');
+    expect(openapiContent).toContain('/ops/notifications/delivery-logs:');
+    expect(openapiContent).toContain('NotificationDeliveryLog:');
+    expect(openapiContent).toContain('PaginatedDeliveryLogs:');
+
+    const eventsPath = path.resolve(__dirname, '../events.yaml');
+    const eventsContent = fs.readFileSync(eventsPath, 'utf-8');
+    expect(eventsContent).toContain('notification.delivered');
+    expect(eventsContent).toContain('notification.failed');
+    expect(eventsContent).toContain('card.saved_milestone');
+    expect(eventsContent).toContain('lead.untouched_24h');
+  });
 });
+

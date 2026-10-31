@@ -4088,17 +4088,26 @@ export interface paths {
       };
       requestBody: {
         content: {
-          "application/json": {
-            courier: string;
-            trackingNumber: string;
-            trackingUrl?: string;
-          };
+          "application/json": Record<string, never>;
+        };
+      };
+    };
+  };
+  "/ops/notifications/delivery-logs": {
+    /** List notification delivery logs and failure triage (F22) */
+    get: {
+      parameters: {
+        query?: {
+          status?: "sent" | "failed" | "suppressed_quiet_hours" | "retry_pending";
+          channel?: components["schemas"]["NotificationChannel"];
+          limit?: number;
+          offset?: number;
         };
       };
       responses: {
         200: {
           content: {
-            "application/json": components["schemas"]["NfcOrderResponse"];
+            "application/json": components["schemas"]["PaginatedDeliveryLogs"];
           };
         };
       };
@@ -5076,9 +5085,32 @@ export interface components {
     /** @enum {string} */
     NotificationChannel: "in_app" | "email" | "sms" | "whatsapp" | "push";
     /** @enum {string} */
-    NotificationCategory: "lead" | "invite" | "message" | "access_request" | "follow" | "assignment" | "kyb" | "system";
+    NotificationCategory: "lead" | "invite" | "message" | "access_request" | "follow" | "assignment" | "kyb" | "system" | "security" | "billing" | "nfc" | "milestone" | "legal";
     /** @enum {string} */
     NotificationStatus: "unread" | "read" | "archived";
+    /** @enum {string} */
+    NotificationDeliveryStatus: "sent" | "failed" | "suppressed_quiet_hours" | "retry_pending";
+    NotificationDeliveryLog: {
+      id: string;
+      tenantId: string;
+      notificationId: string;
+      channel: components["schemas"]["NotificationChannel"];
+      provider?: string;
+      providerId?: string;
+      status: components["schemas"]["NotificationDeliveryStatus"];
+      attempts?: number;
+      /** Format: date-time */
+      nextAttemptAt?: string;
+      /** Format: date-time */
+      attemptedAt: string;
+      error?: string;
+    };
+    PaginatedDeliveryLogs: {
+      items: components["schemas"]["NotificationDeliveryLog"][];
+      total: number;
+      limit: number;
+      offset: number;
+    };
     Notification: {
       id: string;
       tenantId: string;
@@ -5131,6 +5163,11 @@ export interface components {
         follow: components["schemas"]["ChannelPreferences"];
         assignment: components["schemas"]["ChannelPreferences"];
         kyb: components["schemas"]["ChannelPreferences"];
+        security?: components["schemas"]["ChannelPreferences"];
+        billing?: components["schemas"]["ChannelPreferences"];
+        nfc?: components["schemas"]["ChannelPreferences"];
+        milestone?: components["schemas"]["ChannelPreferences"];
+        legal?: components["schemas"]["ChannelPreferences"];
       };
       quietHours: components["schemas"]["QuietHoursConfig"];
       /** @enum {string} */
@@ -5181,6 +5218,41 @@ export interface components {
           push?: boolean;
         };
         kyb?: {
+          in_app?: boolean;
+          email?: boolean;
+          sms?: boolean;
+          whatsapp?: boolean;
+          push?: boolean;
+        };
+        security?: {
+          in_app?: boolean;
+          email?: boolean;
+          sms?: boolean;
+          whatsapp?: boolean;
+          push?: boolean;
+        };
+        billing?: {
+          in_app?: boolean;
+          email?: boolean;
+          sms?: boolean;
+          whatsapp?: boolean;
+          push?: boolean;
+        };
+        nfc?: {
+          in_app?: boolean;
+          email?: boolean;
+          sms?: boolean;
+          whatsapp?: boolean;
+          push?: boolean;
+        };
+        milestone?: {
+          in_app?: boolean;
+          email?: boolean;
+          sms?: boolean;
+          whatsapp?: boolean;
+          push?: boolean;
+        };
+        legal?: {
           in_app?: boolean;
           email?: boolean;
           sms?: boolean;

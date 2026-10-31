@@ -1348,4 +1348,87 @@ components:
             reviewedBy: { type: string }
             occurredAt: { type: string, format: date-time }
         aggregateVersion: { type: integer }
+    CardSavedMilestoneEvent:
+      description: "F11/F22. Visitor saved card contact milestone reached."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "card.saved_milestone" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [cardId, seatId, milestoneCount, occurredAt]
+          properties:
+            cardId: { type: string }
+            seatId: { type: string }
+            ownerPersonId: { type: string }
+            milestoneCount: { type: integer }
+            occurredAt: { type: string, format: date-time }
+        aggregateVersion: { type: integer }
+    NotificationDeliveredEvent:
+      description: "F22. Notification successfully delivered to recipient channel."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "notification.delivered" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [notificationId, recipientPersonId, channel, occurredAt]
+          properties:
+            notificationId: { type: string }
+            recipientPersonId: { type: string }
+            channel: { type: string, enum: [in_app, email, sms, whatsapp, push] }
+            occurredAt: { type: string, format: date-time }
+        aggregateVersion: { type: integer }
+    NotificationFailedEvent:
+      description: "F22. Notification delivery failed on channel."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "notification.failed" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [notificationId, recipientPersonId, channel, error, occurredAt]
+          properties:
+            notificationId: { type: string }
+            recipientPersonId: { type: string }
+            channel: { type: string, enum: [in_app, email, sms, whatsapp, push] }
+            error: { type: string }
+            occurredAt: { type: string, format: date-time }
+        aggregateVersion: { type: integer }
+    LeadUntouched24hEvent:
+      description: "F13/F22. Lead untouched for 24 hours reminder event."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "lead.untouched_24h" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [leadId, ownerPersonId, createdAt, elapsedHours]
+          properties:
+            leadId: { type: string }
+            ownerPersonId: { type: string }
+            leadName: { type: string }
+            createdAt: { type: string, format: date-time }
+            elapsedHours: { type: number }
+        aggregateVersion: { type: integer }
 

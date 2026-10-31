@@ -4362,16 +4362,28 @@ paths:
             schema:
               type: object
               required: [courier, trackingNumber]
-              properties:
-                courier: { type: string }
-                trackingNumber: { type: string }
-                trackingUrl: { type: string }
+  /ops/notifications/delivery-logs:
+    get:
+      summary: List notification delivery logs and failure triage (F22)
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string, enum: [sent, failed, suppressed_quiet_hours, retry_pending] }
+        - in: query
+          name: channel
+          schema: { $ref: '#/components/schemas/NotificationChannel' }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 50 }
+        - in: query
+          name: offset
+          schema: { type: integer, default: 0 }
       responses:
         '200':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/NfcOrderResponse'
+                $ref: '#/components/schemas/PaginatedDeliveryLogs'
 
 components:
   schemas:
@@ -5506,10 +5518,38 @@ components:
       enum: [in_app, email, sms, whatsapp, push]
     NotificationCategory:
       type: string
-      enum: [lead, invite, message, access_request, follow, assignment, kyb, system]
+      enum: [lead, invite, message, access_request, follow, assignment, kyb, system, security, billing, nfc, milestone, legal]
     NotificationStatus:
       type: string
       enum: [unread, read, archived]
+    NotificationDeliveryStatus:
+      type: string
+      enum: [sent, failed, suppressed_quiet_hours, retry_pending]
+    NotificationDeliveryLog:
+      type: object
+      required: [id, tenantId, notificationId, channel, status, attemptedAt]
+      properties:
+        id: { type: string }
+        tenantId: { type: string }
+        notificationId: { type: string }
+        channel: { $ref: '#/components/schemas/NotificationChannel' }
+        provider: { type: string }
+        providerId: { type: string }
+        status: { $ref: '#/components/schemas/NotificationDeliveryStatus' }
+        attempts: { type: integer }
+        nextAttemptAt: { type: string, format: date-time }
+        attemptedAt: { type: string, format: date-time }
+        error: { type: string }
+    PaginatedDeliveryLogs:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/NotificationDeliveryLog' }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
     Notification:
       type: object
       required: [id, tenantId, recipientPersonId, category, channels, title, body, status, createdAt]
@@ -5575,6 +5615,11 @@ components:
             follow: { $ref: '#/components/schemas/ChannelPreferences' }
             assignment: { $ref: '#/components/schemas/ChannelPreferences' }
             kyb: { $ref: '#/components/schemas/ChannelPreferences' }
+            security: { $ref: '#/components/schemas/ChannelPreferences' }
+            billing: { $ref: '#/components/schemas/ChannelPreferences' }
+            nfc: { $ref: '#/components/schemas/ChannelPreferences' }
+            milestone: { $ref: '#/components/schemas/ChannelPreferences' }
+            legal: { $ref: '#/components/schemas/ChannelPreferences' }
         quietHours: { $ref: '#/components/schemas/QuietHoursConfig' }
         locale: { type: string, enum: [en, hi] }
     UpdateNotificationPreferencesRequest:
@@ -5602,6 +5647,21 @@ components:
               type: object
               properties: { in_app: { type: boolean }, email: { type: boolean }, sms: { type: boolean }, whatsapp: { type: boolean }, push: { type: boolean } }
             kyb:
+              type: object
+              properties: { in_app: { type: boolean }, email: { type: boolean }, sms: { type: boolean }, whatsapp: { type: boolean }, push: { type: boolean } }
+            security:
+              type: object
+              properties: { in_app: { type: boolean }, email: { type: boolean }, sms: { type: boolean }, whatsapp: { type: boolean }, push: { type: boolean } }
+            billing:
+              type: object
+              properties: { in_app: { type: boolean }, email: { type: boolean }, sms: { type: boolean }, whatsapp: { type: boolean }, push: { type: boolean } }
+            nfc:
+              type: object
+              properties: { in_app: { type: boolean }, email: { type: boolean }, sms: { type: boolean }, whatsapp: { type: boolean }, push: { type: boolean } }
+            milestone:
+              type: object
+              properties: { in_app: { type: boolean }, email: { type: boolean }, sms: { type: boolean }, whatsapp: { type: boolean }, push: { type: boolean } }
+            legal:
               type: object
               properties: { in_app: { type: boolean }, email: { type: boolean }, sms: { type: boolean }, whatsapp: { type: boolean }, push: { type: boolean } }
         quietHours:
