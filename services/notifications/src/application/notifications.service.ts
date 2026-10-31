@@ -20,6 +20,8 @@ import {
   SmsNotifier,
   WhatsAppNotifier,
   calculateNextRetry,
+  DeliveryLog,
+  DeliveryStatus,
 } from '../domain/channels.js';
 
 export interface DispatchInput {
@@ -410,6 +412,27 @@ export class NotificationsService {
         }
       }
       return retriedCount;
+    });
+  }
+
+  async listDeliveries(
+    tenantId: string,
+    filterOptions: { status?: DeliveryStatus; channel?: NotificationChannel } = {},
+    pagination: { limit?: number; offset?: number } = {}
+  ): Promise<{ items: DeliveryLog[]; total: number }> {
+    return TenantContext.run(tenantId, async () => {
+      return this.deliveryLogsRepo.findRecentDeliveries(filterOptions, pagination);
+    });
+  }
+
+  async getDeliveryStats(tenantId: string): Promise<{
+    sent: number;
+    failed: number;
+    retryPending: number;
+    suppressedQuietHours: number;
+  }> {
+    return TenantContext.run(tenantId, async () => {
+      return this.deliveryLogsRepo.findDeliveryStats();
     });
   }
 

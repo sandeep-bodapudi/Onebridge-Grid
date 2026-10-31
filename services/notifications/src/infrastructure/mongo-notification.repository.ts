@@ -165,6 +165,46 @@ export class MongoDeliveryLogRepository extends TenantScopedRepository<DeliveryL
     );
   }
 
+  async findRecentDeliveries(
+    filterOptions: { status?: DeliveryStatus; channel?: NotificationChannel } = {},
+    pagination: { limit?: number; offset?: number } = {}
+  ): Promise<{ items: DeliveryLog[]; total: number }> {
+    const activeTenantId = this.getActiveTenantId();
+    const query: Record<string, unknown> = { tenantId: activeTenantId };
+    if (filterOptions.status) query.status = filterOptions.status;
+    if (filterOptions.channel) query.channel = filterOptions.channel;
+
+    const limit = pagination.limit ?? 50;
+    const offset = pagination.offset ?? 0;
+
+    const [docs, total] = await Promise.all([
+      this.collection.find(query).sort({ attemptedAt: -1 }).skip(offset).limit(limit).toArray(),
+      this.collection.countDocuments(query),
+    ]);
+
+    return {
+      items: docs as unknown as DeliveryLog[],
+      total,
+    };
+  }
+
+  async findDeliveryStats(): Promise<{
+    sent: number;
+    failed: number;
+    retryPending: number;
+    suppressedQuietHours: number;
+  }> {
+    const activeTenantId = this.getActiveTenantId();
+    const [sent, failed, retryPending, suppressedQuietHours] = await Promise.all([
+      this.collection.countDocuments({ tenantId: activeTenantId, status: 'sent' }),
+      this.collection.countDocuments({ tenantId: activeTenantId, status: 'failed' }),
+      this.collection.countDocuments({ tenantId: activeTenantId, status: 'retry_pending' }),
+      this.collection.countDocuments({ tenantId: activeTenantId, status: 'suppressed_quiet_hours' }),
+    ]);
+
+    return { sent, failed, retryPending, suppressedQuietHours };
+  }
+
   async createIndexes(): Promise<void> {
     await this.collection.createIndex({ id: 1 }, { unique: true });
     await this.collection.createIndex({ tenantId: 1, notificationId: 1 });
