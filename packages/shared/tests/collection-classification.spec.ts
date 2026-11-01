@@ -56,6 +56,16 @@ describe('Collection Classification Registry & Base Class Guard', () => {
       'feature_flags',
       // F24: Web Push notification VAPID subscriptions per device/browser
       'push_subscriptions',
+      // M8 (D-M8-NETWORK-GROWTH): N05 posts & feed, N06 relationships & endorsements, N07 buyer requirements
+      'posts',
+      'post_comments',
+      'post_reactions',
+      'post_drafts',
+      'relationships',
+      'endorsements',
+      'requirements',
+      'requirement_matches',
+      'requirement_responses',
     ];
 
     expect(ALLOWLISTED_GLOBAL_COLLECTIONS.sort()).toEqual(expectedGlobals.sort());

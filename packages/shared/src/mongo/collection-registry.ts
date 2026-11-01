@@ -355,6 +355,51 @@ export const KNOWN_COLLECTIONS: Record<string, CollectionMetadata> = {
     classification: 'global',
     description: 'F24: Web Push notification VAPID subscriptions per device/browser',
   },
+  posts: {
+    name: 'posts',
+    classification: 'global',
+    description: 'N05: Network posts by members and companies with structured types and media',
+  },
+  post_comments: {
+    name: 'post_comments',
+    classification: 'global',
+    description: 'N05: One-level comments on posts, max 1,250 chars with D-CONTACT validation',
+  },
+  post_reactions: {
+    name: 'post_reactions',
+    classification: 'global',
+    description: 'N05: Post reactions (like, insightful, celebrate) one per member per post',
+  },
+  post_drafts: {
+    name: 'post_drafts',
+    classification: 'global',
+    description: 'N05: Automated activity post drafts generated on catalogue/seat/kyb events',
+  },
+  relationships: {
+    name: 'relationships',
+    classification: 'global',
+    description: 'N06: Bilateral confirmed business relationships with badging and reverse types',
+  },
+  endorsements: {
+    name: 'endorsements',
+    classification: 'global',
+    description: 'N06: Partner endorsements approved by receiving company, max 500 chars',
+  },
+  requirements: {
+    name: 'requirements',
+    classification: 'global',
+    description: 'N07: Buyer RFQ requirements with taxonomy, delivery city, and hidden budget',
+  },
+  requirement_matches: {
+    name: 'requirement_matches',
+    classification: 'global',
+    description: 'N07: Supplier directory matches against buyer RFQs with scoring',
+  },
+  requirement_responses: {
+    name: 'requirement_responses',
+    classification: 'global',
+    description: 'N07: Supplier quote submissions opening N08 chat with plan credit decrement',
+  },
 };
 
 export const ALLOWLISTED_GLOBAL_COLLECTIONS = Object.values(KNOWN_COLLECTIONS)

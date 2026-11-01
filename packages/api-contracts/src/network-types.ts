@@ -1373,6 +1373,844 @@ export interface paths {
       };
     };
   };
+  "/posts": {
+    /** Publish a new post as a member or company (N05) */
+    post: {
+      parameters: {
+        header?: {
+          "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+          "X-Act-As-Company"?: components["parameters"]["ActAsCompany"];
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["PostInput"];
+        };
+      };
+      responses: {
+        201: {
+          content: {
+            "application/json": components["schemas"]["Post"];
+          };
+        };
+        400: components["responses"]["Problem"];
+        403: components["responses"]["Problem"];
+      };
+    };
+  };
+  "/posts/{id}": {
+    /** Get post details by ID (N05) */
+    get: {
+      parameters: {
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["Post"];
+          };
+        };
+        404: components["responses"]["Problem"];
+      };
+    };
+    /** Delete a post (N05) */
+    delete: {
+      parameters: {
+        header?: {
+          "X-Act-As-Company"?: components["parameters"]["ActAsCompany"];
+        };
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        /** @description Deleted */
+        204: {
+          content: never;
+        };
+        403: components["responses"]["Problem"];
+      };
+    };
+    /** Edit a post within 24 hours of publishing (N05) */
+    patch: {
+      parameters: {
+        header?: {
+          "X-Act-As-Company"?: components["parameters"]["ActAsCompany"];
+        };
+        path: {
+          id: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["PostPatch"];
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["Post"];
+          };
+        };
+        400: components["responses"]["Problem"];
+        403: components["responses"]["Problem"];
+      };
+    };
+    parameters: {
+      path: {
+        id: string;
+      };
+    };
+  };
+  "/feed": {
+    /** Chronological feed of updates from followed authors (N05) */
+    get: {
+      parameters: {
+        query?: {
+          cursor?: components["parameters"]["Cursor"];
+          limit?: number;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["FeedPage"];
+          };
+        };
+      };
+    };
+  };
+  "/companies/{id}/posts": {
+    /** Public posts published by a company (N05) */
+    get: {
+      parameters: {
+        query?: {
+          cursor?: components["parameters"]["Cursor"];
+          limit?: number;
+        };
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["PostPage"];
+          };
+        };
+      };
+    };
+    parameters: {
+      path: {
+        id: string;
+      };
+    };
+  };
+  "/members/{handle}/posts": {
+    /** Public posts published by a member (N05) */
+    get: {
+      parameters: {
+        query?: {
+          cursor?: components["parameters"]["Cursor"];
+          limit?: number;
+        };
+        path: {
+          handle: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["PostPage"];
+          };
+        };
+      };
+    };
+    parameters: {
+      path: {
+        handle: string;
+      };
+    };
+  };
+  "/posts/{id}/reactions": {
+    /** React to a post (like, insightful, celebrate) (N05) */
+    post: {
+      parameters: {
+        path: {
+          id: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["ReactionInput"];
+        };
+      };
+      responses: {
+        /** @description Reacted */
+        200: {
+          content: never;
+        };
+      };
+    };
+    /** Remove reaction from a post (N05) */
+    delete: {
+      parameters: {
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        /** @description Reaction removed */
+        204: {
+          content: never;
+        };
+      };
+    };
+    parameters: {
+      path: {
+        id: string;
+      };
+    };
+  };
+  "/posts/{id}/comments": {
+    /** List comments on a post (N05) */
+    get: {
+      parameters: {
+        query?: {
+          cursor?: components["parameters"]["Cursor"];
+          limit?: number;
+        };
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["CommentPage"];
+          };
+        };
+      };
+    };
+    /** Add a comment to a post (max 1,250 chars) (N05) */
+    post: {
+      parameters: {
+        header?: {
+          "X-Act-As-Company"?: components["parameters"]["ActAsCompany"];
+        };
+        path: {
+          id: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["CommentInput"];
+        };
+      };
+      responses: {
+        201: {
+          content: {
+            "application/json": components["schemas"]["Comment"];
+          };
+        };
+        400: components["responses"]["Problem"];
+      };
+    };
+    parameters: {
+      path: {
+        id: string;
+      };
+    };
+  };
+  "/comments/{id}": {
+    /** Delete a comment (author or post owner) (N05) */
+    delete: {
+      parameters: {
+        header?: {
+          "X-Act-As-Company"?: components["parameters"]["ActAsCompany"];
+        };
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        /** @description Deleted */
+        204: {
+          content: never;
+        };
+      };
+    };
+    parameters: {
+      path: {
+        id: string;
+      };
+    };
+  };
+  "/posts/{id}/reshares": {
+    /** Reshare a post with optional commentary (N05) */
+    post: {
+      parameters: {
+        header?: {
+          "X-Act-As-Company"?: components["parameters"]["ActAsCompany"];
+        };
+        path: {
+          id: string;
+        };
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            comment?: string;
+          };
+        };
+      };
+      responses: {
+        201: {
+          content: {
+            "application/json": components["schemas"]["Post"];
+          };
+        };
+      };
+    };
+    parameters: {
+      path: {
+        id: string;
+      };
+    };
+  };
+  "/me/post-drafts": {
+    /** Ready activity drafts for catalogue, portfolio, seat, or KYB events (N05) */
+    get: {
+      parameters: {
+        header?: {
+          "X-Act-As-Company"?: components["parameters"]["ActAsCompany"];
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["PostDraft"][];
+          };
+        };
+      };
+    };
+  };
+  "/orgs/{id}/relationships": {
+    /** Propose a business relationship with another company (N06) */
+    post: {
+      parameters: {
+        header?: {
+          "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+        };
+        path: {
+          id: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["RelationshipInput"];
+        };
+      };
+      responses: {
+        201: {
+          content: {
+            "application/json": components["schemas"]["Relationship"];
+          };
+        };
+        400: components["responses"]["Problem"];
+        403: components["responses"]["Problem"];
+      };
+    };
+    parameters: {
+      path: {
+        id: string;
+      };
+    };
+  };
+  "/orgs/{id}/relationships/{relId}/confirm": {
+    /** Confirm a proposed relationship, optionally accepting with edited details (N06) */
+    post: {
+      parameters: {
+        path: {
+          id: string;
+          relId: string;
+        };
+      };
+      requestBody?: {
+        content: {
+          "application/json": components["schemas"]["RelationshipConfirmInput"];
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["Relationship"];
+          };
+        };
+        400: components["responses"]["Problem"];
+      };
+    };
+    parameters: {
+      path: {
+        id: string;
+        relId: string;
+      };
+    };
+  };
+  "/orgs/{id}/relationships/{relId}/decline": {
+    /** Decline a proposed relationship (N06) */
+    post: {
+      parameters: {
+        path: {
+          id: string;
+          relId: string;
+        };
+      };
+      responses: {
+        /** @description Declined */
+        204: {
+          content: never;
+        };
+      };
+    };
+    parameters: {
+      path: {
+        id: string;
+        relId: string;
+      };
+    };
+  };
+  "/orgs/{id}/relationships/{relId}": {
+    /** End a relationship (disappears from both profiles; 12 mo dispute history kept) (N06) */
+    delete: {
+      parameters: {
+        path: {
+          id: string;
+          relId: string;
+        };
+      };
+      responses: {
+        /** @description Ended */
+        204: {
+          content: never;
+        };
+      };
+    };
+    /** Update privacy or details of a relationship (N06) */
+    patch: {
+      parameters: {
+        path: {
+          id: string;
+          relId: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["RelationshipPatch"];
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["Relationship"];
+          };
+        };
+      };
+    };
+    parameters: {
+      path: {
+        id: string;
+        relId: string;
+      };
+    };
+  };
+  "/companies/{slug}/relationships": {
+    /** Public confirmed relationships and endorsements for a company (N06) */
+    get: {
+      parameters: {
+        path: {
+          slug: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["PublicRelationshipsSummary"];
+          };
+        };
+      };
+    };
+    parameters: {
+      path: {
+        slug: string;
+      };
+    };
+  };
+  "/orgs/{id}/endorsements": {
+    /** Author an endorsement for a confirmed partner company (max 500 chars) (N06) */
+    post: {
+      parameters: {
+        path: {
+          id: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["EndorsementInput"];
+        };
+      };
+      responses: {
+        201: {
+          content: {
+            "application/json": components["schemas"]["Endorsement"];
+          };
+        };
+      };
+    };
+    parameters: {
+      path: {
+        id: string;
+      };
+    };
+  };
+  "/orgs/{id}/endorsements/{endId}/approve": {
+    /** Receiving company approves an endorsement to appear on its profile (N06) */
+    post: {
+      parameters: {
+        path: {
+          id: string;
+          endId: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["Endorsement"];
+          };
+        };
+      };
+    };
+    parameters: {
+      path: {
+        id: string;
+        endId: string;
+      };
+    };
+  };
+  "/orgs/{id}/endorsements/{endId}": {
+    /** Hide or unhide an endorsement (receiver or author) (N06) */
+    patch: {
+      parameters: {
+        path: {
+          id: string;
+          endId: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            visibility: "public" | "hidden";
+          };
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["Endorsement"];
+          };
+        };
+      };
+    };
+    parameters: {
+      path: {
+        id: string;
+        endId: string;
+      };
+    };
+  };
+  "/requirements": {
+    /** Post a buyer requirement / RFQ (N07) */
+    post: {
+      parameters: {
+        header?: {
+          "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+          "X-Act-As-Company"?: components["parameters"]["ActAsCompany"];
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["RequirementInput"];
+        };
+      };
+      responses: {
+        201: {
+          content: {
+            "application/json": components["schemas"]["Requirement"];
+          };
+        };
+        400: components["responses"]["Problem"];
+      };
+    };
+  };
+  "/requirements/{id}": {
+    /** Get requirement details (N07) */
+    get: {
+      parameters: {
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["Requirement"];
+          };
+        };
+      };
+    };
+    /** Edit requirement description or needed-by date (N07) */
+    patch: {
+      parameters: {
+        header?: {
+          "X-Act-As-Company"?: components["parameters"]["ActAsCompany"];
+        };
+        path: {
+          id: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["RequirementPatch"];
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["Requirement"];
+          };
+        };
+      };
+    };
+    parameters: {
+      path: {
+        id: string;
+      };
+    };
+  };
+  "/requirements/{id}/close": {
+    /** Close a requirement (fulfilled or cancelled) (N07) */
+    post: {
+      parameters: {
+        header?: {
+          "X-Act-As-Company"?: components["parameters"]["ActAsCompany"];
+        };
+        path: {
+          id: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            reason: "fulfilled" | "cancelled";
+          };
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["Requirement"];
+          };
+        };
+      };
+    };
+    parameters: {
+      path: {
+        id: string;
+      };
+    };
+  };
+  "/me/requirements": {
+    /** List requirements posted by caller (as member or company) (N07) */
+    get: {
+      parameters: {
+        header?: {
+          "X-Act-As-Company"?: components["parameters"]["ActAsCompany"];
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["Requirement"][];
+          };
+        };
+      };
+    };
+  };
+  "/orgs/{id}/matched-requirements": {
+    /** Requirements matched to this supplier based on taxonomy and service area (N07) */
+    get: {
+      parameters: {
+        query?: {
+          cursor?: components["parameters"]["Cursor"];
+          limit?: number;
+        };
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["MatchedRequirementPage"];
+          };
+        };
+      };
+    };
+    parameters: {
+      path: {
+        id: string;
+      };
+    };
+  };
+  "/requirements/{id}/responses": {
+    /** Buyer side-by-side comparison of supplier quotes (N07) */
+    get: {
+      parameters: {
+        header?: {
+          "X-Act-As-Company"?: components["parameters"]["ActAsCompany"];
+        };
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["BuyerQuoteComparisonView"];
+          };
+        };
+      };
+    };
+    /** Supplier submits quote response, opening N08 chat and using 1 response credit (N07) */
+    post: {
+      parameters: {
+        header?: {
+          "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+          "X-Act-As-Company"?: components["parameters"]["ActAsCompany"];
+        };
+        path: {
+          id: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["QuoteResponseInput"];
+        };
+      };
+      responses: {
+        201: {
+          content: {
+            "application/json": components["schemas"]["QuoteResponse"];
+          };
+        };
+        /** @description Response allowance exceeded */
+        403: {
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    parameters: {
+      path: {
+        id: string;
+      };
+    };
+  };
+  "/requirements/{id}/responses/{respId}/shortlist": {
+    /** Buyer shortlists a quote response (N07) */
+    post: {
+      parameters: {
+        header?: {
+          "X-Act-As-Company"?: components["parameters"]["ActAsCompany"];
+        };
+        path: {
+          id: string;
+          respId: string;
+        };
+      };
+      responses: {
+        /** @description Shortlisted */
+        200: {
+          content: never;
+        };
+      };
+    };
+    parameters: {
+      path: {
+        id: string;
+        respId: string;
+      };
+    };
+  };
+  "/requirements/{id}/responses/{respId}/decline": {
+    /** Buyer politely declines a quote response (N07) */
+    post: {
+      parameters: {
+        header?: {
+          "X-Act-As-Company"?: components["parameters"]["ActAsCompany"];
+        };
+        path: {
+          id: string;
+          respId: string;
+        };
+      };
+      responses: {
+        /** @description Declined */
+        200: {
+          content: never;
+        };
+      };
+    };
+    parameters: {
+      path: {
+        id: string;
+        respId: string;
+      };
+    };
+  };
+  "/board/{city}/{industry}": {
+    /** Public requirements board for a city and industry (N07) */
+    get: {
+      parameters: {
+        query?: {
+          cursor?: components["parameters"]["Cursor"];
+          limit?: number;
+        };
+        path: {
+          city: string;
+          industry: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["MatchedRequirementPage"];
+          };
+        };
+      };
+    };
+    parameters: {
+      path: {
+        city: string;
+        industry: string;
+      };
+    };
+  };
 }
 
 export type webhooks = Record<string, never>;
@@ -1851,6 +2689,332 @@ export interface components {
        * @description 14 days after the request
        */
       scheduledFor?: string;
+    };
+    Post: {
+      id: string;
+      /** @enum {string} */
+      authorType: "member" | "company";
+      authorId: string;
+      tenantId?: string;
+      authorName?: string;
+      authorHandle?: string;
+      authorAvatarUrl?: string;
+      /** @default false */
+      isVerifiedAuthor?: boolean;
+      /** @enum {string} */
+      type: "update" | "product" | "project" | "hiring" | "event" | "certificate";
+      text: string;
+      mediaUrls?: string[];
+      documentUrl?: string;
+      videoUrl?: string;
+      linkPreview?: {
+        url?: string;
+        title?: string;
+        description?: string;
+        image?: string;
+        siteName?: string;
+      };
+      hashtags?: string[];
+      mentions?: string[];
+      /** @enum {string} */
+      visibility: "public" | "followers";
+      /** @enum {string} */
+      status: "published" | "held" | "removed" | "deleted";
+      /** @default true */
+      allowComments: boolean;
+      /** @default 0 */
+      commentCount: number;
+      reactionCounts: {
+        /** @default 0 */
+        like?: number;
+        /** @default 0 */
+        insightful?: number;
+        /** @default 0 */
+        celebrate?: number;
+      };
+      /** @enum {string} */
+      userReaction?: "like" | "insightful" | "celebrate";
+      /** @enum {string} */
+      label?: "Suggested" | "Promoted";
+      /** Format: date-time */
+      editedAt?: string;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    PostInput: {
+      /** @enum {string} */
+      type: "update" | "product" | "project" | "hiring" | "event" | "certificate";
+      text: string;
+      mediaUrls?: string[];
+      documentUrl?: string;
+      videoUrl?: string;
+      linkPreviewUrl?: string;
+      hashtags?: string[];
+      mentions?: string[];
+      /**
+       * @default public
+       * @enum {string}
+       */
+      visibility?: "public" | "followers";
+      /** @default true */
+      allowComments?: boolean;
+    };
+    PostPatch: {
+      text?: string;
+      /** @enum {string} */
+      visibility?: "public" | "followers";
+      allowComments?: boolean;
+    };
+    PostPage: {
+      items: components["schemas"]["Post"][];
+      nextCursor?: string;
+    };
+    Comment: {
+      id: string;
+      postId: string;
+      /** @enum {string} */
+      authorType: "member" | "company";
+      authorId: string;
+      authorName: string;
+      authorHandle?: string;
+      authorAvatarUrl?: string;
+      /** @default false */
+      isVerifiedAuthor?: boolean;
+      text: string;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    CommentInput: {
+      text: string;
+    };
+    CommentPage: {
+      items: components["schemas"]["Comment"][];
+      nextCursor?: string;
+    };
+    ReactionInput: {
+      /** @enum {string} */
+      kind: "like" | "insightful" | "celebrate";
+    };
+    PostDraft: {
+      id: string;
+      /** @enum {string} */
+      triggerType: "catalogue_added" | "portfolio_added" | "seat_claimed" | "event_qr_created" | "kyb_verified";
+      title: string;
+      /** @enum {string} */
+      suggestedType: "update" | "product" | "project" | "hiring" | "event" | "certificate";
+      suggestedText: string;
+      entityId?: string;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    FeedPage: {
+      items: components["schemas"]["Post"][];
+      nextCursor?: string;
+    };
+    Relationship: {
+      id: string;
+      fromTenantId: string;
+      toTenantId: string;
+      fromCompanyName: string;
+      toCompanyName: string;
+      fromSlug?: string;
+      toSlug?: string;
+      fromLogoUrl?: string;
+      toLogoUrl?: string;
+      /** @enum {string} */
+      type: "supplier_of" | "client_of" | "distributor_of" | "partner" | "contractor_for";
+      reverseType: string;
+      sinceYear?: number;
+      productsOrServices?: string;
+      city?: string;
+      /** @enum {string} */
+      status: "proposed" | "confirmed" | "declined" | "ended";
+      /**
+       * @default public
+       * @enum {string}
+       */
+      visibility: "public" | "private";
+      /** @default false */
+      isVerified: boolean;
+      /** @default false */
+      isRelatedCompany: boolean;
+      proposedBy?: string;
+      confirmedBy?: string;
+      /** Format: date-time */
+      confirmedAt?: string;
+      /** Format: date-time */
+      endedAt?: string;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    RelationshipInput: {
+      toTenantId: string;
+      /** @enum {string} */
+      type: "supplier_of" | "client_of" | "distributor_of" | "partner" | "contractor_for";
+      sinceYear?: number;
+      productsOrServices?: string;
+      city?: string;
+    };
+    RelationshipConfirmInput: {
+      sinceYear?: number;
+      productsOrServices?: string;
+      city?: string;
+    };
+    RelationshipPatch: {
+      /** @enum {string} */
+      visibility?: "public" | "private";
+      sinceYear?: number;
+      productsOrServices?: string;
+      city?: string;
+    };
+    PublicRelationshipsSummary: {
+      suppliers: components["schemas"]["Relationship"][];
+      clients: components["schemas"]["Relationship"][];
+      distributors: components["schemas"]["Relationship"][];
+      partners: components["schemas"]["Relationship"][];
+      contractors: components["schemas"]["Relationship"][];
+      /** @default 0 */
+      privateClientsCount: number;
+      /** @default 0 */
+      privateSuppliersCount: number;
+      /** @default 0 */
+      totalCount: number;
+    };
+    Endorsement: {
+      id: string;
+      relationshipId: string;
+      authorTenantId: string;
+      subjectTenantId: string;
+      authorCompanyName: string;
+      authorLogoUrl?: string;
+      authorOwnerName?: string;
+      text: string;
+      /** @enum {string} */
+      status: "pending" | "approved" | "withdrawn";
+      /**
+       * @default public
+       * @enum {string}
+       */
+      visibility: "public" | "hidden";
+      /** Format: date-time */
+      createdAt: string;
+    };
+    EndorsementInput: {
+      relationshipId: string;
+      text: string;
+    };
+    Requirement: {
+      id: string;
+      /** @enum {string} */
+      buyerType: "member" | "company";
+      buyerId: string;
+      tenantId?: string;
+      buyerName?: string;
+      buyerCity?: string;
+      /** @default false */
+      isBuyerVerified?: boolean;
+      /** @default false */
+      buyerAnonymous?: boolean;
+      title: string;
+      industry: string;
+      subCategory?: string;
+      quantity?: number;
+      unit?: string;
+      deliveryCity: string;
+      /** Format: date-time */
+      neededBy?: string;
+      budgetRange?: {
+        minPaise?: number;
+        maxPaise?: number;
+        /** @default INR */
+        currency?: string;
+        /** @default false */
+        hideFromSuppliers?: boolean;
+      };
+      description?: string;
+      attachmentUrls?: string[];
+      /**
+       * @default matched_only
+       * @enum {string}
+       */
+      visibility: "matched_only" | "public";
+      /**
+       * @default open
+       * @enum {string}
+       */
+      status: "open" | "closed" | "expired";
+      /** @default 0 */
+      quoteCount: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      expiresAt?: string;
+    };
+    RequirementInput: {
+      title: string;
+      industry: string;
+      subCategory?: string;
+      quantity?: number;
+      unit?: string;
+      deliveryCity: string;
+      /** Format: date-time */
+      neededBy?: string;
+      budgetRange?: {
+        minPaise?: number;
+        maxPaise?: number;
+        /** @default INR */
+        currency?: string;
+        /** @default false */
+        hideFromSuppliers?: boolean;
+      };
+      description: string;
+      attachmentUrls?: string[];
+      /**
+       * @default matched_only
+       * @enum {string}
+       */
+      visibility?: "matched_only" | "public";
+      /** @default false */
+      buyerAnonymous?: boolean;
+    };
+    RequirementPatch: {
+      description?: string;
+      /** Format: date-time */
+      neededBy?: string;
+    };
+    MatchedRequirementPage: {
+      items: components["schemas"]["Requirement"][];
+      nextCursor?: string;
+    };
+    QuoteResponse: {
+      id: string;
+      requirementId: string;
+      supplierTenantId: string;
+      supplierCompanyName: string;
+      supplierLogoUrl?: string;
+      /** @default false */
+      isSupplierVerified: boolean;
+      /** @default 0 */
+      confirmedRelationshipsCount?: number;
+      conversationId: string;
+      pricePaise: number;
+      availability: string;
+      leadTimeDays: number;
+      note: string;
+      /** @enum {string} */
+      status: "submitted" | "shortlisted" | "declined";
+      /** Format: date-time */
+      submittedAt: string;
+    };
+    QuoteResponseInput: {
+      pricePaise: number;
+      availability: string;
+      leadTimeDays: number;
+      note: string;
+    };
+    BuyerQuoteComparisonView: {
+      requirement: components["schemas"]["Requirement"];
+      quotes: components["schemas"]["QuoteResponse"][];
     };
   };
   responses: {

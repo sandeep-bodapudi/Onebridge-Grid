@@ -217,5 +217,33 @@ export type PushSubscriptionKeys = components['schemas']['PushSubscriptionKeys']
 export type PushSubscriptionRequest = components['schemas']['PushSubscriptionRequest'];
 export type PushSubscriptionResponse = components['schemas']['PushSubscriptionResponse'];
 
+// Milestone 8: Network Growth (N05 Posts & Feed, N06 Relationships, N07 Requirements)
+export type Post = N['Post'];
+export type PostInput = N['PostInput'];
+export type PostPatch = N['PostPatch'];
+export type PostPage = N['PostPage'];
+export type PostComment = N['Comment'];
+export type CommentInput = N['CommentInput'];
+export type CommentPage = N['CommentPage'];
+export type ReactionInput = N['ReactionInput'];
+export type PostDraft = N['PostDraft'];
+export type FeedPage = N['FeedPage'];
+
+export type Relationship = N['Relationship'];
+export type RelationshipInput = N['RelationshipInput'];
+export type RelationshipConfirmInput = N['RelationshipConfirmInput'];
+export type RelationshipPatch = N['RelationshipPatch'];
+export type PublicRelationshipsSummary = N['PublicRelationshipsSummary'];
+export type Endorsement = N['Endorsement'];
+export type EndorsementInput = N['EndorsementInput'];
+
+export type Requirement = N['Requirement'];
+export type RequirementInput = N['RequirementInput'];
+export type RequirementPatch = N['RequirementPatch'];
+export type MatchedRequirementPage = N['MatchedRequirementPage'];
+export type QuoteResponse = N['QuoteResponse'];
+export type QuoteResponseInput = N['QuoteResponseInput'];
+export type BuyerQuoteComparisonView = N['BuyerQuoteComparisonView'];
+
 
 

@@ -18,6 +18,9 @@ tags:
   - { name: calls, description: N11 request a call }
   - { name: moderation, description: N09 reports, blocks, appeals }
   - { name: privacy, description: N10 privacy, export, delete, grievance }
+  - { name: posts, description: N05 posts and feed }
+  - { name: relationships, description: N06 verified business relationships and endorsements }
+  - { name: requirements, description: N07 buyer requirements and matching }
 
 paths:
   # ---------------------------------------------------------------- N01
@@ -712,6 +715,373 @@ paths:
       responses:
         '201': { content: { application/json: { schema: { type: object, required: [id, acknowledgedBy], properties: { id: { type: string }, acknowledgedBy: { type: string, format: date-time } } } } } }
 
+  # ---------------------------------------------------------------- N05 Posts & Feed
+  /posts:
+    post:
+      tags: [posts]
+      summary: Publish a new post as a member or company (N05)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }, { $ref: '#/components/parameters/ActAsCompany' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/PostInput' } } }
+      responses:
+        '201': { content: { application/json: { schema: { $ref: '#/components/schemas/Post' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+
+  /posts/{id}:
+    parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+    get:
+      tags: [posts]
+      summary: Get post details by ID (N05)
+      responses:
+        '200': { content: { application/json: { schema: { $ref: '#/components/schemas/Post' } } } }
+        '404': { $ref: '#/components/responses/Problem' }
+    patch:
+      tags: [posts]
+      summary: Edit a post within 24 hours of publishing (N05)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/ActAsCompany' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/PostPatch' } } }
+      responses:
+        '200': { content: { application/json: { schema: { $ref: '#/components/schemas/Post' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [posts]
+      summary: Delete a post (N05)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/ActAsCompany' }]
+      responses:
+        '204': { description: Deleted }
+        '403': { $ref: '#/components/responses/Problem' }
+
+  /feed:
+    get:
+      tags: [posts]
+      summary: Chronological feed of updates from followed authors (N05)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/Cursor' }, { in: query, name: limit, schema: { type: integer, default: 20 } }]
+      responses:
+        '200': { content: { application/json: { schema: { $ref: '#/components/schemas/FeedPage' } } } }
+
+  /companies/{id}/posts:
+    parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+    get:
+      tags: [posts]
+      summary: Public posts published by a company (N05)
+      parameters: [{ $ref: '#/components/parameters/Cursor' }, { in: query, name: limit, schema: { type: integer, default: 20 } }]
+      responses:
+        '200': { content: { application/json: { schema: { $ref: '#/components/schemas/PostPage' } } } }
+
+  /members/{handle}/posts:
+    parameters: [{ in: path, name: handle, required: true, schema: { type: string } }]
+    get:
+      tags: [posts]
+      summary: Public posts published by a member (N05)
+      parameters: [{ $ref: '#/components/parameters/Cursor' }, { in: query, name: limit, schema: { type: integer, default: 20 } }]
+      responses:
+        '200': { content: { application/json: { schema: { $ref: '#/components/schemas/PostPage' } } } }
+
+  /posts/{id}/reactions:
+    parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+    post:
+      tags: [posts]
+      summary: React to a post (like, insightful, celebrate) (N05)
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ReactionInput' } } }
+      responses:
+        '200': { description: Reacted }
+    delete:
+      tags: [posts]
+      summary: Remove reaction from a post (N05)
+      security: [{ BearerAuth: [] }]
+      responses:
+        '204': { description: Reaction removed }
+
+  /posts/{id}/comments:
+    parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+    get:
+      tags: [posts]
+      summary: List comments on a post (N05)
+      parameters: [{ $ref: '#/components/parameters/Cursor' }, { in: query, name: limit, schema: { type: integer, default: 50 } }]
+      responses:
+        '200': { content: { application/json: { schema: { $ref: '#/components/schemas/CommentPage' } } } }
+    post:
+      tags: [posts]
+      summary: Add a comment to a post (max 1,250 chars) (N05)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/ActAsCompany' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CommentInput' } } }
+      responses:
+        '201': { content: { application/json: { schema: { $ref: '#/components/schemas/Comment' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+
+  /comments/{id}:
+    parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+    delete:
+      tags: [posts]
+      summary: Delete a comment (author or post owner) (N05)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/ActAsCompany' }]
+      responses:
+        '204': { description: Deleted }
+
+  /posts/{id}/reshares:
+    parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+    post:
+      tags: [posts]
+      summary: Reshare a post with optional commentary (N05)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/ActAsCompany' }]
+      requestBody:
+        content: { application/json: { schema: { type: object, properties: { comment: { type: string, maxLength: 500 } } } } }
+      responses:
+        '201': { content: { application/json: { schema: { $ref: '#/components/schemas/Post' } } } }
+
+  /me/post-drafts:
+    get:
+      tags: [posts]
+      summary: Ready activity drafts for catalogue, portfolio, seat, or KYB events (N05)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/ActAsCompany' }]
+      responses:
+        '200': { content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/PostDraft' } } } } }
+
+  # ---------------------------------------------------------------- N06 Relationships & Endorsements
+  /orgs/{id}/relationships:
+    parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+    post:
+      tags: [relationships]
+      summary: Propose a business relationship with another company (N06)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/RelationshipInput' } } }
+      responses:
+        '201': { content: { application/json: { schema: { $ref: '#/components/schemas/Relationship' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+
+  /orgs/{id}/relationships/{relId}/confirm:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string } }
+      - { in: path, name: relId, required: true, schema: { type: string } }
+    post:
+      tags: [relationships]
+      summary: Confirm a proposed relationship, optionally accepting with edited details (N06)
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        content: { application/json: { schema: { $ref: '#/components/schemas/RelationshipConfirmInput' } } }
+      responses:
+        '200': { content: { application/json: { schema: { $ref: '#/components/schemas/Relationship' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+
+  /orgs/{id}/relationships/{relId}/decline:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string } }
+      - { in: path, name: relId, required: true, schema: { type: string } }
+    post:
+      tags: [relationships]
+      summary: Decline a proposed relationship (N06)
+      security: [{ BearerAuth: [] }]
+      responses:
+        '204': { description: Declined }
+
+  /orgs/{id}/relationships/{relId}:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string } }
+      - { in: path, name: relId, required: true, schema: { type: string } }
+    delete:
+      tags: [relationships]
+      summary: End a relationship (disappears from both profiles; 12 mo dispute history kept) (N06)
+      security: [{ BearerAuth: [] }]
+      responses:
+        '204': { description: Ended }
+    patch:
+      tags: [relationships]
+      summary: Update privacy or details of a relationship (N06)
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/RelationshipPatch' } } }
+      responses:
+        '200': { content: { application/json: { schema: { $ref: '#/components/schemas/Relationship' } } } }
+
+  /companies/{slug}/relationships:
+    parameters: [{ in: path, name: slug, required: true, schema: { type: string } }]
+    get:
+      tags: [relationships]
+      summary: Public confirmed relationships and endorsements for a company (N06)
+      responses:
+        '200': { content: { application/json: { schema: { $ref: '#/components/schemas/PublicRelationshipsSummary' } } } }
+
+  /orgs/{id}/endorsements:
+    parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+    post:
+      tags: [relationships]
+      summary: Author an endorsement for a confirmed partner company (max 500 chars) (N06)
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/EndorsementInput' } } }
+      responses:
+        '201': { content: { application/json: { schema: { $ref: '#/components/schemas/Endorsement' } } } }
+
+  /orgs/{id}/endorsements/{endId}/approve:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string } }
+      - { in: path, name: endId, required: true, schema: { type: string } }
+    post:
+      tags: [relationships]
+      summary: Receiving company approves an endorsement to appear on its profile (N06)
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { content: { application/json: { schema: { $ref: '#/components/schemas/Endorsement' } } } }
+
+  /orgs/{id}/endorsements/{endId}:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string } }
+      - { in: path, name: endId, required: true, schema: { type: string } }
+    patch:
+      tags: [relationships]
+      summary: Hide or unhide an endorsement (receiver or author) (N06)
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [visibility], properties: { visibility: { type: string, enum: [public, hidden] } } } } }
+      responses:
+        '200': { content: { application/json: { schema: { $ref: '#/components/schemas/Endorsement' } } } }
+
+  # ---------------------------------------------------------------- N07 Buyer Requirements & Matching
+  /requirements:
+    post:
+      tags: [requirements]
+      summary: Post a buyer requirement / RFQ (N07)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }, { $ref: '#/components/parameters/ActAsCompany' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/RequirementInput' } } }
+      responses:
+        '201': { content: { application/json: { schema: { $ref: '#/components/schemas/Requirement' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+
+  /requirements/{id}:
+    parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+    get:
+      tags: [requirements]
+      summary: Get requirement details (N07)
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { content: { application/json: { schema: { $ref: '#/components/schemas/Requirement' } } } }
+    patch:
+      tags: [requirements]
+      summary: Edit requirement description or needed-by date (N07)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/ActAsCompany' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/RequirementPatch' } } }
+      responses:
+        '200': { content: { application/json: { schema: { $ref: '#/components/schemas/Requirement' } } } }
+
+  /requirements/{id}/close:
+    parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+    post:
+      tags: [requirements]
+      summary: Close a requirement (fulfilled or cancelled) (N07)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/ActAsCompany' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [reason], properties: { reason: { type: string, enum: [fulfilled, cancelled] } } } } }
+      responses:
+        '200': { content: { application/json: { schema: { $ref: '#/components/schemas/Requirement' } } } }
+
+  /me/requirements:
+    get:
+      tags: [requirements]
+      summary: List requirements posted by caller (as member or company) (N07)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/ActAsCompany' }]
+      responses:
+        '200': { content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Requirement' } } } } }
+
+  /orgs/{id}/matched-requirements:
+    parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+    get:
+      tags: [requirements]
+      summary: Requirements matched to this supplier based on taxonomy and service area (N07)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/Cursor' }, { in: query, name: limit, schema: { type: integer, default: 20 } }]
+      responses:
+        '200': { content: { application/json: { schema: { $ref: '#/components/schemas/MatchedRequirementPage' } } } }
+
+  /requirements/{id}/responses:
+    parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+    get:
+      tags: [requirements]
+      summary: Buyer side-by-side comparison of supplier quotes (N07)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/ActAsCompany' }]
+      responses:
+        '200': { content: { application/json: { schema: { $ref: '#/components/schemas/BuyerQuoteComparisonView' } } } }
+    post:
+      tags: [requirements]
+      summary: Supplier submits quote response, opening N08 chat and using 1 response credit (N07)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }, { $ref: '#/components/parameters/ActAsCompany' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/QuoteResponseInput' } } }
+      responses:
+        '201': { content: { application/json: { schema: { $ref: '#/components/schemas/QuoteResponse' } } } }
+        '403': { description: Response allowance exceeded, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+
+  /requirements/{id}/responses/{respId}/shortlist:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string } }
+      - { in: path, name: respId, required: true, schema: { type: string } }
+    post:
+      tags: [requirements]
+      summary: Buyer shortlists a quote response (N07)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/ActAsCompany' }]
+      responses:
+        '200': { description: Shortlisted }
+
+  /requirements/{id}/responses/{respId}/decline:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string } }
+      - { in: path, name: respId, required: true, schema: { type: string } }
+    post:
+      tags: [requirements]
+      summary: Buyer politely declines a quote response (N07)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/ActAsCompany' }]
+      responses:
+        '200': { description: Declined }
+
+  /board/{city}/{industry}:
+    parameters:
+      - { in: path, name: city, required: true, schema: { type: string } }
+      - { in: path, name: industry, required: true, schema: { type: string } }
+    get:
+      tags: [requirements]
+      summary: Public requirements board for a city and industry (N07)
+      parameters: [{ $ref: '#/components/parameters/Cursor' }, { in: query, name: limit, schema: { type: integer, default: 20 } }]
+      responses:
+        '200': { content: { application/json: { schema: { $ref: '#/components/schemas/MatchedRequirementPage' } } } }
+
 components:
   securitySchemes:
     BearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -1224,3 +1594,324 @@ components:
       properties:
         status: { type: string, enum: [scheduled, cancelled, completed] }
         scheduledFor: { type: string, format: date-time, description: 14 days after the request }
+
+    # ---------------------------------------------------------------- N05 Schemas
+    Post:
+      type: object
+      required: [id, authorType, authorId, type, text, visibility, status, allowComments, commentCount, reactionCounts, createdAt]
+      properties:
+        id: { type: string }
+        authorType: { type: string, enum: [member, company] }
+        authorId: { type: string }
+        tenantId: { type: string }
+        authorName: { type: string }
+        authorHandle: { type: string }
+        authorAvatarUrl: { type: string }
+        isVerifiedAuthor: { type: boolean, default: false }
+        type: { type: string, enum: [update, product, project, hiring, event, certificate] }
+        text: { type: string, maxLength: 3000 }
+        mediaUrls: { type: array, items: { type: string } }
+        documentUrl: { type: string }
+        videoUrl: { type: string }
+        linkPreview:
+          type: object
+          properties:
+            url: { type: string }
+            title: { type: string }
+            description: { type: string }
+            image: { type: string }
+            siteName: { type: string }
+        hashtags: { type: array, items: { type: string } }
+        mentions: { type: array, items: { type: string } }
+        visibility: { type: string, enum: [public, followers] }
+        status: { type: string, enum: [published, held, removed, deleted] }
+        allowComments: { type: boolean, default: true }
+        commentCount: { type: integer, default: 0 }
+        reactionCounts:
+          type: object
+          properties:
+            like: { type: integer, default: 0 }
+            insightful: { type: integer, default: 0 }
+            celebrate: { type: integer, default: 0 }
+        userReaction: { type: string, enum: [like, insightful, celebrate] }
+        label: { type: string, enum: [Suggested, Promoted] }
+        editedAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+
+    PostInput:
+      type: object
+      required: [type, text]
+      properties:
+        type: { type: string, enum: [update, product, project, hiring, event, certificate] }
+        text: { type: string, maxLength: 3000 }
+        mediaUrls: { type: array, items: { type: string } }
+        documentUrl: { type: string }
+        videoUrl: { type: string }
+        linkPreviewUrl: { type: string }
+        hashtags: { type: array, items: { type: string } }
+        mentions: { type: array, items: { type: string } }
+        visibility: { type: string, enum: [public, followers], default: public }
+        allowComments: { type: boolean, default: true }
+
+    PostPatch:
+      type: object
+      properties:
+        text: { type: string, maxLength: 3000 }
+        visibility: { type: string, enum: [public, followers] }
+        allowComments: { type: boolean }
+
+    PostPage:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Post' } }
+        nextCursor: { type: string }
+
+    Comment:
+      type: object
+      required: [id, postId, authorType, authorId, authorName, text, createdAt]
+      properties:
+        id: { type: string }
+        postId: { type: string }
+        authorType: { type: string, enum: [member, company] }
+        authorId: { type: string }
+        authorName: { type: string }
+        authorHandle: { type: string }
+        authorAvatarUrl: { type: string }
+        isVerifiedAuthor: { type: boolean, default: false }
+        text: { type: string, maxLength: 1250 }
+        createdAt: { type: string, format: date-time }
+
+    CommentInput:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, maxLength: 1250 }
+
+    CommentPage:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Comment' } }
+        nextCursor: { type: string }
+
+    ReactionInput:
+      type: object
+      required: [kind]
+      properties:
+        kind: { type: string, enum: [like, insightful, celebrate] }
+
+    PostDraft:
+      type: object
+      required: [id, triggerType, title, suggestedType, suggestedText, createdAt]
+      properties:
+        id: { type: string }
+        triggerType: { type: string, enum: [catalogue_added, portfolio_added, seat_claimed, event_qr_created, kyb_verified] }
+        title: { type: string }
+        suggestedType: { type: string, enum: [update, product, project, hiring, event, certificate] }
+        suggestedText: { type: string }
+        entityId: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    FeedPage:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Post' } }
+        nextCursor: { type: string }
+
+    # ---------------------------------------------------------------- N06 Schemas
+    Relationship:
+      type: object
+      required: [id, fromTenantId, toTenantId, fromCompanyName, toCompanyName, type, reverseType, status, visibility, isVerified, isRelatedCompany, createdAt]
+      properties:
+        id: { type: string }
+        fromTenantId: { type: string }
+        toTenantId: { type: string }
+        fromCompanyName: { type: string }
+        toCompanyName: { type: string }
+        fromSlug: { type: string }
+        toSlug: { type: string }
+        fromLogoUrl: { type: string }
+        toLogoUrl: { type: string }
+        type: { type: string, enum: [supplier_of, client_of, distributor_of, partner, contractor_for] }
+        reverseType: { type: string }
+        sinceYear: { type: integer }
+        productsOrServices: { type: string, maxLength: 200 }
+        city: { type: string }
+        status: { type: string, enum: [proposed, confirmed, declined, ended] }
+        visibility: { type: string, enum: [public, private], default: public }
+        isVerified: { type: boolean, default: false }
+        isRelatedCompany: { type: boolean, default: false }
+        proposedBy: { type: string }
+        confirmedBy: { type: string }
+        confirmedAt: { type: string, format: date-time }
+        endedAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+
+    RelationshipInput:
+      type: object
+      required: [toTenantId, type]
+      properties:
+        toTenantId: { type: string }
+        type: { type: string, enum: [supplier_of, client_of, distributor_of, partner, contractor_for] }
+        sinceYear: { type: integer }
+        productsOrServices: { type: string, maxLength: 200 }
+        city: { type: string }
+
+    RelationshipConfirmInput:
+      type: object
+      properties:
+        sinceYear: { type: integer }
+        productsOrServices: { type: string, maxLength: 200 }
+        city: { type: string }
+
+    RelationshipPatch:
+      type: object
+      properties:
+        visibility: { type: string, enum: [public, private] }
+        sinceYear: { type: integer }
+        productsOrServices: { type: string, maxLength: 200 }
+        city: { type: string }
+
+    PublicRelationshipsSummary:
+      type: object
+      required: [suppliers, clients, distributors, partners, contractors, privateClientsCount, privateSuppliersCount, totalCount]
+      properties:
+        suppliers: { type: array, items: { $ref: '#/components/schemas/Relationship' } }
+        clients: { type: array, items: { $ref: '#/components/schemas/Relationship' } }
+        distributors: { type: array, items: { $ref: '#/components/schemas/Relationship' } }
+        partners: { type: array, items: { $ref: '#/components/schemas/Relationship' } }
+        contractors: { type: array, items: { $ref: '#/components/schemas/Relationship' } }
+        privateClientsCount: { type: integer, default: 0 }
+        privateSuppliersCount: { type: integer, default: 0 }
+        totalCount: { type: integer, default: 0 }
+
+    Endorsement:
+      type: object
+      required: [id, relationshipId, authorTenantId, subjectTenantId, authorCompanyName, text, status, visibility, createdAt]
+      properties:
+        id: { type: string }
+        relationshipId: { type: string }
+        authorTenantId: { type: string }
+        subjectTenantId: { type: string }
+        authorCompanyName: { type: string }
+        authorLogoUrl: { type: string }
+        authorOwnerName: { type: string }
+        text: { type: string, maxLength: 500 }
+        status: { type: string, enum: [pending, approved, withdrawn] }
+        visibility: { type: string, enum: [public, hidden], default: public }
+        createdAt: { type: string, format: date-time }
+
+    EndorsementInput:
+      type: object
+      required: [relationshipId, text]
+      properties:
+        relationshipId: { type: string }
+        text: { type: string, maxLength: 500 }
+
+    # ---------------------------------------------------------------- N07 Schemas
+    Requirement:
+      type: object
+      required: [id, buyerType, buyerId, title, industry, deliveryCity, visibility, status, quoteCount, createdAt]
+      properties:
+        id: { type: string }
+        buyerType: { type: string, enum: [member, company] }
+        buyerId: { type: string }
+        tenantId: { type: string }
+        buyerName: { type: string }
+        buyerCity: { type: string }
+        isBuyerVerified: { type: boolean, default: false }
+        buyerAnonymous: { type: boolean, default: false }
+        title: { type: string }
+        industry: { type: string }
+        subCategory: { type: string }
+        quantity: { type: number }
+        unit: { type: string }
+        deliveryCity: { type: string }
+        neededBy: { type: string, format: date-time }
+        budgetRange:
+          type: object
+          properties:
+            minPaise: { type: integer }
+            maxPaise: { type: integer }
+            currency: { type: string, default: INR }
+            hideFromSuppliers: { type: boolean, default: false }
+        description: { type: string, maxLength: 2000 }
+        attachmentUrls: { type: array, items: { type: string } }
+        visibility: { type: string, enum: [matched_only, public], default: matched_only }
+        status: { type: string, enum: [open, closed, expired], default: open }
+        quoteCount: { type: integer, default: 0 }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+
+    RequirementInput:
+      type: object
+      required: [title, industry, deliveryCity, description]
+      properties:
+        title: { type: string }
+        industry: { type: string }
+        subCategory: { type: string }
+        quantity: { type: number }
+        unit: { type: string }
+        deliveryCity: { type: string }
+        neededBy: { type: string, format: date-time }
+        budgetRange:
+          type: object
+          properties:
+            minPaise: { type: integer }
+            maxPaise: { type: integer }
+            currency: { type: string, default: INR }
+            hideFromSuppliers: { type: boolean, default: false }
+        description: { type: string, maxLength: 2000 }
+        attachmentUrls: { type: array, items: { type: string } }
+        visibility: { type: string, enum: [matched_only, public], default: matched_only }
+        buyerAnonymous: { type: boolean, default: false }
+
+    RequirementPatch:
+      type: object
+      properties:
+        description: { type: string, maxLength: 2000 }
+        neededBy: { type: string, format: date-time }
+
+    MatchedRequirementPage:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Requirement' } }
+        nextCursor: { type: string }
+
+    QuoteResponse:
+      type: object
+      required: [id, requirementId, supplierTenantId, supplierCompanyName, isSupplierVerified, conversationId, pricePaise, availability, leadTimeDays, note, status, submittedAt]
+      properties:
+        id: { type: string }
+        requirementId: { type: string }
+        supplierTenantId: { type: string }
+        supplierCompanyName: { type: string }
+        supplierLogoUrl: { type: string }
+        isSupplierVerified: { type: boolean, default: false }
+        confirmedRelationshipsCount: { type: integer, default: 0 }
+        conversationId: { type: string }
+        pricePaise: { type: integer }
+        availability: { type: string }
+        leadTimeDays: { type: integer }
+        note: { type: string, maxLength: 1000 }
+        status: { type: string, enum: [submitted, shortlisted, declined] }
+        submittedAt: { type: string, format: date-time }
+
+    QuoteResponseInput:
+      type: object
+      required: [pricePaise, availability, leadTimeDays, note]
+      properties:
+        pricePaise: { type: integer }
+        availability: { type: string }
+        leadTimeDays: { type: integer }
+        note: { type: string, maxLength: 1000 }
+
+    BuyerQuoteComparisonView:
+      type: object
+      required: [requirement, quotes]
+      properties:
+        requirement: { $ref: '#/components/schemas/Requirement' }
+        quotes: { type: array, items: { $ref: '#/components/schemas/QuoteResponse' } }

@@ -1474,3 +1474,276 @@ components:
             syncedAt: { type: string, format: date-time }
         aggregateVersion: { type: integer }
 
+    PostPublishedEvent:
+      description: "N05. Post published by member or company."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "post.published" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [postId, authorType, authorId, postType, visibility]
+          properties:
+            postId: { type: string }
+            authorType: { type: string, enum: [member, company] }
+            authorId: { type: string }
+            postType: { type: string, enum: [update, product, project, hiring, event, certificate] }
+            visibility: { type: string, enum: [public, followers] }
+        aggregateVersion: { type: integer }
+
+    PostUpdatedEvent:
+      description: "N05. Post edited within 24 hours."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "post.updated" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [postId, authorId, editedAt]
+          properties:
+            postId: { type: string }
+            authorId: { type: string }
+            editedAt: { type: string, format: date-time }
+        aggregateVersion: { type: integer }
+
+    PostDeletedEvent:
+      description: "N05. Post deleted by author or moderation."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "post.deleted" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [postId, authorId, deletedAt]
+          properties:
+            postId: { type: string }
+            authorId: { type: string }
+            deletedAt: { type: string, format: date-time }
+        aggregateVersion: { type: integer }
+
+    CommentCreatedEvent:
+      description: "N05. Comment added to a post."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "comment.created" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [commentId, postId, authorType, authorId]
+          properties:
+            commentId: { type: string }
+            postId: { type: string }
+            authorType: { type: string, enum: [member, company] }
+            authorId: { type: string }
+        aggregateVersion: { type: integer }
+
+    ReactionCreatedEvent:
+      description: "N05. Reaction added to a post."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "reaction.created" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [postId, memberId, kind]
+          properties:
+            postId: { type: string }
+            memberId: { type: string }
+            kind: { type: string, enum: [like, insightful, celebrate] }
+        aggregateVersion: { type: integer }
+
+    RelationshipProposedEvent:
+      description: "N06. Relationship proposed by Company A to Company B."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "relationship.proposed" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [relationshipId, fromTenantId, toTenantId, relationshipType]
+          properties:
+            relationshipId: { type: string }
+            fromTenantId: { type: string }
+            toTenantId: { type: string }
+            relationshipType: { type: string, enum: [supplier_of, client_of, distributor_of, partner, contractor_for] }
+        aggregateVersion: { type: integer }
+
+    RelationshipConfirmedEvent:
+      description: "N06. Relationship confirmed by Company B."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "relationship.confirmed" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [relationshipId, fromTenantId, toTenantId, relationshipType, isVerified]
+          properties:
+            relationshipId: { type: string }
+            fromTenantId: { type: string }
+            toTenantId: { type: string }
+            relationshipType: { type: string }
+            isVerified: { type: boolean }
+        aggregateVersion: { type: integer }
+
+    RelationshipEndedEvent:
+      description: "N06. Relationship ended by either company."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "relationship.ended" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [relationshipId, endedByTenantId, partnerTenantId]
+          properties:
+            relationshipId: { type: string }
+            endedByTenantId: { type: string }
+            partnerTenantId: { type: string }
+        aggregateVersion: { type: integer }
+
+    EndorsementPublishedEvent:
+      description: "N06. Endorsement approved and published on receiver profile."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "endorsement.published" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [endorsementId, relationshipId, authorTenantId, subjectTenantId]
+          properties:
+            endorsementId: { type: string }
+            relationshipId: { type: string }
+            authorTenantId: { type: string }
+            subjectTenantId: { type: string }
+        aggregateVersion: { type: integer }
+
+    RequirementPostedEvent:
+      description: "N07. Buyer requirement RFQ posted."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "requirement.posted" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [requirementId, buyerType, buyerId, industry, deliveryCity, visibility]
+          properties:
+            requirementId: { type: string }
+            buyerType: { type: string, enum: [member, company] }
+            buyerId: { type: string }
+            industry: { type: string }
+            subCategory: { type: string }
+            deliveryCity: { type: string }
+            visibility: { type: string, enum: [matched_only, public] }
+        aggregateVersion: { type: integer }
+
+    RequirementMatchedEvent:
+      description: "N07. Buyer requirement matched to verified/relevant suppliers."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "requirement.matched" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [requirementId, matchedTenantIds, matchCount]
+          properties:
+            requirementId: { type: string }
+            matchedTenantIds: { type: array, items: { type: string } }
+            matchCount: { type: integer }
+        aggregateVersion: { type: integer }
+
+    RequirementRespondedEvent:
+      description: "N07. Supplier responded to requirement with quote opening N08 chat."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "requirement.responded" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [quoteId, requirementId, supplierTenantId, conversationId, pricePaise]
+          properties:
+            quoteId: { type: string }
+            requirementId: { type: string }
+            supplierTenantId: { type: string }
+            conversationId: { type: string }
+            pricePaise: { type: integer }
+        aggregateVersion: { type: integer }
+
+    RequirementClosedEvent:
+      description: "N07. Buyer requirement closed or auto-closed."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "requirement.closed" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [requirementId, reason, closedAt]
+          properties:
+            requirementId: { type: string }
+            reason: { type: string, enum: [fulfilled, cancelled, expired] }
+            closedAt: { type: string, format: date-time }
+        aggregateVersion: { type: integer }
+
