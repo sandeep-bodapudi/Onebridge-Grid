@@ -136,3 +136,4 @@
 
 - [ ] **Step 3: Git Commit**
   - Commit all changes with Conventional Commit: `test(hardening): add M9 E2E journeys, cross-tenant isolation audit, zero-PII scanner, and production guards`.
+

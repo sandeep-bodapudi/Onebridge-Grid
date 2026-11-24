@@ -8,6 +8,35 @@
  */
 const nextConfig = {
   reactStrictMode: true,
+  webpack: (config, { isServer, webpack }) => {
+    if (!isServer) {
+      config.plugins.push(
+        new webpack.NormalModuleReplacementPlugin(/^node:/, (resource) => {
+          resource.request = resource.request.replace(/^node:/, '');
+        })
+      );
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        net: false,
+        tls: false,
+        fs: false,
+        child_process: false,
+        'fs/promises': false,
+        dns: false,
+        'dns/promises': false,
+        crypto: false,
+        'timers/promises': false,
+        async_hooks: false,
+        os: false,
+        http: false,
+        https: false,
+        stream: false,
+        zlib: false,
+        path: false,
+      };
+    }
+    return config;
+  },
   async rewrites() {
     const target = process.env.API_PROXY_TARGET;
     if (!target) return [];

@@ -141,3 +141,4 @@ test.describe('E2E Visitor Journey: Card Scan -> Shareback -> Lead Pipeline', ()
     await expect(page.getByRole('heading', { name: 'Leads' })).toBeVisible();
   });
 });
+

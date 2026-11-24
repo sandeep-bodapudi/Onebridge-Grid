@@ -62,3 +62,4 @@ test.describe('E2E Student Plan Lifecycle & Ops Verification Queue (F27 / M9)', 
     await expect(page.getByText('Application rejected')).toBeVisible();
   });
 });
+

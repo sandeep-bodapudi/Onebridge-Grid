@@ -13,6 +13,7 @@ import zlib from 'node:zlib';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { performance } from 'node:perf_hooks';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -73,6 +74,85 @@ function checkBundleBudget() {
   }
 
   console.log(`✅ BUNDLE BUDGET MET: ${gzipKb} KB <= 300.00 KB.\n`);
+
+  // PWA My Card route check
+  const webAppManifestPath = path.join(rootDir, 'apps', 'web-app', '.next', 'app-build-manifest.json');
+  if (fs.existsSync(webAppManifestPath)) {
+    const appManifest = JSON.parse(fs.readFileSync(webAppManifestPath, 'utf8'));
+    const pwaRouteKey = '/my-card/page';
+    const pwaChunks = appManifest.pages?.[pwaRouteKey];
+    if (Array.isArray(pwaChunks)) {
+      console.log('----------------------------------------------------');
+      console.log('PWA My Card Route (/my-card) Manifest Check:');
+      console.log('----------------------------------------------------');
+      const pwaLayoutChunks = appManifest.pages?.['/layout'] || [];
+      const allPwaChunks = Array.from(new Set([...pwaLayoutChunks, ...pwaChunks]));
+      let pwaGzip = 0;
+      let pwaRaw = 0;
+      for (const chunk of allPwaChunks) {
+        if (!chunk.endsWith('.js')) continue;
+        const p = path.join(rootDir, 'apps', 'web-app', '.next', chunk);
+        if (fs.existsSync(p)) {
+          const buf = fs.readFileSync(p);
+          pwaRaw += buf.length;
+          pwaGzip += zlib.gzipSync(buf).length;
+        }
+      }
+      console.log(`  - PWA /my-card Transfer size (gzip): ${(pwaGzip / 1024).toFixed(2)} KB (raw: ${(pwaRaw / 1024).toFixed(2)} KB)\n`);
+    }
+  }
+}
+
+async function checkOfflineQrBenchmark() {
+  console.log('====================================================');
+  console.log('2. Checking Offline QR Render Benchmark (< 300 ms)');
+  console.log('====================================================');
+
+  const { createRequire } = await import('node:module');
+  const require = createRequire(import.meta.url);
+  const qrcodePath = path.join(rootDir, 'apps', 'web-app', 'node_modules', 'qrcode', 'lib', 'index.js');
+  const QRCode = fs.existsSync(qrcodePath) ? require(qrcodePath) : require('qrcode');
+
+  const samplePayload = 'https://obg.in/8x9k2m1q';
+  const iterations = 50;
+  const durations = [];
+
+  // Warmup run
+  await QRCode.toString(samplePayload, { type: 'svg', errorCorrectionLevel: 'M', width: 280 });
+
+  for (let i = 0; i < iterations; i++) {
+    const t0 = performance.now();
+    const svg = await QRCode.toString(samplePayload, {
+      type: 'svg',
+      errorCorrectionLevel: 'M',
+      width: 280,
+      margin: 2,
+      color: { dark: '#1B2A4A', light: '#FFFFFF' },
+    });
+    const t1 = performance.now();
+    durations.push(t1 - t0);
+    if (!svg.includes('<svg') || !svg.includes('</svg>')) {
+      throw new Error('QR generator produced invalid SVG');
+    }
+  }
+
+  durations.sort((a, b) => a - b);
+  const p50 = durations[Math.floor(durations.length * 0.5)];
+  const max = durations[durations.length - 1];
+  const avg = durations.reduce((acc, d) => acc + d, 0) / durations.length;
+
+  console.log(`  - Sample payload:     "${samplePayload}"`);
+  console.log(`  - Benchmark rounds:   ${iterations}`);
+  console.log(`  - Median (p50):       ${p50.toFixed(2)} ms`);
+  console.log(`  - Average:            ${avg.toFixed(2)} ms`);
+  console.log(`  - Max:                ${max.toFixed(2)} ms (Budget: 300.00 ms)`);
+
+  if (max > 300) {
+    console.error(`❌ OFFLINE QR BUDGET EXCEEDED: ${max.toFixed(2)} ms > 300.00 ms limit.`);
+    process.exit(1);
+  }
+
+  console.log(`✅ OFFLINE QR BENCHMARK MET: p50 = ${p50.toFixed(2)} ms, max = ${max.toFixed(2)} ms <= 300.00 ms.\n`);
 }
 
 async function startMockCardsService(port = 4099) {
@@ -229,6 +309,7 @@ async function checkLcpBudget() {
 async function main() {
   const args = process.argv.slice(2);
   checkBundleBudget();
+  await checkOfflineQrBenchmark();
 
   if (!args.includes('--bundle-only')) {
     await checkLcpBudget();

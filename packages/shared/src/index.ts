@@ -27,3 +27,4 @@ export * from './limits/new-account.js';
 export * from './limits/plans.js';
 export * from './nfc/catalogue.js';
 export * from './contact-detector.js';
+export * from './events/outbox.js';

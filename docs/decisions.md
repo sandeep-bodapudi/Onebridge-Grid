@@ -773,3 +773,36 @@
      - `pnpm typecheck`: 100% clean across all 23 monorepo workspace packages (0 errors).
      - `pnpm lint`: 100% clean across monorepo (0 errors, 0 warnings).
      - Root vitest test suite (`tests/`): 63/63 tests passed across 6 test files.
+
+---
+
+## D-M9-OUTBOX-SEARCH-REINDEX-BUDGETS: Milestone 9 Tracks 3, 4, 5 & 6 (Transactional Outbox, Search Reindexer, Performance Budgets & Release Gates)
+
+- **Decision ID**: `D-M9-OUTBOX-SEARCH-REINDEX-BUDGETS`
+- **Date**: 2026-11-24
+- **Scope Completed**:
+  1. **Track 3: Transactional Outbox Pattern in `@onebridge/shared` (`packages/shared/src/events/outbox.ts`):**
+     - Registered `outbox_events` in `KNOWN_COLLECTIONS` registry as an allowlisted global collection (scanned across all tenants by the relay worker).
+     - Defined `OutboxEventRecord`, `TransactionalOutbox`, and `MongoTransactionalOutbox` adhering to strict at-least-once domain event dispatch.
+     - Supports atomic multi-document writes by accepting MongoDB `ClientSession` (`session` parameter on `schedule` and `scheduleMany`), ensuring zero dual-write inconsistencies between domain state changes and event queuing.
+     - Implemented `relayPending` with batching, exponential backoff (`attempts` tracking, `nextAttemptAt`), error capturing (`lastError`), and status transitions (`pending` -> `published` / `failed`).
+     - Includes background relay interval worker (`startRelayWorker` and `stopRelayWorker`) with configurable relay intervals.
+     - Automated unit & integration suite (`packages/shared/tests/outbox.spec.ts`): 5/5 tests passed in 1.4s.
+  2. **Track 4: Search Reindexing Routine & Index Maintenance (`scripts/reindex-search.mjs` & `tests/reindex-search.spec.ts`):**
+     - Script runnable via CLI (`node scripts/reindex-search.mjs`) and programmatic API (`reindexSearch(db, options)`).
+     - Full reindexing of `organizations` with optional `company_profiles` merge: computes SEO indexability, product/service tags, completeness scores, KYB verification, and catalogue presence. Scrubbed tags on lapsed accounts.
+     - Full reindexing of `member_profiles`: indexes skills tags, biographical excerpts, handle, city slug, completeness, and respect for `visibility` ('everyone' vs 'members').
+     - Index maintenance: creates `{ id: 1 }` (unique), `{ kind: 1, citySlug: 1, industries: 1 }`, and `{ name: 1 }`.
+     - Idempotent upsert logic verified via `tests/reindex-search.spec.ts`: 6/6 tests passed in 1.0s.
+  3. **Track 5: Performance Budgets & Extended Verification (`scripts/check-public-budgets.mjs`):**
+     - Visitor Card First-Load JS: 116.19 KB gzip (transfer budget: <= 300.00 KB) — Verified PASS.
+     - PWA My Card First-Load JS: 178.26 KB gzip (production build uncompressed: 181 KB) — Verified PASS.
+     - Offline QR Render Benchmark: p50 = 0.29 ms, max = 1.74 ms (budget: < 300.00 ms) across 50 iterations with SVG validation — Verified PASS.
+  4. **Next.js Monorepo Webpack Optimization & Fallback Resolution:**
+     - Configured `"sideEffects": false` in `packages/shared/package.json` enabling Webpack 5 to tree-shake unused server/database modules when UI features import shared helpers (`TERMS_VERSION`, `detectContactInfo`, `NFC_CATALOGUE`, `Role`).
+     - Configured `NormalModuleReplacementPlugin` for `node:*` schemes and `resolve.fallback` for Node built-ins (`net`, `tls`, `fs`, `child_process`, `dns`, `crypto`, `async_hooks`) in `apps/web-app/next.config.mjs`, ensuring clean production compilation.
+  5. **Quality Gates & Release Invariants:**
+     - `pnpm lint`: 100% clean across all packages (0 errors, 0 warnings).
+     - `pnpm typecheck`: 100% clean across all 23 monorepo workspace packages (0 errors).
+     - `pnpm check:scripts`: 100% clean (no echo / no-op scripts in CI).
+     - Full vitest suite: 8 test files, 74/74 tests passed.

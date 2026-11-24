@@ -33,6 +33,11 @@ export const KNOWN_COLLECTIONS: Record<string, CollectionMetadata> = {
     classification: 'global',
     description: 'Global rate-limiting counters with TTL index',
   },
+  outbox_events: {
+    name: 'outbox_events',
+    classification: 'global',
+    description: 'Transactional outbox for reliable at-least-once domain event dispatch (M9)',
+  },
 
   // Tenant-scoped collections (business data strictly isolated by tenantId)
   organizations: {

@@ -32,7 +32,14 @@ export class TenantScopedRepository<T extends Document> {
       );
     }
     this.collectionName = collectionName;
-    const db = dbOrHandle instanceof MongoConnectionHandle ? dbOrHandle._getInternalDb() : dbOrHandle;
+    const db =
+      dbOrHandle instanceof MongoConnectionHandle ||
+      (typeof dbOrHandle === 'object' &&
+        dbOrHandle !== null &&
+        '_getInternalDb' in dbOrHandle &&
+        typeof (dbOrHandle as { _getInternalDb?: () => Db })._getInternalDb === 'function')
+        ? (dbOrHandle as { _getInternalDb: () => Db })._getInternalDb()
+        : (dbOrHandle as Db);
     this.collection = db.collection<T>(collectionName);
   }
 
