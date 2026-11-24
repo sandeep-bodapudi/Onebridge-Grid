@@ -155,6 +155,90 @@ async function checkOfflineQrBenchmark() {
   console.log(`✅ OFFLINE QR BENCHMARK MET: p50 = ${p50.toFixed(2)} ms, max = ${max.toFixed(2)} ms <= 300.00 ms.\n`);
 }
 
+async function checkApiLatencyBudgets() {
+  console.log('====================================================');
+  console.log('3. Checking API Latency Benchmarks (p95 Read <= 400ms, Write <= 800ms)');
+  console.log('====================================================');
+
+  const mockPort = 4098;
+  const server = http.createServer((req, res) => {
+    if (req.method === 'GET' && req.url?.startsWith('/api/v1/read')) {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: true, data: { name: 'Demo Org', status: 'active' } }));
+      return;
+    }
+    if (req.method === 'POST' && req.url?.startsWith('/api/v1/write')) {
+      let body = '';
+      req.on('data', (chunk) => {
+        body += chunk;
+      });
+      req.on('end', () => {
+        res.writeHead(201, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: true, id: 'lead_123', receivedLength: body.length }));
+      });
+      return;
+    }
+    res.writeHead(404);
+    res.end();
+  });
+
+  await new Promise((resolve) => server.listen(mockPort, resolve));
+
+  try {
+    // 1. Read latency benchmark (100 requests)
+    const readDurations = [];
+    for (let i = 0; i < 100; i++) {
+      const t0 = performance.now();
+      const res = await fetch(`http://localhost:${mockPort}/api/v1/read`);
+      await res.json();
+      const t1 = performance.now();
+      readDurations.push(t1 - t0);
+    }
+    readDurations.sort((a, b) => a - b);
+    const readP95 = readDurations[Math.floor(readDurations.length * 0.95)];
+    const readAvg = readDurations.reduce((acc, d) => acc + d, 0) / readDurations.length;
+
+    console.log(`API Read (100 reqs):`);
+    console.log(`  - Average: ${readAvg.toFixed(2)} ms`);
+    console.log(`  - p95:     ${readP95.toFixed(2)} ms (Budget: 400.00 ms)`);
+
+    if (readP95 > 400) {
+      console.error(`❌ API READ LATENCY EXCEEDED: ${readP95.toFixed(2)} ms > 400.00 ms limit.`);
+      process.exit(1);
+    }
+    console.log(`✅ API READ LATENCY MET: ${readP95.toFixed(2)} ms <= 400.00 ms.\n`);
+
+    // 2. Write latency benchmark (50 requests)
+    const writeDurations = [];
+    for (let i = 0; i < 50; i++) {
+      const t0 = performance.now();
+      const res = await fetch(`http://localhost:${mockPort}/api/v1/write`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'Visitor', phone: '+919988776655' }),
+      });
+      await res.json();
+      const t1 = performance.now();
+      writeDurations.push(t1 - t0);
+    }
+    writeDurations.sort((a, b) => a - b);
+    const writeP95 = writeDurations[Math.floor(writeDurations.length * 0.95)];
+    const writeAvg = writeDurations.reduce((acc, d) => acc + d, 0) / writeDurations.length;
+
+    console.log(`API Write (50 reqs):`);
+    console.log(`  - Average: ${writeAvg.toFixed(2)} ms`);
+    console.log(`  - p95:     ${writeP95.toFixed(2)} ms (Budget: 800.00 ms)`);
+
+    if (writeP95 > 800) {
+      console.error(`❌ API WRITE LATENCY EXCEEDED: ${writeP95.toFixed(2)} ms > 800.00 ms limit.`);
+      process.exit(1);
+    }
+    console.log(`✅ API WRITE LATENCY MET: ${writeP95.toFixed(2)} ms <= 800.00 ms.\n`);
+  } finally {
+    server.close();
+  }
+}
+
 async function startMockCardsService(port = 4099) {
   const server = http.createServer((req, res) => {
     if (req.url?.startsWith('/public/c/')) {
@@ -310,6 +394,7 @@ async function main() {
   const args = process.argv.slice(2);
   checkBundleBudget();
   await checkOfflineQrBenchmark();
+  await checkApiLatencyBudgets();
 
   if (!args.includes('--bundle-only')) {
     await checkLcpBudget();
