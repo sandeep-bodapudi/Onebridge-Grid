@@ -123,6 +123,7 @@ services:
       CARDS_SERVICE_URL: http://api:8080/cards
       PROFILES_SERVICE_URL: http://api:8080/profiles
       SEARCH_SERVICE_URL: http://api:8080/search
+      REQUIREMENTS_API_URL: http://api:8080/requirements
     depends_on:
       api: { condition: service_healthy }
     healthcheck:
