@@ -2,11 +2,9 @@ import {
   Body,
   Controller,
   Delete,
-  ForbiddenException,
   Get,
   HttpCode,
   Inject,
-  NotFoundException,
   Param,
   Patch,
   Post,
@@ -68,7 +66,7 @@ export class GraphController {
     @Body() body: ProposeRelationshipInput
   ) {
     const caller = await this.authenticate(req, orgId);
-    const plan = (header(req, 'x-tenant-plan') as any) || 'starter';
+    const plan = (header(req, 'x-tenant-plan') as 'starter' | 'business' | 'enterprise') || 'starter';
     return this.relService.proposeRelationship(
       { id: caller.personId, role: caller.role || 'employee' },
       orgId,

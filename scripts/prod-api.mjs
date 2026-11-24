@@ -61,7 +61,7 @@ const DEFAULTS = {
 for (const [k, v] of Object.entries(DEFAULTS)) if (!process.env[k]) process.env[k] = v;
 
 const PORT = Number(process.env.PORT || 8080);
-const TARGETS = { identity: 4001, organization: 4002, cards: 4003, profiles: 4004, social: 4005, search: 4006, messaging: 4007, notifications: 4008, moderation: 4009, payments: 4010, analytics: 4011, media: 4012, calls: 4013 };
+const TARGETS = { identity: 4001, organization: 4002, cards: 4003, profiles: 4004, social: 4005, search: 4006, messaging: 4007, notifications: 4008, moderation: 4009, payments: 4010, analytics: 4011, media: 4012, calls: 4013, graph: 4014, requirements: 4015 };
 const apps = [];
 let handle = null;
 let ready = false;
@@ -75,8 +75,8 @@ async function startServices() {
     app: await importDist(`services/${name}/dist/app.js`),
     env: await importDist(`services/${name}/dist/config/env.js`),
   });
-  const [identity, organization, cards, profiles, social, search, messaging, notifications, moderation, media, calls, payments, analytics] = await Promise.all(
-    ['identity', 'organization', 'cards', 'profiles', 'social', 'search', 'messaging', 'notifications', 'moderation', 'media', 'calls', 'payments', 'analytics'].map(load)
+  const [identity, organization, cards, profiles, social, search, messaging, notifications, moderation, media, calls, payments, analytics, graph, requirements] = await Promise.all(
+    ['identity', 'organization', 'cards', 'profiles', 'social', 'search', 'messaging', 'notifications', 'moderation', 'media', 'calls', 'payments', 'analytics', 'graph', 'requirements'].map(load)
   );
 
   handle = await shared.connectMongo(process.env.MONGODB_URI);
@@ -111,6 +111,8 @@ async function startServices() {
   await start('notifications', notifications, {});
   await start('payments', payments, {});
   await start('analytics', analytics, {});
+  await start('graph', graph, {});
+  await start('requirements', requirements, { searchApiUrl: local(TARGETS.search) });
   await start('organization', organization, {});
   log('All services are running (shared event bus)');
 }
@@ -136,7 +138,7 @@ const router = http.createServer(async (req, res) => {
     res.end(JSON.stringify({ status: ok ? 'ok' : ready ? 'degraded' : 'starting', services: { ...services, mongo: mongo ? 'ok' : 'down' } }));
     return;
   }
-  const match = url.match(/^\/(identity|organization|cards|profiles|social|search|messaging|notifications|media|payments|analytics)(\/.*)?$/);
+  const match = url.match(/^\/(identity|organization|cards|profiles|social|search|messaging|notifications|media|payments|analytics|calls|moderation|graph|requirements)(\/.*)?$/);
   if (!match) {
     res.writeHead(404, { 'Content-Type': 'application/problem+json' });
     res.end(JSON.stringify({ title: 'Not Found', status: 404 }));

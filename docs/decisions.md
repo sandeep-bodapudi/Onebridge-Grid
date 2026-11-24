@@ -663,3 +663,37 @@
      - `pnpm lint`: 100% clean across entire monorepo (0 errors, 0 warnings).
      - Cross-tenant isolation suite (`services/analytics/tests/analytics-isolation.spec.ts`): 5/5 passed.
      - Total M7 unit and integration tests: 54/54 passed (23 in analytics, 8 in cards, 23 in web-app).
+
+
+## D-M8-NETWORK-GROWTH: N05 Posts & Feed Engine, Centralized Contact Detection (D-CONTACT), N06 Verified Business Relationships & Endorsements, and N07 Buyer Requirements (RFQ) Matching
+
+- **Decision ID**: `D-M8-NETWORK-GROWTH`
+- **Date**: 2026-11-01 / 2026-11-24 (Milestone 8 execution: N05 Posts & Feed, N06 Verified Relationships & Endorsements, N07 Buyer Requirements).
+- **Scope Completed**:
+  1. **API Contracts, Domain Events & Shared Contact Detector (`packages/api-contracts`, `packages/shared`):**
+     - Added OpenAPI 3.1 definitions for Posts (`/posts`, `/feed`, `/comments`, `/reactions`, `/me/post-drafts`), Relationships (`/orgs/{id}/relationships`, `/companies/{slug}/relationships`, `/orgs/{id}/endorsements`), and Requirements (`/requirements`, `/orgs/{id}/matched-requirements`, `/requirements/{id}/responses`, `/board/{city}/{industry}`).
+     - Registered M8 collections in `packages/shared/src/mongo/collection-registry.ts`: `posts`, `post_comments`, `post_reactions`, `post_drafts`, `relationships`, `endorsements`, `requirements`, `requirement_matches`, `requirement_responses`.
+     - Implemented `packages/shared/src/contact-detector.ts` enforcing `D-CONTACT` evasion defense across posts, comments, requirements, and RFQs, preventing direct phone number / email leakages with HTTP 400 Problem.
+  2. **Posts & Feed Engine (`services/social`, port 4005):**
+     - Multi-type post creation (`update`, `product`, `project`, `hiring`, `event`, `certificate`) supporting company authoring (`X-Act-As-Company`) and member authoring.
+     - 24-hour edit window, 1-level threaded comments, and reaction counters (`like`, `celebrate`, `insightful`).
+     - Activity draft generation (`GET /me/post-drafts`) suggesting posts based on recent profile/brand/catalog updates.
+     - Cursor-paginated feed with author clumping defense (maximum 2 consecutive posts from the same author).
+  3. **Verified Business Graph Service (`services/graph`, port 4014):**
+     - Mutual bilateral proposal and confirmation lifecycle for commercial relationships (`supplier_of`, `client_of`, `distributor_of`, `partner`, `contractor_for`) with automatic reverse-relationship typing.
+     - KYB verified vs confirmed partner badging.
+     - Anti-gaming same-owner protection: companies sharing the same owner personId are strictly badged as "Related company".
+     - Endorsements lifecycle without star ratings: receiver-approved endorsements, prevent unconfirmed partner endorsements.
+  4. **Buyer Requirements & RFQ Matching Service (`services/requirements`, port 4015):**
+     - RFQ posting wizard with industry taxonomy, delivery city, target dates, and hidden budget toggle (`hideFromSuppliers: true` hides budget range from all supplier-facing payloads).
+     - Directory supplier matching via `services/search`.
+     - Plan monthly response allowance deduction with atomic check to avoid concurrency race conditions.
+     - Direct linkage to N08 real-time chat with requirement context without exposing personal phone numbers or email addresses.
+  5. **Frontend Feature Modules (`apps/web-app`, `apps/web-public`):**
+     - Feed dashboard (`apps/web-app/app/feed/page.tsx` + `FeedPage.tsx`, `DraftsTray.tsx`, `PostComposer.tsx`, `PostCard.tsx`, `CommentsDrawer.tsx`).
+     - Relationships hub (`apps/web-app/app/network/relationships/page.tsx` + `RelationshipsPage.tsx`, `ProposeRelationshipModal.tsx`, `ProposalsInbox.tsx`, `ConfirmedPartnersTable.tsx`, `EndorsementsManager.tsx`).
+     - Requirements dashboard (`apps/web-app/app/network/requirements/page.tsx` + `RequirementsDashboardPage.tsx`, `PostRequirementModal.tsx`, `CompareQuotesModal.tsx`, `SupplierMatchedRfqs.tsx`).
+     - Public SEO requirements board (`apps/web-public/app/board/[city]/[industry]/page.tsx`).
+  6. **Multi-Process Runners & Quality Gates:**
+     - Registered `graph` (port 4014) and `requirements` (port 4015) in `scripts/dev.mjs`, `scripts/prod-api.mjs`, and `scripts/single-server.mjs`.
+     - All monorepo typecheck, lint, and unit/integration tests verified green.

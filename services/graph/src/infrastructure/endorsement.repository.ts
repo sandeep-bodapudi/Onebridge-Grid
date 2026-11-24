@@ -1,10 +1,13 @@
 import { GlobalRepository, MongoConnectionHandle } from '@onebridge/shared';
-import type { Filter, UpdateFilter } from '@onebridge/shared';
+import type { Filter, UpdateFilter, OptionalUnlessRequiredId } from '@onebridge/shared';
 import { EndorsementProps } from '../domain/endorsement.js';
 
-function strip<T>(doc: any): T | null {
+type Doc<T> = T & { _id?: unknown };
+
+function strip<T>(doc: Doc<T> | null): T | null {
   if (!doc) return null;
   const { _id, ...rest } = doc;
+  void _id;
   return rest as T;
 }
 
@@ -23,7 +26,7 @@ export class MongoEndorsementRepository extends GlobalRepository<EndorsementProp
   }
 
   async add(endorsement: EndorsementProps): Promise<EndorsementProps> {
-    await this.collection.insertOne(endorsement as any);
+    await this.collection.insertOne(endorsement as unknown as OptionalUnlessRequiredId<EndorsementProps>);
     return endorsement;
   }
 

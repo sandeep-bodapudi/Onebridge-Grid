@@ -82,7 +82,7 @@ const INITIAL_LOGS: AdminDeliveryLog[] = [
   },
 ];
 
-export const DEFAULT_NOTIFICATIONS_OPS_SESSION = {
+const DEFAULT_NOTIFICATIONS_OPS_SESSION = {
   personId: 'ops-reviewer-1',
   name: 'Ops Reviewer',
   email: 'ops@onebridge.in',
@@ -90,11 +90,8 @@ export const DEFAULT_NOTIFICATIONS_OPS_SESSION = {
   mfaVerified: true,
 };
 
-export default function NotificationsDeliveryPage({
-  session = DEFAULT_NOTIFICATIONS_OPS_SESSION,
-}: {
-  session?: typeof DEFAULT_NOTIFICATIONS_OPS_SESSION;
-}) {
+export default function NotificationsDeliveryPage() {
+  const session = DEFAULT_NOTIFICATIONS_OPS_SESSION;
   const [logs, setLogs] = useState<AdminDeliveryLog[]>(INITIAL_LOGS);
   const [selectedChannel, setSelectedChannel] = useState<string>('all');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');

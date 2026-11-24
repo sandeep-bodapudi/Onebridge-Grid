@@ -14,10 +14,10 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { AuthenticationError, RequestAuthenticator } from '@onebridge/shared';
-import { ActorInfo, PostService } from '../application/post.service.js';
+import { ActorInfo, PostService, CreatePostInput, EditPostInput } from '../application/post.service.js';
 import { FeedService } from '../application/feed.service.js';
 import { REQUEST_AUTHENTICATOR } from './follow.controller.js';
-import { PostProps, PostType, PostVisibility, ReactionKind } from '../domain/post.js';
+import { PostProps, ReactionKind } from '../domain/post.js';
 
 interface RequestLike {
   headers: Record<string, string | string[] | undefined>;
@@ -84,7 +84,7 @@ export class PostController {
   }
 
   @Post('posts')
-  async createPost(@Req() req: RequestLike, @Body() body: any): Promise<PostProps> {
+  async createPost(@Req() req: RequestLike, @Body() body: CreatePostInput): Promise<PostProps> {
     const act = await this.actor(req);
     return this.postService.createPost(act, body);
   }
@@ -105,7 +105,7 @@ export class PostController {
   }
 
   @Patch('posts/:id')
-  async editPost(@Req() req: RequestLike, @Param('id') id: string, @Body() body: any): Promise<PostProps> {
+  async editPost(@Req() req: RequestLike, @Param('id') id: string, @Body() body: EditPostInput): Promise<PostProps> {
     const act = await this.actor(req);
     return this.postService.editPost(act, id, body);
   }

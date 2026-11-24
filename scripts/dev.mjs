@@ -51,6 +51,10 @@ const DEV_DEFAULTS = {
   NEXT_PUBLIC_CARDS_API_URL: 'http://localhost:4003',
   ANALYTICS_SERVICE_URL: 'http://localhost:4011',
   NEXT_PUBLIC_ANALYTICS_API_URL: 'http://localhost:4011',
+  GRAPH_SERVICE_URL: 'http://localhost:4014',
+  NEXT_PUBLIC_GRAPH_API_URL: 'http://localhost:4014',
+  REQUIREMENTS_SERVICE_URL: 'http://localhost:4015',
+  NEXT_PUBLIC_REQUIREMENTS_API_URL: 'http://localhost:4015',
   DEMO_LEADS_PANEL: 'true',
   NEXT_PUBLIC_DEMO_LEADS_PANEL: 'true',
 };
@@ -58,7 +62,7 @@ for (const [key, value] of Object.entries(DEV_DEFAULTS)) {
   if (!process.env[key]) process.env[key] = value;
 }
 
-const PORTS = { identity: 4001, organization: 4002, cards: 4003, profiles: 4004, social: 4005, search: 4006, messaging: 4007, analytics: 4011 };
+const PORTS = { identity: 4001, organization: 4002, cards: 4003, profiles: 4004, social: 4005, search: 4006, messaging: 4007, analytics: 4011, graph: 4014, requirements: 4015 };
 
 const mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/onebridge_dev';
 const isLocal = mongoUri.includes('localhost') || mongoUri.includes('127.0.0.1') || mongoUri.includes('::1');
@@ -121,7 +125,7 @@ function startNextApp(name, filter, port) {
 
 async function main() {
   runSync('Building shared packages', ['--filter', '@onebridge/shared', '--filter', '@onebridge/api-contracts', 'run', 'build']);
-  runSync('Building services', ['--filter', '@onebridge/identity', '--filter', '@onebridge/organization', '--filter', '@onebridge/cards', '--filter', '@onebridge/profiles', '--filter', '@onebridge/social', '--filter', '@onebridge/search', '--filter', '@onebridge/messaging', '--filter', '@onebridge/analytics', 'run', 'build']);
+  runSync('Building services', ['--filter', '@onebridge/identity', '--filter', '@onebridge/organization', '--filter', '@onebridge/cards', '--filter', '@onebridge/profiles', '--filter', '@onebridge/social', '--filter', '@onebridge/search', '--filter', '@onebridge/messaging', '--filter', '@onebridge/analytics', '--filter', '@onebridge/graph', '--filter', '@onebridge/requirements', 'run', 'build']);
 
   await ensureMongo();
 
@@ -144,6 +148,10 @@ async function main() {
   const messagingEnv = await importDist('services/messaging/dist/config/env.js');
   const analytics = await importDist('services/analytics/dist/app.js');
   const analyticsEnv = await importDist('services/analytics/dist/config/env.js');
+  const graph = await importDist('services/graph/dist/app.js');
+  const graphEnv = await importDist('services/graph/dist/config/env.js');
+  const requirements = await importDist('services/requirements/dist/app.js');
+  const requirementsEnv = await importDist('services/requirements/dist/config/env.js');
 
   mongoHandle = await shared.connectMongo(activeMongoUri);
 
@@ -218,6 +226,24 @@ async function main() {
   });
   await analyticsApp.listen(PORTS.analytics);
   nestApps.push(analyticsApp);
+
+  // N06 graph: verified business relationships and endorsements
+  const graphApp = await graph.createApp({
+    envConfig: { ...graphEnv.loadAndValidateEnv(), port: PORTS.graph },
+    connectionHandle: mongoHandle,
+    eventBus,
+  });
+  await graphApp.listen(PORTS.graph);
+  nestApps.push(graphApp);
+
+  // N07 requirements: buyer RFQ posting, directory matching and quote comparison
+  const requirementsApp = await requirements.createApp({
+    envConfig: { ...requirementsEnv.loadAndValidateEnv(), port: PORTS.requirements, searchApiUrl: `http://127.0.0.1:${PORTS.search}` },
+    connectionHandle: mongoHandle,
+    eventBus,
+  });
+  await requirementsApp.listen(PORTS.requirements);
+  nestApps.push(requirementsApp);
 
   const organizationApp = await organization.createApp({
     envConfig: { ...organizationEnv.loadAndValidateEnv(), port: PORTS.organization },

@@ -12,7 +12,7 @@ export interface BudgetRange {
 export interface RequirementProps {
   id: string;
   buyerType: BuyerType;
-  buyerId: string;
+  buyerId?: string;
   tenantId?: string;
   buyerName: string;
   buyerCity?: string;

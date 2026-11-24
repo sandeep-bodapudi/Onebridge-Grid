@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
-import FeatureFlagsPage from '../app/flags/page';
+import { FeatureFlagsView } from '../src/FeatureFlagsView';
 import type { OpsSession } from '../src/types';
 
 describe('F25 Runtime Feature Flags UI', () => {
@@ -23,7 +23,7 @@ describe('F25 Runtime Feature Flags UI', () => {
   };
 
   it('renders feature flags list for super_admin', () => {
-    render(<FeatureFlagsPage session={superAdminSession} />);
+    render(<FeatureFlagsView session={superAdminSession} />);
 
     expect(screen.getByText('Runtime Feature Flags')).toBeDefined();
     expect(screen.getByText('payment_after_first_card')).toBeDefined();
@@ -31,7 +31,7 @@ describe('F25 Runtime Feature Flags UI', () => {
   });
 
   it('filters flags by search term', () => {
-    render(<FeatureFlagsPage session={superAdminSession} />);
+    render(<FeatureFlagsView session={superAdminSession} />);
 
     const searchInput = screen.getByPlaceholderText(/search flags by key or description/i);
     fireEvent.change(searchInput, { target: { value: 'metal' } });
@@ -41,7 +41,7 @@ describe('F25 Runtime Feature Flags UI', () => {
   });
 
   it('toggles a feature flag state', () => {
-    render(<FeatureFlagsPage session={superAdminSession} />);
+    render(<FeatureFlagsView session={superAdminSession} />);
 
     const switches = screen.getAllByRole('switch');
     expect(switches[0].getAttribute('aria-checked')).toBe('true');
@@ -51,7 +51,7 @@ describe('F25 Runtime Feature Flags UI', () => {
   });
 
   it('opens create modal and adds a new flag', () => {
-    render(<FeatureFlagsPage session={superAdminSession} />);
+    render(<FeatureFlagsView session={superAdminSession} />);
 
     const createBtn = screen.getByText(/Create Flag/i);
     fireEvent.click(createBtn);
@@ -71,7 +71,7 @@ describe('F25 Runtime Feature Flags UI', () => {
   });
 
   it('restricts access when role is not super_admin', () => {
-    render(<FeatureFlagsPage session={supportSession} />);
+    render(<FeatureFlagsView session={supportSession} />);
 
     expect(screen.getByText('Insufficient Operations Role')).toBeDefined();
     expect(screen.queryByText('Runtime Feature Flags')).toBeNull();

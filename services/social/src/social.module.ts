@@ -70,7 +70,7 @@ export class SocialModule implements OnModuleInit {
       if (this.postService) {
         const p = this.postService;
         for (const type of ['catalogue_item.added', 'portfolio_project.added', 'seat.claimed', 'kyb.status_changed']) {
-          bus.subscribe(type, (e) => p.onBusinessEvent(e as any));
+          bus.subscribe(type, (e) => p.onBusinessEvent(e as unknown as Parameters<PostService['onBusinessEvent']>[0]));
         }
       }
     }

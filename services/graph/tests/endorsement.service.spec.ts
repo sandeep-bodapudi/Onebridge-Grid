@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { connectMongo, MongoConnectionHandle, InMemoryEventBus } from '@onebridge/shared';
-import { EndorsementService, CreateEndorsementInput } from '../src/application/endorsement.service.js';
+import { EndorsementService } from '../src/application/endorsement.service.js';
 import { MongoEndorsementRepository } from '../src/infrastructure/endorsement.repository.js';
 import { MongoRelationshipRepository } from '../src/infrastructure/relationship.repository.js';
 import { IdentityClient, OrgInfo } from '../src/infrastructure/identity-client.js';

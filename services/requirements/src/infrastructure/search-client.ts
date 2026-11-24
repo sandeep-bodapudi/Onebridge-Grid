@@ -14,7 +14,7 @@ export class HttpSearchClient implements SearchClient {
     private readonly serviceKey: string
   ) {}
 
-  async findMatchingSuppliers(industry: string, city: string, subCategory?: string): Promise<MatchedSupplier[]> {
+  async findMatchingSuppliers(industry: string, city: string, _subCategory?: string): Promise<MatchedSupplier[]> {
     try {
       const url = new URL(`${this.baseUrl.replace(/\/+$/, '')}/search`);
       url.searchParams.set('type', 'company');

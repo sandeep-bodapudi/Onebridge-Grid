@@ -81,6 +81,24 @@ import type {
   AnalyticsSummary,
   AnalyticsTimeseriesResponse,
   AnalyticsLeaderboardResponse,
+  Post,
+  PostInput,
+  PostDraft,
+  FeedPage,
+  PostComment,
+  Relationship,
+  RelationshipInput,
+  RelationshipConfirmInput,
+  RelationshipPatch,
+  PublicRelationshipsSummary,
+  Endorsement,
+  EndorsementInput,
+  Requirement,
+  RequirementInput,
+  MatchedRequirementPage,
+  QuoteResponse,
+  QuoteResponseInput,
+  BuyerQuoteComparisonView,
 } from '@onebridge/api-contracts';
 
 /** D-AUTH-EMAIL: a problem+json answer from identity, with the code the screens act on. */
@@ -140,6 +158,8 @@ const PAYMENTS_API_URL = process.env.NEXT_PUBLIC_PAYMENTS_API_URL || 'http://loc
 const CARDS_PUBLIC_API_URL = process.env.NEXT_PUBLIC_CARDS_API_URL || 'http://localhost:4003';
 const CARDS_API_URL = process.env.NEXT_PUBLIC_CARDS_API_URL || 'http://localhost:4003';
 const ANALYTICS_API_URL = process.env.NEXT_PUBLIC_ANALYTICS_API_URL || 'http://localhost:4011';
+const GRAPH_API_URL = process.env.NEXT_PUBLIC_GRAPH_API_URL || 'http://localhost:4014';
+const REQUIREMENTS_API_URL = process.env.NEXT_PUBLIC_REQUIREMENTS_API_URL || 'http://localhost:4015';
 // Empty means the public site shares this app's origin (single-service deployment, D-SINGLE-SERVICE).
 const WEB_PUBLIC_URL = process.env.NEXT_PUBLIC_WEB_PUBLIC_URL ?? 'http://localhost:3001';
 const publicBase = (): string => WEB_PUBLIC_URL || (typeof window !== 'undefined' ? window.location.origin : '');
@@ -2327,6 +2347,320 @@ export const apiClient = {
     if (params.limit) query.set('limit', String(params.limit));
     const qs = query.toString();
     return this.analyticsRequest<AnalyticsLeaderboardResponse>(`/analytics/leaderboard${qs ? `?${qs}` : ''}`, { method: 'GET' }, params.tenantId, 'Could not load analytics leaderboard');
+  },
+
+  // --- N05 Posts & Feed ---
+  async getFeed(cursor?: string, limit = 20): Promise<FeedPage> {
+    const headers: Record<string, string> = {};
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    if (inMemoryActiveTenantId) headers['X-Act-As-Company'] = inMemoryActiveTenantId;
+    const q = new URLSearchParams();
+    if (cursor) q.set('cursor', cursor);
+    if (limit) q.set('limit', String(limit));
+    const qs = q.toString();
+    const res = await fetch(`${SOCIAL_API_URL}/feed${qs ? `?${qs}` : ''}`, { method: 'GET', headers, credentials: 'include' });
+    if (!res.ok) throw new Error('Failed to load feed');
+    return res.json();
+  },
+
+  async createPost(body: PostInput, actAsCompany?: string): Promise<Post> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    if (actAsCompany || inMemoryActiveTenantId) headers['X-Act-As-Company'] = actAsCompany || inMemoryActiveTenantId || '';
+    const res = await fetch(`${SOCIAL_API_URL}/posts`, { method: 'POST', headers, body: JSON.stringify(body), credentials: 'include' });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.message || 'Failed to create post');
+    }
+    return res.json();
+  },
+
+  async addReaction(postId: string, kind: 'like' | 'celebrate' | 'insightful'): Promise<void> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    const res = await fetch(`${SOCIAL_API_URL}/posts/${encodeURIComponent(postId)}/reactions`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ kind }),
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('Failed to react to post');
+  },
+
+  async addComment(postId: string, text: string): Promise<PostComment> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    const res = await fetch(`${SOCIAL_API_URL}/posts/${encodeURIComponent(postId)}/comments`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ text }),
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.message || 'Failed to add comment');
+    }
+    return res.json();
+  },
+
+  async getPostDrafts(): Promise<PostDraft[]> {
+    const headers: Record<string, string> = {};
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    if (inMemoryActiveTenantId) headers['X-Act-As-Company'] = inMemoryActiveTenantId;
+    const res = await fetch(`${SOCIAL_API_URL}/me/post-drafts`, { method: 'GET', headers, credentials: 'include' });
+    if (!res.ok) return [];
+    return res.json();
+  },
+
+  // --- N06 Relationships & Endorsements ---
+  async proposeRelationship(orgId: string, body: RelationshipInput): Promise<Relationship> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    const res = await fetch(`${GRAPH_API_URL}/orgs/${encodeURIComponent(orgId)}/relationships`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.message || 'Failed to propose relationship');
+    }
+    return res.json();
+  },
+
+  async confirmRelationship(orgId: string, relId: string, edits?: RelationshipConfirmInput): Promise<Relationship> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    const res = await fetch(`${GRAPH_API_URL}/orgs/${encodeURIComponent(orgId)}/relationships/${encodeURIComponent(relId)}/confirm`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(edits || {}),
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.message || 'Failed to confirm relationship');
+    }
+    return res.json();
+  },
+
+  async declineRelationship(orgId: string, relId: string): Promise<void> {
+    const headers: Record<string, string> = {};
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    const res = await fetch(`${GRAPH_API_URL}/orgs/${encodeURIComponent(orgId)}/relationships/${encodeURIComponent(relId)}/decline`, {
+      method: 'POST',
+      headers,
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('Failed to decline relationship');
+  },
+
+  async endRelationship(orgId: string, relId: string): Promise<void> {
+    const headers: Record<string, string> = {};
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    const res = await fetch(`${GRAPH_API_URL}/orgs/${encodeURIComponent(orgId)}/relationships/${encodeURIComponent(relId)}`, {
+      method: 'DELETE',
+      headers,
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('Failed to end relationship');
+  },
+
+  async updateRelationship(orgId: string, relId: string, patch: RelationshipPatch): Promise<Relationship> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    const res = await fetch(`${GRAPH_API_URL}/orgs/${encodeURIComponent(orgId)}/relationships/${encodeURIComponent(relId)}`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify(patch),
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('Failed to update relationship');
+    return res.json();
+  },
+
+  async getPublicRelationships(slug: string): Promise<PublicRelationshipsSummary> {
+    const res = await fetch(`${GRAPH_API_URL}/companies/${encodeURIComponent(slug)}/relationships`, { method: 'GET', credentials: 'include' });
+    if (!res.ok) throw new Error('Failed to load company relationships');
+    return res.json();
+  },
+
+  async getRelationshipProposals(orgId: string): Promise<Relationship[]> {
+    const headers: Record<string, string> = {};
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    const res = await fetch(`${GRAPH_API_URL}/orgs/${encodeURIComponent(orgId)}/relationships/proposals`, { method: 'GET', headers, credentials: 'include' });
+    if (!res.ok) return [];
+    return res.json();
+  },
+
+  async createEndorsement(orgId: string, body: EndorsementInput): Promise<Endorsement> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    const res = await fetch(`${GRAPH_API_URL}/orgs/${encodeURIComponent(orgId)}/endorsements`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.message || 'Failed to create endorsement');
+    }
+    return res.json();
+  },
+
+  async approveEndorsement(orgId: string, endId: string): Promise<Endorsement> {
+    const headers: Record<string, string> = {};
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    const res = await fetch(`${GRAPH_API_URL}/orgs/${encodeURIComponent(orgId)}/endorsements/${encodeURIComponent(endId)}/approve`, {
+      method: 'POST',
+      headers,
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('Failed to approve endorsement');
+    return res.json();
+  },
+
+  async hideEndorsement(orgId: string, endId: string, visibility: 'public' | 'hidden'): Promise<Endorsement> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    const res = await fetch(`${GRAPH_API_URL}/orgs/${encodeURIComponent(orgId)}/endorsements/${encodeURIComponent(endId)}`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({ visibility }),
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('Failed to update endorsement visibility');
+    return res.json();
+  },
+
+  async getCompanyEndorsements(idOrSlug: string): Promise<Endorsement[]> {
+    const res = await fetch(`${GRAPH_API_URL}/companies/${encodeURIComponent(idOrSlug)}/endorsements`, { method: 'GET', credentials: 'include' });
+    if (!res.ok) return [];
+    return res.json();
+  },
+
+  // --- N07 Requirements & RFQs ---
+  async createRequirement(body: RequirementInput, actAsCompany?: string): Promise<Requirement> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    if (actAsCompany || inMemoryActiveTenantId) headers['X-Act-As-Company'] = actAsCompany || inMemoryActiveTenantId || '';
+    const res = await fetch(`${REQUIREMENTS_API_URL}/requirements`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.message || 'Failed to post requirement');
+    }
+    return res.json();
+  },
+
+  async getRequirement(id: string): Promise<Requirement> {
+    const headers: Record<string, string> = {};
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    if (inMemoryActiveTenantId) headers['X-Act-As-Company'] = inMemoryActiveTenantId;
+    const res = await fetch(`${REQUIREMENTS_API_URL}/requirements/${encodeURIComponent(id)}`, { method: 'GET', headers, credentials: 'include' });
+    if (!res.ok) throw new Error('Failed to load requirement');
+    return res.json();
+  },
+
+  async closeRequirement(id: string, reason: 'fulfilled' | 'cancelled'): Promise<Requirement> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    if (inMemoryActiveTenantId) headers['X-Act-As-Company'] = inMemoryActiveTenantId;
+    const res = await fetch(`${REQUIREMENTS_API_URL}/requirements/${encodeURIComponent(id)}/close`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ reason }),
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('Failed to close requirement');
+    return res.json();
+  },
+
+  async getMyRequirements(actAsCompany?: string): Promise<Requirement[]> {
+    const headers: Record<string, string> = {};
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    if (actAsCompany || inMemoryActiveTenantId) headers['X-Act-As-Company'] = actAsCompany || inMemoryActiveTenantId || '';
+    const res = await fetch(`${REQUIREMENTS_API_URL}/me/requirements`, { method: 'GET', headers, credentials: 'include' });
+    if (!res.ok) return [];
+    return res.json();
+  },
+
+  async getMatchedRequirements(orgId: string, cursor?: string, limit = 20): Promise<MatchedRequirementPage> {
+    const headers: Record<string, string> = {};
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    const q = new URLSearchParams();
+    if (cursor) q.set('cursor', cursor);
+    if (limit) q.set('limit', String(limit));
+    const qs = q.toString();
+    const res = await fetch(`${REQUIREMENTS_API_URL}/orgs/${encodeURIComponent(orgId)}/matched-requirements${qs ? `?${qs}` : ''}`, { method: 'GET', headers, credentials: 'include' });
+    if (!res.ok) return { items: [] };
+    return res.json();
+  },
+
+  async getRequirementResponses(id: string, actAsCompany?: string): Promise<BuyerQuoteComparisonView> {
+    const headers: Record<string, string> = {};
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    if (actAsCompany || inMemoryActiveTenantId) headers['X-Act-As-Company'] = actAsCompany || inMemoryActiveTenantId || '';
+    const res = await fetch(`${REQUIREMENTS_API_URL}/requirements/${encodeURIComponent(id)}/responses`, { method: 'GET', headers, credentials: 'include' });
+    if (!res.ok) throw new Error('Failed to load quote responses');
+    return res.json();
+  },
+
+  async submitQuoteResponse(id: string, body: QuoteResponseInput, actAsCompany?: string): Promise<QuoteResponse> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    if (actAsCompany || inMemoryActiveTenantId) headers['X-Act-As-Company'] = actAsCompany || inMemoryActiveTenantId || '';
+    const res = await fetch(`${REQUIREMENTS_API_URL}/requirements/${encodeURIComponent(id)}/responses`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.message || 'Failed to submit quote response');
+    }
+    return res.json();
+  },
+
+  async shortlistQuote(id: string, respId: string, actAsCompany?: string): Promise<void> {
+    const headers: Record<string, string> = {};
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    if (actAsCompany || inMemoryActiveTenantId) headers['X-Act-As-Company'] = actAsCompany || inMemoryActiveTenantId || '';
+    const res = await fetch(`${REQUIREMENTS_API_URL}/requirements/${encodeURIComponent(id)}/responses/${encodeURIComponent(respId)}/shortlist`, {
+      method: 'POST',
+      headers,
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('Failed to shortlist quote');
+  },
+
+  async declineQuote(id: string, respId: string, actAsCompany?: string): Promise<void> {
+    const headers: Record<string, string> = {};
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    if (actAsCompany || inMemoryActiveTenantId) headers['X-Act-As-Company'] = actAsCompany || inMemoryActiveTenantId || '';
+    const res = await fetch(`${REQUIREMENTS_API_URL}/requirements/${encodeURIComponent(id)}/responses/${encodeURIComponent(respId)}/decline`, {
+      method: 'POST',
+      headers,
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('Failed to decline quote');
+  },
+
+  async getPublicBoard(city: string, industry: string, cursor?: string, limit = 20): Promise<MatchedRequirementPage> {
+    const q = new URLSearchParams();
+    if (cursor) q.set('cursor', cursor);
+    if (limit) q.set('limit', String(limit));
+    const qs = q.toString();
+    const res = await fetch(`${REQUIREMENTS_API_URL}/board/${encodeURIComponent(city)}/${encodeURIComponent(industry)}${qs ? `?${qs}` : ''}`, { method: 'GET', credentials: 'include' });
+    if (!res.ok) return { items: [] };
+    return res.json();
   },
 };
 

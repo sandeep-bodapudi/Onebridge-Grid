@@ -1,10 +1,13 @@
 import { GlobalRepository, MongoConnectionHandle } from '@onebridge/shared';
-import type { Filter, UpdateFilter } from '@onebridge/shared';
+import type { Filter, UpdateFilter, OptionalUnlessRequiredId } from '@onebridge/shared';
 import { RelationshipProps, RelationshipType } from '../domain/relationship.js';
 
-function strip<T>(doc: any): T | null {
+type Doc<T> = T & { _id?: unknown };
+
+function strip<T>(doc: Doc<T> | null): T | null {
   if (!doc) return null;
   const { _id, ...rest } = doc;
+  void _id;
   return rest as T;
 }
 
@@ -25,7 +28,7 @@ export class MongoRelationshipRepository extends GlobalRepository<RelationshipPr
   }
 
   async add(rel: RelationshipProps): Promise<RelationshipProps> {
-    await this.collection.insertOne(rel as any);
+    await this.collection.insertOne(rel as unknown as OptionalUnlessRequiredId<RelationshipProps>);
     return rel;
   }
 

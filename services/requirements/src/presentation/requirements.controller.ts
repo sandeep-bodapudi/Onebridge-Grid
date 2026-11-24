@@ -5,9 +5,7 @@ import {
   Get,
   HttpCode,
   Inject,
-  NotFoundException,
   Param,
-  Patch,
   Post,
   Query,
   Req,
@@ -17,7 +15,6 @@ import { AuthenticationError, RequestAuthenticator } from '@onebridge/shared';
 import {
   RequirementsService,
   CreateRequirementInput,
-  EditRequirementInput,
   SubmitQuoteInput,
 } from '../application/requirements.service.js';
 
@@ -164,7 +161,7 @@ export class RequirementsController {
       throw new ForbiddenException('A company context is required to submit a supplier quote response.');
     }
 
-    const plan = (header(req, 'x-tenant-plan') as any) || 'starter';
+    const plan = (header(req, 'x-tenant-plan') as 'starter' | 'business' | 'enterprise') || 'starter';
     return this.reqService.submitQuote(supplierTenantId, reqId, body, {
       companyName: 'Supplier Company',
       isVerified: true,

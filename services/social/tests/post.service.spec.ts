@@ -82,7 +82,7 @@ describe('PostService (N05)', () => {
     expect(post.status).toBe('published');
     expect(post.hashtags).toEqual(['steel', 'manufacturing']);
 
-    const publishedEvts = bus.calls.filter((c) => (c.args as any).event?.type === 'post.published');
+    const publishedEvts = bus.calls.filter((c) => (c.args as unknown as { event?: { type: string } }).event?.type === 'post.published');
     expect(publishedEvts).toHaveLength(1);
   });
 
@@ -132,7 +132,7 @@ describe('PostService (N05)', () => {
     const found = await postRepo.findById(post.id);
     expect(found?.status).toBe('deleted');
 
-    const deletedEvts = bus.calls.filter((c) => (c.args as any).event?.type === 'post.deleted');
+    const deletedEvts = bus.calls.filter((c) => (c.args as unknown as { event?: { type: string } }).event?.type === 'post.deleted');
     expect(deletedEvts).toHaveLength(1);
   });
 

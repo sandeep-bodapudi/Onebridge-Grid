@@ -1,10 +1,13 @@
 import { GlobalRepository, MongoConnectionHandle } from '@onebridge/shared';
-import type { Filter, UpdateFilter } from '@onebridge/shared';
+import type { Filter, UpdateFilter, OptionalUnlessRequiredId } from '@onebridge/shared';
 import { RequirementProps, RequirementMatchProps } from '../domain/requirement.js';
 
-function strip<T>(doc: any): T | null {
+type Doc<T> = T & { _id?: unknown };
+
+function strip<T>(doc: Doc<T> | null): T | null {
   if (!doc) return null;
   const { _id, ...rest } = doc;
+  void _id;
   return rest as T;
 }
 
@@ -24,7 +27,7 @@ export class MongoRequirementRepository extends GlobalRepository<RequirementProp
   }
 
   async add(req: RequirementProps): Promise<RequirementProps> {
-    await this.collection.insertOne(req as any);
+    await this.collection.insertOne(req as unknown as OptionalUnlessRequiredId<RequirementProps>);
     return req;
   }
 
@@ -45,7 +48,7 @@ export class MongoRequirementRepository extends GlobalRepository<RequirementProp
   async incrementQuoteCount(id: string): Promise<void> {
     await this.collection.updateOne(
       { id } as Filter<RequirementProps>,
-      { $inc: { quoteCount: 1 } } as any
+      { $inc: { quoteCount: 1 } } as unknown as UpdateFilter<RequirementProps>
     );
   }
 
@@ -98,7 +101,7 @@ export class MongoRequirementMatchRepository extends GlobalRepository<Requiremen
 
   async addMatches(matches: RequirementMatchProps[]): Promise<void> {
     if (!matches.length) return;
-    await this.collection.insertMany(matches as any, { ordered: false }).catch(() => {
+    await this.collection.insertMany(matches as unknown as Array<OptionalUnlessRequiredId<RequirementMatchProps>>, { ordered: false }).catch(() => {
       // Ignore duplicates
     });
   }

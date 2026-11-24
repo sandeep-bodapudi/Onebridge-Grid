@@ -542,9 +542,9 @@ const DEFAULT_FULFILMENT_SESSION = {
   mfaVerified: true,
 };
 
-export default function NfcFulfilmentPage({ session = DEFAULT_FULFILMENT_SESSION }: { session?: typeof DEFAULT_FULFILMENT_SESSION }) {
+export default function NfcFulfilmentPage() {
   return (
-    <OpsGuard session={session} requiredRole="fulfilment">
+    <OpsGuard session={DEFAULT_FULFILMENT_SESSION} requiredRole="fulfilment">
       <NfcFulfilmentBody />
     </OpsGuard>
   );

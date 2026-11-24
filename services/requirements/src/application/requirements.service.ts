@@ -3,7 +3,6 @@ import { assertNoContactInfo, EventBus, PLAN_CONFIGS, Plan } from '@onebridge/sh
 import {
   RequirementProps,
   RequirementVisibility,
-  RequirementStatus,
   BudgetRange,
 } from '../domain/requirement.js';
 import { QuoteResponseProps } from '../domain/quote-response.js';
@@ -310,14 +309,14 @@ export class RequirementsService {
   private sanitizeForSupplier(req: RequirementProps): RequirementProps {
     const sanitized = { ...req };
     if (sanitized.budgetRange?.hideFromSuppliers) {
-      delete (sanitized as any).budgetRange;
+      delete sanitized.budgetRange;
     }
     if (sanitized.buyerAnonymous) {
       sanitized.buyerName = sanitized.isBuyerVerified
         ? `A verified buyer in ${sanitized.deliveryCity}`
         : `A buyer in ${sanitized.deliveryCity}`;
-      delete (sanitized as any).buyerId;
-      delete (sanitized as any).tenantId;
+      delete sanitized.buyerId;
+      delete sanitized.tenantId;
     }
     return sanitized;
   }

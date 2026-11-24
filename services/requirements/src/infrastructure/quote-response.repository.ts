@@ -1,10 +1,13 @@
 import { GlobalRepository, MongoConnectionHandle } from '@onebridge/shared';
-import type { Filter, UpdateFilter } from '@onebridge/shared';
+import type { Filter, UpdateFilter, OptionalUnlessRequiredId } from '@onebridge/shared';
 import { QuoteResponseProps, QuoteStatus } from '../domain/quote-response.js';
 
-function strip<T>(doc: any): T | null {
+type Doc<T> = T & { _id?: unknown };
+
+function strip<T>(doc: Doc<T> | null): T | null {
   if (!doc) return null;
   const { _id, ...rest } = doc;
+  void _id;
   return rest as T;
 }
 
@@ -23,7 +26,7 @@ export class MongoRequirementResponseRepository extends GlobalRepository<QuoteRe
   }
 
   async add(quote: QuoteResponseProps): Promise<QuoteResponseProps> {
-    await this.collection.insertOne(quote as any);
+    await this.collection.insertOne(quote as unknown as OptionalUnlessRequiredId<QuoteResponseProps>);
     return quote;
   }
 

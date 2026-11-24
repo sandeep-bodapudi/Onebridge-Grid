@@ -1,10 +1,13 @@
 import { GlobalRepository, MongoConnectionHandle } from '@onebridge/shared';
-import type { Filter, UpdateFilter } from '@onebridge/shared';
+import type { Filter, UpdateFilter, OptionalUnlessRequiredId } from '@onebridge/shared';
 import { PostProps, CommentProps, ReactionProps, PostDraftProps, ReactionKind } from '../domain/post.js';
 
-function strip<T>(doc: any): T | null {
+type Doc<T> = T & { _id?: unknown };
+
+function strip<T>(doc: Doc<T> | null): T | null {
   if (!doc) return null;
   const { _id, ...rest } = doc;
+  void _id;
   return rest as T;
 }
 
@@ -23,7 +26,7 @@ export class MongoPostRepository extends GlobalRepository<PostProps> {
   }
 
   async add(post: PostProps): Promise<PostProps> {
-    await this.collection.insertOne(post as any);
+    await this.collection.insertOne(post as unknown as OptionalUnlessRequiredId<PostProps>);
     return post;
   }
 
@@ -44,7 +47,7 @@ export class MongoPostRepository extends GlobalRepository<PostProps> {
   async incrementCommentCount(id: string, delta: number): Promise<void> {
     await this.collection.updateOne(
       { id } as Filter<PostProps>,
-      { $inc: { commentCount: delta } } as any
+      { $inc: { commentCount: delta } } as unknown as UpdateFilter<PostProps>
     );
   }
 
@@ -53,7 +56,10 @@ export class MongoPostRepository extends GlobalRepository<PostProps> {
     if (oldKind) inc[`reactionCounts.${oldKind}`] = -1;
     if (newKind) inc[`reactionCounts.${newKind}`] = 1;
     if (Object.keys(inc).length > 0) {
-      await this.collection.updateOne({ id } as Filter<PostProps>, { $inc: inc } as any);
+      await this.collection.updateOne(
+        { id } as Filter<PostProps>,
+        { $inc: inc } as unknown as UpdateFilter<PostProps>
+      );
     }
   }
 
@@ -67,16 +73,16 @@ export class MongoPostRepository extends GlobalRepository<PostProps> {
   }
 
   async listByAuthor(authorType: string, authorId: string, limit = 20, cursor?: string): Promise<PostProps[]> {
-    const filter: Filter<PostProps> = {
+    const filter: Record<string, unknown> = {
       authorType,
       authorId,
       status: 'published',
-    } as any;
+    };
     if (cursor) {
-      filter.createdAt = { $lt: cursor } as any;
+      filter.createdAt = { $lt: cursor };
     }
     const docs = await this.collection
-      .find(filter)
+      .find(filter as Filter<PostProps>)
       .sort({ createdAt: -1 })
       .limit(limit)
       .toArray();
@@ -84,15 +90,15 @@ export class MongoPostRepository extends GlobalRepository<PostProps> {
   }
 
   async listRecentPosts(authorIds: string[], limit = 50, cursor?: string): Promise<PostProps[]> {
-    const filter: Filter<PostProps> = {
+    const filter: Record<string, unknown> = {
       authorId: { $in: authorIds },
       status: 'published',
-    } as any;
+    };
     if (cursor) {
-      filter.createdAt = { $lt: cursor } as any;
+      filter.createdAt = { $lt: cursor };
     }
     const docs = await this.collection
-      .find(filter)
+      .find(filter as Filter<PostProps>)
       .sort({ createdAt: -1 })
       .limit(limit)
       .toArray();
@@ -122,7 +128,7 @@ export class MongoCommentRepository extends GlobalRepository<CommentProps> {
   }
 
   async add(comment: CommentProps): Promise<CommentProps> {
-    await this.collection.insertOne(comment as any);
+    await this.collection.insertOne(comment as unknown as OptionalUnlessRequiredId<CommentProps>);
     return comment;
   }
 
@@ -132,12 +138,12 @@ export class MongoCommentRepository extends GlobalRepository<CommentProps> {
   }
 
   async listByPost(postId: string, limit = 50, cursor?: string): Promise<CommentProps[]> {
-    const filter: Filter<CommentProps> = { postId } as any;
+    const filter: Record<string, unknown> = { postId };
     if (cursor) {
-      filter.createdAt = { $gt: cursor } as any;
+      filter.createdAt = { $gt: cursor };
     }
     const docs = await this.collection
-      .find(filter)
+      .find(filter as Filter<CommentProps>)
       .sort({ createdAt: 1 })
       .limit(limit)
       .toArray();
@@ -198,7 +204,7 @@ export class MongoPostDraftRepository extends GlobalRepository<PostDraftProps> {
   }
 
   async add(draft: PostDraftProps): Promise<PostDraftProps> {
-    await this.collection.insertOne(draft as any);
+    await this.collection.insertOne(draft as unknown as OptionalUnlessRequiredId<PostDraftProps>);
     return draft;
   }
 
