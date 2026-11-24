@@ -142,3 +142,4 @@ To ensure complete transparency and clear boundaries between Phase 1 and future 
 8. **Q8: Card Inactivity Timeout:** Should visitor cards for deactivated or offboarded employees retain the neutral redirect indefinitely or return HTTP 410 Gone after 180 days?
 9. **Q9: Ops Role Escalation:** Who will hold the `super_admin` role in production to grant `ops_reviewer` and `fulfilment` roles?
 10. **Q10: Production Logging Retention:** Confirm log retention window (30 days vs 90 days) for redacted structured JSON logs on the production host.
+

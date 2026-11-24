@@ -1,4 +1,4 @@
-import type { RawAnalyticsEventDoc } from './analytics-event';
+import type { RawAnalyticsEventDoc } from './analytics-event.js';
 
 export interface RollupIncrement {
   cardId: string;

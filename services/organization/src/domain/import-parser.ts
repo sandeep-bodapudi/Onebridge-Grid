@@ -1,6 +1,6 @@
 import ExcelJS from 'exceljs';
 import { Readable } from 'node:stream';
-import { sanitizeSpreadsheetCell } from './import-sanitizer';
+import { sanitizeSpreadsheetCell } from './import-sanitizer.js';
 import type {
   ImportPreviewRow,
   ImportRowError,
