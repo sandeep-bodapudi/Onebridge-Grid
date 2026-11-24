@@ -737,3 +737,39 @@
      - `student-queue.spec.tsx`: 4/4 component tests passed.
      - Full identity test suite: 36 test files, 200/200 tests passed.
      - Full admin console test suite: 6 test files, 28/28 tests passed.
+
+
+---
+
+## D-M9-TRACKS-1-2-HARDENING: Milestone 9 Tracks 1 & 2 (E2E Journeys, Cross-Tenant Isolation & Zero-PII Leakage Audit)
+
+- **Decision ID**: `D-M9-TRACKS-1-2-HARDENING`
+- **Date**: 2026-11-24
+- **Scope Completed**:
+  1. **Track 1: End-to-End User Journeys (`tests/e2e`):**
+     - `tests/e2e/card-shareback-lead.e2e.spec.ts`: Simulates visitor scan, public card render, contact details and vCard verification, shareback form submission with explicit consent and visitor metadata, and employee dashboard lead verification.
+     - `tests/e2e/student-plan.e2e.spec.ts`: Tests freemail domain rejection via domain API, Ops console queue filtering by status and senior review necessity, application inspection, approved status transition with minted `OB-S...` identifier, and rejection handling with mandatory audit reason.
+     - `tests/e2e/nfc-proof-order.e2e.spec.ts`: Tests material selection, metal card high-density QR advisory, cardholder selection and live volume discount breakdown with 18% GST (SAC 852352), courier shipping address entry, proof approval mandate with 3mm bleed check before payment button enablement, and Ops console fulfillment tracking.
+     - Updated `playwright.config.ts` to launch `web-public` (port 3001) and `admin-console` (port 3004) alongside `web-app` (port 3000) and `identity` (port 4001).
+  2. **Track 2: Cross-Tenant Isolation Security Audit (`tests/tenancy-isolation-audit.spec.ts`):**
+     - Rigorous in-memory multi-tenant audit of `TenantScopedRepository` across tenant-scoped collections (`cards`, `seats`, `leads`, `nfc_orders`, etc.).
+     - Confirms that queries under Tenant Alpha strictly return Tenant Alpha documents, returning `null` when looking up Tenant Beta records by ID.
+     - Confirms cross-tenant updates and deletes affect 0 documents.
+     - Confirms filter spoofing (passing mismatched `tenantId` in direct filter, `$or`, or `$and`) immediately throws `TenantIsolationError`.
+     - Confirms `$set` and `$unset` modifying `tenantId` throws `TenantIsolationError`.
+     - Confirms operations without active `TenantContext.run` throw `TenantIsolationError`.
+     - Confirms architectural classification invariants: refusing `TenantScopedRepository` on global collections and `GlobalRepository` on tenant-scoped collections.
+  3. **Track 2: Zero-PII Log & Event Leakage Scanner (`tests/zero-pii-leakage.spec.ts`):**
+     - Static schema scanner for `packages/api-contracts/events.yaml` verifying that visitor/lead event payloads carry zero unencrypted personal phone numbers or emails.
+     - Validates AES-256-GCM lead personal data encryption at rest with randomized 96-bit IV, 128-bit authTag, and AAD (`tenantId|leadId`) tamper resistance.
+     - Validates deterministic HMAC-SHA256 blind indexing with cross-tenant unlinkability (same phone yields different blind indexes across different tenants).
+     - Validates log scrubbing and redaction scanners for Indian mobile numbers (`+91••••••3210`) and emails (`r•••@example.com`).
+  4. **Track 2: Production Guard & Fake Adapter Refusal Audit (`tests/production-guards.spec.ts`):**
+     - Verifies `assertNotFakeInProduction` strictly aborts if any of the 10 fake adapters or `ConsoleEmailSender` are instantiated when `NODE_ENV === 'production'`.
+     - Verifies `createEmailSender` strictly requires SMTP configuration in production and rejects `EMAIL_PROVIDER=console`.
+     - Verifies `loadAndValidateEnv` refuses `ENABLE_FAKE_OTP`, `ENABLE_FAKE_OAUTH`, placeholder `JWT_SECRET`, or non-hex `ENCRYPTION_KEY` in production.
+     - Verifies `seedDevDatabase` strictly refuses execution when `NODE_ENV === 'production'`.
+  5. **Quality Gates & Verification:**
+     - `pnpm typecheck`: 100% clean across all 23 monorepo workspace packages (0 errors).
+     - `pnpm lint`: 100% clean across monorepo (0 errors, 0 warnings).
+     - Root vitest test suite (`tests/`): 63/63 tests passed across 6 test files.

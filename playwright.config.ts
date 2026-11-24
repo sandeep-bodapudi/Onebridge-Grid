@@ -40,5 +40,17 @@ export default defineConfig({
       timeout: 120 * 1000,
       reuseExistingServer: !process.env.CI,
     },
+    {
+      command: 'pnpm --filter @onebridge/web-public run dev',
+      url: 'http://localhost:3001',
+      timeout: 120 * 1000,
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: 'pnpm --filter @onebridge/admin-console run dev',
+      url: 'http://localhost:3004',
+      timeout: 120 * 1000,
+      reuseExistingServer: !process.env.CI,
+    },
   ],
 });

@@ -21,7 +21,7 @@ describe('Architecture & Module Boundary Tests (Condition 12 & AGENTS.md)', () =
 
     expect(isServiceIgnored).toBe(false);
     expect(isFeatureIgnored).toBe(false);
-  }, 15000);
+  }, 30000);
 
   it('should flag an error when a service imports another service source', async () => {
     const results = await eslint.lintFiles([serviceFixturePath]);

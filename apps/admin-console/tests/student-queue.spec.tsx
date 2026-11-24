@@ -70,3 +70,4 @@ describe('F27 Student Verification Queue UI (Admin Console)', () => {
     ).toBeDefined();
   });
 });
+
