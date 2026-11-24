@@ -4251,6 +4251,149 @@ export interface paths {
       };
     };
   };
+  "/students/verify-email": {
+    /**
+     * Send college email verification OTP
+     * @description F27. Validates college domain against allowlist and sends a 6-digit OTP code. Freemail domains are rejected.
+     */
+    post: {
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["StudentVerifyEmailInput"];
+        };
+      };
+      responses: {
+        /** @description Verification OTP sent to college email */
+        200: {
+          content: {
+            "application/json": components["schemas"]["StudentStatusResponse"];
+          };
+        };
+      };
+    };
+  };
+  "/students/verify-email:confirm": {
+    /**
+     * Confirm college email OTP
+     * @description F27. Confirms the 6-digit OTP code sent to the student's institutional email.
+     */
+    post: {
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["StudentVerifyEmailConfirmInput"];
+        };
+      };
+      responses: {
+        /** @description College email successfully confirmed */
+        200: {
+          content: {
+            "application/json": components["schemas"]["StudentStatusResponse"];
+          };
+        };
+      };
+    };
+  };
+  "/students/verify-id": {
+    /**
+     * Submit college ID document
+     * @description F27. Submits student ID card images (and optional secondary proof for colleges without official email domain). Enters ops review queue.
+     */
+    post: {
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["StudentVerifyIdInput"];
+        };
+      };
+      responses: {
+        /** @description ID documents submitted for review */
+        200: {
+          content: {
+            "application/json": components["schemas"]["StudentVerification"];
+          };
+        };
+      };
+    };
+  };
+  "/students/me": {
+    /**
+     * Get current student verification status
+     * @description F27. Retrieves current user's student plan application status and details.
+     */
+    get: {
+      responses: {
+        /** @description Current student profile and status */
+        200: {
+          content: {
+            "application/json": components["schemas"]["StudentVerification"];
+          };
+        };
+      };
+    };
+    /**
+     * Update student application details
+     * @description F27. Updates editable application fields before approval. Once approved, institution and course are locked.
+     */
+    patch: {
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["StudentPatchInput"];
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["StudentVerification"];
+          };
+        };
+      };
+    };
+  };
+  "/ops/students": {
+    /**
+     * List student verification applications for ops review
+     * @description F27/F25. Lists pending student verifications for ops review.
+     */
+    get: {
+      parameters: {
+        query?: {
+          status?: string;
+          needsSeniorReview?: boolean;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["StudentVerification"][];
+          };
+        };
+      };
+    };
+  };
+  "/ops/students/{id}/decide": {
+    /**
+     * Approve or reject student application
+     * @description F27/F25. Records ops review decision for a student verification application.
+     */
+    post: {
+      parameters: {
+        path: {
+          id: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["StudentOpsDecisionInput"];
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["StudentVerification"];
+          };
+        };
+      };
+    };
+  };
 }
 
 export type webhooks = Record<string, never>;
@@ -5901,6 +6044,69 @@ export interface components {
       endpoint: string;
       /** Format: date-time */
       createdAt: string;
+    };
+    StudentVerification: {
+      id: string;
+      studentId?: string;
+      personId: string;
+      institution: string;
+      course: string;
+      expectedGraduationYear: number;
+      /** Format: email */
+      collegeEmail?: string;
+      collegeEmailVerified: boolean;
+      idDocumentUrl?: string;
+      idBackDocumentUrl?: string;
+      secondProofDocumentUrl?: string;
+      needsSeniorReview: boolean;
+      /** @enum {string} */
+      status: "pending_email" | "pending_id" | "pending_review" | "approved" | "rejected" | "lapsed";
+      rejectionReason?: string;
+      cardId?: string;
+      /** Format: date-time */
+      annualReverificationDue?: string;
+      /** Format: date-time */
+      dpdpConsentRecordedAt?: string;
+      dpdpNoticeVersion?: string;
+      /** Format: date-time */
+      reviewedAt?: string;
+      reviewedBy?: string;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    StudentVerifyEmailInput: {
+      /** Format: email */
+      email: string;
+      institution: string;
+      course: string;
+      expectedGraduationYear: number;
+    };
+    StudentVerifyEmailConfirmInput: {
+      /** Format: email */
+      email: string;
+      code: string;
+    };
+    StudentVerifyIdInput: {
+      idDocumentUrl: string;
+      idBackDocumentUrl?: string;
+      secondProofDocumentUrl?: string;
+      dpdpConsent: boolean;
+    };
+    StudentPatchInput: {
+      institution?: string;
+      course?: string;
+      expectedGraduationYear?: number;
+    };
+    StudentOpsDecisionInput: {
+      /** @enum {string} */
+      decision: "approve" | "reject";
+      reason?: string;
+    };
+    StudentStatusResponse: {
+      status: string;
+      message: string;
     };
   };
   responses: never;

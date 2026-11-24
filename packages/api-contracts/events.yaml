@@ -1747,3 +1747,47 @@ components:
             closedAt: { type: string, format: date-time }
         aggregateVersion: { type: integer }
 
+    StudentVerificationDecidedEvent:
+      description: "F27. Student application approved or rejected by ops reviewer."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "student.verification_decided" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [studentId, personId, decision, institution, course]
+          properties:
+            studentId: { type: string }
+            personId: { type: string }
+            decision: { type: string, enum: [approved, rejected] }
+            reason: { type: string }
+            institution: { type: string }
+            course: { type: string }
+            cardId: { type: string }
+        aggregateVersion: { type: integer }
+
+    StudentIdPurgedEvent:
+      description: "F27. Student ID card images permanently purged 30 days post-decision."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "student.id_purged" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [studentId, personId, purgedAt]
+          properties:
+            studentId: { type: string }
+            personId: { type: string }
+            purgedAt: { type: string, format: date-time }
+        aggregateVersion: { type: integer }
+

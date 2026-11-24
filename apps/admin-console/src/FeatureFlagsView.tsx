@@ -181,14 +181,14 @@ export function FeatureFlagsView({
             }}
             className="px-4 py-2.5 rounded-xl bg-[#f37021] text-[#131213] font-bold text-xs hover:bg-[#ff7d2e] transition-all shadow-md self-start md:self-auto"
           >
-            + Create New Flag
+            + Create Flag
           </button>
         </div>
 
         <div className="flex items-center gap-4 bg-[#1a191a] border border-[#2d2b2d] p-3 rounded-xl">
           <input
             type="text"
-            placeholder="Search by flag key or description..."
+            placeholder="Search flags by key or description..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full bg-[#131213] border border-[#2d2b2d] text-xs text-[#f2efe9] rounded-lg px-3 py-2 focus:outline-none focus:border-[#f37021]"
@@ -215,6 +215,8 @@ export function FeatureFlagsView({
                     <td className="py-3 px-4 text-[#a39fa2] max-w-xs">{flag.description}</td>
                     <td className="py-3 px-4">
                       <button
+                        role="switch"
+                        aria-checked={flag.enabled}
                         onClick={() => handleToggle(flag.key)}
                         className={`px-3 py-1 rounded-full text-[11px] font-bold tracking-wide transition-all ${
                           flag.enabled
@@ -261,7 +263,7 @@ export function FeatureFlagsView({
           <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
             <div className="bg-[#1a191a] border border-[#2d2b2d] rounded-2xl p-6 max-w-lg w-full space-y-4 shadow-2xl">
               <h2 className="text-base font-bold text-[#f2efe9]">
-                {editingFlag ? `Edit Feature Flag: ${editingFlag.key}` : 'Create New Feature Flag'}
+                {editingFlag ? `Edit Feature Flag: ${editingFlag.key}` : 'Create Runtime Feature Flag'}
               </h2>
               <form onSubmit={handleSave} className="space-y-4 text-xs">
                 <div>
@@ -272,7 +274,7 @@ export function FeatureFlagsView({
                     disabled={!!editingFlag}
                     value={formKey}
                     onChange={(e) => setFormKey(e.target.value)}
-                    placeholder="e.g. payment_after_first_card"
+                    placeholder="e.g. nfc_wood_preview"
                     className="w-full bg-[#131213] border border-[#2d2b2d] text-[#f2efe9] rounded-lg px-3 py-2 disabled:opacity-50"
                   />
                 </div>
@@ -283,7 +285,7 @@ export function FeatureFlagsView({
                     rows={2}
                     value={formDescription}
                     onChange={(e) => setFormDescription(e.target.value)}
-                    placeholder="Describe purpose and behavior"
+                    placeholder="Explain what this feature flag gates..."
                     className="w-full bg-[#131213] border border-[#2d2b2d] text-[#f2efe9] rounded-lg px-3 py-2"
                   />
                 </div>
@@ -346,3 +348,4 @@ export function FeatureFlagsView({
     </OpsGuard>
   );
 }
+

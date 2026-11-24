@@ -13,6 +13,7 @@ export interface OpsShellProps {
 const NAV_ITEMS = [
   { href: '/moderation', label: 'Moderation Queue', icon: '🛡️', role: 'ops_reviewer' as const },
   { href: '/kyb', label: 'KYB Verifications', icon: '🏢', role: 'ops_reviewer' as const },
+  { href: '/students', label: 'Student Applications', icon: '🎓', role: 'ops_reviewer' as const },
   { href: '/nfc', label: 'NFC Fulfilment', icon: '💳', role: 'fulfilment' as const },
   { href: '/notifications', label: 'Delivery Monitor', icon: '🔔', role: 'ops_reviewer' as const },
   { href: '/tenants', label: 'Tenant Directory', icon: '🔍' },

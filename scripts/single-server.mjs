@@ -85,7 +85,7 @@ start('public site', process.execPath, [nextBin('web-public'), 'start', '-p', St
   ASSET_PREFIX: PUBLIC_ASSET_PREFIX,
 });
 
-const ADMIN_PATHS = [/^\/$/, /^\/(login|signup|forgot-password|dashboard|demo-access|invite|profile|network|messages|notifications|settings|billing|feed)(\/|$)/, /^\/api\/demo-access(\/|$)/, /^\/_next\//, /^\/fonts\//, /^\/favicon\.ico$/];
+const ADMIN_PATHS = [/^\/$/, /^\/(login|signup|forgot-password|dashboard|demo-access|invite|profile|network|messages|notifications|settings|billing|feed|student)(\/|$)/, /^\/api\/demo-access(\/|$)/, /^\/_next\//, /^\/fonts\//, /^\/favicon\.ico$/];
 
 function route(url) {
   const pathname = url.split('?')[0];

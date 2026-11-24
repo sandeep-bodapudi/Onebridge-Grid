@@ -697,3 +697,43 @@
   6. **Multi-Process Runners & Quality Gates:**
      - Registered `graph` (port 4014) and `requirements` (port 4015) in `scripts/dev.mjs`, `scripts/prod-api.mjs`, and `scripts/single-server.mjs`.
      - All monorepo typecheck, lint, and unit/integration tests verified green.
+
+---
+
+## D-F27-STUDENT-PLAN: Student Plan Verification, Institutional Allowlist & Ops Review Queue
+
+- **Decision ID**: `D-F27-STUDENT-PLAN`
+- **Date**: 2026-11-24
+- **Scope Completed**:
+  1. **Identifier Minting & Tenancy Model (`packages/shared`):**
+     - Base32 Student Identifier minting format `OB-S<6 char base32>` (e.g., `OB-S7KQ2MX`) using Crockford Base32 characters (`0-9`, `A-H`, `J-K`, `M-N`, `P-T`, `V-Z`), strictly excluding confusing glyphs (`I`, `L`, `O`, `U`).
+     - Global collections registration in `packages/shared/src/mongo/collection-registry.ts`: `students` and `institution_allowlist` registered under `GLOBAL_COLLECTIONS` because student profiles are personal accounts owned by the individual student, not tied to any company `tenantId`.
+  2. **API Contracts & Events (`packages/api-contracts`):**
+     - Added OpenAPI 3.1 endpoints: `POST /students/verify-email`, `POST /students/verify-email:confirm`, `POST /students/verify-id`, `GET /students/me`, `PATCH /students/me`, `GET /ops/students`, `POST /ops/students/{id}/decide`.
+     - Schemas: `StudentVerification`, `StudentVerifyEmailInput`, `StudentVerifyEmailConfirmInput`, `StudentVerifyIdInput`, `StudentPatchInput`, `StudentOpsDecisionInput`, `StudentStatusResponse`.
+     - Domain Events: `StudentVerificationDecidedEvent` (`student.verification_decided`) and `StudentIdPurgedEvent` (`student.id_purged`).
+  3. **Domain Engine & Allowlist (`services/identity`):**
+     - Allowlist validator detecting freemail domains (`gmail.com`, `yahoo.com`, `outlook.com`, `hotmail.com`, `icloud.com`, etc.) rejecting immediately with HTTP 400 Problem.
+     - Official educational domain verification supporting `.ac.in`, `.edu`, and `.edu.in`.
+     - No-official-domain fallback: allows students from institutions without official domains to submit secondary proof (bonafide letter or fee receipt), automatically setting `needsSeniorReview: true` for prioritized senior ops triage.
+  4. **Service & Repository Layer (`services/identity`):**
+     - `MongoStudentRepository` with unique indexes on `id`, `studentId`, `personId`, `collegeEmail`, `status`, and `reviewedAt`.
+     - `StudentService` implementing 6-digit OTP verification, single active registration per person constraint, and field lock enforcement (institution and course fields locked permanently once approved).
+     - Automated 30-day post-decision document purge job (`purgeExpiredDocuments` / `purgeDocuments`) unsetting ID card front, back, and secondary proof URLs while preserving student identity, decision audit history, and emitting `student.id_purged` domain event for DPDP compliance.
+  5. **Presentation Layer & Feature Flag Gating (`services/identity`):**
+     - `StudentController` and `OpsStudentController` registered in `IdentityModule`.
+     - Self-service student routes strictly gated behind `student_plan` runtime feature flag (returns 403 Forbidden with RFC 7807 problem details when flag is disabled).
+     - Ops endpoints requiring authenticated operations role.
+  6. **Frontend Integration & Ops Console UI (`apps/web-app`, `apps/admin-console`, Caddyfile, single-server.mjs):**
+     - Client methods in `apps/web-app/src/api-client.ts` (`sendStudentEmailOtp`, `confirmStudentEmailOtp`, `submitStudentIdDocuments`, `getStudentMe`, `patchStudentMe`).
+     - Ops review queue UI `apps/admin-console/src/StudentQueueView.tsx` with status filter, "Senior Review Required" badge, document inspection modal, DPDP purge notice, and approve/reject actions.
+     - Zero-parameter page wrapper `apps/admin-console/app/students/page.tsx` and Ops navigation item in `OpsShell.tsx`.
+     - Route matching configured for `@admin` in `deploy/Caddyfile` and `scripts/single-server.mjs`.
+  7. **Quality Gates & Verification:**
+     - `pnpm typecheck`: 100% clean across all 23 monorepo workspace packages (0 errors).
+     - `pnpm lint`: 100% clean across monorepo (0 errors, 0 warnings).
+     - `student.service.spec.ts`: 6/6 tests passed.
+     - `student-controller.spec.ts`: 3/3 tests passed.
+     - `student-queue.spec.tsx`: 4/4 component tests passed.
+     - Full identity test suite: 36 test files, 200/200 tests passed.
+     - Full admin console test suite: 6 test files, 28/28 tests passed.

@@ -66,6 +66,9 @@ describe('Collection Classification Registry & Base Class Guard', () => {
       'requirements',
       'requirement_matches',
       'requirement_responses',
+      // F27: Student Plan (D-F27-STUDENT-PLAN): student personal accounts and college email domain allowlist.
+      'students',
+      'institution_allowlist',
     ];
 
     expect(ALLOWLISTED_GLOBAL_COLLECTIONS.sort()).toEqual(expectedGlobals.sort());

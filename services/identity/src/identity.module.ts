@@ -30,6 +30,10 @@ import { ImpersonationService } from './application/impersonation.service.js';
 import { FeatureFlagService } from './application/feature-flag.service.js';
 import { ImpersonationController } from './presentation/impersonation.controller.js';
 import { FeatureFlagController } from './presentation/feature-flag.controller.js';
+import { MongoStudentRepository } from './infrastructure/mongo-student.repository.js';
+import { StudentService } from './application/student.service.js';
+import { StudentController } from './presentation/student.controller.js';
+import { OpsStudentController } from './presentation/ops-student.controller.js';
 
 export interface IdentityModuleOptions {
   envConfig?: IdentityEnvConfig;
@@ -103,6 +107,8 @@ export class IdentityModule {
         NestInternalController,
         ImpersonationController,
         FeatureFlagController,
+        StudentController,
+        OpsStudentController,
       ],
       providers: [
         envProvider,
@@ -297,6 +303,35 @@ export class IdentityModule {
           },
           inject: [MongoFeatureFlagRepository],
         },
+        {
+          provide: MongoStudentRepository,
+          useFactory: async (handle: MongoConnectionHandle) => {
+            const repo = new MongoStudentRepository(handle);
+            await repo.createIndexes();
+            return repo;
+          },
+          inject: [MongoConnectionHandle],
+        },
+        {
+          provide: StudentService,
+          useFactory: (
+            repo: MongoStudentRepository,
+            events: PublishableEventBus,
+            emailSender: EmailSender
+          ) => {
+            const sendEmail = async (email: string, subject: string, body: string) => {
+              await emailSender.send({
+                to: email,
+                subject,
+                text: body,
+                html: `<p>${body}</p>`,
+                tag: 'student_verification_otp',
+              });
+            };
+            return new StudentService(repo, events, sendEmail);
+          },
+          inject: [MongoStudentRepository, IDENTITY_EVENT_BUS, EMAIL_SENDER],
+        },
       ],
       exports: [
         AuthService,
@@ -306,6 +341,8 @@ export class IdentityModule {
         TokenService,
         ImpersonationService,
         FeatureFlagService,
+        StudentService,
+        MongoStudentRepository,
         'IDENTITY_ENV_CONFIG',
         MongoConnectionHandle,
         EMAIL_SENDER,

@@ -44,7 +44,7 @@ www.{$SITE_DOMAIN:onebridgecard.com} {
 
 	# The admin app (same list as ADMIN_PATHS in scripts/single-server.mjs).
 	@admin {
-		path / /login /login/* /signup /signup/* /forgot-password /forgot-password/* /dashboard /dashboard/* /feed /feed/* /demo-access /demo-access/* /invite /invite/* /profile /profile/* /network /network/* /messages /messages/* /notifications /notifications/* /settings /settings/* /billing /billing/* /api/demo-access /api/demo-access/* /_next/* /fonts/* /favicon.ico
+		path / /login /login/* /signup /signup/* /forgot-password /forgot-password/* /dashboard /dashboard/* /feed /feed/* /demo-access /demo-access/* /invite /invite/* /profile /profile/* /network /network/* /messages /messages/* /notifications /notifications/* /settings /settings/* /billing /billing/* /student /student/* /api/demo-access /api/demo-access/* /_next/* /fonts/* /favicon.ico
 	}
 	handle @admin {
 		reverse_proxy web-app:3100

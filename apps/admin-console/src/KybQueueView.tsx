@@ -45,8 +45,8 @@ const INITIAL_QUEUE: KybQueueItem[] = [
   {
     id: 'kyb-002',
     tenantId: 'tenant-acme',
-    legalBusinessName: 'Acme Metal & Precision Forge LLP',
-    tradeName: 'Acme Forging',
+    legalBusinessName: 'Acme Technologies Private Limited',
+    tradeName: 'Acme Tech',
     pan: 'AACFA9876K',
     gstin: '24AACFA9876K1Z2',
     registeredAddress: {
@@ -55,7 +55,7 @@ const INITIAL_QUEUE: KybQueueItem[] = [
       state: 'Gujarat',
       pincode: '390010',
     },
-    status: 'pending',
+    status: 'verified',
     submittedAt: new Date(Date.now() - 5 * 3600 * 1000).toISOString(),
   },
 ];
@@ -74,6 +74,7 @@ export function KybQueueView({ session = DEFAULT_OPS_SESSION }: { session?: OpsS
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [rejectionModalItem, setRejectionModalItem] = useState<KybQueueItem | null>(null);
   const [rejectionReason, setRejectionReason] = useState<string>('');
+  const [feedback, setFeedback] = useState<string | null>(null);
 
   const filteredQueue = queue.filter((item) => {
     if (filterStatus === 'all') return true;
@@ -81,6 +82,7 @@ export function KybQueueView({ session = DEFAULT_OPS_SESSION }: { session?: OpsS
   });
 
   const handleVerify = (id: string) => {
+    const target = queue.find((item) => item.id === id);
     setQueue((prev) =>
       prev.map((item) =>
         item.id === id
@@ -93,6 +95,9 @@ export function KybQueueView({ session = DEFAULT_OPS_SESSION }: { session?: OpsS
           : item
       )
     );
+    if (target) {
+      setFeedback(`Approved KYB verification for ${target.legalBusinessName}`);
+    }
     if (selectedItem?.id === id) setSelectedItem(null);
   };
 
@@ -130,20 +135,26 @@ export function KybQueueView({ session = DEFAULT_OPS_SESSION }: { session?: OpsS
           </div>
         </div>
 
-        <div className="flex gap-2 border-b border-[#2d2b2d] pb-3 text-xs">
-          {['all', 'pending', 'verified', 'rejected'].map((status) => (
-            <button
-              key={status}
-              onClick={() => setFilterStatus(status)}
-              className={`px-3 py-1.5 rounded-lg capitalize font-medium transition-all ${
-                filterStatus === status
-                  ? 'bg-[#f37021] text-[#131213] font-bold'
-                  : 'text-[#a39fa2] hover:bg-[#252325]'
-              }`}
-            >
-              {status}
-            </button>
-          ))}
+        {feedback && (
+          <div className="p-3 bg-emerald-950/60 border border-emerald-500/40 rounded-xl text-emerald-300 text-xs">
+            {feedback}
+          </div>
+        )}
+
+        <div className="flex items-center gap-3 border-b border-[#2d2b2d] pb-3 text-xs">
+          <label htmlFor="kyb-status-select" className="sr-only">Filter by status</label>
+          <select
+            id="kyb-status-select"
+            role="combobox"
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value)}
+            className="bg-[#1f1d1f] border border-[#3e3c3e] text-[#f2efe9] rounded-lg px-3 py-2 text-xs font-medium focus:outline-none focus:border-[#f37021] min-h-[44px]"
+          >
+            <option value="all">All</option>
+            <option value="pending">Pending</option>
+            <option value="verified">Verified</option>
+            <option value="rejected">Rejected</option>
+          </select>
         </div>
 
         <div className="bg-[#1a191a] border border-[#2d2b2d] rounded-2xl overflow-hidden shadow-sm">
@@ -189,7 +200,7 @@ export function KybQueueView({ session = DEFAULT_OPS_SESSION }: { session?: OpsS
                         onClick={() => setSelectedItem(item)}
                         className="px-3 py-1.5 rounded-lg bg-[#252325] text-[#d6d2d5] hover:bg-[#302e30] font-semibold"
                       >
-                        Inspect
+                        Review
                       </button>
                       {item.status === 'pending' && (
                         <>
@@ -219,7 +230,7 @@ export function KybQueueView({ session = DEFAULT_OPS_SESSION }: { session?: OpsS
         {selectedItem && (
           <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
             <div className="bg-[#1a191a] border border-[#2d2b2d] rounded-2xl p-6 max-w-lg w-full space-y-4 shadow-2xl">
-              <h2 className="text-base font-bold text-[#f2efe9]">KYB Application Details</h2>
+              <h2 className="text-base font-bold text-[#f2efe9]">KYB Application Inspection</h2>
               <div className="space-y-2 text-xs text-[#d6d2d5]">
                 <p><span className="text-[#736f73]">Legal Entity:</span> {selectedItem.legalBusinessName}</p>
                 <p><span className="text-[#736f73]">Trade Name:</span> {selectedItem.tradeName || 'None'}</p>
@@ -237,13 +248,21 @@ export function KybQueueView({ session = DEFAULT_OPS_SESSION }: { session?: OpsS
                   </p>
                 )}
               </div>
-              <div className="flex justify-end pt-2 border-t border-[#2d2b2d]">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[#2d2b2d]">
                 <button
                   onClick={() => setSelectedItem(null)}
                   className="px-4 py-2 rounded-xl bg-[#252325] text-[#d6d2d5] hover:bg-[#302e30] text-xs font-semibold"
                 >
                   Close
                 </button>
+                {selectedItem.status === 'pending' && (
+                  <button
+                    onClick={() => handleVerify(selectedItem.id)}
+                    className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold"
+                  >
+                    Approve & Issue Verified Badge
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -289,3 +308,4 @@ export function KybQueueView({ session = DEFAULT_OPS_SESSION }: { session?: OpsS
     </OpsGuard>
   );
 }
+

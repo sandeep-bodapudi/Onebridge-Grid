@@ -400,6 +400,17 @@ export const KNOWN_COLLECTIONS: Record<string, CollectionMetadata> = {
     classification: 'global',
     description: 'N07: Supplier quote submissions opening N08 chat with plan credit decrement',
   },
+  // F27: Student Plan (verified student personal accounts with OB-S ID & 30-day purged proofs)
+  students: {
+    name: 'students',
+    classification: 'global',
+    description: 'F27: Verified student accounts with OB-S identity, institution, and 30-day purged ID records',
+  },
+  institution_allowlist: {
+    name: 'institution_allowlist',
+    classification: 'global',
+    description: 'F27: Approved higher education institutional email domains (.ac.in, .edu)',
+  },
 };
 
 export const ALLOWLISTED_GLOBAL_COLLECTIONS = Object.values(KNOWN_COLLECTIONS)

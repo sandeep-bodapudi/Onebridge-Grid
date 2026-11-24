@@ -4512,6 +4512,150 @@ paths:
         '204':
           description: Subscription deleted
 
+  /students/verify-email:
+    post:
+      summary: Send college email verification OTP
+      description: F27. Validates college domain against allowlist and sends a 6-digit OTP code. Freemail domains are rejected.
+      tags: [Students]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentVerifyEmailInput'
+      responses:
+        '200':
+          description: Verification OTP sent to college email
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentStatusResponse'
+
+  /students/verify-email:confirm:
+    post:
+      summary: Confirm college email OTP
+      description: F27. Confirms the 6-digit OTP code sent to the student's institutional email.
+      tags: [Students]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentVerifyEmailConfirmInput'
+      responses:
+        '200':
+          description: College email successfully confirmed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentStatusResponse'
+
+  /students/verify-id:
+    post:
+      summary: Submit college ID document
+      description: F27. Submits student ID card images (and optional secondary proof for colleges without official email domain). Enters ops review queue.
+      tags: [Students]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentVerifyIdInput'
+      responses:
+        '200':
+          description: ID documents submitted for review
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentVerification'
+
+  /students/me:
+    get:
+      summary: Get current student verification status
+      description: F27. Retrieves current user's student plan application status and details.
+      tags: [Students]
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Current student profile and status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentVerification'
+    patch:
+      summary: Update student application details
+      description: F27. Updates editable application fields before approval. Once approved, institution and course are locked.
+      tags: [Students]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentPatchInput'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentVerification'
+
+  /ops/students:
+    get:
+      summary: List student verification applications for ops review
+      description: F27/F25. Lists pending student verifications for ops review.
+      tags: [Ops]
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string }
+        - in: query
+          name: needsSeniorReview
+          schema: { type: boolean }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StudentVerification'
+
+  /ops/students/{id}/decide:
+    post:
+      summary: Approve or reject student application
+      description: F27/F25. Records ops review decision for a student verification application.
+      tags: [Ops]
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentOpsDecisionInput'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentVerification'
+
 components:
   schemas:
     AuthMethods:
@@ -6433,6 +6577,76 @@ components:
         id: { type: string }
         endpoint: { type: string }
         createdAt: { type: string, format: date-time }
+    StudentVerification:
+      type: object
+      required: [id, personId, institution, course, expectedGraduationYear, status, collegeEmailVerified, needsSeniorReview, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        studentId: { type: string, pattern: '^OB-S[0-9A-HJKMNP-TV-Z]{6}$' }
+        personId: { type: string }
+        institution: { type: string }
+        course: { type: string }
+        expectedGraduationYear: { type: integer }
+        collegeEmail: { type: string, format: email }
+        collegeEmailVerified: { type: boolean }
+        idDocumentUrl: { type: string }
+        idBackDocumentUrl: { type: string }
+        secondProofDocumentUrl: { type: string }
+        needsSeniorReview: { type: boolean }
+        status:
+          type: string
+          enum: [pending_email, pending_id, pending_review, approved, rejected, lapsed]
+        rejectionReason: { type: string }
+        cardId: { type: string }
+        annualReverificationDue: { type: string, format: date-time }
+        dpdpConsentRecordedAt: { type: string, format: date-time }
+        dpdpNoticeVersion: { type: string }
+        reviewedAt: { type: string, format: date-time }
+        reviewedBy: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    StudentVerifyEmailInput:
+      type: object
+      required: [email, institution, course, expectedGraduationYear]
+      properties:
+        email: { type: string, format: email }
+        institution: { type: string }
+        course: { type: string }
+        expectedGraduationYear: { type: integer }
+    StudentVerifyEmailConfirmInput:
+      type: object
+      required: [email, code]
+      properties:
+        email: { type: string, format: email }
+        code: { type: string }
+    StudentVerifyIdInput:
+      type: object
+      required: [idDocumentUrl, dpdpConsent]
+      properties:
+        idDocumentUrl: { type: string }
+        idBackDocumentUrl: { type: string }
+        secondProofDocumentUrl: { type: string }
+        dpdpConsent: { type: boolean }
+    StudentPatchInput:
+      type: object
+      properties:
+        institution: { type: string }
+        course: { type: string }
+        expectedGraduationYear: { type: integer }
+    StudentOpsDecisionInput:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [approve, reject]
+        reason: { type: string }
+    StudentStatusResponse:
+      type: object
+      required: [status, message]
+      properties:
+        status: { type: string }
+        message: { type: string }
   securitySchemes:
     BearerAuth:
       type: http

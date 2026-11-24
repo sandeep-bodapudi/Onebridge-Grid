@@ -245,5 +245,14 @@ export type QuoteResponse = N['QuoteResponse'];
 export type QuoteResponseInput = N['QuoteResponseInput'];
 export type BuyerQuoteComparisonView = N['BuyerQuoteComparisonView'];
 
+// F27: Student Plan
+export type StudentVerification = components['schemas']['StudentVerification'];
+export type StudentVerifyEmailInput = components['schemas']['StudentVerifyEmailInput'];
+export type StudentVerifyEmailConfirmInput = components['schemas']['StudentVerifyEmailConfirmInput'];
+export type StudentVerifyIdInput = components['schemas']['StudentVerifyIdInput'];
+export type StudentPatchInput = components['schemas']['StudentPatchInput'];
+export type StudentOpsDecisionInput = components['schemas']['StudentOpsDecisionInput'];
+export type StudentStatusResponse = components['schemas']['StudentStatusResponse'];
+
 
 

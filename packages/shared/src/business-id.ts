@@ -110,6 +110,8 @@ export function generateBase32StudentId(): string {
   return `OB-S${generateBase32Id(6)}`;
 }
 
+export const generateStudentId = generateBase32StudentId;
+
 /**
  * Validates Student ID format: OB-S<6 char base32>
  */

@@ -184,3 +184,4 @@ export default async function PublicBoardPage({ params, searchParams }: PageProp
     </div>
   );
 }
+

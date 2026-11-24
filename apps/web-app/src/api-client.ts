@@ -99,6 +99,12 @@ import type {
   QuoteResponse,
   QuoteResponseInput,
   BuyerQuoteComparisonView,
+  StudentVerification,
+  StudentVerifyEmailInput,
+  StudentVerifyEmailConfirmInput,
+  StudentVerifyIdInput,
+  StudentPatchInput,
+  StudentStatusResponse,
 } from '@onebridge/api-contracts';
 
 /** D-AUTH-EMAIL: a problem+json answer from identity, with the code the screens act on. */
@@ -2660,6 +2666,87 @@ export const apiClient = {
     const qs = q.toString();
     const res = await fetch(`${REQUIREMENTS_API_URL}/board/${encodeURIComponent(city)}/${encodeURIComponent(industry)}${qs ? `?${qs}` : ''}`, { method: 'GET', credentials: 'include' });
     if (!res.ok) return { items: [] };
+    return res.json();
+  },
+
+  // F27: Student Plan
+  async sendStudentEmailOtp(body: StudentVerifyEmailInput): Promise<StudentStatusResponse> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    const res = await fetch(`${IDENTITY_API_URL}/students/verify-email`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.message || 'Failed to send college email OTP');
+    }
+    return res.json();
+  },
+
+  async confirmStudentEmailOtp(body: StudentVerifyEmailConfirmInput): Promise<StudentStatusResponse> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    const res = await fetch(`${IDENTITY_API_URL}/students/verify-email:confirm`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.message || 'Failed to confirm college email OTP');
+    }
+    return res.json();
+  },
+
+  async submitStudentIdDocuments(body: StudentVerifyIdInput): Promise<StudentVerification> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    const res = await fetch(`${IDENTITY_API_URL}/students/verify-id`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.message || 'Failed to submit student ID documents');
+    }
+    return res.json();
+  },
+
+  async getStudentMe(): Promise<StudentVerification | null> {
+    const headers: Record<string, string> = {};
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    const res = await fetch(`${IDENTITY_API_URL}/students/me`, {
+      method: 'GET',
+      headers,
+      credentials: 'include',
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.message || 'Failed to fetch student status');
+    }
+    return res.json();
+  },
+
+  async patchStudentMe(body: StudentPatchInput): Promise<StudentVerification> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    const res = await fetch(`${IDENTITY_API_URL}/students/me`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify(body),
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.message || 'Failed to update student profile');
+    }
     return res.json();
   },
 };
