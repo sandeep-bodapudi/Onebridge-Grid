@@ -8,6 +8,8 @@ storybook-static
 .env
 .env*.local
 .dev-data
+.mongo-temp
+.mongo-data
 *.tsbuildinfo
 src/**/*.js
 src/**/*.d.ts

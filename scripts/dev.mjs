@@ -13,6 +13,7 @@
  * tsx/esbuild does not emit), then loaded from their dist output.
  */
 import { spawn, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import { MongoClient } from 'mongodb';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import dotenv from 'dotenv';
@@ -98,7 +99,16 @@ async function ensureMongo() {
     log('Connected to existing MongoDB.');
   } catch {
     log('Local MongoDB not detected. Starting in-memory MongoDB on port 27017...');
-    mongodInstance = await MongoMemoryServer.create({ instance: { port: 27017, dbName: 'onebridge_dev' } });
+    const mongoTmpDir = path.join(rootDir, '.mongo-temp');
+    fs.mkdirSync(mongoTmpDir, { recursive: true });
+    mongodInstance = await MongoMemoryServer.create({
+      instance: {
+        port: 27017,
+        dbName: 'onebridge_dev',
+        dbPath: mongoTmpDir,
+        tmpDir: mongoTmpDir,
+      },
+    });
     activeMongoUri = `${mongodInstance.getUri()}onebridge_dev`;
   }
   process.env.MONGODB_URI = activeMongoUri;
