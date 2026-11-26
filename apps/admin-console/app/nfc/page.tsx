@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { OpsGuard } from '../../src/ops-guard';
+import { opsApi } from '../../src/ops-api';
 
 export interface NfcFulfilmentOrderItem {
   cardId: string;
@@ -146,6 +147,23 @@ const INITIAL_NFC_ORDERS: NfcFulfilmentOrder[] = [
 function NfcFulfilmentBody() {
   const [orders, setOrders] = useState<NfcFulfilmentOrder[]>(INITIAL_NFC_ORDERS);
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [_loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    async function fetchOrders() {
+      setLoading(true);
+      const res = await opsApi.listNfcOrders(statusFilter);
+      if (active && res && res.length > 0) {
+        setOrders(res);
+      }
+      setLoading(false);
+    }
+    fetchOrders();
+    return () => {
+      active = false;
+    };
+  }, [statusFilter]);
 
   // QC modal state
   const [qcModalOrder, setQcModalOrder] = useState<NfcFulfilmentOrder | null>(null);
@@ -169,9 +187,15 @@ function NfcFulfilmentBody() {
     return o.status === statusFilter;
   });
 
-  const handleSaveQc = () => {
+  const handleSaveQc = async () => {
     if (!qcModalOrder) return;
     const passed = visualInspection && nfcChipRead && qrScanTest;
+    await opsApi.recordNfcQc(qcModalOrder.id, {
+      checkedBy: 'ops-inspector',
+      visualInspection,
+      nfcChipRead,
+      qrScanTest,
+    });
     setOrders((prev) =>
       prev.map((o) =>
         o.id === qcModalOrder.id
@@ -197,8 +221,14 @@ function NfcFulfilmentBody() {
     setQcModalOrder(null);
   };
 
-  const handleDispatch = () => {
+  const handleDispatch = async () => {
     if (!dispatchModalOrder || !trackingNumber.trim()) return;
+    await opsApi.dispatchNfcOrder(dispatchModalOrder.id, {
+      courier,
+      trackingNumber: trackingNumber.trim(),
+      awbUrl: awbUrl.trim() || undefined,
+      dispatchedBy: 'ops_admin',
+    });
     setOrders((prev) =>
       prev.map((o) =>
         o.id === dispatchModalOrder.id

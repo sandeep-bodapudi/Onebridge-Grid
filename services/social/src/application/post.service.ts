@@ -27,6 +27,18 @@ export interface CreatePostInput {
   mentions?: string[];
   visibility?: PostVisibility;
   allowComments?: boolean;
+  repostOfPostId?: string;
+  repostComment?: string;
+  poll?: {
+    question: string;
+    options: string[];
+    durationDays?: number;
+  };
+  actionCta?: {
+    type: 'enquire' | 'request_quote' | 'book_call' | 'view_catalogue';
+    label: string;
+    targetUrl?: string;
+  };
 }
 
 export interface EditPostInput {
@@ -47,6 +59,9 @@ export class PostService {
 
   async createPost(actor: ActorInfo, input: CreatePostInput, plan: Plan = 'starter'): Promise<PostProps> {
     assertNoContactInfo(input.text, 'Post');
+    if (input.repostComment) {
+      assertNoContactInfo(input.repostComment, 'Repost Comment');
+    }
 
     const currentTime = this.now();
     const currentIso = currentTime.toISOString();
@@ -64,6 +79,39 @@ export class PostService {
     // Parse hashtags if not provided
     const hashtags = input.hashtags || Array.from(input.text.matchAll(/#(\w+)/g)).map((m) => m[1]);
     const mentions = input.mentions || Array.from(input.text.matchAll(/@(\w+)/g)).map((m) => m[1]);
+
+    // Handle Poll validation and construction
+    let poll: PostProps['poll'] | undefined;
+    if (input.poll) {
+      assertNoContactInfo(input.poll.question, 'Poll Question');
+      for (let i = 0; i < input.poll.options.length; i++) {
+        assertNoContactInfo(input.poll.options[i], `Poll Option ${i + 1}`);
+      }
+      const days = input.poll.durationDays || 3;
+      const closesAt = new Date(currentTime.getTime() + days * 24 * 3600 * 1000).toISOString();
+      poll = {
+        question: input.poll.question,
+        options: input.poll.options.map((opt, idx) => ({
+          id: `opt_${idx + 1}`,
+          text: opt,
+          votes: 0,
+        })),
+        closesAt,
+        totalVotes: 0,
+        voters: {},
+      };
+    }
+
+    // Handle Repost linking and increment
+    let originalPost: PostProps | undefined;
+    if (input.repostOfPostId) {
+      const orig = await this.postRepo.findById(input.repostOfPostId);
+      if (!orig || orig.status === 'deleted') {
+        throw new Error('Original post not found');
+      }
+      originalPost = orig;
+      await this.postRepo.incrementRepostCount(input.repostOfPostId, 1);
+    }
 
     const post: PostProps = {
       id: ulid(),
@@ -86,6 +134,13 @@ export class PostService {
       allowComments: input.allowComments !== false,
       commentCount: 0,
       reactionCounts: { like: 0, insightful: 0, celebrate: 0 },
+      repostOfPostId: input.repostOfPostId,
+      repostType: input.repostOfPostId ? (input.repostComment ? 'quote' : 'instant') : undefined,
+      repostComment: input.repostComment,
+      repostCount: 0,
+      originalPost,
+      poll,
+      actionCta: input.actionCta,
       createdAt: currentIso,
     };
 
@@ -370,5 +425,34 @@ export class PostService {
 
   async listDrafts(actor: ActorInfo): Promise<PostDraftProps[]> {
     return this.draftRepo.listByAuthor(actor.type, actor.id);
+  }
+
+  async votePoll(actor: ActorInfo, postId: string, optionId: string): Promise<PostProps> {
+    const updated = await this.postRepo.votePoll(postId, actor.id, optionId, this.now());
+    if (!updated) {
+      throw new Error('Failed to record vote');
+    }
+    if (updated.poll?.voters) {
+      updated.poll.userVotedOptionId = updated.poll.voters[actor.id];
+    }
+    return updated;
+  }
+
+  async repost(actor: ActorInfo, postId: string, comment?: string, plan: Plan = 'starter'): Promise<PostProps> {
+    const orig = await this.postRepo.findById(postId);
+    if (!orig || orig.status === 'deleted') {
+      throw new Error('Original post not found');
+    }
+    return this.createPost(
+      actor,
+      {
+        type: 'update',
+        text: comment?.trim() || `Reposted: ${orig.authorName}`,
+        repostOfPostId: postId,
+        repostComment: comment?.trim() || undefined,
+        visibility: 'public',
+      },
+      plan
+    );
   }
 }

@@ -764,7 +764,14 @@ paths:
       tags: [posts]
       summary: Chronological feed of updates from followed authors (N05)
       security: [{ BearerAuth: [] }]
-      parameters: [{ $ref: '#/components/parameters/Cursor' }, { in: query, name: limit, schema: { type: integer, default: 20 } }]
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - in: query
+          name: limit
+          schema: { type: integer, default: 20 }
+        - in: query
+          name: tab
+          schema: { type: string, enum: [for_you, following, opportunities, hubs], default: for_you }
       responses:
         '200': { content: { application/json: { schema: { $ref: '#/components/schemas/FeedPage' } } } }
 
@@ -845,6 +852,53 @@ paths:
         content: { application/json: { schema: { type: object, properties: { comment: { type: string, maxLength: 500 } } } } }
       responses:
         '201': { content: { application/json: { schema: { $ref: '#/components/schemas/Post' } } } }
+
+  /posts/{id}/repost:
+    parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+    post:
+      tags: [posts]
+      summary: Repost or quote a post (N05)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/ActAsCompany' }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                comment: { type: string, maxLength: 1000 }
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /posts/{id}/poll/vote:
+    parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+    post:
+      tags: [posts]
+      summary: Vote on an interactive poll in a post (N05)
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [optionId]
+              properties:
+                optionId: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
 
   /me/post-drafts:
     get:
@@ -1634,6 +1688,36 @@ components:
             insightful: { type: integer, default: 0 }
             celebrate: { type: integer, default: 0 }
         userReaction: { type: string, enum: [like, insightful, celebrate] }
+        repostOfPostId: { type: string }
+        repostType: { type: string, enum: [instant, quote] }
+        repostComment: { type: string }
+        repostCount: { type: integer, default: 0 }
+        originalPost:
+          $ref: '#/components/schemas/Post'
+        poll:
+          type: object
+          required: [question, options, totalVotes]
+          properties:
+            question: { type: string }
+            options:
+              type: array
+              items:
+                type: object
+                required: [id, text, votes]
+                properties:
+                  id: { type: string }
+                  text: { type: string }
+                  votes: { type: integer, default: 0 }
+            closesAt: { type: string, format: date-time }
+            totalVotes: { type: integer, default: 0 }
+            userVotedOptionId: { type: string }
+        actionCta:
+          type: object
+          required: [type, label]
+          properties:
+            type: { type: string, enum: [enquire, request_quote, book_call, view_catalogue] }
+            label: { type: string }
+            targetUrl: { type: string }
         label: { type: string, enum: [Suggested, Promoted] }
         editedAt: { type: string, format: date-time }
         createdAt: { type: string, format: date-time }
@@ -1652,6 +1736,24 @@ components:
         mentions: { type: array, items: { type: string } }
         visibility: { type: string, enum: [public, followers], default: public }
         allowComments: { type: boolean, default: true }
+        repostOfPostId: { type: string }
+        repostComment: { type: string }
+        poll:
+          type: object
+          required: [question, options]
+          properties:
+            question: { type: string, maxLength: 300 }
+            options:
+              type: array
+              items: { type: string, maxLength: 100 }
+            durationDays: { type: integer, default: 3 }
+        actionCta:
+          type: object
+          required: [type, label]
+          properties:
+            type: { type: string, enum: [enquire, request_quote, book_call, view_catalogue] }
+            label: { type: string }
+            targetUrl: { type: string }
 
     PostPatch:
       type: object

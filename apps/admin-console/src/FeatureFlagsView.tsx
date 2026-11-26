@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { OpsGuard } from './ops-guard';
+import { opsApi } from './ops-api';
 import type { OpsSession } from './types';
 
 export interface FeatureFlagItem {
@@ -80,19 +81,43 @@ export function FeatureFlagsView({
   const [formTenants, setFormTenants] = useState('');
   const [formRollout, setFormRollout] = useState(100);
 
+  useEffect(() => {
+    let active = true;
+    async function loadFlags() {
+      const live = await opsApi.listFeatureFlags();
+      if (active && live && live.length > 0) {
+        setFlags(live);
+      }
+    }
+    loadFlags();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const filteredFlags = flags.filter(
     (f) =>
       f.key.toLowerCase().includes(searchTerm.toLowerCase()) ||
       f.description.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleToggle = (key: string) => {
+  const handleToggle = async (key: string) => {
+    const target = flags.find((f) => f.key === key);
+    if (!target) return;
+    const newEnabled = !target.enabled;
+    await opsApi.setFeatureFlag(key, {
+      description: target.description,
+      enabled: newEnabled,
+      allowedTenants: target.allowedTenants,
+      rolloutPercentage: target.rolloutPercentage,
+      updatedBy: session?.personId || 'ops_admin',
+    });
     setFlags((prev) =>
       prev.map((f) =>
         f.key === key
           ? {
               ...f,
-              enabled: !f.enabled,
+              enabled: newEnabled,
               updatedAt: new Date().toISOString(),
               updatedBy: session?.personId || 'ops_admin',
             }
@@ -101,7 +126,7 @@ export function FeatureFlagsView({
     );
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formKey.trim()) return;
 
@@ -109,6 +134,14 @@ export function FeatureFlagsView({
       .split(',')
       .map((t) => t.trim())
       .filter(Boolean);
+
+    await opsApi.setFeatureFlag(formKey.trim(), {
+      description: formDescription,
+      enabled: formEnabled,
+      allowedTenants: tenantsArray,
+      rolloutPercentage: formRollout,
+      updatedBy: session?.personId || 'ops_admin',
+    });
 
     if (editingFlag) {
       setFlags((prev) =>

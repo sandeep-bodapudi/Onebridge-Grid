@@ -201,4 +201,58 @@ describe('PostService (N05)', () => {
     const publicPosts = await postRepo.listByAuthor('company', 'org_acme');
     expect(publicPosts).toHaveLength(0);
   });
+
+  it('should support interactive polls and atomic voting', async () => {
+    const postWithPoll = await service.createPost(companyActor, {
+      type: 'update',
+      text: 'Which export corridor should we prioritize next year?',
+      visibility: 'public',
+      poll: {
+        question: 'Which corridor?',
+        options: ['GCC (Dubai/Riyadh)', 'Southeast Asia (Singapore/Jakarta)', 'Europe (Rotterdam)'],
+        durationDays: 5,
+      },
+      actionCta: {
+        type: 'enquire',
+        label: 'Partner with Us',
+      },
+    });
+
+    expect(postWithPoll.poll).toBeDefined();
+    expect(postWithPoll.poll?.options).toHaveLength(3);
+    expect(postWithPoll.actionCta?.type).toBe('enquire');
+
+    // Member votes for option 1
+    const votedPost = await service.votePoll(memberActor, postWithPoll.id, 'opt_1');
+    expect(votedPost.poll?.totalVotes).toBe(1);
+    expect(votedPost.poll?.options[0].votes).toBe(1);
+    expect(votedPost.poll?.userVotedOptionId).toBe('opt_1');
+
+    // Double voting by same member is rejected
+    await expect(
+      service.votePoll(memberActor, postWithPoll.id, 'opt_2')
+    ).rejects.toThrowError(/Already voted in this poll/);
+  });
+
+  it('should support reposts and quote-posts with contact protection', async () => {
+    const originalPost = await service.createPost(companyActor, {
+      type: 'product',
+      text: 'Announcing our high-grade industrial valves batch.',
+      visibility: 'public',
+    });
+
+    // Valid quote post
+    const quote = await service.repost(memberActor, originalPost.id, 'Vouched for these valves in our last plant upgrade.');
+    expect(quote.repostOfPostId).toBe(originalPost.id);
+    expect(quote.repostType).toBe('quote');
+
+    // Original post repost count incremented
+    const origUpdated = await postRepo.findById(originalPost.id);
+    expect(origUpdated?.repostCount).toBe(1);
+
+    // Quote post with phone number rejected
+    await expect(
+      service.repost(memberActor, originalPost.id, 'Call me on 9988776655 to buy them cheap!')
+    ).rejects.toThrowError(/Use chat or request a call instead/);
+  });
 });

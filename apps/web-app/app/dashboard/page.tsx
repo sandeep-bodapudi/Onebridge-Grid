@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { BarChart3, Bell, Building2, CircleUser, CreditCard, FileClock, FileText, Globe, Inbox, LayoutGrid, MessageSquare, Palette, Settings, Shield, Users } from 'lucide-react';
+import { BarChart3, Bell, Building2, CircleUser, CreditCard, FileClock, FileText, Globe, Inbox, LayoutGrid, MessageSquare, Palette, Receipt, Settings, Shield, Users } from 'lucide-react';
 import { AppShell, Button, SpanMark, type NavItem } from '@onebridge/ui-kit';
 import type { BrandKit, Organization } from '@onebridge/api-contracts';
 import { apiClient } from '../../src/api-client';
@@ -19,6 +19,7 @@ import { CompanyPageFeature } from '../../src/features/company-page';
 import { AccessRequestsPanel, RequestAccessForm } from '../../src/features/access-requests';
 import { OnboardingFlow, enOnboardingLabels, type OnboardingFormData } from '../../src/features/onboarding';
 import { NfcFeature } from '../../src/features/nfc';
+import { BillingFeature } from '../../src/features/billing/BillingFeature';
 
 export interface UserProfile {
   person?: {
@@ -36,7 +37,7 @@ export interface UserProfile {
   };
 }
 
-type Section = 'overview' | 'cards' | 'seats' | 'leads' | 'analytics' | 'nfc' | 'company' | 'structure' | 'brand' | 'audit';
+type Section = 'overview' | 'cards' | 'seats' | 'leads' | 'analytics' | 'nfc' | 'billing' | 'company' | 'structure' | 'brand' | 'audit';
 
 const SECTION_META: Record<Section, { title: string; description: string }> = {
   overview: { title: 'Overview', description: 'How your cards are doing and what to do next.' },
@@ -45,6 +46,7 @@ const SECTION_META: Record<Section, { title: string; description: string }> = {
   leads: { title: 'Leads', description: 'Visitors who shared their details.' },
   analytics: { title: 'Analytics', description: 'Engagement metrics, card scans, and team performance.' },
   nfc: { title: 'NFC & Print', description: 'Order physical NFC cards, inspect proofs, and manage hardware security.' },
+  billing: { title: 'Billing & Plans', description: 'Subscriptions, seat allowances, and GST tax invoices.' },
   company: { title: 'Company page', description: 'Your public page: catalogue, work, people and enquiries.' },
   structure: { title: 'Branches and teams', description: 'Locations, departments and teams.' },
   brand: { title: 'Brand kit', description: 'Logo, colours and what employees can change.' },
@@ -267,7 +269,7 @@ export default function DashboardPage() {
       ? ['company', 'structure', 'brand', 'audit']
       : ['company']
     : isAdmin
-      ? (['overview', 'cards', 'seats', ...(leadsEnabled ? (['leads'] as Section[]) : []), 'analytics', 'nfc', 'company', 'structure', 'brand', 'audit'] as Section[])
+      ? (['overview', 'cards', 'seats', ...(leadsEnabled ? (['leads'] as Section[]) : []), 'analytics', 'nfc', 'billing', 'company', 'structure', 'brand', 'audit'] as Section[])
       : ['overview', 'cards', 'analytics'];
   const current = visible.includes(section) ? section : visible[0];
 
@@ -278,12 +280,13 @@ export default function DashboardPage() {
     leads: <Inbox aria-hidden="true" />,
     analytics: <BarChart3 aria-hidden="true" />,
     nfc: <CreditCard aria-hidden="true" />,
+    billing: <Receipt aria-hidden="true" />,
     company: <Globe aria-hidden="true" />,
     structure: <Building2 aria-hidden="true" />,
     brand: <Palette aria-hidden="true" />,
     audit: <FileClock aria-hidden="true" />,
   };
-  const primary: Section[] = isFree ? ['company', 'structure', 'brand'] : leadsEnabled ? ['overview', 'cards', 'seats', 'leads', 'analytics'] : ['overview', 'cards', 'seats', 'analytics'];
+  const primary: Section[] = isFree ? ['company', 'structure', 'brand'] : leadsEnabled ? ['overview', 'cards', 'seats', 'leads', 'analytics', 'billing'] : ['overview', 'cards', 'seats', 'analytics', 'billing'];
   const navItems: NavItem[] = visible.map((id) => ({
     id,
     label: SECTION_META[id].title,
@@ -310,6 +313,7 @@ export default function DashboardPage() {
       notificationCount={unreadNotifications}
       onNotificationsClick={() => router.push('/notifications')}
       userMenuItems={[
+        { id: 'billing', label: 'Billing & Plans', href: '#billing', icon: <Receipt className="w-4 h-4" aria-hidden="true" /> },
         { id: 'notifications', label: 'Notifications', href: '/notifications', icon: <Bell className="w-4 h-4" aria-hidden="true" /> },
         { id: 'messages', label: 'Messages', href: '/messages?inbox=company', icon: <MessageSquare className="w-4 h-4" aria-hidden="true" /> },
         { id: 'profile', label: 'My profile', href: '/profile', icon: <CircleUser className="w-4 h-4" aria-hidden="true" /> },
@@ -386,6 +390,8 @@ export default function DashboardPage() {
         {current === 'analytics' ? <AnalyticsFeature tenantId={activeOrgId} userRole={role} /> : null}
 
         {current === 'nfc' ? <NfcFeature tenantId={activeOrgId} /> : null}
+
+        {current === 'billing' && isAdmin ? <BillingFeature userRole={role} /> : null}
 
         {current === 'company' && isAdmin ? (
           <CompanyPageFeature tenantId={activeOrgId} organization={org} onOrganizationSaved={setOrg} />

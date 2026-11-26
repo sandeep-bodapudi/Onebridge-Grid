@@ -1,3 +1,4 @@
+import '../../../tests/setup-mongo.ts';
 import { describe, it, beforeAll, afterAll, expect, vi } from 'vitest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import {
@@ -9,13 +10,23 @@ import {
 } from '../src/index.js';
 
 describe('Transactional Outbox Pattern (Milestone 9 / Handshake Resiliency)', () => {
-  let mongod: MongoMemoryServer;
+  let mongod: MongoMemoryServer | null = null;
   let handle: MongoConnectionHandle;
 
   beforeAll(async () => {
-    mongod = await MongoMemoryServer.create();
-    handle = await connectMongo(mongod.getUri());
-  });
+    const uri = process.env.MONGODB_URI;
+    if (uri) {
+      handle = await connectMongo(uri);
+    } else {
+      try {
+        // Try connecting to default local dev mongo first if running
+        handle = await connectMongo('mongodb://127.0.0.1:27017/onebridge_outbox_test');
+      } catch {
+        mongod = await MongoMemoryServer.create();
+        handle = await connectMongo(mongod.getUri());
+      }
+    }
+  }, 60000);
 
   afterAll(async () => {
     if (handle) await handle.close();

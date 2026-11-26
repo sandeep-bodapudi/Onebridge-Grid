@@ -18,14 +18,23 @@ import {
 } from '../services/search/src/index.js';
 
 describe('Milestone 9 - Track 4: Search Reindexing Routine & Index Maintenance (N03 / F26)', () => {
-  let mongod: MongoMemoryServer;
+  let mongod: MongoMemoryServer | null = null;
   let handle: MongoConnectionHandle;
   let db: Db;
   let searchIndex: MongoSearchIndex;
 
   beforeAll(async () => {
-    mongod = await MongoMemoryServer.create();
-    handle = await connectMongo(mongod.getUri());
+    const uri = process.env.MONGODB_URI;
+    if (uri) {
+      handle = await connectMongo(uri);
+    } else {
+      try {
+        handle = await connectMongo('mongodb://127.0.0.1:27017/onebridge_reindex_test');
+      } catch {
+        mongod = await MongoMemoryServer.create();
+        handle = await connectMongo(mongod.getUri());
+      }
+    }
     db = handle._getInternalDb();
     searchIndex = new MongoSearchIndex(handle);
   }, 120000);

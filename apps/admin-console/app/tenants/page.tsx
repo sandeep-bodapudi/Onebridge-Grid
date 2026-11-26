@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { OpsGuard } from '../../src/ops-guard';
 import type { TenantSummary } from '../../src/types';
+import { opsApi } from '../../src/ops-api';
 
 // Initial seed data for tenant directory inspection in ops console
 const MOCK_TENANTS: TenantSummary[] = [
@@ -47,8 +48,27 @@ const MOCK_TENANTS: TenantSummary[] = [
 function TenantsDirectoryBody() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [tenants] = useState<TenantSummary[]>(MOCK_TENANTS);
+  const [tenants, setTenants] = useState<TenantSummary[]>(MOCK_TENANTS);
   const [selectedTenant, setSelectedTenant] = useState<TenantSummary | null>(null);
+  const [_isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setIsLoading(true);
+    opsApi.listTenants()
+      .then((data) => {
+        if (active && data && data.length > 0) {
+          setTenants(data);
+        }
+      })
+      .catch((e) => console.error('[TenantsDirectory] Failed to fetch live tenants', e))
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filtered = tenants.filter((t) => {
     const matchesSearch =

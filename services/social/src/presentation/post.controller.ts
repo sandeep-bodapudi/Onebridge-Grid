@@ -117,10 +117,15 @@ export class PostController {
   }
 
   @Get('feed')
-  async getFeed(@Req() req: RequestLike, @Query('cursor') cursor?: string, @Query('limit') limitStr?: string) {
+  async getFeed(
+    @Req() req: RequestLike,
+    @Query('cursor') cursor?: string,
+    @Query('limit') limitStr?: string,
+    @Query('tab') tab?: string
+  ) {
     const act = await this.actor(req);
     const limit = limitStr ? parseInt(limitStr, 10) : 20;
-    return this.feedService.getFeed(act, cursor, limit);
+    return this.feedService.getFeed(act, cursor, limit, tab);
   }
 
   @Post('posts/:id/reactions')
@@ -174,7 +179,21 @@ export class PostController {
       type: 'update',
       text,
       visibility: 'public',
+      repostOfPostId: id,
+      repostComment: body.comment,
     });
+  }
+
+  @Post('posts/:id/repost')
+  async repost(@Req() req: RequestLike, @Param('id') id: string, @Body() body: { comment?: string }) {
+    const act = await this.actor(req);
+    return this.postService.repost(act, id, body?.comment);
+  }
+
+  @Post('posts/:id/poll/vote')
+  async votePoll(@Req() req: RequestLike, @Param('id') id: string, @Body() body: { optionId: string }) {
+    const act = await this.actor(req);
+    return this.postService.votePoll(act, id, body.optionId);
   }
 
   @Get('me/post-drafts')

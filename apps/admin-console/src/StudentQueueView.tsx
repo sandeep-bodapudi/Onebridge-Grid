@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { OpsGuard } from './ops-guard';
 import type { OpsSession } from './types';
 import type { StudentVerification } from '@onebridge/api-contracts';
+import { opsApi } from './ops-api';
 
 const DEFAULT_OPS_SESSION: OpsSession = {
   personId: 'ops-admin-1',
@@ -84,6 +85,25 @@ export function StudentQueueView({
   const [rejectionModalItem, setRejectionModalItem] = useState<StudentVerification | null>(null);
   const [rejectionReason, setRejectionReason] = useState<string>('');
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [_isLoading, setIsLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    let active = true;
+    setIsLoading(true);
+    opsApi.listStudentQueue(filterStatus)
+      .then((data) => {
+        if (active && data && data.length > 0) {
+          setQueue(data);
+        }
+      })
+      .catch((e) => console.error('[StudentQueueView] Error fetching student queue', e))
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [filterStatus]);
 
   const filteredQueue = queue.filter((item) => {
     if (filterStatus !== 'all' && item.status !== filterStatus) return false;
@@ -96,6 +116,7 @@ export function StudentQueueView({
     if (!target) return;
 
     const mintedId = target.studentId || `OB-S${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+    void opsApi.decideStudent(id, 'approved', undefined, session?.personId);
 
     setQueue((prev) =>
       prev.map((item) =>
@@ -118,6 +139,8 @@ export function StudentQueueView({
 
   const handleRejectConfirm = () => {
     if (!rejectionModalItem || !rejectionReason.trim()) return;
+
+    void opsApi.decideStudent(rejectionModalItem.id, 'rejected', rejectionReason.trim(), session?.personId);
 
     setQueue((prev) =>
       prev.map((item) =>

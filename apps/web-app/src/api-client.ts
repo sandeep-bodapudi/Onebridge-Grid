@@ -2356,13 +2356,14 @@ export const apiClient = {
   },
 
   // --- N05 Posts & Feed ---
-  async getFeed(cursor?: string, limit = 20): Promise<FeedPage> {
+  async getFeed(cursor?: string, limit = 20, tab = 'for_you'): Promise<FeedPage> {
     const headers: Record<string, string> = {};
     if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
     if (inMemoryActiveTenantId) headers['X-Act-As-Company'] = inMemoryActiveTenantId;
     const q = new URLSearchParams();
     if (cursor) q.set('cursor', cursor);
     if (limit) q.set('limit', String(limit));
+    if (tab) q.set('tab', tab);
     const qs = q.toString();
     const res = await fetch(`${SOCIAL_API_URL}/feed${qs ? `?${qs}` : ''}`, { method: 'GET', headers, credentials: 'include' });
     if (!res.ok) throw new Error('Failed to load feed');
@@ -2377,6 +2378,39 @@ export const apiClient = {
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.detail || err.message || 'Failed to create post');
+    }
+    return res.json();
+  },
+
+  async repostPost(postId: string, comment?: string, actAsCompany?: string): Promise<Post> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    if (actAsCompany || inMemoryActiveTenantId) headers['X-Act-As-Company'] = actAsCompany || inMemoryActiveTenantId || '';
+    const res = await fetch(`${SOCIAL_API_URL}/posts/${encodeURIComponent(postId)}/repost`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ comment }),
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.message || 'Failed to repost');
+    }
+    return res.json();
+  },
+
+  async votePoll(postId: string, optionId: string): Promise<Post> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
+    const res = await fetch(`${SOCIAL_API_URL}/posts/${encodeURIComponent(postId)}/poll/vote`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ optionId }),
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || err.message || 'Failed to vote on poll');
     }
     return res.json();
   },

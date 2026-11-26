@@ -51,6 +51,45 @@ export class MongoPostRepository extends GlobalRepository<PostProps> {
     );
   }
 
+  async incrementRepostCount(id: string, delta: number): Promise<void> {
+    await this.collection.updateOne(
+      { id } as Filter<PostProps>,
+      { $inc: { repostCount: delta } } as unknown as UpdateFilter<PostProps>
+    );
+  }
+
+  async votePoll(postId: string, memberId: string, optionId: string, now: Date = new Date()): Promise<PostProps | null> {
+    const post = await this.findById(postId);
+    if (!post || !post.poll) {
+      throw new Error('Poll not found');
+    }
+    if (post.poll.closesAt && now > new Date(post.poll.closesAt)) {
+      throw new Error('Poll has closed');
+    }
+    const voters = post.poll.voters || {};
+    if (voters[memberId]) {
+      throw new Error('Already voted in this poll');
+    }
+
+    const optIndex = post.poll.options.findIndex((o) => o.id === optionId);
+    if (optIndex === -1) {
+      throw new Error('Invalid poll option');
+    }
+
+    const incKey = `poll.options.${optIndex}.votes`;
+    const voterKey = `poll.voters.${memberId}`;
+
+    const res = await this.collection.findOneAndUpdate(
+      { id: postId } as Filter<PostProps>,
+      {
+        $inc: { [incKey]: 1, 'poll.totalVotes': 1 },
+        $set: { [voterKey]: optionId },
+      } as unknown as UpdateFilter<PostProps>,
+      { returnDocument: 'after' }
+    );
+    return strip(res);
+  }
+
   async updateReactionCounts(id: string, oldKind: ReactionKind | null, newKind: ReactionKind | null): Promise<void> {
     const inc: Record<string, number> = {};
     if (oldKind) inc[`reactionCounts.${oldKind}`] = -1;
@@ -108,6 +147,37 @@ export class MongoPostRepository extends GlobalRepository<PostProps> {
   async listSuggestedPosts(limit = 10): Promise<PostProps[]> {
     const docs = await this.collection
       .find({ status: 'published', visibility: 'public' } as Filter<PostProps>)
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .toArray();
+    return docs.map((d) => strip<PostProps>(d)!).filter(Boolean);
+  }
+
+  async listPostsByTab(
+    tab: 'for_you' | 'following' | 'opportunities' | 'hubs' | string,
+    followedAuthorIds: string[],
+    limit = 20,
+    cursor?: string
+  ): Promise<PostProps[]> {
+    const filter: Record<string, unknown> = {
+      status: 'published',
+    };
+    if (cursor) {
+      filter.createdAt = { $lt: cursor };
+    }
+
+    if (tab === 'following') {
+      if (followedAuthorIds.length === 0) return [];
+      filter.authorId = { $in: followedAuthorIds };
+    } else if (tab === 'opportunities') {
+      filter.type = { $in: ['hiring', 'product'] };
+      filter.visibility = 'public';
+    } else {
+      filter.visibility = 'public';
+    }
+
+    const docs = await this.collection
+      .find(filter as Filter<PostProps>)
       .sort({ createdAt: -1 })
       .limit(limit)
       .toArray();

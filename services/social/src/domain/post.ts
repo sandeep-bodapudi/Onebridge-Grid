@@ -35,6 +35,29 @@ export interface PostProps {
     insightful: number;
     celebrate: number;
   };
+  userReaction?: ReactionKind;
+  repostOfPostId?: string;
+  repostType?: 'instant' | 'quote';
+  repostComment?: string;
+  repostCount?: number;
+  originalPost?: PostProps;
+  poll?: {
+    question: string;
+    options: Array<{
+      id: string;
+      text: string;
+      votes: number;
+    }>;
+    closesAt?: string;
+    totalVotes: number;
+    voters?: Record<string, string>; // memberId -> optionId
+    userVotedOptionId?: string;
+  };
+  actionCta?: {
+    type: 'enquire' | 'request_quote' | 'book_call' | 'view_catalogue';
+    label: string;
+    targetUrl?: string;
+  };
   label?: 'Suggested' | 'Promoted';
   editedAt?: string;
   createdAt: string;

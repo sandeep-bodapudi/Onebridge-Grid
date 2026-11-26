@@ -1471,6 +1471,7 @@ export interface paths {
         query?: {
           cursor?: components["parameters"]["Cursor"];
           limit?: number;
+          tab?: "for_you" | "following" | "opportunities" | "hubs";
         };
       };
       responses: {
@@ -1672,6 +1673,71 @@ export interface paths {
             "application/json": components["schemas"]["Post"];
           };
         };
+      };
+    };
+    parameters: {
+      path: {
+        id: string;
+      };
+    };
+  };
+  "/posts/{id}/repost": {
+    /** Repost or quote a post (N05) */
+    post: {
+      parameters: {
+        header?: {
+          "X-Act-As-Company"?: components["parameters"]["ActAsCompany"];
+        };
+        path: {
+          id: string;
+        };
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            comment?: string;
+          };
+        };
+      };
+      responses: {
+        201: {
+          content: {
+            "application/json": components["schemas"]["Post"];
+          };
+        };
+        400: components["responses"]["Problem"];
+        404: components["responses"]["Problem"];
+      };
+    };
+    parameters: {
+      path: {
+        id: string;
+      };
+    };
+  };
+  "/posts/{id}/poll/vote": {
+    /** Vote on an interactive poll in a post (N05) */
+    post: {
+      parameters: {
+        path: {
+          id: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            optionId: string;
+          };
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["Post"];
+          };
+        };
+        400: components["responses"]["Problem"];
+        404: components["responses"]["Problem"];
       };
     };
     parameters: {
@@ -2734,6 +2800,33 @@ export interface components {
       };
       /** @enum {string} */
       userReaction?: "like" | "insightful" | "celebrate";
+      repostOfPostId?: string;
+      /** @enum {string} */
+      repostType?: "instant" | "quote";
+      repostComment?: string;
+      /** @default 0 */
+      repostCount?: number;
+      originalPost?: components["schemas"]["Post"];
+      poll?: {
+        question: string;
+        options: {
+            id: string;
+            text: string;
+            /** @default 0 */
+            votes: number;
+          }[];
+        /** Format: date-time */
+        closesAt?: string;
+        /** @default 0 */
+        totalVotes: number;
+        userVotedOptionId?: string;
+      };
+      actionCta?: {
+        /** @enum {string} */
+        type: "enquire" | "request_quote" | "book_call" | "view_catalogue";
+        label: string;
+        targetUrl?: string;
+      };
       /** @enum {string} */
       label?: "Suggested" | "Promoted";
       /** Format: date-time */
@@ -2758,6 +2851,20 @@ export interface components {
       visibility?: "public" | "followers";
       /** @default true */
       allowComments?: boolean;
+      repostOfPostId?: string;
+      repostComment?: string;
+      poll?: {
+        question: string;
+        options: string[];
+        /** @default 3 */
+        durationDays?: number;
+      };
+      actionCta?: {
+        /** @enum {string} */
+        type: "enquire" | "request_quote" | "book_call" | "view_catalogue";
+        label: string;
+        targetUrl?: string;
+      };
     };
     PostPatch: {
       text?: string;

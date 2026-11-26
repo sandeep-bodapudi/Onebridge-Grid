@@ -43,6 +43,14 @@ export class MongoOrganizationRepository extends TenantScopedRepository<Organiza
     return doc ? (doc as unknown as OrganizationProps) : null;
   }
 
+  /**
+   * Platform-level listing for ops console tenant directory.
+   */
+  async listAllGlobal(limit = 100): Promise<OrganizationProps[]> {
+    const docs = await this.collection.find({}).limit(limit).toArray();
+    return docs as unknown as OrganizationProps[];
+  }
+
   async save(org: OrganizationProps): Promise<OrganizationProps> {
     const activeTenantId = this.getActiveTenantId();
     if (org.tenantId && org.tenantId !== activeTenantId) {

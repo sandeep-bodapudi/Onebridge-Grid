@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { OpsGuard } from '../../src/ops-guard';
+import { opsApi } from '../../src/ops-api';
 
 export type DeliveryChannel = 'in_app' | 'email' | 'sms' | 'whatsapp' | 'push';
 export type DeliveryStatus = 'sent' | 'failed' | 'suppressed_quiet_hours' | 'retry_pending';
@@ -99,6 +100,23 @@ export default function NotificationsDeliveryPage() {
   const [selectedErrorLog, setSelectedErrorLog] = useState<AdminDeliveryLog | null>(null);
   const [notificationBanner, setNotificationBanner] = useState<string | null>(null);
 
+  useEffect(() => {
+    let active = true;
+    async function fetchLogs() {
+      const res = await opsApi.listDeliveryLogs({
+        status: selectedStatus,
+        channel: selectedChannel,
+      });
+      if (active && res && res.items && res.items.length > 0) {
+        setLogs(res.items);
+      }
+    }
+    fetchLogs();
+    return () => {
+      active = false;
+    };
+  }, [selectedStatus, selectedChannel]);
+
   // Stats calculation
   const totalSent = logs.filter((l) => l.status === 'sent').length;
   const totalFailed = logs.filter((l) => l.status === 'failed').length;
@@ -123,8 +141,9 @@ export default function NotificationsDeliveryPage() {
     setTimeout(() => setNotificationBanner(null), 5000);
   };
 
-  const handleRetryAllPending = () => {
-    const pendingCount = logs.filter((l) => l.status === 'retry_pending' || l.status === 'failed').length;
+  const handleRetryAllPending = async () => {
+    const res = await opsApi.retryPendingDeliveries();
+    const pendingCount = res.retriedCount || logs.filter((l) => l.status === 'retry_pending' || l.status === 'failed').length;
     setLogs((prev) =>
       prev.map((l) =>
         l.status === 'retry_pending' || l.status === 'failed'

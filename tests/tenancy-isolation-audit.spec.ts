@@ -25,16 +25,25 @@ interface AuditDocument {
 }
 
 describe('Milestone 9 - Track 2: Cross-Tenant Isolation Security Audit', () => {
-  let mongod: MongoMemoryServer;
+  let mongod: MongoMemoryServer | null = null;
   let handle: MongoConnectionHandle;
 
   const TENANT_ALPHA = '01ALPHA0000000000000000001';
   const TENANT_BETA = '01BETA00000000000000000002';
 
   beforeAll(async () => {
-    mongod = await MongoMemoryServer.create();
-    handle = await connectMongo(mongod.getUri());
-  });
+    const uri = process.env.MONGODB_URI;
+    if (uri) {
+      handle = await connectMongo(uri);
+    } else {
+      try {
+        handle = await connectMongo('mongodb://127.0.0.1:27017/onebridge_audit_test');
+      } catch {
+        mongod = await MongoMemoryServer.create();
+        handle = await connectMongo(mongod.getUri());
+      }
+    }
+  }, 60000);
 
   afterAll(async () => {
     if (handle) await handle.close();

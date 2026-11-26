@@ -18,10 +18,29 @@ export class FeedService {
     private readonly followRepo: MongoFollowRepository
   ) {}
 
-  async getFeed(actor: FeedActor, cursor?: string, limit = 20): Promise<FeedPage> {
+  async getFeed(actor: FeedActor, cursor?: string, limit = 20, tab = 'for_you'): Promise<FeedPage> {
     // 1. Fetch followed IDs
     const follows = await this.followRepo.listFollowing(actor.type, actor.id, 500);
     const followedTargetIds = follows.map((f) => f.targetId);
+
+    if (tab && tab !== 'for_you') {
+      const tabPosts = await this.postRepo.listPostsByTab(tab, followedTargetIds, limit, cursor);
+      const processed = await Promise.all(
+        tabPosts.map(async (p) => {
+          const item = { ...p };
+          if (item.poll?.voters && item.poll.voters[actor.id]) {
+            item.poll.userVotedOptionId = item.poll.voters[actor.id];
+          }
+          if (item.repostOfPostId && !item.originalPost) {
+            const orig = await this.postRepo.findById(item.repostOfPostId);
+            if (orig) item.originalPost = orig;
+          }
+          return item;
+        })
+      );
+      const nextCursor = processed.length > 0 ? processed[processed.length - 1].createdAt : undefined;
+      return { items: processed, nextCursor };
+    }
 
     let followedPosts: PostProps[] = [];
     if (followedTargetIds.length > 0) {
@@ -96,9 +115,23 @@ export class FeedService {
       if (clampedItems.length >= limit) break;
     }
 
-    const nextCursor = clampedItems.length > 0 ? clampedItems[clampedItems.length - 1].createdAt : undefined;
+    const processed = await Promise.all(
+      clampedItems.map(async (p) => {
+        const item = { ...p };
+        if (item.poll?.voters && item.poll.voters[actor.id]) {
+          item.poll.userVotedOptionId = item.poll.voters[actor.id];
+        }
+        if (item.repostOfPostId && !item.originalPost) {
+          const orig = await this.postRepo.findById(item.repostOfPostId);
+          if (orig) item.originalPost = orig;
+        }
+        return item;
+      })
+    );
+
+    const nextCursor = processed.length > 0 ? processed[processed.length - 1].createdAt : undefined;
     return {
-      items: clampedItems,
+      items: processed,
       nextCursor,
     };
   }

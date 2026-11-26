@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { OpsGuard } from './ops-guard';
 import type { OpsSession } from './types';
+import { opsApi } from './ops-api';
 
 export interface KybQueueItem {
   id: string;
@@ -75,6 +76,25 @@ export function KybQueueView({ session = DEFAULT_OPS_SESSION }: { session?: OpsS
   const [rejectionModalItem, setRejectionModalItem] = useState<KybQueueItem | null>(null);
   const [rejectionReason, setRejectionReason] = useState<string>('');
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [_isLoading, setIsLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    let active = true;
+    setIsLoading(true);
+    opsApi.listKybQueue(filterStatus)
+      .then((data) => {
+        if (active && data && data.length > 0) {
+          setQueue(data);
+        }
+      })
+      .catch((e) => console.error('[KybQueueView] Error fetching KYB queue', e))
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [filterStatus]);
 
   const filteredQueue = queue.filter((item) => {
     if (filterStatus === 'all') return true;
@@ -83,6 +103,7 @@ export function KybQueueView({ session = DEFAULT_OPS_SESSION }: { session?: OpsS
 
   const handleVerify = (id: string) => {
     const target = queue.find((item) => item.id === id);
+    void opsApi.decideKyb(id, 'verified', undefined, session?.personId);
     setQueue((prev) =>
       prev.map((item) =>
         item.id === id
@@ -104,6 +125,7 @@ export function KybQueueView({ session = DEFAULT_OPS_SESSION }: { session?: OpsS
   const handleRejectConfirm = () => {
     if (!rejectionModalItem || !rejectionReason.trim()) return;
 
+    void opsApi.decideKyb(rejectionModalItem.id, 'rejected', rejectionReason.trim(), session?.personId);
     setQueue((prev) =>
       prev.map((item) =>
         item.id === rejectionModalItem.id
@@ -118,6 +140,7 @@ export function KybQueueView({ session = DEFAULT_OPS_SESSION }: { session?: OpsS
       )
     );
 
+    setFeedback(`Rejected KYB application for ${rejectionModalItem.legalBusinessName}`);
     setRejectionModalItem(null);
     setRejectionReason('');
     if (selectedItem?.id === rejectionModalItem.id) setSelectedItem(null);

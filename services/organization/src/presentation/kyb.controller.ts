@@ -10,11 +10,15 @@ import {
   Query,
 } from '@nestjs/common';
 import { KybService, KybError } from '../application/kyb.service.js';
+import { MongoOrganizationRepository } from '../infrastructure/mongo-organization.repository.js';
 import type { SubmitKybInput, DecideKybInput, KybStatus } from '../domain/kyb-verification.js';
 
 @Controller()
 export class KybController {
-  constructor(private readonly kybService: KybService) {}
+  constructor(
+    private readonly kybService: KybService,
+    private readonly orgRepo: MongoOrganizationRepository
+  ) {}
 
   @Post('orgs/:tenantId/kyb')
   @HttpCode(HttpStatus.CREATED)
@@ -107,5 +111,22 @@ export class KybController {
       }
       throw err;
     }
+  }
+
+  @Get('ops/tenants')
+  async listOpsTenants() {
+    const orgs = await this.orgRepo.listAllGlobal(100);
+    return orgs.map((org) => ({
+      id: org.id,
+      businessId: org.businessId,
+      name: org.name,
+      slug: org.slug,
+      status: (org as { status?: string }).status || 'active',
+      plan: org.plan ? org.plan.charAt(0).toUpperCase() + org.plan.slice(1) : 'Starter',
+      kybStatus: (org as { kybStatus?: string }).kybStatus || 'not_started',
+      seatsCount: (org as { seatsCount?: number }).seatsCount || 1,
+      cardsCount: (org as { cardsCount?: number }).cardsCount || 1,
+      createdAt: (org as { createdAt?: string }).createdAt || new Date().toISOString(),
+    }));
   }
 }
