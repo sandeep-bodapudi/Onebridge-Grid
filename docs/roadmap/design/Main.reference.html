@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Design system</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3B6AA0}a:hover{color:#2C5385}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1040px; box-sizing: border-box; padding: 64px 72px; background: #FAF7F2; color: #2B2728; font-family: Manrope, system-ui, sans-serif; display: flex; flex-direction: column; gap: 40px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 40px">
+    <div style="display: flex; flex-direction: column; gap: 10px; max-width: 760px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span style="width: 36px; height: 36px; border-radius: 10px; background: #2B2728; display: flex; align-items: center; justify-content: center"><span style="width: 18px; height: 3px; border-radius: 2px; background: #F68713"></span></span>
+        <span style="font-weight: 800; font-size: 18px">OneBridge</span>
+      </div>
+      <h1 style="margin: 12px 0 0; font-size: 48px; line-height: 1.05; letter-spacing: -0.03em; font-weight: 800">Clear and calm</h1>
+      <p style="margin: 0; font-size: 18px; line-height: 1.55; color: #5E5758">A light, professional workspace that always answers two questions: what do I do next, and what did it get me. Same brand colours, used with restraint.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: #5E5758; max-width: 360px">
+      <span style="font-weight: 700; color: #2B2728">Three rules on every screen</span>
+      <span>1. One sentence under the title says what the page does for you.</span>
+      <span>2. One orange button, for the main action only.</span>
+      <span>3. Real data or an honest message. Never placeholder numbers.</span>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+    <section style="background: #FFFFFF; border: 1px solid #E9E1D3; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 700">Colours and their jobs</h2>
+      <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px">
+        <div style="display: flex; align-items: center; gap: 12px"><span style="width: 40px; height: 28px; border-radius: 8px; background: #FAF7F2; border: 1px solid #E9E1D3"></span><span style="flex: 1">Page background</span><span style="color: #5E5758">Warm Paper #FAF7F2</span></div>
+        <div style="display: flex; align-items: center; gap: 12px"><span style="width: 40px; height: 28px; border-radius: 8px; background: #FFFFFF; border: 1px solid #E9E1D3"></span><span style="flex: 1">Panels and cards</span><span style="color: #5E5758">White #FFFFFF</span></div>
+        <div style="display: flex; align-items: center; gap: 12px"><span style="width: 40px; height: 28px; border-radius: 8px; background: #E9E1D3"></span><span style="flex: 1">Lines</span><span style="color: #5E5758">Sand #E9E1D3</span></div>
+        <div style="display: flex; align-items: center; gap: 12px"><span style="width: 40px; height: 28px; border-radius: 8px; background: #2B2728"></span><span style="flex: 1">Text</span><span style="color: #5E5758">Charcoal #2B2728</span></div>
+        <div style="display: flex; align-items: center; gap: 12px"><span style="width: 40px; height: 28px; border-radius: 8px; background: #F68713"></span><span style="flex: 1">Main action only</span><span style="color: #5E5758">Bridge Orange #F68713</span></div>
+        <div style="display: flex; align-items: center; gap: 12px"><span style="width: 40px; height: 28px; border-radius: 8px; background: #3B6AA0"></span><span style="flex: 1">Links, verified</span><span style="color: #5E5758">Steel #3B6AA0</span></div>
+      </div>
+      <p style="margin: 0; font-size: 12px; color: #5E5758; line-height: 1.5">Orange is always a fill with dark text, never text itself. Dark theme uses the same jobs with darker surfaces.</p>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E9E1D3; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 700">Type: Manrope</h2>
+      <span style="font-size: 36px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1">Page title 36</span>
+      <span style="font-size: 22px; font-weight: 700; letter-spacing: -0.01em">Section heading 22</span>
+      <span style="font-size: 16px; font-weight: 600">Item name 16</span>
+      <span style="font-size: 15px; line-height: 1.55; color: #2B2728">Body text 15. Plain words, short sentences, active verbs.</span>
+      <span style="font-size: 13px; color: #5E5758">Helper text 13, always readable contrast</span>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px">
+        <span style="font-size: 13px; font-weight: 700; color: #3B6AA0">Steel link</span>
+        <span style="font-size: 13px; color: #5E5758">No all-caps labels. No emojis.</span>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E9E1D3; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 700">Buttons and status</h2>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+        <button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: #F68713; color: #241A10; font: 700 14px Manrope, sans-serif">Add people</button>
+        <button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #D9CFBF; background: #FFFFFF; color: #2B2728; font: 700 14px Manrope, sans-serif">Download QR</button>
+        <button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: 0; background: transparent; color: #3B6AA0; font: 700 14px Manrope, sans-serif">Copy link</button>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; font-weight: 700">
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: #E8EFF7; color: #2C5385"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>Verified business</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: #FDEBD7; color: #7A3E07"><span style="width: 6px; height: 6px; border-radius: 3px; background: #C2620A"></span>New</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: #EFEAE1; color: #4A4344"><span style="width: 6px; height: 6px; border-radius: 3px; background: #5E5758"></span>Contacted</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: #E2F1E8; color: #1F5C3B"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>Won</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: #F6E3E1; color: #8A2B22"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 6l12 12M18 6L6 18"/></svg>Lost</span>
+      </div>
+      <p style="margin: 0; font-size: 12px; color: #5E5758; line-height: 1.5">Status always has a word, never colour alone. Touch targets 44 px.</p>
+    </section>
+  </div>
+
+  <section style="background: #FFFFFF; border: 1px solid #E9E1D3; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-size: 16px; font-weight: 700">Plain words: what customers see</h2>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; font-size: 14px">
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 12px; background: #FAF7F2"><span style="color: #5E5758; font-size: 12px">Instead of seat</span><span style="font-weight: 700">Card</span></div>
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 12px; background: #FAF7F2"><span style="color: #5E5758; font-size: 12px">Instead of share-back</span><span style="font-weight: 700">Shared their details</span></div>
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 12px; background: #FAF7F2"><span style="color: #5E5758; font-size: 12px">Instead of KYB</span><span style="font-weight: 700">Business verification</span></div>
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 12px; background: #FAF7F2"><span style="color: #5E5758; font-size: 12px">Instead of offboard</span><span style="font-weight: 700">Someone left</span></div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

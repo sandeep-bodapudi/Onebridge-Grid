@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Leads</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3B6AA0}a:hover{color:#2C5385}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #FAF7F2; color: #2B2728; font-family: Manrope, system-ui, sans-serif">
+  <aside style="flex: 1 1 248px; max-width: 280px; box-sizing: border-box; padding: 20px 16px; background: #FFFFFF; border-right: 1px solid #E9E1D3; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 4px 8px">
+      <span style="width: 32px; height: 32px; border-radius: 9px; background: #2B2728; display: flex; align-items: center; justify-content: center"><span style="width: 15px; height: 3px; border-radius: 2px; background: #F68713"></span></span>
+      <span style="font-weight: 800; font-size: 16px">OneBridge</span>
+    </div>
+    <nav aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+        <a href="#{{n.id}}" style="min-height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; font-weight: {{n.weight}}; background: {{n.bg}}; color: #2B2728">{{n.label}}</a>
+      </sc-for>
+    </nav>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px clamp(16px, 4vw, 48px) 48px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 6px; max-width: 680px">
+      <h1 style="margin: 0; font-size: 32px; letter-spacing: -0.03em; font-weight: 800">Leads</h1>
+      <p style="margin: 0; font-size: 16px; color: #5E5758; line-height: 1.5">Customers who shared their details from a card or your website. Follow up, mark the result, and the lead stays with the company.</p>
+    </div>
+
+    <div role="tablist" aria-label="Filter leads" style="display: flex; gap: 6px; flex-wrap: wrap">
+      <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="5">
+        <button type="button" role="tab" aria-selected="{{tb.selected}}" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid {{tb.line}}; background: {{tb.bg}}; color: {{tb.fg}}; font: 700 13px Manrope, sans-serif">{{tb.label}}</button>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start">
+      <ul style="flex: 999 1 440px; min-width: 0; list-style: none; margin: 0; padding: 0; background: #FFFFFF; border: 1px solid #E9E1D3; border-radius: 16px; overflow: hidden">
+        <sc-for list="{{leads}}" as="l" hint-placeholder-count="5">
+          <li style="display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-bottom: 1px solid #F0E9DD; background: {{l.rowBg}}; flex-wrap: wrap">
+            <span style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+              <span style="font-size: 15px; font-weight: 700">{{l.name}}</span>
+              <span style="font-size: 13px; color: #5E5758">{{l.via}}</span>
+            </span>
+            <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: {{l.chipBg}}; color: {{l.chipFg}}"><span style="width: 6px; height: 6px; border-radius: 3px; background: {{l.chipFg}}"></span>{{l.status}}</span>
+            <span style="font-size: 13px; color: {{l.dueColor}}; font-weight: {{l.dueWeight}}; min-width: 120px; text-align: right">{{l.due}}</span>
+          </li>
+        </sc-for>
+      </ul>
+
+      <section aria-labelledby="lead-title" style="flex: 1 1 340px; max-width: 420px; background: #FFFFFF; border: 1px solid #E9E1D3; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h2 id="lead-title" style="margin: 0; font-size: 20px; font-weight: 800">Ravi Kumar</h2>
+          <span style="font-size: 14px; color: #5E5758">Hinjewadi Builders. Shared his details from Meera Iyer's card, today at 10:40.</span>
+        </div>
+        <blockquote style="margin: 0; padding: 14px 16px; background: #FAF7F2; border-radius: 12px; font-size: 14px; line-height: 1.55">Need a rate for 12 MT TMT bars, 12 mm, delivered to Hinjewadi this week.</blockquote>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <a href="#call" style="min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid #D9CFBF; color: #2B2728; text-decoration: none; font-weight: 700; font-size: 14px">Call</a>
+          <a href="#whatsapp" style="min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid #D9CFBF; color: #2B2728; text-decoration: none; font-weight: 700; font-size: 14px">WhatsApp</a>
+        </div>
+        <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+          <legend style="font-size: 14px; font-weight: 700; margin-bottom: 8px">Status</legend>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+            <sc-for list="{{statuses}}" as="s" hint-placeholder-count="4">
+              <button type="button" aria-pressed="{{s.pressed}}" style="min-height: 40px; border-radius: 10px; border: 1px solid {{s.line}}; background: {{s.bg}}; color: {{s.fg}}; font: 700 13px Manrope, sans-serif">{{s.label}}</button>
+            </sc-for>
+          </div>
+        </fieldset>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="note" style="font-size: 14px; font-weight: 700">Note</label>
+          <textarea id="note" rows="3" style="border: 1px solid #D9CFBF; border-radius: 10px; padding: 10px 12px; font: 400 14px Manrope, sans-serif; color: #2B2728; resize: vertical">Called at 11. Sending the quote by 4 pm.</textarea>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="due" style="font-size: 14px; font-weight: 700">Remind me</label>
+          <input id="due" value="Today, 4:00 pm" style="min-height: 44px; border: 1px solid #D9CFBF; border-radius: 10px; padding: 0 12px; font: 500 14px Manrope, sans-serif; color: #2B2728">
+          <span style="font-size: 13px; color: #5E5758">You get the reminder on WhatsApp and email.</span>
+        </div>
+        <button type="button" style="min-height: 48px; border-radius: 10px; border: 0; background: #F68713; color: #241A10; font: 700 15px Manrope, sans-serif">Save follow-up</button>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const nav = ['Home', 'People and cards', 'Leads', 'Company website', 'Messages'].map((label, i) => ({
+      id: 'n' + i, label, bg: i === 2 ? '#F1ECE3' : 'transparent', weight: i === 2 ? 700 : 500
+    }));
+    const tabs = [
+      { label: 'Follow up today 3', selected: true },
+      { label: 'New 4' }, { label: 'Contacted 11' }, { label: 'Won 7' }, { label: 'Lost 2' }
+    ].map((tb) => ({
+      ...tb,
+      selected: tb.selected ? 'true' : 'false',
+      bg: tb.selected ? '#2B2728' : '#FFFFFF',
+      fg: tb.selected ? '#FAF7F2' : '#2B2728',
+      line: tb.selected ? '#2B2728' : '#D9CFBF'
+    }));
+    const chip = {
+      New: { chipBg: '#FDEBD7', chipFg: '#7A3E07' },
+      Contacted: { chipBg: '#EFEAE1', chipFg: '#4A4344' },
+      Won: { chipBg: '#E2F1E8', chipFg: '#1F5C3B' }
+    };
+    const leads = [
+      { name: 'Ravi Kumar, Hinjewadi Builders', via: "From Meera Iyer's card, Pune counter QR", status: 'Contacted', due: 'Due today, 4 pm', urgent: true, selected: true },
+      { name: 'Sunita Pawar, Pawar Constructions', via: "From Rohit Patil's card, shared link", status: 'New', due: 'Due today', urgent: true },
+      { name: 'Amit Joshi', via: 'From the company website enquiry form', status: 'New', due: 'Due today', urgent: true },
+      { name: 'Farhan Shaikh, Shaikh Infra', via: "From Kavita Rao's card", status: 'Contacted', due: 'Friday' },
+      { name: 'Deepa Nair, Nair Associates', via: "From Meera Iyer's card", status: 'Won', due: 'Done' }
+    ].map((l) => ({
+      ...l, ...chip[l.status],
+      rowBg: l.selected ? '#FBF7F0' : 'transparent',
+      dueColor: l.urgent ? '#2B2728' : '#5E5758',
+      dueWeight: l.urgent ? 700 : 500
+    }));
+    const statuses = ['New', 'Contacted', 'Won', 'Lost'].map((label) => {
+      const on = label === 'Contacted';
+      return { label, pressed: on ? 'true' : 'false', bg: on ? '#2B2728' : '#FFFFFF', fg: on ? '#FAF7F2' : '#2B2728', line: on ? '#2B2728' : '#D9CFBF' };
+    });
+    return { nav, tabs, leads, statuses };
+  }
+}
+</script>
+</body>
+</html>

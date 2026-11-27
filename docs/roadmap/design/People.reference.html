@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>People and cards</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3B6AA0}a:hover{color:#2C5385}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #FAF7F2; color: #2B2728; font-family: Manrope, system-ui, sans-serif">
+  <aside style="flex: 1 1 248px; max-width: 280px; box-sizing: border-box; padding: 20px 16px; background: #FFFFFF; border-right: 1px solid #E9E1D3; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 4px 8px">
+      <span style="width: 32px; height: 32px; border-radius: 9px; background: #2B2728; display: flex; align-items: center; justify-content: center"><span style="width: 15px; height: 3px; border-radius: 2px; background: #F68713"></span></span>
+      <span style="font-weight: 800; font-size: 16px">OneBridge</span>
+    </div>
+    <nav aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+        <a href="#{{n.id}}" style="min-height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; font-weight: {{n.weight}}; background: {{n.bg}}; color: #2B2728">{{n.label}}</a>
+      </sc-for>
+    </nav>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 36px clamp(16px, 4vw, 48px) 48px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 6px; max-width: 640px">
+        <h1 style="margin: 0; font-size: 32px; letter-spacing: -0.03em; font-weight: 800">People and cards</h1>
+        <p style="margin: 0; font-size: 16px; color: #5E5758; line-height: 1.5">Everyone who meets customers, and their card. Cards belong to the company, so links and QR codes keep working when people change.</p>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9CFBF; background: #FFFFFF; color: #2B2728; font: 700 14px Manrope, sans-serif">Import a spreadsheet</button>
+        <button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: #F68713; color: #241A10; font: 700 14px Manrope, sans-serif">Add person</button>
+      </div>
+    </div>
+
+    <div role="tablist" aria-label="Filter people" style="display: flex; gap: 6px; flex-wrap: wrap">
+      <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="4">
+        <button type="button" role="tab" aria-selected="{{tb.selected}}" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid {{tb.line}}; background: {{tb.bg}}; color: {{tb.fg}}; font: 700 13px Manrope, sans-serif">{{tb.label}}</button>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start">
+      <div style="flex: 999 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #E9E1D3; border-radius: 16px; overflow-x: auto">
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 620px">
+          <thead>
+            <tr style="text-align: left; color: #5E5758; font-size: 13px">
+              <th scope="col" style="padding: 14px 20px; font-weight: 600; border-bottom: 1px solid #E9E1D3">Person</th>
+              <th scope="col" style="padding: 14px 12px; font-weight: 600; border-bottom: 1px solid #E9E1D3">Branch</th>
+              <th scope="col" style="padding: 14px 12px; font-weight: 600; border-bottom: 1px solid #E9E1D3">Card</th>
+              <th scope="col" style="padding: 14px 12px; font-weight: 600; border-bottom: 1px solid #E9E1D3">Leads, 30 days</th>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{people}}" as="p" hint-placeholder-count="6">
+              <tr style="background: {{p.rowBg}}">
+                <td style="padding: 12px 20px; border-bottom: 1px solid #F0E9DD">
+                  <span style="display: flex; align-items: center; gap: 12px">
+                    <span style="width: 38px; height: 38px; border-radius: 19px; background: {{p.color}}; color: #241A10; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center">{{p.initials}}</span>
+                    <span style="display: flex; flex-direction: column"><span style="font-weight: 700">{{p.name}}</span><span style="font-size: 13px; color: #5E5758">{{p.role}}</span></span>
+                  </span>
+                </td>
+                <td style="padding: 12px; border-bottom: 1px solid #F0E9DD; color: #5E5758">{{p.branch}}</td>
+                <td style="padding: 12px; border-bottom: 1px solid #F0E9DD"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: {{p.chipBg}}; color: {{p.chipFg}}"><span style="width: 6px; height: 6px; border-radius: 3px; background: {{p.chipFg}}"></span>{{p.status}}</span></td>
+                <td style="padding: 12px; border-bottom: 1px solid #F0E9DD; font-weight: 700">{{p.leads}}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+
+      <aside aria-label="Selected card" style="flex: 1 1 300px; max-width: 360px; background: #FFFFFF; border: 1px solid #E9E1D3; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-size: 17px; font-weight: 700">Meera Iyer's card</h2>
+        <div style="border-radius: 16px; overflow: hidden; border: 1px solid #E9E1D3">
+          <div style="background: #1F3A5F; color: #FFFFFF; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 11px; font-weight: 700; opacity: 0.85">Sahyadri Steel Works</span>
+            <span style="font-size: 18px; font-weight: 800">Meera Iyer</span>
+            <span style="font-size: 12px; opacity: 0.85">Head of sales, Pune</span>
+          </div>
+          <div style="padding: 14px; display: flex; gap: 14px; align-items: center">
+            <span aria-hidden="true" style="width: 84px; height: 84px; border-radius: 10px; background: repeating-linear-gradient(90deg, #2B2728 0 6px, #FFFFFF 6px 10px), #2B2728; border: 6px solid #FFFFFF; box-shadow: 0 0 0 1px #E9E1D3"></span>
+            <span style="display: flex; flex-direction: column; gap: 4px; font-size: 13px"><span style="font-weight: 700">obg.in/sahyadri/meera</span><span style="color: #5E5758">Opened 42 times this week</span></span>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <button type="button" style="min-height: 44px; border-radius: 10px; border: 1px solid #D9CFBF; background: #FFFFFF; color: #2B2728; font: 700 13px Manrope, sans-serif">Copy link</button>
+          <button type="button" style="min-height: 44px; border-radius: 10px; border: 1px solid #D9CFBF; background: #FFFFFF; color: #2B2728; font: 700 13px Manrope, sans-serif">Download QR</button>
+          <button type="button" style="min-height: 44px; border-radius: 10px; border: 1px solid #D9CFBF; background: #FFFFFF; color: #2B2728; font: 700 13px Manrope, sans-serif">Edit card</button>
+          <button type="button" style="min-height: 44px; border-radius: 10px; border: 1px solid #D9CFBF; background: #FFFFFF; color: #2B2728; font: 700 13px Manrope, sans-serif">Print card</button>
+        </div>
+        <a href="#left" style="font-size: 14px; font-weight: 700; text-decoration: none; padding: 6px 0">Meera left the company?</a>
+        <p style="margin: 0; font-size: 13px; color: #5E5758; line-height: 1.5">Her card will point to the person who takes over, and all 14 of her leads stay with the company.</p>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const nav = ['Home', 'People and cards', 'Leads', 'Company website', 'Messages'].map((label, i) => ({
+      id: 'n' + i, label, bg: i === 1 ? '#F1ECE3' : 'transparent', weight: i === 1 ? 700 : 500
+    }));
+    const tabs = [
+      { label: 'Everyone 12', selected: 'true' },
+      { label: 'Card live 9' },
+      { label: 'Invite sent 2' },
+      { label: 'Left the company 1' }
+    ].map((tb) => ({
+      ...tb,
+      selected: tb.selected || 'false',
+      bg: tb.selected ? '#2B2728' : '#FFFFFF',
+      fg: tb.selected ? '#FAF7F2' : '#2B2728',
+      line: tb.selected ? '#2B2728' : '#D9CFBF'
+    }));
+    const status = {
+      live: { status: 'Card live', chipBg: '#E2F1E8', chipFg: '#1F5C3B' },
+      invited: { status: 'Invite sent', chipBg: '#FDEBD7', chipFg: '#7A3E07' },
+      left: { status: 'Left, card handed over', chipBg: '#EFEAE1', chipFg: '#4A4344' }
+    };
+    const people = [
+      { initials: 'MI', name: 'Meera Iyer', role: 'Head of sales', branch: 'Pune head office', s: 'live', leads: '14', color: '#F2C48D', selected: true },
+      { initials: 'RP', name: 'Rohit Patil', role: 'Sales executive', branch: 'Nashik', s: 'live', leads: '9', color: '#BFD7EA' },
+      { initials: 'KR', name: 'Kavita Rao', role: 'Dealer relations', branch: 'Pune head office', s: 'live', leads: '6', color: '#CFE5C8' },
+      { initials: 'VS', name: 'Vikas Shinde', role: 'Site engineer', branch: 'Chakan works', s: 'invited', leads: '0', color: '#E8D3EC' },
+      { initials: 'NK', name: 'Neha Kulkarni', role: 'Sales executive', branch: 'Kolhapur', s: 'invited', leads: '0', color: '#F5D0C5' },
+      { initials: 'SG', name: 'Sameer Gokhale', role: 'Former sales manager', branch: 'Nashik', s: 'left', leads: '21', color: '#E6E0D6' }
+    ].map((p) => ({ ...p, ...status[p.s], rowBg: p.selected ? '#FBF7F0' : 'transparent' }));
+    return { nav, tabs, people };
+  }
+}
+</script>
+</body>
+</html>

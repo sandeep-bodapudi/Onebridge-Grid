@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Landing page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3B6AA0}a:hover{color:#2C5385}
+</style>
+</helmet>
+<div style="background: #FAF7F2; color: #2B2728; font-family: Manrope, system-ui, sans-serif; min-height: 100vh">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E9E1D3">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap">
+      <a href="#top" style="display: flex; align-items: center; gap: 10px; color: #2B2728; text-decoration: none; min-height: 44px">
+        <span style="width: 34px; height: 34px; border-radius: 10px; background: #2B2728; display: flex; align-items: center; justify-content: center"><span style="width: 16px; height: 3px; border-radius: 2px; background: #F68713"></span></span>
+        <span style="font-weight: 800; font-size: 17px">OneBridge</span>
+      </a>
+      <nav aria-label="Main" style="display: flex; gap: 4px; flex-wrap: wrap; font-size: 14px; font-weight: 600">
+        <a href="#how" style="color: #5E5758; text-decoration: none; padding: 12px 10px">How it works</a>
+        <a href="#promises" style="color: #5E5758; text-decoration: none; padding: 12px 10px">Why companies use it</a>
+        <a href="#pricing" style="color: #5E5758; text-decoration: none; padding: 12px 10px">Pricing</a>
+      </nav>
+      <div style="margin-left: auto; display: flex; gap: 8px; align-items: center">
+        <a href="#signin" style="color: #2B2728; text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px 14px">Sign in</a>
+        <a href="#start" style="background: #F68713; color: #241A10; text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px 18px; border-radius: 10px">Set up your company</a>
+      </div>
+    </div>
+  </header>
+
+  <section id="top" style="max-width: 1200px; margin: 0 auto; padding: 72px 24px 64px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 56px; align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 22px">
+      <span style="display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #E8EFF7; color: #2C5385; font-size: 13px; font-weight: 700"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>For Indian companies that meet customers face to face</span>
+      <h1 style="margin: 0; font-size: clamp(40px, 5vw, 60px); line-height: 1.03; letter-spacing: -0.035em; font-weight: 800">Every employee gets a verified card. Every lead stays with your company.</h1>
+      <p style="margin: 0; font-size: 19px; line-height: 1.55; color: #5E5758; max-width: 560px">Customers scan a QR code and see your person's card and your company website. When they share their details, your salesperson gets it on WhatsApp in under a minute.</p>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+        <a href="#start" style="background: #F68713; color: #241A10; text-decoration: none; font-weight: 700; font-size: 16px; padding: 15px 22px; border-radius: 12px">Set up your company</a>
+        <a href="#how" style="background: #FFFFFF; border: 1px solid #D9CFBF; color: #2B2728; text-decoration: none; font-weight: 700; font-size: 16px; padding: 14px 22px; border-radius: 12px">See how it works</a>
+      </div>
+      <span style="font-size: 14px; color: #5E5758">Your first card is live in about 10 minutes. No app needed for your customers.</span>
+    </div>
+
+    <div style="position: relative; display: flex; justify-content: center; padding: 20px 0">
+      <div style="width: 300px; background: #FFFFFF; border: 1px solid #E9E1D3; border-radius: 28px; overflow: hidden; box-shadow: 0 24px 60px rgba(43,39,40,0.12)">
+        <div style="background: #1F3A5F; color: #FFFFFF; padding: 22px 20px 20px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700"><span>Sahyadri Steel Works</span><span style="display: inline-flex; align-items: center; gap: 4px; background: #FFFFFF; color: #2C5385; padding: 3px 8px; border-radius: 999px"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg>Verified</span></div>
+          <span style="width: 56px; height: 56px; border-radius: 16px; background: #F2C48D; color: #241A10; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 6px">MI</span>
+          <span style="font-size: 22px; font-weight: 800; letter-spacing: -0.02em">Meera Iyer</span>
+          <span style="font-size: 13px; opacity: 0.85">Head of sales, Pune</span>
+        </div>
+        <div style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <span style="background: #F68713; color: #241A10; font-weight: 700; font-size: 14px; text-align: center; padding: 12px; border-radius: 10px">Save contact</span>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-size: 12px; font-weight: 700; text-align: center">
+            <span style="background: #FAF7F2; border-radius: 10px; padding: 10px 0">Call</span>
+            <span style="background: #FAF7F2; border-radius: 10px; padding: 10px 0">WhatsApp</span>
+            <span style="background: #FAF7F2; border-radius: 10px; padding: 10px 0">Directions</span>
+          </div>
+          <span style="border: 1px solid #D9CFBF; font-weight: 700; font-size: 13px; text-align: center; padding: 11px; border-radius: 10px">Share your details with Meera</span>
+        </div>
+      </div>
+      <div style="position: absolute; right: 0; bottom: 0; width: 260px; background: #FFFFFF; border: 1px solid #E9E1D3; border-radius: 16px; padding: 14px 16px; box-shadow: 0 16px 40px rgba(43,39,40,0.14); display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 12px; color: #5E5758; font-weight: 600">New lead for Meera, 40 seconds ago</span>
+        <span style="font-size: 15px; font-weight: 700">Ravi Kumar, Hinjewadi Builders</span>
+        <span style="font-size: 13px; color: #5E5758">Needs a rate for 12 MT TMT bars, delivered.</span>
+        <span style="font-size: 12px; font-weight: 700; color: #3B6AA0">Sent to WhatsApp and email</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" style="background: #FFFFFF; border-top: 1px solid #E9E1D3; border-bottom: 1px solid #E9E1D3">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 72px 24px; display: flex; flex-direction: column; gap: 32px">
+      <div style="display: flex; flex-direction: column; gap: 10px; max-width: 640px">
+        <h2 style="margin: 0; font-size: 34px; letter-spacing: -0.03em; font-weight: 800">How it works, in three steps</h2>
+        <p style="margin: 0; font-size: 17px; color: #5E5758; line-height: 1.55">You do this once. After that, cards work for your team every day.</p>
+      </div>
+      <ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px">
+        <li style="display: flex; flex-direction: column; gap: 10px; padding: 24px; border: 1px solid #E9E1D3; border-radius: 16px; background: #FAF7F2">
+          <span style="width: 36px; height: 36px; border-radius: 10px; background: #2B2728; color: #FAF7F2; font-weight: 800; display: flex; align-items: center; justify-content: center">1</span>
+          <h3 style="margin: 0; font-size: 19px; font-weight: 700">Set up your company</h3>
+          <p style="margin: 0; font-size: 15px; color: #5E5758; line-height: 1.55">Add your logo and colours. We verify your business with your GST number, so customers see the verified badge.</p>
+        </li>
+        <li style="display: flex; flex-direction: column; gap: 10px; padding: 24px; border: 1px solid #E9E1D3; border-radius: 16px; background: #FAF7F2">
+          <span style="width: 36px; height: 36px; border-radius: 10px; background: #2B2728; color: #FAF7F2; font-weight: 800; display: flex; align-items: center; justify-content: center">2</span>
+          <h3 style="margin: 0; font-size: 19px; font-weight: 700">Give everyone a card</h3>
+          <p style="margin: 0; font-size: 15px; color: #5E5758; line-height: 1.55">Add your team one by one or from a spreadsheet. Each person gets a card, a QR code and a short link to share.</p>
+        </li>
+        <li style="display: flex; flex-direction: column; gap: 10px; padding: 24px; border: 1px solid #E9E1D3; border-radius: 16px; background: #FAF7F2">
+          <span style="width: 36px; height: 36px; border-radius: 10px; background: #2B2728; color: #FAF7F2; font-weight: 800; display: flex; align-items: center; justify-content: center">3</span>
+          <h3 style="margin: 0; font-size: 19px; font-weight: 700">Get leads on WhatsApp</h3>
+          <p style="margin: 0; font-size: 15px; color: #5E5758; line-height: 1.55">When a customer shares their details, the right person gets them in under a minute, with a reminder to follow up.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="promises" style="max-width: 1200px; margin: 0 auto; padding: 72px 24px; display: flex; flex-direction: column; gap: 32px">
+    <h2 style="margin: 0; font-size: 34px; letter-spacing: -0.03em; font-weight: 800; max-width: 720px">What your company gets</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 10px; padding: 28px; background: #FFFFFF; border: 1px solid #E9E1D3; border-radius: 16px">
+        <h3 style="margin: 0; font-size: 20px; font-weight: 700">Look professional and trusted</h3>
+        <p style="margin: 0; font-size: 15px; color: #5E5758; line-height: 1.6">Cards in your brand colours with a verified badge, and a company website with your products, branches and team.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px; padding: 28px; background: #FFFFFF; border: 1px solid #E9E1D3; border-radius: 16px">
+        <h3 style="margin: 0; font-size: 20px; font-weight: 700">Never miss a lead</h3>
+        <p style="margin: 0; font-size: 15px; color: #5E5758; line-height: 1.6">Leads arrive on WhatsApp and email. Mark them contacted, won or lost, add notes, and get reminders for follow-ups.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px; padding: 28px; background: #FFFFFF; border: 1px solid #E9E1D3; border-radius: 16px">
+        <h3 style="margin: 0; font-size: 20px; font-weight: 700">Keep leads when people leave</h3>
+        <p style="margin: 0; font-size: 15px; color: #5E5758; line-height: 1.6">Cards and leads belong to the company. When someone leaves, their card points to the replacement and every lead stays.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" style="background: #FFFFFF; border-top: 1px solid #E9E1D3">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 72px 24px; display: flex; flex-direction: column; gap: 28px">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 34px; letter-spacing: -0.03em; font-weight: 800">Simple plans, priced per company</h2>
+        <p style="margin: 0; font-size: 17px; color: #5E5758">Prices include GST invoices. Pay by UPI, card or net banking.</p>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px">
+        <div style="display: flex; flex-direction: column; gap: 12px; padding: 28px; border: 1px solid #E9E1D3; border-radius: 16px">
+          <h3 style="margin: 0; font-size: 19px; font-weight: 700">Starter</h3>
+          <span style="font-size: 30px; font-weight: 800">[PRICE]</span>
+          <span style="font-size: 14px; color: #5E5758">For small teams getting started. Up to [N] people.</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; padding: 28px; border: 2px solid #2B2728; border-radius: 16px">
+          <h3 style="margin: 0; font-size: 19px; font-weight: 700">Business</h3>
+          <span style="font-size: 30px; font-weight: 800">[PRICE]</span>
+          <span style="font-size: 14px; color: #5E5758">For growing sales teams with branches. Up to [N] people.</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; padding: 28px; border: 1px solid #E9E1D3; border-radius: 16px">
+          <h3 style="margin: 0; font-size: 19px; font-weight: 700">Enterprise</h3>
+          <span style="font-size: 30px; font-weight: 800">Talk to us</span>
+          <span style="font-size: 14px; color: #5E5758">For large teams that need custom set-up and support.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer style="background: #2B2728; color: #E9E1D3">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 32px 24px; display: flex; gap: 24px; flex-wrap: wrap; align-items: center; font-size: 14px">
+      <span style="font-weight: 800; color: #FAF7F2">OneBridge</span>
+      <a href="#terms" style="color: #E9E1D3">Terms</a>
+      <a href="#privacy" style="color: #E9E1D3">Privacy</a>
+      <a href="#contact" style="color: #E9E1D3">Contact</a>
+      <span style="margin-left: auto; color: #B9B1AC">Made in India</span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2720}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Visitor card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3B6AA0}a:hover{color:#2C5385}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FAF7F2; color: #2B2728; font-family: Manrope, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="background: #1F3A5F; color: #FFFFFF; padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700"><span style="width: 28px; height: 28px; border-radius: 8px; background: #FFFFFF; color: #1F3A5F; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center">SS</span>Sahyadri Steel Works</span>
+      <button type="button" aria-label="Switch to Hindi" style="min-height: 44px; min-width: 44px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.35); background: transparent; color: #FFFFFF; font: 700 12px Manrope, sans-serif">हिन्दी</button>
+    </div>
+    <span style="width: 64px; height: 64px; border-radius: 18px; background: #F2C48D; color: #241A10; font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center">MI</span>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 26px; font-weight: 800; letter-spacing: -0.02em">Meera Iyer</span>
+      <span style="font-size: 14px; opacity: 0.9">Head of sales, Pune head office</span>
+    </div>
+    <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; background: #FFFFFF; color: #2C5385; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg>Verified business</span>
+  </div>
+
+  <div style="flex: 1; padding: 18px; display: flex; flex-direction: column; gap: 12px; overflow: hidden">
+    <a href="#save" style="min-height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #F68713; color: #241A10; text-decoration: none; font-weight: 800; font-size: 16px">Save contact</a>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+      <a href="#call" style="min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E9E1D3; color: #2B2728; text-decoration: none; font-size: 12px; font-weight: 700"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 1.8L7.6 9.9a16 16 0 0 0 6 6l1.4-1.4a2 2 0 0 1 1.8-.6l3 .5a2 2 0 0 1 1.7 2z"/></svg>Call</a>
+      <a href="#wa" style="min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E9E1D3; color: #2B2728; text-decoration: none; font-size: 12px; font-weight: 700"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>WhatsApp</a>
+      <a href="#mail" style="min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E9E1D3; color: #2B2728; text-decoration: none; font-size: 12px; font-weight: 700"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4zM4 6l8 7 8-7"/></svg>Email</a>
+      <a href="#map" style="min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E9E1D3; color: #2B2728; text-decoration: none; font-size: 12px; font-weight: 700"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/></svg>Directions</a>
+    </div>
+
+    <form style="background: #FFFFFF; border: 1px solid #E9E1D3; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 16px; font-weight: 700">Share your details with Meera</span>
+      <span style="font-size: 13px; color: #5E5758; line-height: 1.45">She will get them right away and call you back.</span>
+      <label for="vname" style="font-size: 13px; font-weight: 700">Your name</label>
+      <input id="vname" style="min-height: 44px; border: 1px solid #D9CFBF; border-radius: 10px; padding: 0 12px; font: 500 15px Manrope, sans-serif">
+      <label for="vphone" style="font-size: 13px; font-weight: 700">Mobile number</label>
+      <input id="vphone" inputmode="tel" style="min-height: 44px; border: 1px solid #D9CFBF; border-radius: 10px; padding: 0 12px; font: 500 15px Manrope, sans-serif">
+      <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 12px; color: #5E5758; line-height: 1.45"><input type="checkbox" style="width: 20px; height: 20px; margin: 0">I agree to share my details with Sahyadri Steel Works.</label>
+      <button type="button" style="min-height: 46px; border-radius: 10px; border: 0; background: #2B2728; color: #FAF7F2; font: 700 14px Manrope, sans-serif">Share my details</button>
+    </form>
+
+    <a href="#company" style="text-align: center; font-size: 14px; font-weight: 700; text-decoration: none; padding: 10px">Visit the Sahyadri Steel Works website</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
