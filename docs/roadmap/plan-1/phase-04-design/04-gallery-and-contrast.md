@@ -17,6 +17,7 @@
    - no emoji characters in JSX text;
    - the orange token never used as text colour (`text-bridge-orange` or the new `text-action` class are forbidden).
 4. Fix what the new lint rules find in `packages/ui-kit`. App screens get fixed in phase 5; until then, list the app violations in a baseline file that phase 5 must empty.
+5. **Follow-up (from Phase 1, task 00):** `scripts/browser-audit-runner.mjs` checks `#F37021`; update it to the brand orange `#F68713`.
 
 ## Done when
 - The gallery shows every component in both themes, axe reports zero violations, and `/verify` passes.

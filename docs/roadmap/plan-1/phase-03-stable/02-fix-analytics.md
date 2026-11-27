@@ -23,6 +23,7 @@
 3. The screen must never crash on an empty or failed response: show "No data for this period yet" or "Could not load. Try again."
 4. Rewrite the spec so its fake responses are typed with the contract types (a wrong shape fails to compile).
 5. Add a contract test in `services/analytics/tests` that checks the controller's response against the schema.
+6. **Follow-up (from Phase 1, task 00):** check that the visitor IP forwarded by `web-public` is never stored or logged in raw form.
 
 ## Done when
 - In the browser, Analytics opens for an owner and shows numbers; switching the period changes the request and the numbers.

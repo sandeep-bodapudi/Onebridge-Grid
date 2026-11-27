@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import type { Post } from '@onebridge/api-contracts';
+import type { Post, ReactionInput } from '@onebridge/api-contracts';
 import { apiClient } from '../../api-client';
 import { CommentsDrawer } from './CommentsDrawer';
 import { PollCard } from './PollCard';
@@ -14,24 +14,22 @@ export interface PostCardProps {
   onRepostSuccess?: (reposted: Post) => void;
 }
 
-type ReactionType = 'like' | 'insightful' | 'celebrate' | 'support';
+type ReactionType = ReactionInput['kind'];
 
 const REACTION_CONFIG: Array<{ type: ReactionType; icon: string; label: string }> = [
   { type: 'like', icon: '👍', label: 'Like' },
   { type: 'insightful', icon: '💡', label: 'Insightful' },
   { type: 'celebrate', icon: '🎉', label: 'Celebrate' },
-  { type: 'support', icon: '🤝', label: 'Support' },
 ];
 
 export const PostCard: React.FC<PostCardProps> = ({ post, onPostUpdated, onRepostSuccess }) => {
-  const [reactions, setReactions] = useState<Record<string, number>>({
+  const [reactions, setReactions] = useState<Record<ReactionType, number>>({
     like: post.reactionCounts?.like || 0,
     celebrate: post.reactionCounts?.celebrate || 0,
     insightful: post.reactionCounts?.insightful || 0,
-    support: (post.reactionCounts as { support?: number })?.support || 0,
   });
   const [userReaction, setUserReaction] = useState<ReactionType | null>(
-    (post.userReaction as ReactionType) || null
+    post.userReaction ?? null
   );
   const [showComments, setShowComments] = useState(false);
   const [showRepostModal, setShowRepostModal] = useState(false);
@@ -66,9 +64,8 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onPostUpdated, onRepos
         like: post.reactionCounts?.like || 0,
         celebrate: post.reactionCounts?.celebrate || 0,
         insightful: post.reactionCounts?.insightful || 0,
-        support: (post.reactionCounts as { support?: number })?.support || 0,
       });
-      setUserReaction((post.userReaction as ReactionType) || null);
+      setUserReaction(post.userReaction ?? null);
     } finally {
       setIsReacting(false);
     }

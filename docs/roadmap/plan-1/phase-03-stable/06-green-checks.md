@@ -1,5 +1,7 @@
 # Phase 3, task 06: Fix failing tests, the type error and lint
 
+Lint, typecheck and unit tests were made to pass in Phase 1, task 00. This task now covers the production builds, the e2e tests and anything that has failed since then.
+
 **Why:** on 2026-11-26: 6 tests failed, typecheck had 1 error and lint had 1 error. A red check that everyone ignores hides the next real problem.
 
 **What the user gets:** nothing directly. Every check is green, so a new failure is noticed at once.

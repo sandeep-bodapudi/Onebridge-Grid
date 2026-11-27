@@ -1,11 +1,21 @@
 // @vitest-environment jsdom
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { FeatureFlagsView } from '../src/FeatureFlagsView';
 import type { OpsSession } from '../src/types';
 
+vi.mock('../src/ops-api', () => ({
+  opsApi: {
+    listFeatureFlags: vi.fn().mockResolvedValue([]),
+    setFeatureFlag: vi.fn().mockResolvedValue(true),
+  },
+}));
+
 describe('F25 Runtime Feature Flags UI', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
   const superAdminSession: OpsSession = {
     personId: 'admin-super-001',
     name: 'Super Admin',
@@ -40,17 +50,19 @@ describe('F25 Runtime Feature Flags UI', () => {
     expect(screen.queryByText('payment_after_first_card')).toBeNull();
   });
 
-  it('toggles a feature flag state', () => {
+  it('toggles a feature flag state', async () => {
     render(<FeatureFlagsView session={superAdminSession} />);
 
     const switches = screen.getAllByRole('switch');
     expect(switches[0].getAttribute('aria-checked')).toBe('true');
 
     fireEvent.click(switches[0]);
-    expect(switches[0].getAttribute('aria-checked')).toBe('false');
+    await waitFor(() => {
+      expect(switches[0].getAttribute('aria-checked')).toBe('false');
+    });
   });
 
-  it('opens create modal and adds a new flag', () => {
+  it('opens create modal and adds a new flag', async () => {
     render(<FeatureFlagsView session={superAdminSession} />);
 
     const createBtn = screen.getByText(/Create Flag/i);
@@ -67,7 +79,7 @@ describe('F25 Runtime Feature Flags UI', () => {
     const saveBtn = screen.getByText('Save Flag');
     fireEvent.click(saveBtn);
 
-    expect(screen.getByText('nfc_wood_preview')).toBeDefined();
+    expect(await screen.findByText('nfc_wood_preview')).toBeDefined();
   });
 
   it('restricts access when role is not super_admin', () => {

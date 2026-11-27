@@ -36,13 +36,19 @@ describe('Edge Shortlink Worker (F11)', () => {
       headers: { 'User-Agent': 'Mozilla/5.0' },
     });
 
-    const start = performance.now();
-    const res = await handleShortLinkRequest(req, env);
-    const duration = performance.now() - start;
+    const globalFetch = vi.fn().mockResolvedValue(new Response(null, { status: 202 }));
+    vi.stubGlobal('fetch', globalFetch);
+    try {
+      const start = performance.now();
+      const res = await handleShortLinkRequest(req, env);
+      const duration = performance.now() - start;
 
-    expect(duration).toBeLessThan(100);
-    expect(res.status).toBe(302);
-    expect(res.headers.get('Location')).toBe('https://grid.onebridge.in/acme-steels/sneha-r');
+      expect(duration).toBeLessThan(100);
+      expect(res.status).toBe(302);
+      expect(res.headers.get('Location')).toBe('https://grid.onebridge.in/acme-steels/sneha-r');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('AC-2: resolves from cache even if origin server is down', async () => {

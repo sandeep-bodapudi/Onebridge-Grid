@@ -258,4 +258,41 @@ describe('F15 Import Confirmation, Batch Execution & Benchmark', () => {
     expect(reportCsv).toContain('skipped');
     expect(reportCsv).toContain('Invalid Indian mobile');
   });
+
+  it('claims pending job atomically and coalesces concurrent executeImportBatch calls', async () => {
+    const csvData = [
+      'name,designation,mobile,email',
+      'Concurrent One,Manager,9555555551,conc1@example.com',
+      'Concurrent Two,Analyst,9555555552,conc2@example.com',
+    ].join('\n');
+
+    const seatCreatedEvents: DomainEvent[] = [];
+    eventBus.subscribe('seat.created', async (ev) => {
+      seatCreatedEvents.push(ev);
+    });
+
+    const preview = await importService.previewImport({
+      tenantId: TENANT_ID,
+      fileBase64: Buffer.from(csvData, 'utf-8').toString('base64'),
+      filename: 'concurrent_exec.csv',
+      userRole: 'Admin',
+    });
+
+    await importService.confirmImport(TENANT_ID, preview.jobId, { sendInvites: false });
+
+    await Promise.all([
+      importService.executeImportBatch(TENANT_ID, preview.jobId),
+      importService.executeImportBatch(TENANT_ID, preview.jobId),
+    ]);
+
+    const job = await importService.getImportJob(TENANT_ID, preview.jobId);
+    expect(job.status).toBe('completed');
+    expect(job.successfulRows).toBe(2);
+
+    const seats = await TenantContext.run(TENANT_ID, () => seatRepo.listSeats());
+    expect(seats).toHaveLength(2);
+    expect(seatCreatedEvents).toHaveLength(2);
+    const createdSeatIds = new Set(seatCreatedEvents.map((ev) => String(ev.payload.seatId)));
+    expect(createdSeatIds.size).toBe(2);
+  });
 });

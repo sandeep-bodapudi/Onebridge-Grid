@@ -1,11 +1,19 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import NotificationsDeliveryPage from '../app/notifications/page';
 
+vi.mock('../src/ops-api', () => ({
+  opsApi: {
+    listDeliveryLogs: vi.fn().mockResolvedValue({ items: [], total: 0 }),
+    retryPendingDeliveries: vi.fn().mockResolvedValue({ retriedCount: 2 }),
+  },
+}));
+
 describe('F22 Admin Console: Notification Delivery Monitor & Failure Triage', () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     // Mock session with ops_reviewer role
     window.sessionStorage?.clear();
   });
@@ -76,12 +84,12 @@ describe('F22 Admin Console: Notification Delivery Monitor & Failure Triage', ()
     expect(screen.getByText(/Triggered immediate retry for delivery log/i)).toBeDefined();
   });
 
-  it('triggers retry for all pending/failed logs', () => {
+  it('triggers retry for all pending/failed logs', async () => {
     render(<NotificationsDeliveryPage />);
 
     const retryAllBtn = screen.getByText(/Retry All Pending/i);
     fireEvent.click(retryAllBtn);
 
-    expect(screen.getByText(/Successfully triggered retry for 2 pending\/failed deliveries\./i)).toBeDefined();
+    expect(await screen.findByText(/Successfully triggered retry for 2 pending\/failed deliveries\./i)).toBeDefined();
   });
 });

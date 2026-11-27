@@ -5,6 +5,7 @@
 - Hard-coded trending hashtags and active RFQs (`RightTrendingRail.tsx`, `TRENDING_HASHTAGS`, `ACTIVE_RFQS`).
 - Billing shows "Current subscription: Active, Starter plan" when the payments service cannot be reached (`apps/web-app/src/features/billing/BillingFeature.tsx` lines 34 to 36 and 112 to 266 default to `'starter'`).
 - The NFC screen and the ops console fall back to made-up data (`apps/web-app/src/features/nfc/NfcFeature.tsx`, `apps/admin-console/src/ops-api.ts`, `apps/admin-console/app/tenants/page.tsx`).
+- **Follow-up (from Phase 1, task 00):** admin console handlers (NFC QC, NFC dispatch, retry deliveries, feature flag toggle and save) ignore the API result and show success when the request fails — show an error and do not change the screen. Also remove `INITIAL_NFC_ORDERS` and any other seed rows in admin pages.
 
 **What the user gets:** every number, name and status on screen is real. If something cannot load, the screen says so.
 

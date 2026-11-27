@@ -31,6 +31,9 @@
 ## Do not
 - Do not change prices, plan logic or invoice numbering.
 
+## Follow-up (from Phase 1, task 00)
+- `services/social` accepts any reaction `kind` and uses it as a database field name. Reject anything outside `like`, `insightful`, `celebrate`, with a test.
+
 ## Done when
 - `pnpm check:endpoints` passes with none of these routes in the known-open list.
 - In the browser (dev stack), an owner can still open Billing and see their real plan.

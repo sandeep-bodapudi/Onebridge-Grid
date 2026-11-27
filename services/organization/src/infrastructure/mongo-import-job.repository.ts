@@ -30,6 +30,26 @@ export class MongoImportJobRepository extends TenantScopedRepository<ImportJobDo
     return this.findOne({ fileHash, status: 'completed' } as ImportJobFilter);
   }
 
+  /** Atomically transitions a pending import job to processing; returns null if already claimed. */
+  async claimPendingJob(id: string): Promise<ImportJobDoc | null> {
+    const filter = { id, status: 'pending' } as ImportJobFilter;
+    const update = {
+      $set: {
+        status: 'processing' as const,
+        updatedAt: new Date(),
+      },
+    } as unknown as Parameters<typeof this.findOneAndUpdate>[1];
+    const options = {
+      returnDocument: 'after',
+    } as Parameters<typeof this.findOneAndUpdate>[2];
+
+    const result = await this.findOneAndUpdate(filter, update, options);
+    if (!result) return null;
+    return 'id' in result
+      ? (result as ImportJobDoc)
+      : ((result as unknown as { value?: ImportJobDoc | null }).value ?? null);
+  }
+
   async updateJob(id: string, partial: Partial<ImportJobDoc>): Promise<ImportJobDoc | null> {
     const filter = { id } as ImportJobFilter;
     const existing = await this.findOne(filter);

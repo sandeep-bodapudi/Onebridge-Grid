@@ -33,6 +33,8 @@ export interface PreviewImportInput {
 
 @Injectable()
 export class ImportService {
+  private readonly inFlightExecutions = new Map<string, Promise<void>>();
+
   constructor(
     private readonly importJobRepo: MongoImportJobRepository,
     private readonly seatRepo: MongoSeatRepository,
@@ -311,12 +313,23 @@ export class ImportService {
   }
 
   async executeImportBatch(tenantId: string, jobId: string): Promise<void> {
-    const job = await TenantContext.run(tenantId, () => this.importJobRepo.findById(jobId));
-    if (!job || job.status === 'completed' || job.status === 'processing') return;
+    const existingExecution = this.inFlightExecutions.get(jobId);
+    if (existingExecution) {
+      return existingExecution;
+    }
 
-    await TenantContext.run(tenantId, () =>
-      this.importJobRepo.updateJob(jobId, { status: 'processing' })
+    const executionPromise = this.runImportBatch(tenantId, jobId).finally(() => {
+      this.inFlightExecutions.delete(jobId);
+    });
+    this.inFlightExecutions.set(jobId, executionPromise);
+    return executionPromise;
+  }
+
+  private async runImportBatch(tenantId: string, jobId: string): Promise<void> {
+    const job = await TenantContext.run(tenantId, () =>
+      this.importJobRepo.claimPendingJob(jobId)
     );
+    if (!job) return;
 
     let successfulRows = 0;
     let failedRows = 0;

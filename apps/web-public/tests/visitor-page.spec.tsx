@@ -241,10 +241,14 @@ describe('F12: Web-Public Visitor Page, Metadata, vCard and Revalidate', () => {
     const body = await res.json();
     expect(body.success).toBe(true);
     expect(global.fetch).toHaveBeenCalledWith(
-      'http://localhost:4003/analytics/events',
+      'http://localhost:4011/analytics/events',
       expect.objectContaining({
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Forwarded-For': '127.0.0.1',
+          'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15',
+        },
       })
     );
   });

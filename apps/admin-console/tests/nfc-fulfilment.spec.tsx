@@ -1,10 +1,23 @@
 // @vitest-environment jsdom
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import NfcFulfilmentPage from '../app/nfc/page';
 
+vi.mock('../src/ops-api', () => ({
+  opsApi: {
+    listNfcOrders: vi.fn().mockResolvedValue([]),
+    assignNfcVendor: vi.fn().mockResolvedValue(true),
+    recordNfcQc: vi.fn().mockResolvedValue(true),
+    dispatchNfcOrder: vi.fn().mockResolvedValue(true),
+    markNfcDelivered: vi.fn().mockResolvedValue(true),
+  },
+}));
+
 describe('F25 NFC Fulfilment Queue UI in Admin Console', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
   it('renders NFC fulfilment queue with initial seed orders', () => {
     render(<NfcFulfilmentPage />);
 
@@ -24,7 +37,7 @@ describe('F25 NFC Fulfilment Queue UI in Admin Console', () => {
     expect(screen.queryByText('OB-NFC-2627-00018')).toBeNull();
   });
 
-  it('opens and completes QC checklist', () => {
+  it('opens and completes QC checklist', async () => {
     render(<NfcFulfilmentPage />);
 
     const qcButton = screen.getByText('QC Checklist');
@@ -35,10 +48,10 @@ describe('F25 NFC Fulfilment Queue UI in Admin Console', () => {
     const recordBtn = screen.getByText('Record QC Results');
     fireEvent.click(recordBtn);
 
-    expect(screen.getByText(/QC passed for OB-NFC-2627-00018\. Ready for dispatch\./i)).toBeDefined();
+    expect(await screen.findByText(/QC passed for OB-NFC-2627-00018\. Ready for dispatch\./i)).toBeDefined();
   });
 
-  it('opens dispatch modal and dispatches order', () => {
+  it('opens dispatch modal and dispatches order', async () => {
     render(<NfcFulfilmentPage />);
 
     const dispatchBtn = screen.getByText('Dispatch');
@@ -52,7 +65,7 @@ describe('F25 NFC Fulfilment Queue UI in Admin Console', () => {
     const confirmBtn = screen.getByText('Confirm Dispatch');
     fireEvent.click(confirmBtn);
 
-    expect(screen.getByText(/Dispatched order OB-NFC-2627-00019 via Blue Dart \(BLUEDART-55443322\)\./i)).toBeDefined();
+    expect(await screen.findByText(/Dispatched order OB-NFC-2627-00019 via Blue Dart \(BLUEDART-55443322\)\./i)).toBeDefined();
   });
 
   it('previews NDEF encoding batch data', () => {
