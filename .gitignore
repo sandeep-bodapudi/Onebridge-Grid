@@ -22,3 +22,8 @@ deploy/secrets/
 deploy/.last-good
 deploy/backups/
 .superpowers/
+.agents/
+.claude/
+skills-lock.json
+vitest.noswc.config.ts
+**/vitest.noswc.config.ts
