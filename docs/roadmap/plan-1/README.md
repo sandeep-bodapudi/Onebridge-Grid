@@ -11,7 +11,7 @@ The plan itself: [../plan-1-smaller-launch.md](../plan-1-smaller-launch.md). Rul
 | # | Task | Status |
 |---|---|---|
 | 00 | [Green baseline](phase-01-ground-rules/00-green-baseline.md) | Done |
-| 01 | [Remove committed tool files](phase-01-ground-rules/01-remove-committed-tool-files.md) | In progress |
+| 01 | [Remove committed tool files](phase-01-ground-rules/01-remove-committed-tool-files.md) | Done |
 | 02 | [CI builds and starts the real app](phase-01-ground-rules/02-ci-builds-and-starts-the-app.md) | To do |
 | 03 | [Automatic endpoint security check](phase-01-ground-rules/03-endpoint-security-check.md) | To do |
 

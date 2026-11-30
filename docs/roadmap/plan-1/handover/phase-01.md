@@ -2,7 +2,7 @@
 
 ## Task 00: Green baseline
 **Status:** Done
-**Branch and commits:** `launch/phase-01-ground-rules` (Task 00 commit hash recorded in Task 01 update below)
+**Branch and commits:** `launch/phase-01-ground-rules`, `76fbb90`
 **What changed:** Fixed all 10 pre-existing lint, typecheck, and test failures on `feat/vps-auth` before starting Plan 1 tasks. Removed an unused variable in the browser audit script, aligned `PostCard` reaction types to the API contract (`like`, `insightful`, `celebrate`), fixed a concurrent batch execution race in the employee CSV importer using an atomic `pending` to `processing` database claim plus an in-flight promise map, mocked `opsApi` and awaited async UI updates in three admin-console test files, updated the public analytics route test to expect port `4011` and forwarded headers, and stubbed `fetch` in the edge shortlink unit test so it never calls an external host. Deferred follow-up security, fake-data, IP-privacy, and `#F68713` brand-colour checks were written into the Phase 2, 3, and 4 task files.
 **Proof:**
 
@@ -107,3 +107,34 @@ Total Run 3: 206 test files passed, 1,436 tests passed
 ```
 **Not done or open questions:** None
 **Suggestions (not done):** Follow-up items recorded in `phase-02-security/02-company-from-login.md`, `phase-03-stable/02-fix-analytics.md`, `phase-03-stable/03-remove-fake-data.md`, and `phase-04-design/04-gallery-and-contrast.md`.
+
+## Task 01: Remove committed tool files
+**Status:** Done
+**Branch and commits:** `launch/phase-01-ground-rules`, `5dda946`
+**What changed:** Removed the 400 `.agents/` skill files, `.claude/launch.json`, and `skills-lock.json` from Git tracking while keeping all of them on disk for local tools. Added `.agents/`, `.claude/`, `skills-lock.json`, `vitest.noswc.config.ts`, and `**/vitest.noswc.config.ts` to `.gitignore` (alongside `.superpowers/`). Confirmed `.agent/rules/` and `.agent/workflows/` remain tracked and no repository code imports the untracked tool paths.
+**Proof:**
+```text
+(git ls-files .agents .claude skills-lock.json | Measure-Object -Line).Lines -> 0
+git ls-files .agent/rules/ .agent/workflows/ -> 6 files:
+  .agent/rules/design-system.md
+  .agent/rules/product-principles.md
+  .agent/rules/proof-of-done.md
+  .agent/workflows/phase-gate.md
+  .agent/workflows/start-task.md
+  .agent/workflows/verify.md
+Test-Path .agents, .claude/launch.json, skills-lock.json -> True, True, True
+
+git show --stat HEAD | Select-Object -Last 3:
+ .gitignore                                         |    5 +
+ skills-lock.json                                   |  371 --
+ 403 files changed, 5 insertions(+), 70243 deletions(-)
+
+/verify steps 1-4 (gated before commit 5dda946):
+- pnpm install --frozen-lockfile: Done in 1.7s (Scope: all 23 workspace projects)
+- pnpm lint: exit 0
+- pnpm typecheck: 22 of 23 workspace projects Done (exit 0)
+- pnpm test: 206 test files passed, 1,436 tests passed (edge/shortlink 6, api-contracts 6, shared 168, ui-kit 145, analytics 23, calls 7, cards 170, graph 9, identity 203, media 16, messaging 20, moderation 4, notifications 48, organization 190, payments 45, profiles 24, requirements 6, search 12, social 20, admin-console 28, web-app 190, web-public 35, root 69)
+```
+**Not done or open questions:** None
+**Suggestions (not done):** None
+
