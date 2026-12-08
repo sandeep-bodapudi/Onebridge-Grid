@@ -459,6 +459,9 @@ export function MessagesApp({
             />
           ) : selected && selected.id === selectedId ? (
             <Thread
+              // A new conversation starts with an empty message box. Clearing it after it appears
+              // could wipe what was already typed.
+              key={selected.id}
               conv={selected}
               messages={messages}
               hasOlder={Boolean(olderCursor)}

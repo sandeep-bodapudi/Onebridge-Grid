@@ -392,14 +392,6 @@ export function Thread(props: ThreadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setDraft('');
-    setReplyTo(null);
-    setStagedAttachments([]);
-    setAttachError(null);
-    setAnswerError(null);
-  }, [conv.id]);
-
-  useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: 'end' });
   }, [messages.length, outbox.length, conv.id]);
 
