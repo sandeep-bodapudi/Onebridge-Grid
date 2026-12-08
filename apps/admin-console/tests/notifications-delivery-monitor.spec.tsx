@@ -3,23 +3,28 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import NotificationsDeliveryPage from '../app/notifications/page';
+import { opsApi } from '../src/ops-api';
+import { INITIAL_LOGS } from './fixtures/ops-data';
 
+vi.mock('../src/ops-auth', () => ({
+  useOpsSession: () => ({ personId: 'ops-1', platformRoles: ['support'], mfaVerified: true }),
+}));
+vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
 vi.mock('../src/ops-api', () => ({
-  opsApi: {
-    listDeliveryLogs: vi.fn().mockResolvedValue({ items: [], total: 0 }),
-    retryPendingDeliveries: vi.fn().mockResolvedValue({ retriedCount: 2 }),
-  },
+  LOAD_FAILED: 'Could not load. Try again.',
+  opsApi: { listDeliveryLogs: vi.fn(), retryPendingDeliveries: vi.fn() },
 }));
 
 describe('F22 Admin Console: Notification Delivery Monitor & Failure Triage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // Mock session with ops_reviewer role
-    window.sessionStorage?.clear();
+    vi.mocked(opsApi.listDeliveryLogs).mockResolvedValue(INITIAL_LOGS);
+    vi.mocked(opsApi.retryPendingDeliveries).mockResolvedValue({ retriedCount: 2 });
   });
 
-  it('renders delivery health summary cards and initial seed logs', () => {
+  it('renders delivery health summary cards and the logs the API returns', async () => {
     render(<NotificationsDeliveryPage />);
+    await screen.findByText('log-102');
 
     expect(screen.getByText('Notification Delivery Monitor')).toBeDefined();
     expect(screen.getByText('Total Sent')).toBeDefined();
@@ -35,8 +40,9 @@ describe('F22 Admin Console: Notification Delivery Monitor & Failure Triage', ()
     expect(screen.getByText('log-105')).toBeDefined();
   });
 
-  it('filters delivery logs by channel', () => {
+  it('filters delivery logs by channel', async () => {
     render(<NotificationsDeliveryPage />);
+    await screen.findByText('log-102');
 
     const channelSelect = screen.getByLabelText('Filter by channel');
     fireEvent.change(channelSelect, { target: { value: 'whatsapp' } });
@@ -48,8 +54,9 @@ describe('F22 Admin Console: Notification Delivery Monitor & Failure Triage', ()
     expect(screen.queryByText('log-103')).toBeNull();
   });
 
-  it('filters delivery logs by status', () => {
+  it('filters delivery logs by status', async () => {
     render(<NotificationsDeliveryPage />);
+    await screen.findByText('log-102');
 
     const statusSelect = screen.getByLabelText('Filter by status');
     fireEvent.change(statusSelect, { target: { value: 'suppressed_quiet_hours' } });
@@ -60,8 +67,9 @@ describe('F22 Admin Console: Notification Delivery Monitor & Failure Triage', ()
     expect(screen.queryByText('log-102')).toBeNull();
   });
 
-  it('opens failure triage modal upon clicking error message', () => {
+  it('opens failure triage modal upon clicking error message', async () => {
     render(<NotificationsDeliveryPage />);
+    await screen.findByText('log-102');
 
     const errorLink = screen.getByText(/410 Gone: Push subscription expired/i);
     fireEvent.click(errorLink);
@@ -71,25 +79,20 @@ describe('F22 Admin Console: Notification Delivery Monitor & Failure Triage', ()
     expect(screen.getByText('notif-lead-01')).toBeDefined();
   });
 
-  it('triggers immediate retry on single failed log and updates UI status', () => {
+  it('offers no retry for a single delivery, which the server cannot do', async () => {
     render(<NotificationsDeliveryPage />);
+    await screen.findByText('log-102');
 
-    const retryButtons = screen.getAllByText('Retry Now');
-    expect(retryButtons.length).toBeGreaterThan(0);
-
-    // Click retry on log-101
-    fireEvent.click(retryButtons[0]);
-
-    // Notification banner appears
-    expect(screen.getByText(/Triggered immediate retry for delivery log/i)).toBeDefined();
+    expect(screen.queryByText('Retry Now')).toBeNull();
   });
 
   it('triggers retry for all pending/failed logs', async () => {
     render(<NotificationsDeliveryPage />);
+    await screen.findByText('log-102');
 
     const retryAllBtn = screen.getByText(/Retry All Pending/i);
     fireEvent.click(retryAllBtn);
 
-    expect(await screen.findByText(/Successfully triggered retry for 2 pending\/failed deliveries\./i)).toBeDefined();
+    expect(await screen.findByText(/Retry started for 2 pending or failed deliveries\./i)).toBeDefined();
   });
 });

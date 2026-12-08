@@ -3,6 +3,8 @@ export interface SessionFamily {
   userId: string;
   isRevoked: boolean;
   revokedAt?: string;
+  /** Set when this sign-in passed two-factor; only such a session may carry staff roles. */
+  mfaVerified?: boolean;
   currentRefreshTokenHash: string;
   usedRefreshTokenHashes: Set<string>;
   createdAt: string;

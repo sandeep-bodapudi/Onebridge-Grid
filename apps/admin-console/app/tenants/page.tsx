@@ -1,74 +1,17 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { OpsGuard } from '../../src/ops-guard';
 import type { TenantSummary } from '../../src/types';
 import { opsApi } from '../../src/ops-api';
-
-// Initial seed data for tenant directory inspection in ops console
-const MOCK_TENANTS: TenantSummary[] = [
-  {
-    id: 'tenant-acme',
-    businessId: 'IN-DL-2026-ACME9',
-    name: 'Acme Technologies Pvt Ltd',
-    slug: 'acme-tech',
-    status: 'active',
-    plan: 'Business',
-    kybStatus: 'verified',
-    seatsCount: 25,
-    cardsCount: 22,
-    createdAt: '2026-08-15T09:30:00.000Z',
-  },
-  {
-    id: 'tenant-bharat',
-    businessId: 'IN-MH-2026-BHRT1',
-    name: 'Bharat Logistics & Express',
-    slug: 'bharat-express',
-    status: 'active',
-    plan: 'Starter',
-    kybStatus: 'pending',
-    seatsCount: 5,
-    cardsCount: 4,
-    createdAt: '2026-09-01T11:15:00.000Z',
-  },
-  {
-    id: 'tenant-zeta',
-    businessId: 'IN-KA-2026-ZETA4',
-    name: 'Zeta Consulting LLP',
-    slug: 'zeta-consulting',
-    status: 'suspended',
-    plan: 'Enterprise',
-    kybStatus: 'rejected',
-    seatsCount: 80,
-    cardsCount: 75,
-    createdAt: '2026-07-20T14:45:00.000Z',
-  },
-];
+import { useOpsList } from '../../src/use-ops-data';
+import { LoadError } from '../../src/LoadError';
 
 function TenantsDirectoryBody() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [tenants, setTenants] = useState<TenantSummary[]>(MOCK_TENANTS);
   const [selectedTenant, setSelectedTenant] = useState<TenantSummary | null>(null);
-  const [_isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    setIsLoading(true);
-    opsApi.listTenants()
-      .then((data) => {
-        if (active && data && data.length > 0) {
-          setTenants(data);
-        }
-      })
-      .catch((e) => console.error('[TenantsDirectory] Failed to fetch live tenants', e))
-      .finally(() => {
-        if (active) setIsLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { items: tenants, error, reload } = useOpsList(opsApi.listTenants);
 
   const filtered = tenants.filter((t) => {
     const matchesSearch =
@@ -82,6 +25,7 @@ function TenantsDirectoryBody() {
 
   return (
     <div className="space-y-6">
+      <LoadError message={error} onRetry={reload} />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold tracking-tight">Tenant Directory</h1>
@@ -254,16 +198,8 @@ function TenantsDirectoryBody() {
 }
 
 export default function TenantsPage() {
-  const defaultOpsSession = {
-    personId: 'ops-admin-1',
-    name: 'Sandeep Bodapudi',
-    email: 'admin@onebridge.in',
-    platformRoles: ['ops_reviewer' as const, 'super_admin' as const],
-    mfaVerified: true,
-  };
-
   return (
-    <OpsGuard session={defaultOpsSession}>
+    <OpsGuard requiredRole="ops_reviewer">
       <TenantsDirectoryBody />
     </OpsGuard>
   );

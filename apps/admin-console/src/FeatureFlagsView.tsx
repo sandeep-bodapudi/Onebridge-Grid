@@ -1,8 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { OpsGuard } from './ops-guard';
 import { opsApi } from './ops-api';
+import { useOpsList, errorText } from './use-ops-data';
+import { LoadError } from './LoadError';
 import type { OpsSession } from './types';
 
 export interface FeatureFlagItem {
@@ -15,63 +17,15 @@ export interface FeatureFlagItem {
   updatedAt: string;
 }
 
-const DEFAULT_FLAGS: FeatureFlagItem[] = [
-  {
-    key: 'payment_after_first_card',
-    description: 'Allow small businesses to design first card before upfront subscription payment',
-    enabled: true,
-    allowedTenants: [],
-    rolloutPercentage: 100,
-    updatedBy: 'ops_super_admin',
-    updatedAt: new Date(Date.now() - 48 * 3600 * 1000).toISOString(),
-  },
-  {
-    key: 'nfc_metal_preview',
-    description: 'Enables QR-only matte black metal printed card preview in customer order wizard',
-    enabled: true,
-    allowedTenants: ['tenant-bharat', 'tenant-acme'],
-    rolloutPercentage: 100,
-    updatedBy: 'ops_super_admin',
-    updatedAt: new Date(Date.now() - 12 * 3600 * 1000).toISOString(),
-  },
-  {
-    key: 'leads_export_csv',
-    description: 'Allow tenant admins to bulk export leads gathered via visitor share-backs',
-    enabled: false,
-    allowedTenants: [],
-    rolloutPercentage: 0,
-    updatedBy: 'ops_super_admin',
-    updatedAt: new Date(Date.now() - 72 * 3600 * 1000).toISOString(),
-  },
-  {
-    key: 'student_plan',
-    description: 'Enables free verified student digital identity profiles and campus cards',
-    enabled: false,
-    allowedTenants: [],
-    rolloutPercentage: 0,
-    updatedBy: 'ops_super_admin',
-    updatedAt: new Date(Date.now() - 96 * 3600 * 1000).toISOString(),
-  },
-];
-
-const DEFAULT_OPS_SESSION: OpsSession = {
-  personId: 'ops-admin-1',
-  name: 'Sandeep Bodapudi',
-  email: 'admin@onebridge.in',
-  platformRoles: ['super_admin'],
-  mfaVerified: true,
-};
-
-export interface FeatureFlagsPageProps {
-  session?: OpsSession | null;
-  initialFlags?: FeatureFlagItem[];
+export function FeatureFlagsView({ session }: { session?: OpsSession | null }) {
+  return (
+    <OpsGuard session={session} requiredRole="super_admin">
+      <FeatureFlagsBody />
+    </OpsGuard>
+  );
 }
 
-export function FeatureFlagsView({
-  session = DEFAULT_OPS_SESSION,
-  initialFlags = DEFAULT_FLAGS,
-}: FeatureFlagsPageProps) {
-  const [flags, setFlags] = useState<FeatureFlagItem[]>(initialFlags);
+function FeatureFlagsBody() {
   const [searchTerm, setSearchTerm] = useState('');
   const [editingFlag, setEditingFlag] = useState<FeatureFlagItem | null>(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -81,19 +35,8 @@ export function FeatureFlagsView({
   const [formTenants, setFormTenants] = useState('');
   const [formRollout, setFormRollout] = useState(100);
 
-  useEffect(() => {
-    let active = true;
-    async function loadFlags() {
-      const live = await opsApi.listFeatureFlags();
-      if (active && live && live.length > 0) {
-        setFlags(live);
-      }
-    }
-    loadFlags();
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { items: flags, error, reload } = useOpsList(opsApi.listFeatureFlags);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const filteredFlags = flags.filter(
     (f) =>
@@ -104,26 +47,18 @@ export function FeatureFlagsView({
   const handleToggle = async (key: string) => {
     const target = flags.find((f) => f.key === key);
     if (!target) return;
-    const newEnabled = !target.enabled;
-    await opsApi.setFeatureFlag(key, {
-      description: target.description,
-      enabled: newEnabled,
-      allowedTenants: target.allowedTenants,
-      rolloutPercentage: target.rolloutPercentage,
-      updatedBy: session?.personId || 'ops_admin',
-    });
-    setFlags((prev) =>
-      prev.map((f) =>
-        f.key === key
-          ? {
-              ...f,
-              enabled: newEnabled,
-              updatedAt: new Date().toISOString(),
-              updatedBy: session?.personId || 'ops_admin',
-            }
-          : f
-      )
-    );
+    setSaveError(null);
+    try {
+      await opsApi.setFeatureFlag(key, {
+        description: target.description,
+        enabled: !target.enabled,
+        allowedTenants: target.allowedTenants,
+        rolloutPercentage: target.rolloutPercentage,
+      });
+      reload();
+    } catch (err) {
+      setSaveError(errorText(err));
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -135,45 +70,19 @@ export function FeatureFlagsView({
       .map((t) => t.trim())
       .filter(Boolean);
 
-    await opsApi.setFeatureFlag(formKey.trim(), {
-      description: formDescription,
-      enabled: formEnabled,
-      allowedTenants: tenantsArray,
-      rolloutPercentage: formRollout,
-      updatedBy: session?.personId || 'ops_admin',
-    });
-
-    if (editingFlag) {
-      setFlags((prev) =>
-        prev.map((f) =>
-          f.key === editingFlag.key
-            ? {
-                ...f,
-                description: formDescription,
-                enabled: formEnabled,
-                allowedTenants: tenantsArray,
-                rolloutPercentage: formRollout,
-                updatedAt: new Date().toISOString(),
-                updatedBy: session?.personId || 'ops_admin',
-              }
-            : f
-        )
-      );
-    } else {
-      setFlags((prev) => [
-        ...prev,
-        {
-          key: formKey.trim(),
-          description: formDescription.trim(),
-          enabled: formEnabled,
-          allowedTenants: tenantsArray,
-          rolloutPercentage: formRollout,
-          updatedAt: new Date().toISOString(),
-          updatedBy: session?.personId || 'ops_admin',
-        },
-      ]);
+    setSaveError(null);
+    try {
+      await opsApi.setFeatureFlag(formKey.trim(), {
+        description: formDescription.trim(),
+        enabled: formEnabled,
+        allowedTenants: tenantsArray,
+        rolloutPercentage: formRollout,
+      });
+    } catch (err) {
+      setSaveError(errorText(err));
+      return;
     }
-
+    reload();
     resetForm();
   };
 
@@ -198,7 +107,8 @@ export function FeatureFlagsView({
   };
 
   return (
-    <OpsGuard session={session} requiredRole="super_admin">
+    <>
+      <LoadError message={saveError ?? error} onRetry={reload} />
       <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#2d2b2d] pb-5">
           <div>
@@ -378,7 +288,7 @@ export function FeatureFlagsView({
           </div>
         )}
       </div>
-    </OpsGuard>
+    </>
   );
 }
 

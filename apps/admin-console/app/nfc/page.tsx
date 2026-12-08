@@ -1,8 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { OpsGuard } from '../../src/ops-guard';
 import { opsApi } from '../../src/ops-api';
+import { useOpsList, errorText } from '../../src/use-ops-data';
+import { LoadError } from '../../src/LoadError';
 
 export interface NfcFulfilmentOrderItem {
   cardId: string;
@@ -45,125 +47,9 @@ export interface NfcFulfilmentOrder {
   createdAt: string;
 }
 
-const INITIAL_NFC_ORDERS: NfcFulfilmentOrder[] = [
-  {
-    id: 'ord-101',
-    orderNumber: 'OB-NFC-2627-00018',
-    tenantName: 'Acme Technologies Pvt Ltd',
-    items: [
-      {
-        cardId: 'card-101',
-        seatId: 'seat-101',
-        material: 'pvc',
-        family: 'small_business',
-        proofHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-      },
-      {
-        cardId: 'card-102',
-        seatId: 'seat-102',
-        material: 'wood',
-        family: 'owner_leadership',
-        proofHash: 'ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb',
-      },
-    ],
-    status: 'printing',
-    vendor: {
-      vendorName: 'PrintHub India',
-      assignedAt: new Date(Date.now() - 18 * 3600 * 1000).toISOString(),
-    },
-    shippingAddress: {
-      line1: '123 Koramangala 4th Block',
-      city: 'Bengaluru',
-      state: 'Karnataka',
-      postalCode: '560034',
-      recipientName: 'Sandeep Bodapudi',
-    },
-    createdAt: new Date(Date.now() - 20 * 3600 * 1000).toISOString(),
-  },
-  {
-    id: 'ord-102',
-    orderNumber: 'OB-NFC-2627-00019',
-    tenantName: 'Bharat Logistics & Express',
-    items: [
-      {
-        cardId: 'card-201',
-        seatId: 'seat-201',
-        material: 'metal',
-        family: 'owner_leadership',
-        proofHash: '4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce',
-      },
-    ],
-    status: 'qc',
-    vendor: {
-      vendorName: 'LaserTech Bangalore',
-      assignedAt: new Date(Date.now() - 36 * 3600 * 1000).toISOString(),
-    },
-    qc: {
-      checkedBy: 'qc-inspector-raj',
-      passed: true,
-      visualInspection: true,
-      nfcChipRead: true,
-      qrScanTest: true,
-    },
-    shippingAddress: {
-      line1: 'Plot 42, MIDC Industrial Area',
-      city: 'Mumbai',
-      state: 'Maharashtra',
-      postalCode: '400093',
-      recipientName: 'Vikram Joshi',
-    },
-    createdAt: new Date(Date.now() - 40 * 3600 * 1000).toISOString(),
-  },
-  {
-    id: 'ord-103',
-    orderNumber: 'OB-NFC-2627-00015',
-    tenantName: 'Zeta Consulting LLP',
-    items: [
-      {
-        cardId: 'card-301',
-        seatId: 'seat-301',
-        material: 'pvc',
-        family: 'medium_employee',
-        proofHash: '4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a',
-      },
-    ],
-    status: 'dispatched',
-    tracking: {
-      courier: 'Blue Dart',
-      trackingNumber: 'BLUEDART-77889900',
-      awbUrl: 'https://track.bluedart.com/77889900',
-    },
-    shippingAddress: {
-      line1: '90 Residency Road',
-      city: 'Bengaluru',
-      state: 'Karnataka',
-      postalCode: '560025',
-      recipientName: 'Anita Rao',
-    },
-    createdAt: new Date(Date.now() - 96 * 3600 * 1000).toISOString(),
-  },
-];
-
 function NfcFulfilmentBody() {
-  const [orders, setOrders] = useState<NfcFulfilmentOrder[]>(INITIAL_NFC_ORDERS);
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [_loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    async function fetchOrders() {
-      setLoading(true);
-      const res = await opsApi.listNfcOrders(statusFilter);
-      if (active && res && res.length > 0) {
-        setOrders(res);
-      }
-      setLoading(false);
-    }
-    fetchOrders();
-    return () => {
-      active = false;
-    };
-  }, [statusFilter]);
+  const { items: orders, setItems: setOrders, error, reload } = useOpsList(() => opsApi.listNfcOrders(statusFilter), [statusFilter]);
 
   // QC modal state
   const [qcModalOrder, setQcModalOrder] = useState<NfcFulfilmentOrder | null>(null);
@@ -190,19 +76,19 @@ function NfcFulfilmentBody() {
   const handleSaveQc = async () => {
     if (!qcModalOrder) return;
     const passed = visualInspection && nfcChipRead && qrScanTest;
-    await opsApi.recordNfcQc(qcModalOrder.id, {
-      checkedBy: 'ops-inspector',
-      visualInspection,
-      nfcChipRead,
-      qrScanTest,
-    });
+    try {
+      await opsApi.recordNfcQc(qcModalOrder.id, { visualInspection, nfcChipRead, qrScanTest });
+    } catch (err) {
+      setMessage(errorText(err));
+      return;
+    }
     setOrders((prev) =>
       prev.map((o) =>
         o.id === qcModalOrder.id
           ? {
               ...o,
               qc: {
-                checkedBy: 'ops-inspector',
+                checkedBy: 'you',
                 passed,
                 visualInspection,
                 nfcChipRead,
@@ -223,12 +109,16 @@ function NfcFulfilmentBody() {
 
   const handleDispatch = async () => {
     if (!dispatchModalOrder || !trackingNumber.trim()) return;
-    await opsApi.dispatchNfcOrder(dispatchModalOrder.id, {
-      courier,
-      trackingNumber: trackingNumber.trim(),
-      awbUrl: awbUrl.trim() || undefined,
-      dispatchedBy: 'ops_admin',
-    });
+    try {
+      await opsApi.dispatchNfcOrder(dispatchModalOrder.id, {
+        courier,
+        trackingNumber: trackingNumber.trim(),
+        awbUrl: awbUrl.trim() || undefined,
+      });
+    } catch (err) {
+      setMessage(errorText(err));
+      return;
+    }
     setOrders((prev) =>
       prev.map((o) =>
         o.id === dispatchModalOrder.id
@@ -251,7 +141,9 @@ function NfcFulfilmentBody() {
   };
 
   return (
-    <div className="space-y-6">
+    <>
+      <LoadError message={error} onRetry={reload} />
+      <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold tracking-tight">NFC Fulfilment Queue</h1>
@@ -561,20 +453,13 @@ function NfcFulfilmentBody() {
         </div>
       )}
     </div>
+    </>
   );
 }
 
-const DEFAULT_FULFILMENT_SESSION = {
-  personId: 'ops-fulfil-1',
-  name: 'Fulfilment Lead',
-  email: 'fulfilment@onebridge.in',
-  platformRoles: ['fulfilment' as const],
-  mfaVerified: true,
-};
-
 export default function NfcFulfilmentPage() {
   return (
-    <OpsGuard session={DEFAULT_FULFILMENT_SESSION} requiredRole="fulfilment">
+    <OpsGuard requiredRole="fulfilment">
       <NfcFulfilmentBody />
     </OpsGuard>
   );

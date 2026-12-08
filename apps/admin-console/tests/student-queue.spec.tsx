@@ -1,9 +1,13 @@
 // @vitest-environment jsdom
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { StudentQueueView } from '../src/StudentQueueView';
 import type { OpsSession } from '../src/types';
+import { opsApi } from '../src/ops-api';
+import { INITIAL_STUDENT_QUEUE } from './fixtures/ops-data';
+
+vi.mock('../src/ops-api', () => ({ LOAD_FAILED: 'Could not load. Try again.', opsApi: { listStudentQueue: vi.fn(), decideStudent: vi.fn() } }));
 
 describe('F27 Student Verification Queue UI (Admin Console)', () => {
   const opsSession: OpsSession = {
@@ -14,8 +18,14 @@ describe('F27 Student Verification Queue UI (Admin Console)', () => {
     mfaVerified: true,
   };
 
-  it('renders student verification queue and displays pending applications', () => {
+  beforeEach(() => {
+    vi.mocked(opsApi.listStudentQueue).mockResolvedValue(INITIAL_STUDENT_QUEUE);
+    vi.mocked(opsApi.decideStudent).mockResolvedValue(INITIAL_STUDENT_QUEUE[0]);
+  });
+
+  it('renders student verification queue and displays pending applications', async () => {
     render(<StudentQueueView session={opsSession} />);
+    await screen.findByText('Shri Shivaji Rural Polytechnic');
 
     expect(screen.getByText('Student Verification Queue')).toBeDefined();
     expect(screen.getByText('Indian Institute of Technology Bombay')).toBeDefined();
@@ -23,8 +33,9 @@ describe('F27 Student Verification Queue UI (Admin Console)', () => {
     expect(screen.getByText('SENIOR REVIEW REQUIRED')).toBeDefined();
   });
 
-  it('filters queue to senior review items only', () => {
+  it('filters queue to senior review items only', async () => {
     render(<StudentQueueView session={opsSession} />);
+    await screen.findByText('Shri Shivaji Rural Polytechnic');
 
     const seniorReviewToggle = screen.getByText('Senior Review Only');
     fireEvent.click(seniorReviewToggle);
@@ -33,8 +44,9 @@ describe('F27 Student Verification Queue UI (Admin Console)', () => {
     expect(screen.queryByText('Indian Institute of Technology Bombay')).toBeNull();
   });
 
-  it('opens application inspection modal with document links and allows approval', () => {
+  it('opens application inspection modal with document links and allows approval', async () => {
     render(<StudentQueueView session={opsSession} />);
+    await screen.findByText('Shri Shivaji Rural Polytechnic');
 
     const reviewButtons = screen.getAllByText('Review');
     fireEvent.click(reviewButtons[0]);
@@ -47,12 +59,13 @@ describe('F27 Student Verification Queue UI (Admin Console)', () => {
     fireEvent.click(approveBtn);
 
     expect(
-      screen.getByText(/Approved student verification for Indian Institute of Technology Bombay/i)
+      await screen.findByText(/Approved student verification for Indian Institute of Technology Bombay/i)
     ).toBeDefined();
   });
 
-  it('allows rejecting an application with mandatory reason', () => {
+  it('allows rejecting an application with mandatory reason', async () => {
     render(<StudentQueueView session={opsSession} />);
+    await screen.findByText('Shri Shivaji Rural Polytechnic');
 
     const rejectButtons = screen.getAllByText('Reject');
     fireEvent.click(rejectButtons[0]);
@@ -66,7 +79,7 @@ describe('F27 Student Verification Queue UI (Admin Console)', () => {
     fireEvent.click(confirmRejectBtn);
 
     expect(
-      screen.getByText(/Rejected student verification for/i)
+      await screen.findByText(/Rejected student verification for/i)
     ).toBeDefined();
   });
 });

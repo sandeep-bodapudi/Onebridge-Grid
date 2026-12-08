@@ -129,3 +129,13 @@ export const SEED_DATA = {
     } as SeedMembership,
   },
 };
+
+/** Development-only OneBridge staff account for the ops console. Same password as the others. */
+export const SEED_STAFF = {
+  id: '01M4NHCCZ0STAFF0000000000A',
+  name: 'Dev Ops Staff',
+  phone: '+919876500099',
+  email: 'staff@onebridge.example.com',
+  totpSecret: 'JBSWY3DPEHPK3PXP',
+  platformRoles: ['super_admin'] as const,
+};

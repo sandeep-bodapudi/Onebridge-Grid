@@ -141,6 +141,25 @@ export interface SignInResponse {
   maskedEmail?: string;
 }
 
+export interface SupportRequestItem {
+  id: string;
+  reason: string;
+  status: 'pending' | 'approved' | 'declined' | 'used';
+  createdAt: string;
+  session?: { id: string; expiresAt: string; active: boolean };
+}
+
+/** The claims of a support-view token, if that is what this is and its time is not up. */
+function supportClaims(token: string | null): { tenantId: string; expiresAt: string } | null {
+  try {
+    const claims = JSON.parse(atob((token ?? '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    if (!claims.impersonationSessionId || claims.exp * 1000 <= Date.now()) return null;
+    return { tenantId: claims.tenantId, expiresAt: new Date(claims.exp * 1000).toISOString() };
+  } catch {
+    return null;
+  }
+}
+
 export interface AuthState {
   accessToken: string | null;
   user: Record<string, unknown> | null;
@@ -175,6 +194,35 @@ export const apiClient = {
     return inMemoryAccessToken;
   },
 
+  getSupportView(): { tenantId: string; expiresAt: string } | null {
+    return supportClaims(inMemoryAccessToken);
+  },
+
+  startSupportView(token: string): void {
+    const claims = supportClaims(token);
+    if (!claims) return;
+    inMemoryAccessToken = token;
+    inMemoryActiveTenantId = claims.tenantId;
+  },
+
+  async listSupportRequests(tenantId: string): Promise<SupportRequestItem[]> {
+    const res = await fetch(`${IDENTITY_API_URL}/support-requests`, {
+      headers: { Authorization: `Bearer ${inMemoryAccessToken}`, 'X-Tenant-Id': tenantId },
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('Could not load support requests');
+    return ((await res.json()) as { items: SupportRequestItem[] }).items;
+  },
+
+  async answerSupportRequest(tenantId: string, id: string, choice: 'approve' | 'withdraw'): Promise<void> {
+    const res = await fetch(`${IDENTITY_API_URL}/support-requests/${encodeURIComponent(id)}/${choice}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${inMemoryAccessToken}`, 'X-Tenant-Id': tenantId },
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || 'Could not save your answer. Try again.');
+  },
+
   setAccessToken(token: string | null): void {
     inMemoryAccessToken = token;
   },
@@ -194,6 +242,8 @@ export const apiClient = {
    * several components at once) must share one request.
    */
   silentRefresh(): Promise<string | null> {
+    // A support view must never fall back to the viewer's own sign-in cookie.
+    if (supportClaims(inMemoryAccessToken)) return Promise.resolve(inMemoryAccessToken);
     if (!inFlightRefresh) {
       inFlightRefresh = this.doSilentRefresh().finally(() => {
         inFlightRefresh = null;

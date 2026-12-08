@@ -1,5 +1,5 @@
 import { loadAndValidateEnv } from '../config/env.js';
-import { DEV_PASSWORD, SEED_DATA } from './seed.data.js';
+import { DEV_PASSWORD, SEED_DATA, SEED_STAFF } from './seed.data.js';
 import { hashPassword } from '../domain/password.js';
 import { KeyService } from '../application/key.service.js';
 import { connectMongo, MongoConnectionHandle, redactMongoUri, isLocalMongoUri } from '@onebridge/shared';
@@ -26,6 +26,30 @@ export async function seedDevDatabase(customHandle?: MongoConnectionHandle): Pro
 
   try {
     const keyService = new KeyService(env.encryptionKey);
+
+    // The staff account is added on its own, so a database seeded earlier gets it too.
+    const now = new Date().toISOString();
+    await db.collection('persons').updateOne(
+      { userId: SEED_STAFF.id },
+      {
+        $setOnInsert: {
+          userId: SEED_STAFF.id,
+          phone: SEED_STAFF.phone,
+          email: SEED_STAFF.email,
+          name: SEED_STAFF.name,
+          authProviders: ['password'],
+          emailVerifiedAt: now,
+          passwordHash: await hashPassword(DEV_PASSWORD),
+          passwordUpdatedAt: now,
+          mfa: { enabled: true, secret: keyService.encrypt(SEED_STAFF.totpSecret) },
+          platformRoles: [...SEED_STAFF.platformRoles],
+          roles: [],
+          createdAt: now,
+          updatedAt: now,
+        },
+      },
+      { upsert: true }
+    );
 
     // 1. Idempotency Check: check if already seeded
     const seededPersons = await db.collection('persons').countDocuments({

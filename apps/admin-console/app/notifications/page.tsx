@@ -1,8 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { OpsGuard } from '../../src/ops-guard';
 import { opsApi } from '../../src/ops-api';
+import { useOpsList, errorText } from '../../src/use-ops-data';
+import { LoadError } from '../../src/LoadError';
 
 export type DeliveryChannel = 'in_app' | 'email' | 'sms' | 'whatsapp' | 'push';
 export type DeliveryStatus = 'sent' | 'failed' | 'suppressed_quiet_hours' | 'retry_pending';
@@ -21,101 +23,25 @@ export interface AdminDeliveryLog {
   error?: string;
 }
 
-const INITIAL_LOGS: AdminDeliveryLog[] = [
-  {
-    id: 'log-101',
-    tenantId: 'tenant-acme',
-    notificationId: 'notif-lead-01',
-    channel: 'push',
-    provider: 'webpush_vapid',
-    providerId: 'wp-sub-991',
-    status: 'failed',
-    attempts: 1,
-    nextAttemptAt: new Date(Date.now() + 60 * 1000).toISOString(),
-    attemptedAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
-    error: '410 Gone: Push subscription expired or unsubscribed',
-  },
-  {
-    id: 'log-102',
-    tenantId: 'tenant-acme',
-    notificationId: 'notif-lead-01',
-    channel: 'whatsapp',
-    provider: 'whatsapp_business_msg91',
-    providerId: 'msg91_wa_8832',
-    status: 'sent',
-    attempts: 1,
-    attemptedAt: new Date(Date.now() - 4 * 60 * 1000).toISOString(),
-  },
-  {
-    id: 'log-103',
-    tenantId: 'tenant-bharat',
-    notificationId: 'notif-inv-02',
-    channel: 'sms',
-    provider: 'msg91_dlt',
-    providerId: 'sms-tx-4410',
-    status: 'retry_pending',
-    attempts: 2,
-    nextAttemptAt: new Date(Date.now() + 300 * 1000).toISOString(),
-    attemptedAt: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
-    error: 'Carrier network timeout; DLT PE-ID 1101550000000002001',
-  },
-  {
-    id: 'log-104',
-    tenantId: 'tenant-bharat',
-    notificationId: 'notif-nfc-03',
-    channel: 'sms',
-    provider: 'msg91_dlt',
-    status: 'suppressed_quiet_hours',
-    attempts: 0,
-    attemptedAt: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
-    error: 'Suppressed by quiet hours policy (22:00 - 07:00 IST)',
-  },
-  {
-    id: 'log-105',
-    tenantId: 'tenant-acme',
-    notificationId: 'notif-sec-04',
-    channel: 'email',
-    provider: 'postmark_transactional',
-    providerId: 'pm-msg-7721',
-    status: 'sent',
-    attempts: 1,
-    attemptedAt: new Date(Date.now() - 90 * 60 * 1000).toISOString(),
-  },
-];
-
-const DEFAULT_NOTIFICATIONS_OPS_SESSION = {
-  personId: 'ops-reviewer-1',
-  name: 'Ops Reviewer',
-  email: 'ops@onebridge.in',
-  platformRoles: ['ops_reviewer' as const],
-  mfaVerified: true,
-};
-
 export default function NotificationsDeliveryPage() {
-  const session = DEFAULT_NOTIFICATIONS_OPS_SESSION;
-  const [logs, setLogs] = useState<AdminDeliveryLog[]>(INITIAL_LOGS);
+  return (
+    <OpsGuard requiredRole="support">
+      <DeliveryMonitor />
+    </OpsGuard>
+  );
+}
+
+function DeliveryMonitor() {
   const [selectedChannel, setSelectedChannel] = useState<string>('all');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedErrorLog, setSelectedErrorLog] = useState<AdminDeliveryLog | null>(null);
   const [notificationBanner, setNotificationBanner] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    async function fetchLogs() {
-      const res = await opsApi.listDeliveryLogs({
-        status: selectedStatus,
-        channel: selectedChannel,
-      });
-      if (active && res && res.items && res.items.length > 0) {
-        setLogs(res.items);
-      }
-    }
-    fetchLogs();
-    return () => {
-      active = false;
-    };
-  }, [selectedStatus, selectedChannel]);
+  const { items: logs, error, reload } = useOpsList(
+    () => opsApi.listDeliveryLogs({ status: selectedStatus, channel: selectedChannel }),
+    [selectedStatus, selectedChannel]
+  );
 
   // Stats calculation
   const totalSent = logs.filter((l) => l.status === 'sent').length;
@@ -123,41 +49,15 @@ export default function NotificationsDeliveryPage() {
   const totalRetryPending = logs.filter((l) => l.status === 'retry_pending').length;
   const totalSuppressed = logs.filter((l) => l.status === 'suppressed_quiet_hours').length;
 
-  const handleRetrySingle = (logId: string) => {
-    setLogs((prev) =>
-      prev.map((l) =>
-        l.id === logId
-          ? {
-              ...l,
-              status: 'sent',
-              attempts: l.attempts + 1,
-              error: undefined,
-              attemptedAt: new Date().toISOString(),
-            }
-          : l
-      )
-    );
-    setNotificationBanner(`Triggered immediate retry for delivery log ${logId}. Status updated to Sent.`);
-    setTimeout(() => setNotificationBanner(null), 5000);
-  };
-
+  // There is no endpoint to retry one delivery, so only "retry all pending" is offered.
   const handleRetryAllPending = async () => {
-    const res = await opsApi.retryPendingDeliveries();
-    const pendingCount = res.retriedCount || logs.filter((l) => l.status === 'retry_pending' || l.status === 'failed').length;
-    setLogs((prev) =>
-      prev.map((l) =>
-        l.status === 'retry_pending' || l.status === 'failed'
-          ? {
-              ...l,
-              status: 'sent',
-              attempts: l.attempts + 1,
-              error: undefined,
-              attemptedAt: new Date().toISOString(),
-            }
-          : l
-      )
-    );
-    setNotificationBanner(`Successfully triggered retry for ${pendingCount} pending/failed deliveries.`);
+    try {
+      const res = await opsApi.retryPendingDeliveries();
+      setNotificationBanner(`Retry started for ${res.retriedCount} pending or failed deliveries.`);
+      reload();
+    } catch (err) {
+      setNotificationBanner(errorText(err));
+    }
     setTimeout(() => setNotificationBanner(null), 5000);
   };
 
@@ -175,7 +75,8 @@ export default function NotificationsDeliveryPage() {
   });
 
   return (
-    <OpsGuard session={session} requiredRole="ops_reviewer">
+    <>
+      <LoadError message={error} onRetry={reload} />
       <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#2d2b2d] pb-5">
@@ -294,7 +195,6 @@ export default function NotificationsDeliveryPage() {
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3">Attempts</th>
                   <th className="px-4 py-3">Error Details</th>
-                  <th className="px-4 py-3 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#2d2b2d]">
@@ -369,18 +269,6 @@ export default function NotificationsDeliveryPage() {
                             <span className="text-[#565356]">—</span>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-right">
-                          {(isFailed || isRetryPending) ? (
-                            <button
-                              onClick={() => handleRetrySingle(log.id)}
-                              className="px-2.5 py-1 rounded bg-[#f37021] text-[#131213] font-bold text-[11px] hover:bg-[#ff7d2e] transition-colors"
-                            >
-                              Retry Now
-                            </button>
-                          ) : (
-                            <span className="text-[#565356] text-[11px]">—</span>
-                          )}
-                        </td>
                       </tr>
                     );
                   })
@@ -434,20 +322,11 @@ export default function NotificationsDeliveryPage() {
                 >
                   Close
                 </button>
-                <button
-                  onClick={() => {
-                    handleRetrySingle(selectedErrorLog.id);
-                    setSelectedErrorLog(null);
-                  }}
-                  className="px-4 py-2 rounded-xl bg-[#f37021] text-[#131213] hover:bg-[#ff7d2e] text-xs font-bold"
-                >
-                  Retry Now
-                </button>
               </div>
             </div>
           </div>
         )}
       </div>
-    </OpsGuard>
+    </>
   );
 }

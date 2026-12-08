@@ -17,6 +17,7 @@ interface MongoSessionBaseDoc {
   lastActiveAt?: string;
   isRevoked?: boolean;
   revokedAt?: string;
+  mfaVerified?: boolean;
   userAgent?: string;
   ipAddress?: string;
 }
@@ -45,6 +46,7 @@ export class MongoSessionRepository implements ISessionRepository {
         usedRefreshTokenHashes: Array.from(family.usedRefreshTokenHashes || []),
         isRevoked: family.isRevoked,
         revokedAt: family.revokedAt,
+        mfaVerified: family.mfaVerified,
         createdAt: family.createdAt,
         updatedAt: family.updatedAt,
       },
@@ -62,6 +64,7 @@ export class MongoSessionRepository implements ISessionRepository {
       usedRefreshTokenHashes: new Set<string>(doc.usedRefreshTokenHashes || []),
       isRevoked: doc.isRevoked || false,
       revokedAt: doc.revokedAt,
+      mfaVerified: doc.mfaVerified,
       createdAt: doc.createdAt || new Date().toISOString(),
       updatedAt: doc.updatedAt || new Date().toISOString(),
     };

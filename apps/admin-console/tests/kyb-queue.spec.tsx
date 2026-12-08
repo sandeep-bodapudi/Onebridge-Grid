@@ -1,9 +1,13 @@
 // @vitest-environment jsdom
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { KybQueueView } from '../src/KybQueueView';
 import type { OpsSession } from '../src/types';
+import { opsApi } from '../src/ops-api';
+import { INITIAL_QUEUE } from './fixtures/ops-data';
+
+vi.mock('../src/ops-api', () => ({ LOAD_FAILED: 'Could not load. Try again.', opsApi: { listKybQueue: vi.fn(), decideKyb: vi.fn() } }));
 
 describe('F25 KYB Verification Queue UI', () => {
   const reviewerSession: OpsSession = {
@@ -14,16 +18,23 @@ describe('F25 KYB Verification Queue UI', () => {
     mfaVerified: true,
   };
 
-  it('renders KYB queue table and displays pending applications for ops reviewer', () => {
+  beforeEach(() => {
+    vi.mocked(opsApi.listKybQueue).mockResolvedValue(INITIAL_QUEUE);
+    vi.mocked(opsApi.decideKyb).mockResolvedValue(undefined);
+  });
+
+  it('renders KYB queue table and displays pending applications for ops reviewer', async () => {
     render(<KybQueueView session={reviewerSession} />);
+    await screen.findByText('Bharat Logistics & Express Private Limited');
 
     expect(screen.getByText('KYB Verification Queue')).toBeDefined();
     expect(screen.getByText('Bharat Logistics & Express Private Limited')).toBeDefined();
     expect(screen.getByText('27AABCB1234F1Z8')).toBeDefined();
   });
 
-  it('filters queue by status', () => {
+  it('filters queue by status', async () => {
     render(<KybQueueView session={reviewerSession} />);
+    await screen.findByText('Bharat Logistics & Express Private Limited');
 
     const select = screen.getByRole('combobox');
     fireEvent.change(select, { target: { value: 'verified' } });
@@ -32,8 +43,9 @@ describe('F25 KYB Verification Queue UI', () => {
     expect(screen.queryByText('Bharat Logistics & Express Private Limited')).toBeNull();
   });
 
-  it('opens review modal and allows approving an application', () => {
+  it('opens review modal and allows approving an application', async () => {
     render(<KybQueueView session={reviewerSession} />);
+    await screen.findByText('Bharat Logistics & Express Private Limited');
 
     // Click Review on first pending item
     const reviewButtons = screen.getAllByText('Review');
@@ -47,7 +59,28 @@ describe('F25 KYB Verification Queue UI', () => {
     fireEvent.click(approveBtn);
 
     expect(
-      screen.getByText(/Approved KYB verification for Bharat Logistics & Express Private Limited/i)
+      await screen.findByText(/Approved KYB verification for Bharat Logistics & Express Private Limited/i)
     ).toBeDefined();
+    expect(opsApi.decideKyb).toHaveBeenCalledWith('kyb-001', 'verified');
+  });
+
+  it('shows the failure and no rows when the service cannot be reached', async () => {
+    vi.mocked(opsApi.listKybQueue).mockRejectedValue(new Error('Could not load. Try again.'));
+    render(<KybQueueView session={reviewerSession} />);
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Could not load. Try again.');
+    expect(screen.queryByText('Bharat Logistics & Express Private Limited')).toBeNull();
+  });
+
+  it('does not claim success when the decision is refused', async () => {
+    vi.mocked(opsApi.decideKyb).mockRejectedValue(new Error('Your account does not have access to this. Ask a super admin.'));
+    render(<KybQueueView session={reviewerSession} />);
+    await screen.findByText('Bharat Logistics & Express Private Limited');
+
+    fireEvent.click(screen.getAllByText('Review')[0]);
+    fireEvent.click(screen.getByText('Approve & Issue Verified Badge'));
+
+    expect(await screen.findByText(/does not have access/)).toBeDefined();
+    expect(screen.queryByText(/Approved KYB verification/)).toBeNull();
   });
 });

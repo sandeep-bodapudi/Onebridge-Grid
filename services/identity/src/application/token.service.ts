@@ -172,6 +172,7 @@ export class TokenService {
       familyId,
       userId,
       isRevoked: false,
+      mfaVerified: extraClaims?.mfaVerified === true,
       currentRefreshTokenHash: refreshTokenHash,
       usedRefreshTokenHashes: new Set<string>(),
       createdAt: now,
@@ -197,7 +198,9 @@ export class TokenService {
   async rotateRefreshToken(
     oldRefreshToken: string,
     deviceLabelOrIp: string = '127.0.0.1',
-    ipAddress: string = '127.0.0.1'
+    ipAddress: string = '127.0.0.1',
+    /** Staff roles as they are now, so a removed role disappears at the next refresh. */
+    platformRolesOf?: (userId: string) => Promise<string[] | undefined>
   ): Promise<{ accessToken: string; refreshToken: string }> {
     const effectiveIp = ipAddress || deviceLabelOrIp || '127.0.0.1';
     const decoded = this.verifyJwt(oldRefreshToken);
@@ -245,8 +248,16 @@ export class TokenService {
       await this.sessionRepo.saveSession(session);
     }
 
+    const roles = family.mfaVerified ? await platformRolesOf?.(family.userId) : undefined;
     const accessToken = this.signJwt(
-      { sub: family.userId, familyId: family.familyId, sessionId: decoded.sessionId, type: 'access' },
+      {
+        sub: family.userId,
+        familyId: family.familyId,
+        sessionId: decoded.sessionId,
+        type: 'access',
+        ...(family.mfaVerified ? { mfaVerified: true } : {}),
+        ...(roles?.length ? { platformRoles: roles } : {}),
+      },
       15 * 60
     );
 

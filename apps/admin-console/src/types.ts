@@ -32,3 +32,12 @@ export interface OpsAuditEntry {
   reason?: string;
   timestamp: string;
 }
+
+export interface SupportRequestItem {
+  id: string;
+  tenantId: string;
+  reason: string;
+  status: 'pending' | 'approved' | 'declined' | 'used';
+  createdAt: string;
+  session?: { id: string; expiresAt: string; active: boolean };
+}

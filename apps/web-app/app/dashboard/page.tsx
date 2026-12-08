@@ -20,6 +20,7 @@ import { AccessRequestsPanel, RequestAccessForm } from '../../src/features/acces
 import { OnboardingFlow, enOnboardingLabels, type OnboardingFormData } from '../../src/features/onboarding';
 import { NfcFeature } from '../../src/features/nfc';
 import { BillingFeature } from '../../src/features/billing/BillingFeature';
+import { SupportAccessPanel } from '../../src/features/support-access/SupportAccessPanel';
 
 export interface UserProfile {
   person?: {
@@ -82,8 +83,11 @@ export default function DashboardPage() {
     if (!apiClient.getAccessToken()) {
       await apiClient.silentRefresh();
     }
+    // A support view is of one company, whichever the viewed person opened last.
+    const support = apiClient.getSupportView();
+    if (support) apiClient.setActiveTenantId(support.tenantId);
     const me = (await apiClient.getMe()) as UserProfile;
-    const tenantId = me.activeTenant?.tenantId || me.activeTenant?.id || '';
+    const tenantId = support?.tenantId || me.activeTenant?.tenantId || me.activeTenant?.id || '';
     apiClient.setActiveTenantId(tenantId || null);
     setProfile(me);
     apiClient
@@ -329,6 +333,7 @@ export default function DashboardPage() {
           <span data-testid="active-role">Your role: {role}</span>
         </div>
 
+        {isAdmin && !apiClient.getSupportView() ? <SupportAccessPanel tenantId={activeOrgId} /> : null}
         {role === 'owner' ? <AccessRequestsPanel tenantId={activeOrgId} /> : null}
 
         {current === 'overview' ? (

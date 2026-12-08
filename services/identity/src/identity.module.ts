@@ -1,7 +1,7 @@
 import { APP_GUARD } from '@nestjs/core';
 import { Module, DynamicModule, Global } from '@nestjs/common';
 import crypto from 'node:crypto';
-import { MongoConnectionHandle, connectMongo, FakeOtpSender, FakeEventBus, InMemoryEventBus, PublishableEventBus, EmailSender, createEmailSender, assertNotFakeInProduction, RequestAuthenticator, trustTestHeaders } from '@onebridge/shared';
+import { MongoConnectionHandle, connectMongo, FakeOtpSender, FakeEventBus, InMemoryEventBus, PublishableEventBus, EmailSender, createEmailSender, assertNotFakeInProduction, RequestAuthenticator, trustTestHeaders, opsOrigins } from '@onebridge/shared';
 import { IdentityEnvConfig, loadAndValidateEnv } from './config/env.js';
 import { KeyService } from './application/key.service.js';
 import { TokenService } from './application/token.service.js';
@@ -107,7 +107,7 @@ export class IdentityModule {
 
     const csrfOriginGuardProvider = {
       provide: CsrfOriginGuard,
-      useFactory: () => new CsrfOriginGuard(config.appUrl, [], config.internalServiceKey),
+      useFactory: () => new CsrfOriginGuard(config.appUrl, opsOrigins(), config.internalServiceKey),
     };
 
     return {

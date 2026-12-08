@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { OpsGuard } from './ops-guard';
 import type { OpsSession } from './types';
 import { opsApi } from './ops-api';
+import { useOpsList, errorText } from './use-ops-data';
+import { LoadError } from './LoadError';
 
 export interface KybQueueItem {
   id: string;
@@ -26,84 +28,36 @@ export interface KybQueueItem {
   rejectionReason?: string;
 }
 
-const INITIAL_QUEUE: KybQueueItem[] = [
-  {
-    id: 'kyb-001',
-    tenantId: 'tenant-bharat',
-    legalBusinessName: 'Bharat Logistics & Express Private Limited',
-    tradeName: 'Bharat Express',
-    pan: 'AABCB1234F',
-    gstin: '27AABCB1234F1Z8',
-    registeredAddress: {
-      line1: 'Plot 42, MIDC Industrial Area, Andheri East',
-      city: 'Mumbai',
-      state: 'Maharashtra',
-      pincode: '400093',
-    },
-    status: 'pending',
-    submittedAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
-  },
-  {
-    id: 'kyb-002',
-    tenantId: 'tenant-acme',
-    legalBusinessName: 'Acme Technologies Private Limited',
-    tradeName: 'Acme Tech',
-    pan: 'AACFA9876K',
-    gstin: '24AACFA9876K1Z2',
-    registeredAddress: {
-      line1: 'Survey 112, GIDC Industrial Estate',
-      city: 'Vadodara',
-      state: 'Gujarat',
-      pincode: '390010',
-    },
-    status: 'verified',
-    submittedAt: new Date(Date.now() - 5 * 3600 * 1000).toISOString(),
-  },
-];
+export function KybQueueView({ session }: { session?: OpsSession }) {
+  return (
+    <OpsGuard session={session} requiredRole="ops_reviewer">
+      <KybQueueBody />
+    </OpsGuard>
+  );
+}
 
-const DEFAULT_OPS_SESSION: OpsSession = {
-  personId: 'ops-admin-1',
-  name: 'Sandeep Bodapudi',
-  email: 'admin@onebridge.in',
-  platformRoles: ['ops_reviewer'],
-  mfaVerified: true,
-};
-
-export function KybQueueView({ session = DEFAULT_OPS_SESSION }: { session?: OpsSession }) {
-  const [queue, setQueue] = useState<KybQueueItem[]>(INITIAL_QUEUE);
+function KybQueueBody() {
   const [selectedItem, setSelectedItem] = useState<KybQueueItem | null>(null);
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [rejectionModalItem, setRejectionModalItem] = useState<KybQueueItem | null>(null);
   const [rejectionReason, setRejectionReason] = useState<string>('');
   const [feedback, setFeedback] = useState<string | null>(null);
-  const [_isLoading, setIsLoading] = useState<boolean>(false);
 
-  useEffect(() => {
-    let active = true;
-    setIsLoading(true);
-    opsApi.listKybQueue(filterStatus)
-      .then((data) => {
-        if (active && data && data.length > 0) {
-          setQueue(data);
-        }
-      })
-      .catch((e) => console.error('[KybQueueView] Error fetching KYB queue', e))
-      .finally(() => {
-        if (active) setIsLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [filterStatus]);
+  const { items: queue, setItems: setQueue, error, reload } = useOpsList(() => opsApi.listKybQueue(filterStatus), [filterStatus]);
 
   const filteredQueue = queue.filter((item) => {
     if (filterStatus === 'all') return true;
     return item.status === filterStatus;
   });
 
-  const handleVerify = (id: string) => {
+  const handleVerify = async (id: string) => {
     const target = queue.find((item) => item.id === id);
-    void opsApi.decideKyb(id, 'verified', undefined, session?.personId);
+    try {
+      await opsApi.decideKyb(id, 'verified');
+    } catch (err) {
+      setFeedback(errorText(err));
+      return;
+    }
     setQueue((prev) =>
       prev.map((item) =>
         item.id === id
@@ -111,7 +65,6 @@ export function KybQueueView({ session = DEFAULT_OPS_SESSION }: { session?: OpsS
               ...item,
               status: 'verified',
               decidedAt: new Date().toISOString(),
-              decidedBy: session?.personId || 'ops_reviewer',
             }
           : item
       )
@@ -122,10 +75,15 @@ export function KybQueueView({ session = DEFAULT_OPS_SESSION }: { session?: OpsS
     if (selectedItem?.id === id) setSelectedItem(null);
   };
 
-  const handleRejectConfirm = () => {
+  const handleRejectConfirm = async () => {
     if (!rejectionModalItem || !rejectionReason.trim()) return;
 
-    void opsApi.decideKyb(rejectionModalItem.id, 'rejected', rejectionReason.trim(), session?.personId);
+    try {
+      await opsApi.decideKyb(rejectionModalItem.id, 'rejected', rejectionReason.trim());
+    } catch (err) {
+      setFeedback(errorText(err));
+      return;
+    }
     setQueue((prev) =>
       prev.map((item) =>
         item.id === rejectionModalItem.id
@@ -134,7 +92,6 @@ export function KybQueueView({ session = DEFAULT_OPS_SESSION }: { session?: OpsS
               status: 'rejected',
               rejectionReason: rejectionReason.trim(),
               decidedAt: new Date().toISOString(),
-              decidedBy: session?.personId || 'ops_reviewer',
             }
           : item
       )
@@ -147,7 +104,8 @@ export function KybQueueView({ session = DEFAULT_OPS_SESSION }: { session?: OpsS
   };
 
   return (
-    <OpsGuard session={session} requiredRole="ops_reviewer">
+    <>
+      <LoadError message={error} onRetry={reload} />
       <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#2d2b2d] pb-5">
           <div>
@@ -328,7 +286,7 @@ export function KybQueueView({ session = DEFAULT_OPS_SESSION }: { session?: OpsS
           </div>
         )}
       </div>
-    </OpsGuard>
+    </>
   );
 }
 

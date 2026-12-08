@@ -78,9 +78,6 @@ export class MfaService {
 
   verifyTotp(secret: string, token: string): boolean {
     if (!token || token.length !== 6) return false;
-    if (process.env.ENABLE_FAKE_OTP === 'true' && (token === '123456' || token === '000000')) {
-      return true;
-    }
     const currentCounter = Math.floor(Date.now() / 1000 / 30);
 
     // Allow window of +/- 1 (tolerance of 30 seconds clock drift)

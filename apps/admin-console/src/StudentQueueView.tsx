@@ -1,109 +1,30 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { OpsGuard } from './ops-guard';
 import type { OpsSession } from './types';
 import type { StudentVerification } from '@onebridge/api-contracts';
 import { opsApi } from './ops-api';
+import { useOpsList, errorText } from './use-ops-data';
+import { LoadError } from './LoadError';
 
-const DEFAULT_OPS_SESSION: OpsSession = {
-  personId: 'ops-admin-1',
-  name: 'Sandeep Bodapudi',
-  email: 'admin@onebridge.in',
-  platformRoles: ['ops_reviewer'],
-  mfaVerified: true,
-};
+export function StudentQueueView({ session }: { session?: OpsSession }) {
+  return (
+    <OpsGuard session={session} requiredRole="ops_reviewer">
+      <StudentQueueBody />
+    </OpsGuard>
+  );
+}
 
-const INITIAL_STUDENT_QUEUE: StudentVerification[] = [
-  {
-    id: 'student-app-001',
-    personId: 'person-student-1',
-    institution: 'Indian Institute of Technology Bombay',
-    course: 'B.Tech Computer Science and Engineering',
-    expectedGraduationYear: 2027,
-    collegeEmail: 'rahul.sharma@iitb.ac.in',
-    collegeEmailVerified: true,
-    idDocumentUrl: 'https://media.onebridge.com/students/iitb-front.jpg',
-    idBackDocumentUrl: 'https://media.onebridge.com/students/iitb-back.jpg',
-    needsSeniorReview: false,
-    status: 'pending_review',
-    annualReverificationDue: '2027-11-24T00:00:00.000Z',
-    dpdpConsentRecordedAt: '2026-11-24T10:00:00.000Z',
-    dpdpNoticeVersion: '2026-v1',
-    createdAt: '2026-11-24T10:00:00.000Z',
-    updatedAt: '2026-11-24T10:05:00.000Z',
-  },
-  {
-    id: 'student-app-002',
-    personId: 'person-student-2',
-    institution: 'Shri Shivaji Rural Polytechnic',
-    course: 'Diploma in Mechanical Engineering',
-    expectedGraduationYear: 2026,
-    collegeEmailVerified: false,
-    idDocumentUrl: 'https://media.onebridge.com/students/poly-id.jpg',
-    secondProofDocumentUrl: 'https://media.onebridge.com/students/bonafide-letter.pdf',
-    needsSeniorReview: true,
-    status: 'pending_review',
-    annualReverificationDue: '2027-11-24T00:00:00.000Z',
-    dpdpConsentRecordedAt: '2026-11-24T09:30:00.000Z',
-    dpdpNoticeVersion: '2026-v1',
-    createdAt: '2026-11-24T09:30:00.000Z',
-    updatedAt: '2026-11-24T09:35:00.000Z',
-  },
-  {
-    id: 'student-app-003',
-    studentId: 'OB-S7KQ2MX',
-    personId: 'person-student-3',
-    institution: 'Delhi University',
-    course: 'B.Com Honours',
-    expectedGraduationYear: 2026,
-    collegeEmail: 'priya.verma@du.ac.in',
-    collegeEmailVerified: true,
-    needsSeniorReview: false,
-    status: 'approved',
-    annualReverificationDue: '2027-10-15T00:00:00.000Z',
-    dpdpConsentRecordedAt: '2026-10-15T08:00:00.000Z',
-    dpdpNoticeVersion: '2026-v1',
-    reviewedBy: 'ops-admin-1',
-    reviewedAt: '2026-10-15T11:00:00.000Z',
-    createdAt: '2026-10-15T08:00:00.000Z',
-    updatedAt: '2026-10-15T11:00:00.000Z',
-  },
-];
-
-export function StudentQueueView({
-  session = DEFAULT_OPS_SESSION,
-  initialQueue = INITIAL_STUDENT_QUEUE,
-}: {
-  session?: OpsSession;
-  initialQueue?: StudentVerification[];
-}) {
-  const [queue, setQueue] = useState<StudentVerification[]>(initialQueue);
+function StudentQueueBody() {
   const [selectedItem, setSelectedItem] = useState<StudentVerification | null>(null);
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [filterSeniorReviewOnly, setFilterSeniorReviewOnly] = useState<boolean>(false);
   const [rejectionModalItem, setRejectionModalItem] = useState<StudentVerification | null>(null);
   const [rejectionReason, setRejectionReason] = useState<string>('');
   const [feedback, setFeedback] = useState<string | null>(null);
-  const [_isLoading, setIsLoading] = useState<boolean>(false);
 
-  useEffect(() => {
-    let active = true;
-    setIsLoading(true);
-    opsApi.listStudentQueue(filterStatus)
-      .then((data) => {
-        if (active && data && data.length > 0) {
-          setQueue(data);
-        }
-      })
-      .catch((e) => console.error('[StudentQueueView] Error fetching student queue', e))
-      .finally(() => {
-        if (active) setIsLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [filterStatus]);
+  const { items: queue, setItems: setQueue, error, reload } = useOpsList(() => opsApi.listStudentQueue(filterStatus), [filterStatus]);
 
   const filteredQueue = queue.filter((item) => {
     if (filterStatus !== 'all' && item.status !== filterStatus) return false;
@@ -111,12 +32,18 @@ export function StudentQueueView({
     return true;
   });
 
-  const handleApprove = (id: string) => {
+  const handleApprove = async (id: string) => {
     const target = queue.find((s) => s.id === id);
     if (!target) return;
 
-    const mintedId = target.studentId || `OB-S${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
-    void opsApi.decideStudent(id, 'approved', undefined, session?.personId);
+    // The Student ID is issued by the server, never made up here.
+    let decided: StudentVerification | undefined;
+    try {
+      decided = await opsApi.decideStudent(id, 'approved');
+    } catch (err) {
+      setFeedback(errorText(err));
+      return;
+    }
 
     setQueue((prev) =>
       prev.map((item) =>
@@ -124,8 +51,7 @@ export function StudentQueueView({
           ? {
               ...item,
               status: 'approved',
-              studentId: mintedId,
-              reviewedBy: session?.personId || 'ops_reviewer',
+              studentId: decided?.studentId ?? item.studentId,
               reviewedAt: new Date().toISOString(),
               updatedAt: new Date().toISOString(),
             }
@@ -133,14 +59,19 @@ export function StudentQueueView({
       )
     );
 
-    setFeedback(`Approved student verification for ${target.institution}. Issued Student ID: ${mintedId}`);
+    setFeedback(`Approved student verification for ${target.institution}.${decided?.studentId ? ` Issued Student ID: ${decided.studentId}` : ''}`);
     if (selectedItem?.id === id) setSelectedItem(null);
   };
 
-  const handleRejectConfirm = () => {
+  const handleRejectConfirm = async () => {
     if (!rejectionModalItem || !rejectionReason.trim()) return;
 
-    void opsApi.decideStudent(rejectionModalItem.id, 'rejected', rejectionReason.trim(), session?.personId);
+    try {
+      await opsApi.decideStudent(rejectionModalItem.id, 'rejected', rejectionReason.trim());
+    } catch (err) {
+      setFeedback(errorText(err));
+      return;
+    }
 
     setQueue((prev) =>
       prev.map((item) =>
@@ -149,7 +80,6 @@ export function StudentQueueView({
               ...item,
               status: 'rejected',
               rejectionReason: rejectionReason.trim(),
-              reviewedBy: session?.personId || 'ops_reviewer',
               reviewedAt: new Date().toISOString(),
               updatedAt: new Date().toISOString(),
             }
@@ -164,7 +94,8 @@ export function StudentQueueView({
   };
 
   return (
-    <OpsGuard session={session} requiredRole="ops_reviewer">
+    <>
+      <LoadError message={error} onRetry={reload} />
       <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#2d2b2d] pb-5">
           <div>
@@ -464,7 +395,7 @@ export function StudentQueueView({
           </div>
         )}
       </div>
-    </OpsGuard>
+    </>
   );
 }
 

@@ -4,6 +4,8 @@ import React, { createContext, useContext } from 'react';
 import type { PlatformRole } from '@onebridge/shared';
 import type { OpsSession } from './types';
 import { OpsShell } from './OpsShell';
+import { useOpsSession } from './ops-auth';
+import Link from 'next/link';
 
 interface OpsContextType {
   session: OpsSession | null;
@@ -24,10 +26,21 @@ export interface OpsGuardProps {
 }
 
 export const OpsGuard: React.FC<OpsGuardProps> = ({
-  session = null,
+  session: given,
   requiredRole,
   children,
 }) => {
+  const signedIn = useOpsSession();
+  const session = given === undefined ? signedIn : given;
+
+  if (session === undefined) {
+    return (
+      <p role="status" className="p-8 text-center text-sm">
+        Checking your sign-in…
+      </p>
+    );
+  }
+
   if (!session) {
     return (
       <div className="min-h-screen bg-[#131213] text-[#f2efe9] flex items-center justify-center p-4">
@@ -39,12 +52,12 @@ export const OpsGuard: React.FC<OpsGuardProps> = ({
           <p className="text-sm text-[#a39fa2]">
             Please sign in with your internal OneBridge operations credentials to access the console.
           </p>
-          <a
-            href="/login?redirect=/ops"
+          <Link
+            href="/login"
             className="inline-block px-5 py-2.5 rounded-xl bg-[#f37021] text-[#131213] font-semibold text-sm hover:bg-[#ff7d2e] transition-colors"
           >
             Sign In to OneBridge
-          </a>
+          </Link>
         </div>
       </div>
     );
@@ -85,12 +98,12 @@ export const OpsGuard: React.FC<OpsGuardProps> = ({
           <p className="text-sm text-[#a39fa2]">
             Mandatory security policy: All operations roles require completed TOTP multi-factor authentication before viewing console records or audit logs.
           </p>
-          <a
-            href="/login/mfa?redirect=/ops"
+          <Link
+            href="/login"
             className="inline-block px-5 py-2.5 rounded-xl bg-[#f37021] text-[#131213] font-semibold text-sm hover:bg-[#ff7d2e] transition-colors"
           >
             Complete MFA Challenge
-          </a>
+          </Link>
         </div>
       </div>
     );

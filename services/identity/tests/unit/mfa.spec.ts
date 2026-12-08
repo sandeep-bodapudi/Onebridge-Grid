@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { MfaService } from '../../src/application/mfa.service';
 
 describe('MFA Service (AC-8)', () => {
@@ -23,6 +23,17 @@ describe('MFA Service (AC-8)', () => {
 
       const isValid = mfaService.verifyTotp(setup.secret, validCode);
       expect(isValid).toBe(true);
+    });
+
+    it('has no fixed codes, even with the development one-time-code switch on', () => {
+      vi.stubEnv('ENABLE_FAKE_OTP', 'true');
+      const secret = 'JBSWY3DPEHPK3PXP';
+      const now = Math.floor(Date.now() / 1000 / 30);
+      const real = [now - 1, now, now + 1].map((counter) => mfaService.generateCodeForCounter(secret, counter));
+      for (const code of ['123456', '000000']) {
+        if (!real.includes(code)) expect(mfaService.verifyTotp(secret, code)).toBe(false);
+      }
+      vi.unstubAllEnvs();
     });
 
     it('should reject invalid TOTP code', () => {

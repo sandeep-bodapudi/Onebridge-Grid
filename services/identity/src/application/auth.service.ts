@@ -367,8 +367,10 @@ export class AuthService {
     return tokens;
   }
 
+  private platformRolesOf = async (userId: string) => (await this.personRepo.findById(userId))?.platformRoles;
+
   async rotateTokens(oldRefreshToken: string, deviceLabel?: string, ipAddress?: string) {
-    return this.tokenService.rotateRefreshToken(oldRefreshToken, deviceLabel, ipAddress);
+    return this.tokenService.rotateRefreshToken(oldRefreshToken, deviceLabel, ipAddress, this.platformRolesOf);
   }
 
   verifyAccessToken(token: string) {
@@ -376,7 +378,7 @@ export class AuthService {
   }
 
   async refreshToken(refreshToken: string, deviceLabel: string, ipAddress: string) {
-    return this.tokenService.rotateRefreshToken(refreshToken, deviceLabel, ipAddress);
+    return this.tokenService.rotateRefreshToken(refreshToken, deviceLabel, ipAddress, this.platformRolesOf);
   }
 
   async logout(refreshToken: string) {

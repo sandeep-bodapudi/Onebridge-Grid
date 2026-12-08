@@ -40,6 +40,15 @@ export function supportSessionOf(authorization: unknown): string | undefined {
   }
 }
 
+/**
+ * Where the ops console is served from, when it is not on the web app's own origin.
+ * Development runs it on port 3004; production sets OPS_URL only if it is hosted separately.
+ */
+export function opsOrigins(): string[] {
+  const url = process.env.OPS_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3004');
+  return url ? [url.replace(/\/+$/, '')] : [];
+}
+
 interface Req {
   method?: string;
   headers: Record<string, string | string[] | undefined>;

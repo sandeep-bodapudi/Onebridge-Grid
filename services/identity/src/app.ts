@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import type { INestApplication } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
-import { GlobalExceptionFilter, correlationIdMiddleware, supportViewMiddleware } from '@onebridge/shared';
+import { GlobalExceptionFilter, correlationIdMiddleware, supportViewMiddleware, opsOrigins } from '@onebridge/shared';
 import { IdentityModule, IdentityModuleOptions } from './identity.module.js';
 import { loadAndValidateEnv } from './config/env.js';
 
@@ -24,7 +24,7 @@ export async function createApp(options: IdentityModuleOptions = {}): Promise<IN
 
   // CORS configuration
   app.enableCors({
-    origin: [config.appUrl, 'http://localhost:3000', 'http://127.0.0.1:3000'],
+    origin: [config.appUrl, 'http://localhost:3000', 'http://127.0.0.1:3000', ...opsOrigins()],
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: [

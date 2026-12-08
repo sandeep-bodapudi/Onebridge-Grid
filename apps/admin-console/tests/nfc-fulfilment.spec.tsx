@@ -3,23 +3,28 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import NfcFulfilmentPage from '../app/nfc/page';
+import { opsApi } from '../src/ops-api';
+import { INITIAL_NFC_ORDERS } from './fixtures/ops-data';
 
+vi.mock('../src/ops-auth', () => ({
+  useOpsSession: () => ({ personId: 'ops-1', platformRoles: ['fulfilment'], mfaVerified: true }),
+}));
+vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
 vi.mock('../src/ops-api', () => ({
-  opsApi: {
-    listNfcOrders: vi.fn().mockResolvedValue([]),
-    assignNfcVendor: vi.fn().mockResolvedValue(true),
-    recordNfcQc: vi.fn().mockResolvedValue(true),
-    dispatchNfcOrder: vi.fn().mockResolvedValue(true),
-    markNfcDelivered: vi.fn().mockResolvedValue(true),
-  },
+  LOAD_FAILED: 'Could not load. Try again.',
+  opsApi: { listNfcOrders: vi.fn(), recordNfcQc: vi.fn(), dispatchNfcOrder: vi.fn() },
 }));
 
 describe('F25 NFC Fulfilment Queue UI in Admin Console', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(opsApi.listNfcOrders).mockResolvedValue(INITIAL_NFC_ORDERS);
+    vi.mocked(opsApi.recordNfcQc).mockResolvedValue(undefined);
+    vi.mocked(opsApi.dispatchNfcOrder).mockResolvedValue(undefined);
   });
-  it('renders NFC fulfilment queue with initial seed orders', () => {
+  it('renders NFC fulfilment queue with the orders the API returns', async () => {
     render(<NfcFulfilmentPage />);
+    await screen.findByText('OB-NFC-2627-00018');
 
     expect(screen.getByText('NFC Fulfilment Queue')).toBeDefined();
     expect(screen.getByText('OB-NFC-2627-00018')).toBeDefined();
@@ -27,8 +32,9 @@ describe('F25 NFC Fulfilment Queue UI in Admin Console', () => {
     expect(screen.getByText('OB-NFC-2627-00015')).toBeDefined();
   });
 
-  it('filters queue by status', () => {
+  it('filters queue by status', async () => {
     render(<NfcFulfilmentPage />);
+    await screen.findByText('OB-NFC-2627-00018');
 
     const select = screen.getByRole('combobox');
     fireEvent.change(select, { target: { value: 'dispatched' } });
@@ -39,6 +45,7 @@ describe('F25 NFC Fulfilment Queue UI in Admin Console', () => {
 
   it('opens and completes QC checklist', async () => {
     render(<NfcFulfilmentPage />);
+    await screen.findByText('OB-NFC-2627-00018');
 
     const qcButton = screen.getByText('QC Checklist');
     fireEvent.click(qcButton);
@@ -53,6 +60,7 @@ describe('F25 NFC Fulfilment Queue UI in Admin Console', () => {
 
   it('opens dispatch modal and dispatches order', async () => {
     render(<NfcFulfilmentPage />);
+    await screen.findByText('OB-NFC-2627-00018');
 
     const dispatchBtn = screen.getByText('Dispatch');
     fireEvent.click(dispatchBtn);
@@ -68,8 +76,9 @@ describe('F25 NFC Fulfilment Queue UI in Admin Console', () => {
     expect(await screen.findByText(/Dispatched order OB-NFC-2627-00019 via Blue Dart \(BLUEDART-55443322\)\./i)).toBeDefined();
   });
 
-  it('previews NDEF encoding batch data', () => {
+  it('previews NDEF encoding batch data', async () => {
     render(<NfcFulfilmentPage />);
+    await screen.findByText('OB-NFC-2627-00018');
 
     const ndefButtons = screen.getAllByText('NDEF');
     fireEvent.click(ndefButtons[0]);

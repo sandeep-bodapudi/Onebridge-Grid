@@ -47,6 +47,23 @@ describe('Token Service (AC-5, AC-6)', () => {
     });
   });
 
+  describe('staff roles across a refresh', () => {
+    const rolesOf = async () => ['support'];
+    const refreshedClaims = async (claims?: Record<string, unknown>) => {
+      const first = await tokenService.createSessionFamily('staff-1', 'Chrome', '127.0.0.1', undefined, undefined, claims);
+      const rotated = await tokenService.rotateRefreshToken(first.refreshToken, 'Chrome', '127.0.0.1', rolesOf);
+      return tokenService.verifyAccessToken(rotated.accessToken) as unknown as Record<string, unknown>;
+    };
+
+    it('keeps them for a sign-in that passed two-factor', async () => {
+      expect(await refreshedClaims({ mfaVerified: true })).toMatchObject({ platformRoles: ['support'], mfaVerified: true });
+    });
+
+    it('never adds them to a sign-in without two-factor', async () => {
+      expect((await refreshedClaims()).platformRoles).toBeUndefined();
+    });
+  });
+
   describe('AC-5: Refresh cookie format', () => {
     it('should generate cookie options with SameSite=Lax, HttpOnly, and Secure', () => {
       const cookieOpts = tokenService.getCookieOptions();

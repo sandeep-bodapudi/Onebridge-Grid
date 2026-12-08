@@ -4,17 +4,25 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { FeatureFlagsView } from '../src/FeatureFlagsView';
 import type { OpsSession } from '../src/types';
+import { opsApi } from '../src/ops-api';
+import { DEFAULT_FLAGS } from './fixtures/ops-data';
 
+vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
 vi.mock('../src/ops-api', () => ({
-  opsApi: {
-    listFeatureFlags: vi.fn().mockResolvedValue([]),
-    setFeatureFlag: vi.fn().mockResolvedValue(true),
-  },
+  LOAD_FAILED: 'Could not load. Try again.',
+  opsApi: { listFeatureFlags: vi.fn(), setFeatureFlag: vi.fn() },
 }));
 
 describe('F25 Runtime Feature Flags UI', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // A stand-in server: what is saved is what the next list returns.
+    let flags = DEFAULT_FLAGS.map((f) => ({ ...f }));
+    vi.mocked(opsApi.listFeatureFlags).mockImplementation(async () => flags.map((f) => ({ ...f })));
+    vi.mocked(opsApi.setFeatureFlag).mockImplementation(async (key, data) => {
+      const saved = { description: '', ...data, key, updatedBy: 'server', updatedAt: new Date().toISOString() };
+      flags = flags.some((f) => f.key === key) ? flags.map((f) => (f.key === key ? saved : f)) : [...flags, saved];
+    });
   });
   const superAdminSession: OpsSession = {
     personId: 'admin-super-001',
@@ -32,16 +40,18 @@ describe('F25 Runtime Feature Flags UI', () => {
     mfaVerified: true,
   };
 
-  it('renders feature flags list for super_admin', () => {
+  it('renders feature flags list for super_admin', async () => {
     render(<FeatureFlagsView session={superAdminSession} />);
+    await screen.findByText('payment_after_first_card');
 
     expect(screen.getByText('Runtime Feature Flags')).toBeDefined();
     expect(screen.getByText('payment_after_first_card')).toBeDefined();
     expect(screen.getByText('nfc_metal_preview')).toBeDefined();
   });
 
-  it('filters flags by search term', () => {
+  it('filters flags by search term', async () => {
     render(<FeatureFlagsView session={superAdminSession} />);
+    await screen.findByText('payment_after_first_card');
 
     const searchInput = screen.getByPlaceholderText(/search flags by key or description/i);
     fireEvent.change(searchInput, { target: { value: 'metal' } });
@@ -52,18 +62,20 @@ describe('F25 Runtime Feature Flags UI', () => {
 
   it('toggles a feature flag state', async () => {
     render(<FeatureFlagsView session={superAdminSession} />);
+    await screen.findByText('payment_after_first_card');
 
-    const switches = screen.getAllByRole('switch');
-    expect(switches[0].getAttribute('aria-checked')).toBe('true');
+    const first = () => screen.getAllByRole('switch')[0];
+    expect(first().getAttribute('aria-checked')).toBe('true');
 
-    fireEvent.click(switches[0]);
+    fireEvent.click(first());
     await waitFor(() => {
-      expect(switches[0].getAttribute('aria-checked')).toBe('false');
+      expect(first().getAttribute('aria-checked')).toBe('false');
     });
   });
 
   it('opens create modal and adds a new flag', async () => {
     render(<FeatureFlagsView session={superAdminSession} />);
+    await screen.findByText('payment_after_first_card');
 
     const createBtn = screen.getByText(/Create Flag/i);
     fireEvent.click(createBtn);
