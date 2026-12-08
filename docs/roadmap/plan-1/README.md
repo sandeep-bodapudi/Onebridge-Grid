@@ -29,25 +29,25 @@ Claude Code now does the building here (Antigravity is no longer used). The rule
 
 | # | Task | Status |
 |---|---|---|
-| 06 | [Upgrade Next.js and vulnerable packages (do this first)](phase-02-security/06-upgrade-dependencies.md) | In progress |
-| 01 | [Staff-only check on every ops endpoint](phase-02-security/01-staff-only-ops-endpoints.md) | In progress |
-| 02 | [Company comes from the login, never from a header](phase-02-security/02-company-from-login.md) | In progress |
-| 03 | [Fix the cross-site (CSRF) check](phase-02-security/03-fix-csrf-guard.md) | In progress |
-| 04 | [Impersonation done properly](phase-02-security/04-impersonation.md) | In progress |
-| 05 | [Remove the fake two-factor codes](phase-02-security/05-remove-fake-2fa-codes.md) | In progress |
-| 07 | [Ops console: real staff sign-in](phase-02-security/07-ops-console-sign-in.md) | In progress |
+| 06 | [Upgrade Next.js and vulnerable packages (do this first)](phase-02-security/06-upgrade-dependencies.md) | Done |
+| 01 | [Staff-only check on every ops endpoint](phase-02-security/01-staff-only-ops-endpoints.md) | Done |
+| 02 | [Company comes from the login, never from a header](phase-02-security/02-company-from-login.md) | Done |
+| 03 | [Fix the cross-site (CSRF) check](phase-02-security/03-fix-csrf-guard.md) | Done |
+| 04 | [Impersonation done properly](phase-02-security/04-impersonation.md) | Done |
+| 05 | [Remove the fake two-factor codes](phase-02-security/05-remove-fake-2fa-codes.md) | Done |
+| 07 | [Ops console: real staff sign-in](phase-02-security/07-ops-console-sign-in.md) | Done |
 
 ## Phase 3: Stable and honest (branch `launch/phase-03-stable`)
 
 | # | Task | Status |
 |---|---|---|
-| 01 | [Browser-safe shared package (fixes the admin build)](phase-03-stable/01-browser-safe-shared.md) | To do |
-| 02 | [Fix Analytics](phase-03-stable/02-fix-analytics.md) | To do |
-| 03 | [Remove all fake and placeholder data](phase-03-stable/03-remove-fake-data.md) | To do |
-| 04 | [Switch off out-of-scope features](phase-03-stable/04-switch-off-out-of-scope.md) | To do |
-| 05 | [Dev stack starts every launch service](phase-03-stable/05-dev-stack-services.md) | To do |
-| 06 | [Fix failing tests, the type error and lint](phase-03-stable/06-green-checks.md) | To do |
-| 07 | [Production configuration gaps](phase-03-stable/07-production-config.md) | To do |
+| 01 | [Browser-safe shared package (fixes the admin build)](phase-03-stable/01-browser-safe-shared.md) | Done |
+| 02 | [Fix Analytics](phase-03-stable/02-fix-analytics.md) | Done |
+| 03 | [Remove all fake and placeholder data](phase-03-stable/03-remove-fake-data.md) | Done |
+| 04 | [Switch off out-of-scope features](phase-03-stable/04-switch-off-out-of-scope.md) | Done |
+| 05 | [Dev stack starts every launch service](phase-03-stable/05-dev-stack-services.md) | Done |
+| 06 | [Fix failing tests, the type error and lint](phase-03-stable/06-green-checks.md) | Done |
+| 07 | [Production configuration gaps](phase-03-stable/07-production-config.md) | In progress |
 
 ## Phase 4: New design system (branch `launch/phase-04-design`)
 
