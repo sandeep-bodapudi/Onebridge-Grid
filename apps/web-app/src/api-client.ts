@@ -500,7 +500,12 @@ export const apiClient = {
       throw new Error(err.detail || err.title || 'Failed to fetch identity profile');
     }
 
-    return res.json();
+    const me = (await res.json()) as Record<string, unknown>;
+    // A page opened directly (billing, NFC) has not chosen a company yet, and the services refuse
+    // company requests that name none.
+    const active = me.activeTenant as { tenantId?: string; id?: string } | undefined;
+    inMemoryActiveTenantId ??= active?.tenantId ?? active?.id ?? null;
+    return me;
   },
 
   async logout(): Promise<void> {

@@ -14,6 +14,8 @@ interface MongoPersonDoc {
     secret?: string; // Encrypted at rest via KeyService
   };
   roles?: { tenantId: string; role: 'Owner' | 'Admin' | 'Member'; plan: string }[];
+  /** OneBridge staff only. */
+  platformRoles?: Person['platformRoles'];
   emailVerifiedAt?: string;
   passwordHash?: string;
   passwordUpdatedAt?: string;
@@ -61,6 +63,7 @@ export class MongoPersonRepository implements IPersonRepository {
         secret: doc.mfa?.secret ? this.keyService.decrypt(doc.mfa.secret) : undefined,
       },
       roles: doc.roles || [],
+      platformRoles: doc.platformRoles,
       emailVerifiedAt: doc.emailVerifiedAt,
       passwordHash: doc.passwordHash,
       passwordUpdatedAt: doc.passwordUpdatedAt,
@@ -84,6 +87,7 @@ export class MongoPersonRepository implements IPersonRepository {
         secret: person.mfa?.secret ? this.keyService.encrypt(person.mfa.secret) : undefined,
       },
       roles: person.roles,
+      platformRoles: person.platformRoles,
       emailVerifiedAt: person.emailVerifiedAt,
       passwordHash: person.passwordHash,
       passwordUpdatedAt: person.passwordUpdatedAt,
@@ -94,7 +98,7 @@ export class MongoPersonRepository implements IPersonRepository {
     };
     // The driver stores undefined as null, and null counts for the sparse
     // unique indexes: a second phone-only person would collide on email: null.
-    for (const key of ['phone', 'email', 'name', 'emailVerifiedAt', 'passwordHash', 'passwordUpdatedAt', 'googleSub', 'language'] as const) {
+    for (const key of ['phone', 'email', 'name', 'emailVerifiedAt', 'passwordHash', 'passwordUpdatedAt', 'googleSub', 'language', 'platformRoles'] as const) {
       if (doc[key] === undefined || doc[key] === null) delete doc[key];
     }
     return doc;
