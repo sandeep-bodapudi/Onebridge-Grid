@@ -71,6 +71,9 @@ export interface FeatureGateOptions {
   roles?: MembershipRoleLookup;
 }
 
+/** Automated tests of switched-off features turn them all on this way; production ignores it. */
+export const allFeaturesForcedOn = (): boolean => process.env.NODE_ENV !== 'production' && process.env.FEATURE_FLAGS_OVERRIDE === 'all';
+
 export function featureGate(options: FeatureGateOptions) {
   const rules = GATED_PATHS[options.service] ?? [];
   const read = options.read ?? httpFeatureReader(options.identityApiUrl, options.internalServiceKey);
@@ -95,11 +98,9 @@ export function featureGate(options: FeatureGateOptions) {
   }
 
   return (req: GateRequest, res: GateResponse, next: (err?: unknown) => void): void => {
-    // Automated tests of a switched-off feature turn it on this way; production ignores it.
-    const allOn = process.env.NODE_ENV !== 'production' && process.env.FEATURE_FLAGS_OVERRIDE === 'all';
     const path = req.path ?? (req.url ?? '/').split('?')[0];
     const rule = rules.find(([pattern]) => pattern.test(path));
-    if (!rule || allOn || req.method === 'OPTIONS') return next();
+    if (!rule || allFeaturesForcedOn() || req.method === 'OPTIONS') return next();
 
     const notFound = () =>
       void res.status(404).json({ type: 'https://tools.ietf.org/html/rfc7807', title: 'Not Found', status: 404, detail: 'Not found' });

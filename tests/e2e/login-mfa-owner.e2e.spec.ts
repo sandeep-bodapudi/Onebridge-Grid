@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './helpers';
 import { generateTotp } from './totp-helper';
 
 test.describe('E2E Login Flow - Seeded Owner with MFA (AC-8, AC-9)', () => {

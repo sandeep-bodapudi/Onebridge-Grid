@@ -97,8 +97,9 @@ async function ensureMongo() {
     log('Connected to existing MongoDB.');
   } catch {
     log('Local MongoDB not detected. Starting in-memory MongoDB on port 27017...');
-    const mongoTmpDir = path.join(rootDir, '.mongo-temp');
-    fs.mkdirSync(mongoTmpDir, { recursive: true });
+    // MONGO_FRESH=true (the browser tests): an empty database that is thrown away afterwards.
+    const mongoTmpDir = process.env.MONGO_FRESH === 'true' ? undefined : path.join(rootDir, '.mongo-temp');
+    if (mongoTmpDir) fs.mkdirSync(mongoTmpDir, { recursive: true });
     try {
       mongodInstance = await MongoMemoryServer.create({
         instance: {

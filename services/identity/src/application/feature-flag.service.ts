@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { FEATURE_KEYS, LAUNCH_FLAGS, FeatureKey } from '@onebridge/shared';
+import { FEATURE_KEYS, LAUNCH_FLAGS, FeatureKey, allFeaturesForcedOn } from '@onebridge/shared';
 import { MongoFeatureFlagRepository } from '../infrastructure/repositories/mongo-feature-flag.repository.js';
 import type { FeatureFlag, SetFeatureFlagInput } from '../domain/feature-flag.js';
 
@@ -45,6 +45,7 @@ export class FeatureFlagService {
   }
 
   async enabledFeatures(tenantId?: string): Promise<FeatureKey[]> {
+    if (allFeaturesForcedOn()) return [...FEATURE_KEYS];
     const states = await Promise.all(FEATURE_KEYS.map((key) => this.evaluate(key, tenantId)));
     return FEATURE_KEYS.filter((_, i) => states[i]);
   }
