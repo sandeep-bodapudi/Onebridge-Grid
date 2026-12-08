@@ -5,7 +5,7 @@ import {
   NFC_CATALOGUE,
   NfcMaterial,
   calculateNfcOrderPricing,
-} from '@onebridge/shared';
+} from '@onebridge/shared/browser';
 import type { DesignFamily, ShippingAddress, NfcOrder, NfcProof } from './types';
 import { ProofReviewModal } from './ProofReviewModal';
 

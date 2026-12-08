@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { NFC_CATALOGUE, NfcMaterial } from '@onebridge/shared';
+import { NFC_CATALOGUE, NfcMaterial } from '@onebridge/shared/browser';
 
 export interface NfcCatalogueModalProps {
   isOpen: boolean;

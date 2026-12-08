@@ -1,5 +1,5 @@
 import { AuthApiError } from '../../api-client';
-export { TERMS_VERSION, PRIVACY_VERSION, LEGAL_EFFECTIVE_DATE } from '@onebridge/shared';
+export { TERMS_VERSION, PRIVACY_VERSION, LEGAL_EFFECTIVE_DATE } from '@onebridge/shared/browser';
 
 /** Plain, blame-free text for each identity problem code. */
 export function authErrorText(err: unknown): string {

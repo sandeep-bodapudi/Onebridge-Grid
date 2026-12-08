@@ -161,5 +161,15 @@ export default tseslint.config(
         },
       ],
     },
-  }
+  },
+  {
+    // The main entry carries server code, which breaks a web build (Phase 3, task 01).
+    files: ['apps/*/src/**/*.{ts,tsx}', 'apps/*/app/**/*.{ts,tsx}', 'packages/ui-kit/**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        { paths: [{ name: '@onebridge/shared', message: 'Import from @onebridge/shared/browser here.', allowTypeImports: true }] },
+      ],
+    },
+  },
 );

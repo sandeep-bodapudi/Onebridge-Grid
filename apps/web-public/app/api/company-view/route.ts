@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { isBotUserAgent } from '@onebridge/shared';
+import { isBotUserAgent } from '@onebridge/shared/browser';
 import { cardsServiceUrl } from '../../../lib/cards-service';
 import { COMPANY_SLUG } from '../../../lib/company-page';
 

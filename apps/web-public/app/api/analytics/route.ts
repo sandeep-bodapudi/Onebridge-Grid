@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { isBotUserAgent } from '@onebridge/shared';
+import { isBotUserAgent } from '@onebridge/shared/browser';
 
 
 export async function POST(request: NextRequest) {

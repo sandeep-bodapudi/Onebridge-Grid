@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { TERMS_VERSION, LEGAL_EFFECTIVE_DATE, getLegalConfig } from '@onebridge/shared';
+import { TERMS_VERSION, LEGAL_EFFECTIVE_DATE, getLegalConfig } from '@onebridge/shared/browser';
 import { PublicHeader } from '../../components/PublicHeader';
 import { PublicFooter } from '../../components/PublicFooter';
 

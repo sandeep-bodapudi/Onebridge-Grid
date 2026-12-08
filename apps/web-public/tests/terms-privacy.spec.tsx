@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import React from 'react';
 import TermsPage, { metadata as termsMetadata } from '../app/terms/page';
 import PrivacyPage, { metadata as privacyMetadata } from '../app/privacy/page';
-import { TERMS_VERSION, PRIVACY_VERSION, LEGAL_EFFECTIVE_DATE } from '@onebridge/shared';
+import { TERMS_VERSION, PRIVACY_VERSION, LEGAL_EFFECTIVE_DATE } from '@onebridge/shared/browser';
 import { PublicFooter } from '../components/PublicFooter';
 import { PublicHeader } from '../components/PublicHeader';
 

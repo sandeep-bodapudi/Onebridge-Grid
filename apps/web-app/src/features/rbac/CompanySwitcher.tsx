@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Role } from '@onebridge/shared';
+import { Role } from '@onebridge/shared/browser';
 import { StatusChip } from '@onebridge/ui-kit';
 
 export interface CompanyMembershipItem {

@@ -1,4 +1,4 @@
-import type { NfcMaterial } from '@onebridge/shared';
+import type { NfcMaterial } from '@onebridge/shared/browser';
 
 export type DesignFamily = 'small_business' | 'medium_employee' | 'owner_leadership';
 

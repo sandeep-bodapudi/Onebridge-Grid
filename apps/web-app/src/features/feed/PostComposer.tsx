@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { detectContactInfo } from '@onebridge/shared';
+import { detectContactInfo } from '@onebridge/shared/browser';
 import type { PostInput } from '@onebridge/api-contracts';
 import { apiClient } from '../../api-client';
 

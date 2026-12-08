@@ -5,6 +5,11 @@
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./browser": { "types": "./dist/browser.d.ts", "default": "./dist/browser.js" }
+  },
+  "typesVersions": { "*": { "browser": ["dist/browser.d.ts"] } },
   "sideEffects": false,
   "scripts": {
     "build": "tsc -p tsconfig.json",

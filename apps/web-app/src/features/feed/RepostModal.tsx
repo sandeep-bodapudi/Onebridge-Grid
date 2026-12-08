@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import type { Post } from '@onebridge/api-contracts';
-import { detectContactInfo } from '@onebridge/shared';
+import { detectContactInfo } from '@onebridge/shared/browser';
 import { apiClient } from '../../api-client';
 
 export interface RepostModalProps {
