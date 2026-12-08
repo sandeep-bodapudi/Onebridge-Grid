@@ -11,7 +11,7 @@ import {
   UnprocessableEntityException,
   Query,
 } from '@nestjs/common';
-import { NFC_CATALOGUE, RequestAuthenticator, logStaffAction, requireStaff } from '@onebridge/shared';
+import { NFC_CATALOGUE, RequestAuthenticator, logStaffAction, requireStaff, requireMember } from '@onebridge/shared';
 import { NfcOrderService, CreateNfcOrderInput } from '../application/nfc-order.service.js';
 
 @Controller()
@@ -20,6 +20,11 @@ export class NfcOrderController {
     private readonly orderService: NfcOrderService,
     @Inject(RequestAuthenticator) private readonly authenticator: RequestAuthenticator
   ) {}
+
+  /** The company's own owner or admin. */
+  private admin(headers: Record<string, string | undefined>, tenantId = headers['x-tenant-id']) {
+    return requireMember(this.authenticator, headers, tenantId, ['owner', 'admin']);
+  }
 
   /** Staff check for fulfilment; logs the change when `action` is given. */
   private async staff(headers: Record<string, string | undefined>, action?: string, orderId?: string): Promise<string> {
@@ -35,13 +40,10 @@ export class NfcOrderController {
 
   @Post('nfc/orders')
   async createOrder(
-    @Headers('x-tenant-id') tenantIdHeader: string,
+    @Headers() headers: Record<string, string | undefined>,
     @Body() body: CreateNfcOrderInput
   ) {
-    const tenantId = tenantIdHeader || (body as { tenantId?: string }).tenantId;
-    if (!tenantId) {
-      throw new BadRequestException('Missing tenant context');
-    }
+    const { tenantId } = await this.admin(headers, headers['x-tenant-id'] || (body as { tenantId?: string }).tenantId);
     try {
       return await this.orderService.createOrder(tenantId, body);
     } catch (err: unknown) {
@@ -50,18 +52,17 @@ export class NfcOrderController {
   }
 
   @Get('nfc/orders')
-  async listOrders(@Headers('x-tenant-id') tenantId: string) {
-    if (!tenantId) {
-      throw new BadRequestException('Missing tenant context');
-    }
+  async listOrders(@Headers() headers: Record<string, string | undefined>) {
+    const { tenantId } = await this.admin(headers);
     return this.orderService.listOrders(tenantId);
   }
 
   @Get('nfc/orders/:id')
   async getOrder(
-    @Headers('x-tenant-id') tenantId: string,
+    @Headers() headers: Record<string, string | undefined>,
     @Param('id') id: string
   ) {
+    const { tenantId } = await this.admin(headers);
     try {
       return await this.orderService.getOrderById(tenantId, id);
     } catch {
@@ -71,9 +72,10 @@ export class NfcOrderController {
 
   @Post('nfc/orders/:id/approve-proof')
   async approveOrderProofs(
-    @Headers('x-tenant-id') tenantId: string,
+    @Headers() headers: Record<string, string | undefined>,
     @Param('id') id: string
   ) {
+    const { tenantId } = await this.admin(headers);
     try {
       return await this.orderService.approveOrderProofs(tenantId, id);
     } catch (err: unknown) {
@@ -83,9 +85,10 @@ export class NfcOrderController {
 
   @Post('nfc/orders/:id/checkout')
   async checkoutOrder(
-    @Headers('x-tenant-id') tenantId: string,
+    @Headers() headers: Record<string, string | undefined>,
     @Param('id') id: string
   ) {
+    const { tenantId } = await this.admin(headers);
     try {
       return await this.orderService.checkoutOrder(tenantId, id);
     } catch (err: unknown) {

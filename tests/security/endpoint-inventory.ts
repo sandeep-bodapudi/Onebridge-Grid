@@ -189,7 +189,7 @@ export const ENDPOINTS: Record<string, Access> = {
   'POST cards/internal/cards/handover-leads': 'internal',
   'POST cards/internal/cards/repoint': 'internal',
   'POST cards/leads/sync': 'company',
-  'POST cards/leads:sync': 'company',
+  'POST cards/leads\\\\:sync': 'company',
   'POST cards/nfc/chips/:uid/activate': 'company',
   'POST cards/nfc/chips/:uid/disable': 'company',
   'POST cards/nfc/chips/:uid/reassign': 'company',

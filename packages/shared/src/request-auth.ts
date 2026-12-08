@@ -96,8 +96,8 @@ export interface MembershipRoleLookup {
 
 /**
  * Looks up roles via identity's GET /internal/memberships/role (service key).
- * Results (including "not a member") are cached for `ttlMs` so a removed
- * membership stops working within that window. Fails closed: if identity
+ * Roles are cached for `ttlMs`, so a removed membership stops working within
+ * that window. Fails closed: if identity
  * cannot be reached the request is rejected, never allowed.
  */
 export class HttpMembershipRoleLookup implements MembershipRoleLookup {
@@ -133,7 +133,8 @@ export class HttpMembershipRoleLookup implements MembershipRoleLookup {
       throw new Error(`Membership lookup failed with status ${res.status}`);
     }
 
-    this.cache.set(key, { value, expiresAt: Date.now() + this.ttlMs });
+    // "Not a member" is not cached, so someone who just joined can use the company at once.
+    if (value) this.cache.set(key, { value, expiresAt: Date.now() + this.ttlMs });
     return value;
   }
 }

@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   ForbiddenException,
+  BadRequestException,
   Get,
   Inject,
   NotFoundException,
@@ -131,6 +132,9 @@ export class PostController {
   @Post('posts/:id/reactions')
   async setReaction(@Req() req: RequestLike, @Param('id') id: string, @Body() body: { kind: ReactionKind }) {
     const act = await this.actor(req);
+    if (!['like', 'insightful', 'celebrate'].includes(body?.kind)) {
+      throw new BadRequestException('Reaction must be like, insightful or celebrate.');
+    }
     await this.postService.setReaction(act, id, body.kind);
     return { success: true };
   }
@@ -143,8 +147,9 @@ export class PostController {
   }
 
   @Get('posts/:id/comments')
-  async listComments(@Param('id') id: string, @Query('cursor') cursor?: string, @Query('limit') limitStr?: string) {
+  async listComments(@Req() req: RequestLike, @Param('id') id: string, @Query('cursor') cursor?: string, @Query('limit') limitStr?: string) {
     const limit = limitStr ? parseInt(limitStr, 10) : 50;
+    await this.authenticate(req);
     const items = await this.postService.listComments(id, limit, cursor);
     return { items, nextCursor: items.length > 0 ? items[items.length - 1].createdAt : undefined };
   }

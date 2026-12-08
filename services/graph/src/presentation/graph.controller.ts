@@ -11,7 +11,7 @@ import {
   Req,
   UnauthorizedException,
 } from '@nestjs/common';
-import { AuthenticationError, RequestAuthenticator } from '@onebridge/shared';
+import { AuthenticationError, RequestAuthenticator, assertCompanyMember } from '@onebridge/shared';
 import { RelationshipService, ProposeRelationshipInput, RelationshipConfirmInput, RelationshipPatch } from '../application/relationship.service.js';
 import { EndorsementService, CreateEndorsementInput } from '../application/endorsement.service.js';
 
@@ -43,6 +43,7 @@ export class GraphController {
       if (!caller.personId || caller.personId === 'system') {
         throw new AuthenticationError('Sign in required');
       }
+      assertCompanyMember(caller);
       return caller;
     } catch (err) {
       if (err instanceof AuthenticationError) {

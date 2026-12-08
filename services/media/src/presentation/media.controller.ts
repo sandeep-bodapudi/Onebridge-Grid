@@ -17,7 +17,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { AuthenticationError, RequestAuthenticator, fetchLinkPreview } from '@onebridge/shared';
+import { AuthenticationError, RequestAuthenticator, fetchLinkPreview, assertCompanyMember } from '@onebridge/shared';
 import { MediaService } from '../application/media.service.js';
 import { MediaPurpose } from '../domain/media.js';
 import { ServiceKeyGuard } from './guards.js';
@@ -49,15 +49,15 @@ export class MediaController {
 
   private async auth(req: RequestLike): Promise<{ personId: string; tenantId: string }> {
     try {
-      const caller = await this.authenticator.authenticate(req.headers);
+      const named = (name: string) => [req.headers[name]].flat()[0];
+      const company = named('x-act-as-company') || named('x-tenant-id');
+      // A company is only trusted when the caller belongs to it.
+      const caller = await this.authenticator.authenticate({ ...req.headers, 'x-tenant-id': company });
+      assertCompanyMember(caller);
       if (!caller.personId || caller.personId === 'system') {
         throw new AuthenticationError('Sign in required');
       }
-      const tenantId =
-        (Array.isArray(req.headers['x-act-as-company']) ? req.headers['x-act-as-company'][0] : req.headers['x-act-as-company']) ||
-        (Array.isArray(req.headers['x-tenant-id']) ? req.headers['x-tenant-id'][0] : req.headers['x-tenant-id']) ||
-        caller.tenantId ||
-        'global';
+      const tenantId = company || caller.tenantId || 'global';
       return { personId: caller.personId, tenantId };
     } catch (err) {
       if (err instanceof AuthenticationError) {
@@ -134,7 +134,8 @@ export class MediaController {
   }
 
   @Get('link-preview')
-  async getLinkPreview(@Query('url') rawUrl?: string) {
+  async getLinkPreview(@Req() req: RequestLike, @Query('url') rawUrl?: string) {
+    await this.auth(req);
     if (!rawUrl) {
       throw new BadRequestException({
         type: 'https://tools.ietf.org/html/rfc7807',

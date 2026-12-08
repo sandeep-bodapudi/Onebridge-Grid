@@ -11,7 +11,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import { AuthenticationError, RequestAuthenticator } from '@onebridge/shared';
+import { AuthenticationError, RequestAuthenticator, assertCompanyMember } from '@onebridge/shared';
 import { CallsService, CreateCallRequestInput } from '../application/calls.service.js';
 import { CallRequestStatus } from '@onebridge/api-contracts';
 
@@ -34,19 +34,15 @@ export class CallsController {
     role?: string;
   }> {
     try {
-      const caller = await this.authenticator.authenticate(req.headers);
+      const named = (name: string) => [req.headers[name]].flat()[0];
+      const company = named('x-act-as-company') || named('x-tenant-id');
+      // A company is only trusted when the caller belongs to it.
+      const caller = await this.authenticator.authenticate({ ...req.headers, 'x-tenant-id': company });
+      assertCompanyMember(caller);
       if (!caller.personId || caller.personId === 'system') {
         throw new AuthenticationError('Sign in required');
       }
-      const tenantId =
-        (Array.isArray(req.headers['x-tenant-id'])
-          ? req.headers['x-tenant-id'][0]
-          : req.headers['x-tenant-id']) ||
-        (Array.isArray(req.headers['x-act-as-company'])
-          ? req.headers['x-act-as-company'][0]
-          : req.headers['x-act-as-company']) ||
-        caller.tenantId;
-
+      const tenantId = company || caller.tenantId;
       return { personId: caller.personId, tenantId, role: caller.role };
     } catch (err) {
       if (err instanceof AuthenticationError) {

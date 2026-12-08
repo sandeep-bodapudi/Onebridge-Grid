@@ -11,7 +11,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { RequestAuthenticator, logStaffAction, requireStaff } from '@onebridge/shared';
+import { RequestAuthenticator, logStaffAction, requireStaff, requireMember } from '@onebridge/shared';
 import { AuditLogService } from '../application/audit-log.service.js';
 import { REQUEST_AUTHENTICATOR } from './guards/tenant-auth.guard.js';
 import { KybService, KybError } from '../application/kyb.service.js';
@@ -34,9 +34,11 @@ export class KybController {
   @Post('orgs/:tenantId/kyb')
   @HttpCode(HttpStatus.CREATED)
   async submitKyb(
+    @Headers() headers: Record<string, string | undefined>,
     @Param('tenantId') tenantId: string,
     @Body() body: SubmitKybInput
   ) {
+    await requireMember(this.authenticator, headers, tenantId, ['owner', 'admin']);
     try {
       return await this.kybService.submitKyb(tenantId, body);
     } catch (err: unknown) {
@@ -56,7 +58,8 @@ export class KybController {
   }
 
   @Get('orgs/:tenantId/kyb')
-  async getTenantKyb(@Param('tenantId') tenantId: string) {
+  async getTenantKyb(@Headers() headers: Record<string, string | undefined>, @Param('tenantId') tenantId: string) {
+    await requireMember(this.authenticator, headers, tenantId, ['owner', 'admin']);
     const kyb = await this.kybService.getTenantKyb(tenantId);
     if (!kyb) {
       throw new HttpException(

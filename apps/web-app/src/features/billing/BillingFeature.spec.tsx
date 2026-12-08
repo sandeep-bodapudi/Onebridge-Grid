@@ -245,7 +245,7 @@ describe('Milestone 4: Billing Dashboard & Checkout UI', () => {
       expect(screen.getByText('OB-2627-00001')).toBeTruthy();
       expect(screen.getByText(/₹1,125.72/i)).toBeTruthy();
       expect(screen.getByText(/CGST 9% \+ SGST 9%/i)).toBeTruthy();
-      expect(screen.getByRole('link', { name: /Download PDF/i })).toBeTruthy();
+      expect(screen.getByRole('button', { name: /Download PDF/i })).toBeTruthy();
     });
 
     it('renders empty state when no invoices exist', () => {

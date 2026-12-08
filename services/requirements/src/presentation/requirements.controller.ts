@@ -11,7 +11,7 @@ import {
   Req,
   UnauthorizedException,
 } from '@nestjs/common';
-import { AuthenticationError, RequestAuthenticator } from '@onebridge/shared';
+import { AuthenticationError, RequestAuthenticator, assertCompanyMember } from '@onebridge/shared';
 import {
   RequirementsService,
   CreateRequirementInput,
@@ -45,6 +45,7 @@ export class RequirementsController {
       if (!caller.personId || caller.personId === 'system') {
         throw new AuthenticationError('Sign in required');
       }
+      assertCompanyMember(caller);
       return caller;
     } catch (err) {
       if (err instanceof AuthenticationError) {

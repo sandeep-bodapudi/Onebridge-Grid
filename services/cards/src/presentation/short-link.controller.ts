@@ -30,7 +30,8 @@ export interface ResponseLike {
 }
 
 interface RequestLike {
-  user?: { personId?: string; role?: Role; tenantId?: string };
+  user?: {
+    via?: string; personId?: string; role?: Role; tenantId?: string };
   headers?: Record<string, string | string[] | undefined>;
 }
 
@@ -226,6 +227,7 @@ export class ShortLinkController {
   }
 
   @Get('cards/:cardId/qr/:file')
+  @UseGuards(TenantAuthGuard)
   async downloadCardQr(
     @Param('cardId') cardId: string,
     @Param('file') file: string,
@@ -235,7 +237,8 @@ export class ShortLinkController {
     @Req() req?: RequestLike,
     @Res() res?: ResponseLike
   ): Promise<void> {
-    const tenantId = req?.user?.tenantId ?? tenantHeader ?? tenantQuery;
+    // A signed-in caller's company is the one the guard checked; the query alone is not trusted.
+    const tenantId = req?.user?.via === 'token' ? req.user.tenantId : req?.user?.tenantId ?? tenantHeader ?? tenantQuery;
     if (!tenantId) {
       res?.status(400).json({
         type: 'https://tools.ietf.org/html/rfc7807',

@@ -5,7 +5,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { AuthenticationError, RequestAuthenticator, Role } from '@onebridge/shared';
+import { AuthenticationError, RequestAuthenticator, Role, assertCompanyMember, withCompany } from '@onebridge/shared';
 
 export interface AuthenticatedUser {
   personId: string;
@@ -25,7 +25,9 @@ export class TenantAuthGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const req = context.switchToHttp().getRequest();
     try {
-      const caller = await this.authenticator.authenticate(req.headers ?? {});
+      const headers = req.headers ?? {};
+      const caller = await this.authenticator.authenticate(withCompany(headers, req.params?.tenantId));
+      assertCompanyMember(caller, String(headers['x-correlation-id'] ?? 'unknown'));
       RequestAuthenticator.applyToHeaders(req.headers, caller);
       req.user = {
         personId: caller.personId,

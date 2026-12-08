@@ -7,6 +7,7 @@ export * from './tenant.js';
 export * from './rbac/roles.js';
 export * from './rbac/guard.js';
 export * from './rbac/staff-guard.js';
+export * from './rbac/company-guard.js';
 export * from './mongo/index.js';
 export * from './business-id.js';
 export * from './contrast.js';

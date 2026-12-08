@@ -11,7 +11,7 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
-import { RequestAuthenticator, logStaffAction, requireStaff } from '@onebridge/shared';
+import { RequestAuthenticator, logStaffAction, requireStaff, requireSignedIn } from '@onebridge/shared';
 import { FeatureFlagService } from '../application/feature-flag.service.js';
 import type { SetFeatureFlagInput } from '../domain/feature-flag.js';
 
@@ -51,9 +51,11 @@ export class FeatureFlagController {
 
   @Get('flags/evaluate')
   async evaluate(
+    @Headers() headers: Record<string, string | undefined>,
     @Query('key') key: string,
     @Query('tenantId') tenantId?: string
   ) {
+    await requireSignedIn(this.authenticator, headers);
     if (!key) {
       throw new HttpException(
         {
@@ -70,7 +72,8 @@ export class FeatureFlagController {
   }
 
   @Get('flags/:key')
-  async getFlag(@Param('key') key: string) {
+  async getFlag(@Headers() headers: Record<string, string | undefined>, @Param('key') key: string) {
+    await requireSignedIn(this.authenticator, headers);
     const flag = await this.featureFlagService.getFlag(key);
     if (!flag) {
       throw new HttpException(

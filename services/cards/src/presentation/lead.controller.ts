@@ -25,7 +25,7 @@ interface RequestLike {
 export class LeadController {
   constructor(private readonly leadSyncService: LeadSyncService) {}
 
-  @Post(['leads:sync', 'leads/sync'])
+  @Post(['leads\\:sync', 'leads/sync'])
   async syncLeads(
     @Body() body: { items: BatchSyncLeadItemInput[] },
     @Req() req: RequestLike

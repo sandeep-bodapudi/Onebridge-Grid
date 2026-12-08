@@ -1,3 +1,4 @@
+import { serviceKeyMatches } from '@onebridge/shared';
 import {
   Controller,
   Post,
@@ -7,15 +8,19 @@ import {
   HttpStatus,
   UnauthorizedException,
   BadRequestException,
+  Inject,
 } from '@nestjs/common';
 import { CardsService } from '../application/cards.service.js';
 
 @Controller('internal/cards')
 export class InternalCardsController {
-  constructor(private readonly cardsService: CardsService) {}
+  constructor(
+    private readonly cardsService: CardsService,
+    @Inject('INTERNAL_SERVICE_KEY') private readonly expectedKey: string
+  ) {}
 
   private checkServiceKey(serviceKey?: string): void {
-    if (!serviceKey || serviceKey.trim() === '') {
+    if (!serviceKeyMatches(serviceKey, this.expectedKey)) {
       throw new UnauthorizedException({
         type: 'https://tools.ietf.org/html/rfc7807',
         title: 'Unauthorized',

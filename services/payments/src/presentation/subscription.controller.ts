@@ -6,22 +6,27 @@ import {
   Body,
   Param,
   Headers,
+  Inject,
   HttpCode,
   HttpStatus,
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
-import {
-  PLANS,
-  PLAN_CONFIGS,
-  type Plan,
-} from '@onebridge/shared';
+import { PLANS, PLAN_CONFIGS, type Plan, RequestAuthenticator, requireMember } from '@onebridge/shared';
 import { SubscriptionService } from '../application/subscription.service.js';
 import type { SubscriptionDoc } from '../domain/subscription.js';
 
 @Controller()
 export class SubscriptionController {
-  constructor(private readonly subscriptionService: SubscriptionService) {}
+  constructor(
+    private readonly subscriptionService: SubscriptionService,
+    @Inject(RequestAuthenticator) private readonly authenticator: RequestAuthenticator
+  ) {}
+
+  /** Billing is for the company's owner or admin. Returns the company they were checked against. */
+  private async company(headers: Record<string, string | undefined>): Promise<string> {
+    return (await requireMember(this.authenticator, headers, headers['x-tenant-id'], ['owner', 'admin'])).tenantId;
+  }
 
   @Get('plans')
   getPlans() {
@@ -52,10 +57,8 @@ export class SubscriptionController {
   }
 
   @Get('subscriptions/current')
-  async getCurrentSubscription(@Headers('x-tenant-id') tenantId: string) {
-    if (!tenantId) {
-      throw new BadRequestException('Missing X-Tenant-Id header');
-    }
+  async getCurrentSubscription(@Headers() headers: Record<string, string | undefined>) {
+    const tenantId = await this.company(headers);
     const sub = await this.subscriptionService.getCurrentSubscription(tenantId);
     if (!sub) {
       throw new NotFoundException(`No active subscription found for tenant ${tenantId}`);
@@ -66,7 +69,7 @@ export class SubscriptionController {
   @Post('subscriptions')
   @HttpCode(HttpStatus.CREATED)
   async createSubscription(
-    @Headers('x-tenant-id') tenantId: string,
+    @Headers() headers: Record<string, string | undefined>,
     @Body()
     body: {
       plan: Plan;
@@ -77,9 +80,7 @@ export class SubscriptionController {
       customerPhone?: string;
     }
   ) {
-    if (!tenantId) {
-      throw new BadRequestException('Missing X-Tenant-Id header');
-    }
+    const tenantId = await this.company(headers);
     const sub = await this.subscriptionService.createSubscription(tenantId, {
       plan: body.plan,
       interval: body.billingInterval,
@@ -92,13 +93,11 @@ export class SubscriptionController {
 
   @Patch('subscriptions/:id')
   async updateSubscription(
-    @Headers('x-tenant-id') tenantId: string,
+    @Headers() headers: Record<string, string | undefined>,
     @Param('id') id: string,
     @Body() body: { seats?: number; billingInterval?: 'monthly' | 'annual' }
   ) {
-    if (!tenantId) {
-      throw new BadRequestException('Missing X-Tenant-Id header');
-    }
+    const tenantId = await this.company(headers);
     if (typeof body.seats !== 'number') {
       throw new BadRequestException('Field "seats" is required for seat adjustment');
     }

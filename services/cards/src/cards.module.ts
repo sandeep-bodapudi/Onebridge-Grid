@@ -459,6 +459,12 @@ export class CardsModule implements OnModuleInit {
       inject: [MongoNfcChipRepository, 'EVENT_BUS', 'EDGE_SHORTLINK_NOTIFIER'],
     };
 
+    // The key other services present on /internal routes.
+    const internalServiceKeyProvider = {
+      provide: 'INTERNAL_SERVICE_KEY',
+      useValue: config.internalServiceKey || 'test-internal-service-key-at-least-32-chars-12345',
+    };
+
     // D-SERVICE-AUTH: verifies identity access tokens and resolves the caller's role.
     const requestAuthenticatorProvider = {
       provide: REQUEST_AUTHENTICATOR,
@@ -553,6 +559,7 @@ export class CardsModule implements OnModuleInit {
         nfcChipRepoProvider,
         nfcChipServiceProvider,
         requestAuthenticatorProvider,
+        internalServiceKeyProvider,
         TenantAuthGuard,
       ],
       exports: [

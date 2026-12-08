@@ -1,11 +1,12 @@
+import { RequestAuthenticator, requireMember } from '@onebridge/shared';
 import {
   Controller,
   Get,
   Param,
   Headers,
+  Inject,
   Res,
   NotFoundException,
-  BadRequestException,
 } from '@nestjs/common';
 import { InvoiceService } from '../application/invoice.service.js';
 import type { InvoiceDoc } from '../domain/invoice.js';
@@ -17,25 +18,29 @@ interface HttpResponseWriter {
 
 @Controller('invoices')
 export class InvoiceController {
-  constructor(private readonly invoiceService: InvoiceService) {}
+  constructor(
+    private readonly invoiceService: InvoiceService,
+    @Inject(RequestAuthenticator) private readonly authenticator: RequestAuthenticator
+  ) {}
+
+  /** Billing is for the company's owner or admin. Returns the company they were checked against. */
+  private async company(headers: Record<string, string | undefined>): Promise<string> {
+    return (await requireMember(this.authenticator, headers, headers['x-tenant-id'], ['owner', 'admin'])).tenantId;
+  }
 
   @Get()
-  async listInvoices(@Headers('x-tenant-id') tenantId: string) {
-    if (!tenantId) {
-      throw new BadRequestException('Missing X-Tenant-Id header');
-    }
+  async listInvoices(@Headers() headers: Record<string, string | undefined>) {
+    const tenantId = await this.company(headers);
     const invoices = await this.invoiceService.listInvoices(tenantId);
     return invoices.map((inv) => this.mapToResponse(inv));
   }
 
   @Get(':id')
   async getInvoice(
-    @Headers('x-tenant-id') tenantId: string,
+    @Headers() headers: Record<string, string | undefined>,
     @Param('id') id: string
   ) {
-    if (!tenantId) {
-      throw new BadRequestException('Missing X-Tenant-Id header');
-    }
+    const tenantId = await this.company(headers);
     const inv = await this.invoiceService.getInvoice(tenantId, id);
     if (!inv) {
       throw new NotFoundException(`Invoice ${id} not found`);
@@ -45,13 +50,11 @@ export class InvoiceController {
 
   @Get(':id/pdf')
   async getInvoicePdf(
-    @Headers('x-tenant-id') tenantId: string,
+    @Headers() headers: Record<string, string | undefined>,
     @Param('id') id: string,
     @Res() res: HttpResponseWriter
   ) {
-    if (!tenantId) {
-      throw new BadRequestException('Missing X-Tenant-Id header');
-    }
+    const tenantId = await this.company(headers);
     try {
       const inv = await this.invoiceService.getInvoice(tenantId, id);
       if (!inv) {

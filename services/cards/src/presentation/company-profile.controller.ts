@@ -11,6 +11,7 @@ import {
   Res,
   HttpCode,
   HttpException,
+  Inject,
   BadRequestException,
   ForbiddenException,
   NotFoundException,
@@ -18,7 +19,7 @@ import {
   UnprocessableEntityException,
   UseGuards,
 } from '@nestjs/common';
-import { Role } from '@onebridge/shared';
+import { Role, serviceKeyMatches } from '@onebridge/shared';
 import { ProblemError } from '../application/cards.service.js';
 import { CompanyProfileService } from '../application/company-profile.service.js';
 import {
@@ -173,14 +174,17 @@ export class PublicCompaniesController {
 
 @Controller('internal/orgs')
 export class InternalOrgEnquiryController {
-  constructor(private readonly service: CompanyProfileService) {}
+  constructor(
+    private readonly service: CompanyProfileService,
+    @Inject('INTERNAL_SERVICE_KEY') private readonly expectedKey: string
+  ) {}
 
   @Get(':tenantId/enquiry-route')
   async getEnquiryRoute(
     @Param('tenantId') tenantId: string,
     @Headers('x-service-key') serviceKey?: string
   ): Promise<{ seatId: string; personId: string | null }> {
-    if (!serviceKey) {
+    if (!serviceKeyMatches(serviceKey, this.expectedKey)) {
       throw new UnauthorizedException(problem(401, 'Unauthorized', 'Service key required'));
     }
     return this.service.getEnquiryRoute(tenantId);

@@ -267,13 +267,18 @@ describe('Media Service HTTP, Security & Storage', () => {
   });
 
   it('provides safe link preview endpoint with SSRF rejection', async () => {
+    // The preview fetches a URL from our server, so strangers may not use it
+    const anonymous = await request(app.getHttpServer()).get('/media/link-preview?url=https://example.com');
+    expect(anonymous.status).toBe(401);
+
     // Missing URL query parameter
-    const missingRes = await request(app.getHttpServer()).get('/media/link-preview');
+    const missingRes = await request(app.getHttpServer()).get('/media/link-preview').set('Authorization', 'Bearer user-2');
     expect(missingRes.status).toBe(400);
 
     // Private IP SSRF attempt
     const ssrfRes = await request(app.getHttpServer())
-      .get('/media/link-preview?url=http://127.0.0.1:8080/admin');
+      .get('/media/link-preview?url=http://127.0.0.1:8080/admin')
+      .set('Authorization', 'Bearer user-2');
     expect(ssrfRes.status).toBe(400);
     expect(ssrfRes.body.detail).toMatch(/SSRF/);
   });
