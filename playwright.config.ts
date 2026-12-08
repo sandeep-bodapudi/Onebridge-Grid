@@ -42,13 +42,15 @@ export default defineConfig({
     },
     {
       command: 'pnpm --filter @onebridge/web-public run dev',
-      url: 'http://localhost:3001',
+      // web-public has no page at "/", so wait for one that exists.
+      url: 'http://localhost:3001/search',
       timeout: 120 * 1000,
       reuseExistingServer: !process.env.CI,
     },
     {
       command: 'pnpm --filter @onebridge/admin-console run dev',
-      url: 'http://localhost:3004',
+      // The admin console has basePath "/ops".
+      url: 'http://localhost:3004/ops',
       timeout: 120 * 1000,
       reuseExistingServer: !process.env.CI,
     },
