@@ -29,7 +29,8 @@ export class CsrfOriginGuard implements CanActivate {
 
   constructor(
     @Optional() @Inject('APP_URL') appUrl?: string,
-    extraOrigins: string[] = []
+    extraOrigins: string[] = [],
+    private readonly internalServiceKey?: string
   ) {
     const effectiveAppUrl = appUrl || process.env.APP_URL || 'http://localhost:3000';
     this.allowedOrigins = [
@@ -49,10 +50,20 @@ export class CsrfOriginGuard implements CanActivate {
       return true;
     }
 
-    // Machine-to-machine internal service requests are handled by ServiceKeyGuard
-    if (req.headers && req.headers['x-service-key']) {
+    const path = (req.originalUrl || req.url || '').split('?')[0];
+
+    // Another OneBridge service: the real key, on an internal route. Any other value is ignored.
+    const serviceKey = req.headers?.['x-service-key'];
+    if (
+      path.includes('/internal/') &&
+      this.internalServiceKey &&
+      typeof serviceKey === 'string' &&
+      timingSafeMatch(serviceKey, this.internalServiceKey)
+    ) {
       return true;
     }
+
+    const hasSessionCookie = Boolean(req.cookies?.['refreshToken'] || req.cookies?.['sessionId']);
 
     // 1. Origin and Referer validation
     const origin = req.headers?.['origin'] as string | undefined;
@@ -82,9 +93,17 @@ export class CsrfOriginGuard implements CanActivate {
       }
     }
 
+    // A browser always says where a cookie request comes from, so silence is refused.
+    if (!requestOrigin && hasSessionCookie) {
+      throw new ForbiddenException({
+        type: 'https://tools.ietf.org/html/rfc7807',
+        title: 'Forbidden',
+        status: 403,
+        detail: 'Cross-origin request rejected: the request has no Origin',
+      });
+    }
+
     // 2. CSRF Token Double-Submit Cookie validation
-    const rawPath = req.originalUrl || req.url || '';
-    const path = rawPath.split('?')[0];
     const isSensitiveSessionRoute =
       path.endsWith('/auth/refresh') ||
       path.endsWith('/auth/logout') ||
@@ -94,7 +113,6 @@ export class CsrfOriginGuard implements CanActivate {
       req.cookies?.['xsrf-token'] ||
       req.cookies?.['csrfToken'] ||
       req.cookies?.['XSRF-TOKEN'];
-    const hasSessionCookie = Boolean(req.cookies?.['refreshToken'] || req.cookies?.['sessionId']);
 
     if (cookieXsrfToken || (hasSessionCookie && isSensitiveSessionRoute)) {
       const headerTokenRaw = req.headers?.['x-csrf-token'] || req.headers?.['x-xsrf-token'];

@@ -106,7 +106,7 @@ export class IdentityModule {
 
     const csrfOriginGuardProvider = {
       provide: CsrfOriginGuard,
-      useFactory: () => new CsrfOriginGuard(config.appUrl),
+      useFactory: () => new CsrfOriginGuard(config.appUrl, [], config.internalServiceKey),
     };
 
     return {

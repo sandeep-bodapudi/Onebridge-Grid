@@ -146,6 +146,7 @@ describe('Real NestJS HTTP-Level Auth & Security Tests (Fix 1 & 2: AC-A8)', () =
     it('rejects POST /auth/refresh when xsrf-token cookie exists but x-csrf-token header is missing', async () => {
       const res = await request(app.getHttpServer())
         .post('/auth/refresh')
+        .set('Origin', 'http://localhost:3000')
         .set('Cookie', ['xsrf-token=secret-token-123; refreshToken=sample-refresh'])
         .send({});
 
@@ -157,6 +158,7 @@ describe('Real NestJS HTTP-Level Auth & Security Tests (Fix 1 & 2: AC-A8)', () =
     it('rejects POST /auth/refresh when x-csrf-token header does not match xsrf-token cookie', async () => {
       const res = await request(app.getHttpServer())
         .post('/auth/refresh')
+        .set('Origin', 'http://localhost:3000')
         .set('Cookie', ['xsrf-token=secret-token-123; refreshToken=sample-refresh'])
         .set('x-csrf-token', 'wrong-token-value')
         .send({});
