@@ -23,3 +23,7 @@
 
 ## Proof to paste
 - `healthz` output, `docker stats`, backup and restore counts, screenshots of the three journeys.
+
+## Known before the first run (2026-12-08)
+
+The `Dockerfile` uses Node 20 and pnpm 9.15.0. The project needs the pnpm in `package.json` (`packageManager`), so `pnpm install --frozen-lockfile` would fail in Docker as it did in CI. Move the image to the Node version CI uses (24) and that pnpm version, then run the trial.

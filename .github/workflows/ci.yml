@@ -61,6 +61,9 @@ jobs:
       - name: Start the API and check health
         run: pnpm run check:start
 
+      - name: Endpoint access check
+        run: pnpm run check:endpoints
+
       - name: Typecheck
         run: pnpm run typecheck
 

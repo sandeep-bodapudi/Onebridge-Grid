@@ -24,3 +24,7 @@ See `deploy/DEPLOYMENT-GUIDE.md` section 3: an SMTP provider with SPF, DKIM and 
 
 ## Proof to paste
 - Test output; later the smoke output.
+
+## Found by the start check (2026-12-08)
+
+Payments refuses to start in production without `RAZORPAY_KEY_ID` and the other Razorpay settings, and `scripts/prod-api.mjs` does not list them. The pilot runs with billing off, so production must start without them while the `billing` flag is off, and must name them when it is on.

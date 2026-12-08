@@ -43,3 +43,13 @@
 - `pnpm check:endpoints` output.
 - `curl -i -H "x-tenant-id: <another company>" http://localhost:4010/invoices` showing 401.
 - Screenshot of the billing screen still working for a real owner.
+
+## Found by the endpoint check (2026-12-08): reads do not check membership
+
+This is the most serious finding. `checkTenantAndRole` (for example `services/organization/src/presentation/seats.controller.ts`) only compares the company ID the caller sends with the one in the address, and asks for a role only on writes. So **any signed-in person can read another company's staff list**, with names, phones and emails. The same shape answers 200 for branches, teams, departments, custom fields, cards, company profile, stats, analytics, invoices, NFC orders, relationship proposals and matched requirements.
+
+- Every company route, reads included, must require a membership (a role) in that company: otherwise 403.
+- `POST` and `GET /organization/orgs/:tenantId/kyb` have **no sign-in check at all**. Owners and admins of that company only.
+- `GET /identity/flags/*`, `GET /media/media/link-preview` and `GET /social/posts/:id/comments` need a signed-in person.
+
+The full list is `tests/security/known-open.ts`. Remove entries as you close them; `pnpm check:endpoints` fails until the list matches the code.

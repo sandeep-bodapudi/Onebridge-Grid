@@ -12,7 +12,8 @@
     "check:scripts": "node scripts/check-no-echo-scripts.mjs",
     "check:budgets": "node scripts/check-public-budgets.mjs",
     "contracts:gen": "pnpm -r --if-present run contracts:gen",
-    "check:start": "node scripts/check-start.mjs"
+    "check:start": "node scripts/check-start.mjs",
+    "check:endpoints": "vitest run --config tests/security/vitest.config.mts"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.3",

@@ -25,3 +25,7 @@
 
 ## Proof to paste
 - Test output and `docker compose config --services` (if Docker is installed; if not, say so).
+
+## Also found (2026-12-08)
+
+`deploy/build.mjs` builds only the services in `SERVICES`, so `analytics`, `graph` and `requirements` are not built in the production image, and the API would stop at start-up. Step 1 fixes it; add a test that every service `scripts/prod-api.mjs` loads is built.
