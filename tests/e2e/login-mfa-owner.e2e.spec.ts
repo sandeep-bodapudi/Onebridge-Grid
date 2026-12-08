@@ -11,8 +11,10 @@ test.describe('E2E Login Flow - Seeded Owner with MFA (AC-8, AC-9)', () => {
     await expect(page.getByRole('heading', { name: 'Sign in to OneBridge' })).toBeVisible();
 
     // 2. Enter seeded Owner mobile number (+919876500001)
+    // Email and Google come first; the phone flow (development only) sits behind this button.
+    await page.getByTestId('use-phone').click();
     const phoneInput = page.locator('#phone');
-    await phoneInput.fill('+919876500001');
+    await phoneInput.fill('9876500001'); // the field already shows +91
 
     const consentCheckbox = page.getByRole('checkbox');
     await consentCheckbox.check();

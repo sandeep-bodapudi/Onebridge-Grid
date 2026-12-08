@@ -10,8 +10,10 @@ test.describe('E2E Login Flow - Seeded Employee', () => {
     await expect(page.getByRole('heading', { name: 'Sign in to OneBridge' })).toBeVisible();
 
     // 2. Enter seeded employee mobile number and consent
+    // Email and Google come first; the phone flow (development only) sits behind this button.
+    await page.getByTestId('use-phone').click();
     const phoneInput = page.locator('#phone');
-    await phoneInput.fill('+919876500003');
+    await phoneInput.fill('9876500003'); // the field already shows +91
 
     const consentCheckbox = page.getByRole('checkbox');
     await consentCheckbox.check();
@@ -85,8 +87,9 @@ test.describe('E2E Login Flow - Seeded Employee', () => {
 
     // 8. Test sign out
     // Sign out lives in the user menu (desktop and mobile).
-    await page.getByTestId('user-menu-button').click();
-    const signOutButton = page.getByTestId('logout-button');
+    // The menu button is in the side rail on desktop and in the top bar on phones.
+    await page.locator('[data-testid^="user-menu-button"]:visible').click();
+    const signOutButton = page.locator('[data-testid="logout-button"]:visible');
     await signOutButton.click();
     await page.waitForURL('**/login');
   });
