@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { apiClient } from '../../api-client';
+import type { NfcOrder } from './types';
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { NfcFeature } from './NfcFeature';
 import { NfcOrderWizard } from './NfcOrderWizard';
 import { NfcCardManager } from './NfcCardManager';
@@ -12,8 +14,34 @@ describe('F19, F20, F21 Physical NFC & Printed Cards Web-App Feature', () => {
     { id: 'card-2', seatId: 'seat-2', name: 'Ananya Roy', roleTitle: 'Operations Lead' },
   ];
 
+  const orderFixture: NfcOrder = {
+    id: 'ord-test-1',
+    orderNumber: 'OB-NFC-2026-0042',
+    tenantId: 'tenant-test',
+    items: [
+      { cardId: 'card-1', seatId: 'seat-1', cardName: 'Vikram Mehta', material: 'metal', designFamily: 'owner_leadership', unitPricePaise: 249900 },
+    ],
+    status: 'dispatched',
+    subtotalPaise: 249900,
+    discountPaise: 0,
+    discountPercentage: 0,
+    taxPaise: 44982,
+    totalPaise: 294882,
+    shippingAddress: { recipientName: 'Vikram Mehta', phone: '+91 90000 00000', line1: 'Test line', city: 'Mumbai', state: 'Maharashtra', postalCode: '400051' },
+    createdAt: '2026-10-01T00:00:00.000Z',
+  };
+
+  it('invents no cards, orders or chips when the server cannot be reached', async () => {
+    vi.spyOn(apiClient, 'listCardSummaries').mockRejectedValue(new Error('down'));
+    vi.spyOn(apiClient, 'listNfcOrders').mockRejectedValue(new Error('down'));
+    render(<NfcFeature tenantId="tenant-test" />);
+
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Could not load'));
+    expect(screen.queryByText(/OB-NFC-|Rajesh|Priya/)).toBeNull();
+  });
+
   it('renders NFC feature tabs and switches to Order Tracking & History', () => {
-    render(<NfcFeature tenantId="tenant-test" cards={mockCards} />);
+    render(<NfcFeature tenantId="tenant-test" cards={mockCards} initialOrders={[orderFixture]} />);
 
     expect(screen.getByText('Physical NFC & Printed Cards')).toBeDefined();
     expect(screen.getByText('Order Physical NFC Cards')).toBeDefined();

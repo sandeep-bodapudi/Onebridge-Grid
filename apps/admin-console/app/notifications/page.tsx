@@ -201,7 +201,7 @@ function DeliveryMonitor() {
                 {filteredLogs.length === 0 ? (
                   <tr>
                     <td colSpan={9} className="px-4 py-8 text-center text-[#736f73]">
-                      No delivery logs match the selected filters.
+                      {error ? null : 'No delivery logs match the selected filters.'}
                     </td>
                   </tr>
                 ) : (

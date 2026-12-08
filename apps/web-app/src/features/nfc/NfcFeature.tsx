@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { apiClient } from '../../api-client';
 import type { NfcOrder, PhysicalCardChip } from './types';
 import { NfcCatalogueModal } from './NfcCatalogueModal';
 import { NfcOrderWizard, CardOption } from './NfcOrderWizard';
@@ -14,87 +15,42 @@ export interface NfcFeatureProps {
   initialChips?: PhysicalCardChip[];
 }
 
-const DEFAULT_MOCK_CARDS: CardOption[] = [
-  { id: 'card-1', seatId: 'seat-1', name: 'Rajesh Sharma', roleTitle: 'Managing Director' },
-  { id: 'card-2', seatId: 'seat-2', name: 'Priya Patel', roleTitle: 'Head of Sales' },
-  { id: 'card-3', seatId: 'seat-3', name: 'Amit Verma', roleTitle: 'Senior Architect' },
-];
-
-const DEFAULT_MOCK_ORDERS: NfcOrder[] = [
-  {
-    id: 'ord-m5-001',
-    orderNumber: 'OB-NFC-2026-0042',
-    tenantId: 'tenant-1',
-    items: [
-      {
-        cardId: 'card-1',
-        seatId: 'seat-1',
-        cardName: 'Rajesh Sharma',
-        material: 'metal',
-        designFamily: 'owner_leadership',
-        unitPricePaise: 249900,
-        proofHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-      },
-    ],
-    status: 'dispatched',
-    subtotalPaise: 249900,
-    discountPaise: 0,
-    discountPercentage: 0,
-    taxPaise: 44982,
-    totalPaise: 294882,
-    shippingAddress: {
-      recipientName: 'Rajesh Sharma',
-      phone: '+91 98200 12345',
-      line1: 'OneBridge Towers, 14th Floor, BKC',
-      city: 'Mumbai',
-      state: 'Maharashtra',
-      postalCode: '400051',
-    },
-    tracking: {
-      courier: 'BlueDart Express',
-      trackingNumber: 'BD74829103IN',
-      awbUrl: 'https://track.bluedart.com/BD74829103IN',
-    },
-    invoiceId: 'inv-nfc-001',
-    createdAt: new Date(Date.now() - 48 * 3600 * 1000).toISOString(),
-  },
-];
-
-const DEFAULT_MOCK_CHIPS: PhysicalCardChip[] = [
-  {
-    uid: '04:A2:3B:4C:5D:6E:7F',
-    tenantId: 'tenant-1',
-    cardId: 'card-1',
-    seatId: 'seat-1',
-    cardName: 'Rajesh Sharma',
-    material: 'metal',
-    status: 'active',
-    shortLinkCode: 'rsharma',
-    activatedAt: new Date(Date.now() - 20 * 24 * 3600 * 1000).toISOString(),
-  },
-  {
-    uid: '04:11:22:33:44:55:66',
-    tenantId: 'tenant-1',
-    cardId: 'card-2',
-    seatId: 'seat-2',
-    cardName: 'Priya Patel',
-    material: 'pvc',
-    status: 'active',
-    shortLinkCode: 'ppatel',
-    activatedAt: new Date(Date.now() - 10 * 24 * 3600 * 1000).toISOString(),
-  },
-];
-
 export const NfcFeature: React.FC<NfcFeatureProps> = ({
   tenantId,
-  cards = DEFAULT_MOCK_CARDS,
-  initialOrders = DEFAULT_MOCK_ORDERS,
-  initialChips = DEFAULT_MOCK_CHIPS,
+  cards: givenCards,
+  initialOrders,
+  initialChips = [],
 }) => {
   const [activeTab, setActiveTab] = useState<'order' | 'history' | 'security'>('order');
   const [isCatalogueOpen, setIsCatalogueOpen] = useState(false);
-  const [orders, setOrders] = useState<NfcOrder[]>(initialOrders);
+  const [cards, setCards] = useState<CardOption[] | null>(givenCards ?? null);
+  const [orders, setOrders] = useState<NfcOrder[]>(initialOrders ?? []);
   const [chips, setChips] = useState<PhysicalCardChip[]>(initialChips);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const failed = () => active && setError('Could not load. Try again.');
+    if (!givenCards) {
+      apiClient
+        .listCardSummaries(tenantId)
+        .then((list) => {
+          if (!active) return;
+          setCards(list.map((x) => ({ id: x.id, seatId: x.seatId ?? x.id, name: x.name || x.designation || 'Unnamed card', roleTitle: x.designation })));
+        })
+        .catch(failed);
+    }
+    if (!initialOrders) {
+      apiClient
+        .listNfcOrders(tenantId)
+        .then((list) => active && setOrders(list as unknown as NfcOrder[]))
+        .catch(failed);
+    }
+    return () => {
+      active = false;
+    };
+    // The props are only starting values.
+  }, [tenantId]);
 
   const handleOrderCreated = (newOrder: NfcOrder) => {
     setOrders((prev) => [newOrder, ...prev]);
@@ -102,16 +58,15 @@ export const NfcFeature: React.FC<NfcFeatureProps> = ({
   };
 
   const handleDisableChip = async (uid: string, reason: string) => {
+    try {
+      await apiClient.disableNfcChip(tenantId, uid, reason);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not disable the card. Try again.');
+      return;
+    }
     setChips((prev) =>
       prev.map((c) =>
-        c.uid === uid
-          ? {
-              ...c,
-              status: 'disabled',
-              disabledAt: new Date().toISOString(),
-              disabledReason: reason,
-            }
-          : c
+        c.uid === uid ? { ...c, status: 'disabled', disabledAt: new Date().toISOString(), disabledReason: reason } : c
       )
     );
   };
@@ -149,6 +104,12 @@ export const NfcFeature: React.FC<NfcFeatureProps> = ({
           </button>
         </div>
       </div>
+
+      {error && (
+        <p role="alert" className="rounded-xl border border-red-800 bg-red-950/40 p-4 text-sm text-red-200">
+          {error}
+        </p>
+      )}
 
       {/* Tabs Row */}
       <div className="flex items-center gap-2 border-b border-[#2d2b2d] pb-1">
@@ -198,7 +159,7 @@ export const NfcFeature: React.FC<NfcFeatureProps> = ({
       </div>
 
       {/* Tab Contents */}
-      {activeTab === 'order' && (
+      {activeTab === 'order' && cards && (
         <NfcOrderWizard
           tenantId={tenantId}
           cards={cards}

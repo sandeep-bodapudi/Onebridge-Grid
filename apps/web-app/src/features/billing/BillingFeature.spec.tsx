@@ -254,3 +254,25 @@ describe('Milestone 4: Billing Dashboard & Checkout UI', () => {
     });
   });
 });
+
+describe('Billing never invents a subscription', () => {
+  it('shows the error when the payments service cannot be reached', async () => {
+    vi.spyOn(apiClient, 'getCurrentSubscription').mockRejectedValue(new Error('Failed to fetch'));
+    vi.spyOn(apiClient, 'getBillingPlans').mockResolvedValue([]);
+    vi.spyOn(apiClient, 'listInvoices').mockResolvedValue([]);
+    render(<BillingFeature />);
+
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Could not load your plan. Try again.'));
+    expect(screen.queryByText(/Starter|Active|Current Subscription/i)).toBeNull();
+  });
+
+  it('says there is no paid plan when there is none', async () => {
+    vi.spyOn(apiClient, 'getCurrentSubscription').mockResolvedValue(null);
+    vi.spyOn(apiClient, 'getBillingPlans').mockResolvedValue([]);
+    vi.spyOn(apiClient, 'listInvoices').mockResolvedValue([]);
+    render(<BillingFeature />);
+
+    await waitFor(() => expect(screen.getByText('No paid plan yet')).toBeDefined());
+    expect(screen.queryByText(/seats active|Current Subscription/i)).toBeNull();
+  });
+});

@@ -73,7 +73,7 @@ function TenantsDirectoryBody() {
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-5 py-8 text-center text-[#858084]">
-                    No tenants match the search filter.
+                    {error ? null : 'No tenants match the search filter.'}
                   </td>
                 </tr>
               ) : (

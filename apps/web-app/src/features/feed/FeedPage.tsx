@@ -7,7 +7,6 @@ import { PostComposer } from './PostComposer';
 import { PostCard } from './PostCard';
 import { DraftsTray } from './DraftsTray';
 import { LeftProfileRail } from './LeftProfileRail';
-import { RightTrendingRail } from './RightTrendingRail';
 
 interface FeedPageProps {
   companyId?: string;
@@ -22,49 +21,6 @@ const FEED_TABS: Array<{ key: FeedTabKey; label: string; icon: string }> = [
   { key: 'hubs', label: 'Local Hub', icon: '📍' },
 ];
 
-const MILESTONES_HIGHLIGHTS = [
-  {
-    id: 'm1',
-    company: 'Tata Steel Tubes',
-    type: 'KYB Verified',
-    icon: '🛡️',
-    border: 'border-emerald-500',
-    avatar: 'TS',
-  },
-  {
-    id: 'm2',
-    company: 'Reliance Logistics',
-    type: 'Catalogue Added',
-    icon: '📦',
-    border: 'border-[#F37021]',
-    avatar: 'RL',
-  },
-  {
-    id: 'm3',
-    company: 'Mahindra Auto Parts',
-    type: 'New Team Member',
-    icon: '👔',
-    border: 'border-blue-500',
-    avatar: 'MA',
-  },
-  {
-    id: 'm4',
-    company: 'Adani Ports SEZ',
-    type: 'New Warehouse',
-    icon: '🏭',
-    border: 'border-purple-500',
-    avatar: 'AP',
-  },
-  {
-    id: 'm5',
-    company: 'Godrej Process Eq.',
-    type: 'ISO 9001:2015',
-    icon: '📜',
-    border: 'border-amber-500',
-    avatar: 'GP',
-  },
-];
-
 export const FeedPage: React.FC<FeedPageProps> = ({ companyId }) => {
   const [activeTab, setActiveTab] = useState<FeedTabKey>('for_you');
   const [posts, setPosts] = useState<Post[]>([]);
@@ -74,7 +30,6 @@ export const FeedPage: React.FC<FeedPageProps> = ({ companyId }) => {
   const [loadingMore, setLoadingMore] = useState(false);
   const [composerDefaultText, setComposerDefaultText] = useState('');
   const [composerDefaultType, setComposerDefaultType] = useState<Post['type']>('update');
-  const [selectedTag, setSelectedTag] = useState<string | undefined>(undefined);
 
   const fetchFeed = async (tab: FeedTabKey, nextCursor?: string) => {
     if (!nextCursor) setLoading(true);
@@ -111,19 +66,6 @@ export const FeedPage: React.FC<FeedPageProps> = ({ companyId }) => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleHashtagFilter = (tag: string) => {
-    setSelectedTag((prev) => (prev === tag ? undefined : tag));
-  };
-
-  // Filter posts locally if hashtag is selected
-  const displayedPosts = selectedTag
-    ? posts.filter(
-        (p) =>
-          p.text.toLowerCase().includes(selectedTag.toLowerCase()) ||
-          p.hashtags?.some((h) => h.toLowerCase() === selectedTag.toLowerCase().replace('#', ''))
-      )
-    : posts;
-
   return (
     <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
       {/* Page Title & Breadcrumb */}
@@ -140,21 +82,9 @@ export const FeedPage: React.FC<FeedPageProps> = ({ companyId }) => {
           </p>
         </div>
 
-        {selectedTag && (
-          <div className="flex items-center gap-2 bg-[#252525] border border-[#3A3A3A] px-3 py-1.5 rounded-lg text-xs text-gray-200">
-            <span>Filtering by: <strong className="text-[#F37021]">{selectedTag}</strong></span>
-            <button
-              type="button"
-              onClick={() => setSelectedTag(undefined)}
-              className="text-gray-400 hover:text-white font-bold"
-            >
-              ✕
-            </button>
-          </div>
-        )}
       </div>
 
-      {/* 3-Column Social Layout */}
+      {/* Profile and feed */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Member Profile & Rail */}
         <div className="lg:col-span-3">
@@ -162,35 +92,7 @@ export const FeedPage: React.FC<FeedPageProps> = ({ companyId }) => {
         </div>
 
         {/* Center Column: Feed Stream */}
-        <main className="lg:col-span-6 space-y-4">
-          {/* Milestone / Stories Highlight Bar */}
-          <section
-            aria-label="Network business milestones"
-            className="bg-[#1A1A1A] border border-[#2D2D2D] rounded-xl p-3 shadow-sm overflow-x-auto no-scrollbar"
-          >
-            <div className="flex items-center gap-3 min-w-max">
-              {MILESTONES_HIGHLIGHTS.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex flex-col items-center text-center cursor-pointer group w-20 shrink-0"
-                >
-                  <div
-                    className={`w-14 h-14 rounded-full p-0.5 border-2 ${item.border} bg-[#141414] flex items-center justify-center relative transition-transform group-hover:scale-105`}
-                  >
-                    <div className="w-full h-full rounded-full bg-[#242424] flex items-center justify-center font-bold text-xs text-[#F37021]">
-                      {item.avatar}
-                    </div>
-                    <span className="absolute bottom-0 right-0 text-xs">{item.icon}</span>
-                  </div>
-                  <span className="text-[11px] font-semibold text-gray-200 mt-1 truncate w-full">
-                    {item.company}
-                  </span>
-                  <span className="text-[9px] text-gray-400 truncate w-full">{item.type}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-
+        <main className="lg:col-span-9 space-y-4">
           {/* Suggested activity drafts tray */}
           <DraftsTray onSelectDraft={handleSelectDraft} companyId={companyId} />
 
@@ -224,7 +126,7 @@ export const FeedPage: React.FC<FeedPageProps> = ({ companyId }) => {
                     aria-controls={`tabpanel-${tab.key}`}
                     type="button"
                     onClick={() => handleSelectTab(tab.key)}
-                    className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-lg text-xs font-bold transition-all min-h-[44px] ${
+                    className={`flex-1 min-w-0 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-lg text-xs font-bold transition-all min-h-[44px] ${
                       isActive
                         ? 'bg-[#F37021] text-[#1B2A4A] shadow-md'
                         : 'text-gray-400 hover:text-gray-200 hover:bg-[#252525]'
@@ -266,11 +168,11 @@ export const FeedPage: React.FC<FeedPageProps> = ({ companyId }) => {
                   </div>
                 ))}
               </div>
-            ) : displayedPosts.length === 0 ? (
+            ) : posts.length === 0 ? (
               <div className="bg-[#1A1A1A] border border-[#2D2D2D] rounded-xl p-10 text-center text-gray-400">
                 <span className="text-3xl block mb-2">🤝</span>
                 <p className="text-base font-bold text-gray-200 mb-1">
-                  {selectedTag ? `No updates found for ${selectedTag}` : 'No updates in this stream yet'}
+                  No updates in this stream yet
                 </p>
                 <p className="text-xs mb-4 text-gray-400">
                   Follow leading manufacturers, suppliers, and procurement teams to populate your verified feed.
@@ -278,7 +180,7 @@ export const FeedPage: React.FC<FeedPageProps> = ({ companyId }) => {
               </div>
             ) : (
               <div className="space-y-4">
-                {displayedPosts.map((post) => (
+                {posts.map((post) => (
                   <PostCard
                     key={post.id}
                     post={post}
@@ -310,14 +212,6 @@ export const FeedPage: React.FC<FeedPageProps> = ({ companyId }) => {
             )}
           </div>
         </main>
-
-        {/* Right Column: Trending Topics, KYB Recommendations & RFQs */}
-        <div className="lg:col-span-3">
-          <RightTrendingRail
-            onSelectHashtag={handleHashtagFilter}
-            selectedHashtag={selectedTag}
-          />
-        </div>
       </div>
     </div>
   );

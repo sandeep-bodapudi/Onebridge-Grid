@@ -30,10 +30,11 @@ export function BillingFeature({ userRole = 'owner' }: BillingFeatureProps) {
     try {
       setIsLoading(true);
       setError(null);
+      // `null` from the first call means "no subscription"; any failure is shown.
       const [sub, allPlans, allInvoices] = await Promise.all([
-        apiClient.getCurrentSubscription().catch(() => null),
-        apiClient.getBillingPlans().catch(() => []),
-        apiClient.listInvoices().catch(() => []),
+        apiClient.getCurrentSubscription(),
+        apiClient.getBillingPlans(),
+        apiClient.listInvoices(),
       ]);
       setSubscription(sub);
       setPlans(allPlans);
@@ -43,6 +44,7 @@ export function BillingFeature({ userRole = 'owner' }: BillingFeatureProps) {
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to load billing details');
+      setSubscription(null);
     } finally {
       setIsLoading(false);
     }
@@ -95,7 +97,7 @@ export function BillingFeature({ userRole = 'owner' }: BillingFeatureProps) {
     return (
       <div className="p-6 md:p-10 max-w-6xl mx-auto text-[#F5F5F7]">
         <div role="alert" className="p-4 rounded-lg bg-red-950/60 border border-red-800 text-red-200">
-          <p className="font-semibold mb-1">Failed to load billing</p>
+          <p className="font-semibold mb-1">Could not load your plan. Try again.</p>
           <p className="text-sm">{error}</p>
           <button
             type="button"
@@ -109,11 +111,8 @@ export function BillingFeature({ userRole = 'owner' }: BillingFeatureProps) {
     );
   }
 
-  const currentPlanDetails = plans.find((p) => p.id === (subscription?.plan || 'starter'));
-  const pricePaise =
-    interval === 'annual'
-      ? currentPlanDetails?.priceAnnualPaise ?? 15900
-      : currentPlanDetails?.priceMonthlyPaise ?? 19900;
+  const currentPlanDetails = plans.find((p) => p.id === subscription?.plan);
+  const pricePaise = interval === 'annual' ? currentPlanDetails?.priceAnnualPaise : currentPlanDetails?.priceMonthlyPaise;
 
   return (
     <div className="p-6 md:p-10 max-w-6xl mx-auto text-[#F5F5F7] min-h-screen">
@@ -168,72 +167,92 @@ export function BillingFeature({ userRole = 'owner' }: BillingFeatureProps) {
       )}
 
       {/* Current Plan Overview Card */}
-      <div className="rounded-xl border border-[#2d2a2e] bg-[#1c1917] p-6 md:p-8 mb-8 shadow-xl">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-6 border-b border-[#2d2a2e]">
-          <div>
-            <div className="flex items-center gap-3 mb-2">
-              <span className="text-xs uppercase tracking-widest text-[#9CA3AF] font-bold">
-                Current Subscription
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-950 text-emerald-400 border border-emerald-800 uppercase tracking-wider">
-                {subscription?.status ?? 'Active'}
-              </span>
-            </div>
-            <h2 className="text-2xl font-extrabold text-[#FFFFFF] capitalize flex items-center gap-2">
-              {currentPlanDetails?.name || 'Starter'} Plan
-            </h2>
-            <p className="text-sm text-[#9CA3AF] mt-1">
-              {currentPlanDetails?.description || 'Corporate digital business identity'}
-            </p>
-          </div>
-
-          <div className="text-left md:text-right">
-            <div className="text-3xl font-extrabold text-[#FFFFFF] font-mono">
-              ₹{Math.round(pricePaise / 100)}
-              <span className="text-xs font-normal text-[#9CA3AF] font-sans">
-                /seat/month
-              </span>
-            </div>
-            <div className="text-xs text-[#9CA3AF] mt-1">
-              Billing Interval: <span className="font-semibold text-[#FFFFFF] capitalize">{interval}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Seat Usage & Actions */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pt-6">
-          <div className="space-y-1">
-            <span className="text-xs text-[#9CA3AF] uppercase font-bold tracking-wider">
-              Seat Allocation
-            </span>
-            <div className="text-lg font-bold text-[#FFFFFF]">
-              {subscription?.seats ?? 5} seats active
-            </div>
-            <div className="text-xs text-[#6B7280]">
-              Up to {currentPlanDetails?.limits?.seats ?? 25} seats on this tier
-            </div>
-          </div>
-
+      {!subscription ? (
+        <div className="rounded-xl border border-[#2d2a2e] bg-[#1c1917] p-6 md:p-8 mb-8">
+          <h2 className="text-xl font-bold text-[#FFFFFF]">No paid plan yet</h2>
+          <p className="text-sm text-[#9CA3AF] mt-1">Choose a plan to add paid seats for your team.</p>
           {userRole === 'owner' || userRole === 'admin' ? (
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setIsSeatModalOpen(true)}
-                className="min-h-[44px] px-4 py-2 rounded-lg border border-[#2d2a2e] bg-[#252224] hover:bg-[#2d2a2e] text-[#D1D5DB] font-semibold text-xs transition-colors"
-              >
-                Add / Remove Seats
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsPlanModalOpen(true)}
-                className="min-h-[44px] px-4 py-2 rounded-lg bg-[#f37021] hover:bg-[#ff7a29] text-[#131213] font-semibold text-xs transition-colors duration-150 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#f37021]"
-              >
-                Change Plan
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsPlanModalOpen(true)}
+              className="mt-4 min-h-[44px] px-4 py-2 rounded-lg bg-[#f37021] hover:bg-[#ff7a29] text-[#131213] font-semibold text-xs"
+            >
+              Choose a plan
+            </button>
           ) : null}
         </div>
-      </div>
+      ) : (
+        <div className="rounded-xl border border-[#2d2a2e] bg-[#1c1917] p-6 md:p-8 mb-8 shadow-xl">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-6 border-b border-[#2d2a2e]">
+            <div>
+              <div className="flex items-center gap-3 mb-2">
+                <span className="text-xs uppercase tracking-widest text-[#9CA3AF] font-bold">
+                  Current Subscription
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-950 text-emerald-400 border border-emerald-800 uppercase tracking-wider">
+                  {subscription.status}
+                </span>
+              </div>
+              <h2 className="text-2xl font-extrabold text-[#FFFFFF] capitalize flex items-center gap-2">
+                {currentPlanDetails?.name ?? subscription.plan} Plan
+              </h2>
+              <p className="text-sm text-[#9CA3AF] mt-1">
+                {currentPlanDetails?.description}
+              </p>
+            </div>
+
+            <div className="text-left md:text-right">
+              {pricePaise !== undefined && (
+                <div className="text-3xl font-extrabold text-[#FFFFFF] font-mono">
+                  ₹{Math.round(pricePaise / 100)}
+                  <span className="text-xs font-normal text-[#9CA3AF] font-sans">
+                    /seat/month
+                  </span>
+                </div>
+              )}
+              <div className="text-xs text-[#9CA3AF] mt-1">
+                Billing Interval: <span className="font-semibold text-[#FFFFFF] capitalize">{interval}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Seat Usage & Actions */}
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pt-6">
+            <div className="space-y-1">
+              <span className="text-xs text-[#9CA3AF] uppercase font-bold tracking-wider">
+                Seat Allocation
+              </span>
+              <div className="text-lg font-bold text-[#FFFFFF]">
+                {subscription.seats} seats active
+              </div>
+              {currentPlanDetails?.limits?.seats !== undefined && (
+                <div className="text-xs text-[#6B7280]">
+                  Up to {currentPlanDetails.limits.seats} seats on this tier
+                </div>
+              )}
+            </div>
+
+            {userRole === 'owner' || userRole === 'admin' ? (
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setIsSeatModalOpen(true)}
+                  className="min-h-[44px] px-4 py-2 rounded-lg border border-[#2d2a2e] bg-[#252224] hover:bg-[#2d2a2e] text-[#D1D5DB] font-semibold text-xs transition-colors"
+                >
+                  Add / Remove Seats
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsPlanModalOpen(true)}
+                  className="min-h-[44px] px-4 py-2 rounded-lg bg-[#f37021] hover:bg-[#ff7a29] text-[#131213] font-semibold text-xs transition-colors duration-150 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#f37021]"
+                >
+                  Change Plan
+                </button>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      )}
 
       {/* GST Invoices Section */}
       <div className="space-y-4">
@@ -254,21 +273,23 @@ export function BillingFeature({ userRole = 'owner' }: BillingFeatureProps) {
       {/* Modals */}
       <PlanComparisonModal
         isOpen={isPlanModalOpen}
-        currentPlan={subscription?.plan || 'starter'}
+        currentPlan={subscription?.plan ?? ''}
         plans={plans}
         onClose={() => setIsPlanModalOpen(false)}
         onSelectPlan={handleSelectPlan}
       />
 
-      <SeatAdjustmentModal
-        isOpen={isSeatModalOpen}
-        currentSeats={subscription?.seats ?? 5}
-        plan={subscription?.plan || 'starter'}
-        interval={interval}
-        pricePerSeatPaise={pricePaise}
-        onClose={() => setIsSeatModalOpen(false)}
-        onConfirm={handleUpdateSeats}
-      />
+      {subscription && pricePaise !== undefined ? (
+        <SeatAdjustmentModal
+          isOpen={isSeatModalOpen}
+          currentSeats={subscription.seats}
+          plan={subscription.plan}
+          interval={interval}
+          pricePerSeatPaise={pricePaise}
+          onClose={() => setIsSeatModalOpen(false)}
+          onConfirm={handleUpdateSeats}
+        />
+      ) : null}
     </div>
   );
 }

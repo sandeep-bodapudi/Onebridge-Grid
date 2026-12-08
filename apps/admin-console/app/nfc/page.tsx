@@ -193,7 +193,7 @@ function NfcFulfilmentBody() {
               {filteredOrders.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-5 py-8 text-center text-[#807b7f]">
-                    No NFC orders in queue for this status.
+                    {error ? null : 'No NFC orders in queue for this status.'}
                   </td>
                 </tr>
               ) : (

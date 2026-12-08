@@ -7,6 +7,7 @@ import { PostCard } from './PostCard';
 import { PollCard } from './PollCard';
 import { RepostModal } from './RepostModal';
 import { DocumentCarousel } from './DocumentCarousel';
+import { LeftProfileRail } from './LeftProfileRail';
 import { FeedPage } from './FeedPage';
 import { apiClient } from '../../api-client';
 import type { Post } from '@onebridge/api-contracts';
@@ -399,10 +400,10 @@ describe('N05 Posts & Feed UI Components', () => {
       // Verify Left Rail is present
       expect(screen.getByLabelText(/profile and quick navigation/i)).toBeDefined();
 
-      // Verify Right Rail is present
-      expect(screen.getByLabelText(/trending business topics and recommendations/i)).toBeDefined();
-      expect(screen.getByText(/who to follow/i)).toBeDefined();
-      expect(screen.getByText(/active rfqs & deals/i)).toBeDefined();
+      // Nothing invented is shown: no made-up companies, topics, deals or counts
+      expect(screen.queryByText(/who to follow|active rfqs & deals|trending topics/i)).toBeNull();
+      expect(screen.queryByText(/Tata Steel|MakeInIndia|1,248|500\+|18%/)).toBeNull();
+      await waitFor(() => expect(screen.getByRole('heading', { name: 'Aarav Sharma' })).toBeDefined());
 
       // Initial tab call: 'for_you'
       await waitFor(() => {
@@ -425,5 +426,23 @@ describe('N05 Posts & Feed UI Components', () => {
         expect(apiClient.getFeed).toHaveBeenCalledWith(undefined, 20, 'following');
       });
     });
+  });
+});
+
+describe('Feed profile panel', () => {
+  it('asks a person without a profile to create one', async () => {
+    vi.spyOn(apiClient, 'getMyProfile').mockRejectedValue(Object.assign(new Error('Not found'), { status: 404 }));
+    render(<LeftProfileRail />);
+
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Create your profile' })).toBeDefined());
+  });
+
+  it('shows no name or counts when the profile cannot be loaded', async () => {
+    vi.spyOn(apiClient, 'getMyProfile').mockRejectedValue(new Error('down'));
+    render(<LeftProfileRail />);
+
+    await waitFor(() => expect(screen.getByText('Could not load your profile.')).toBeDefined());
+    expect(screen.queryByText('Followers')).toBeNull();
+    expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
   });
 });

@@ -3,6 +3,24 @@ import tseslint from 'typescript-eslint';
 import boundaries from 'eslint-plugin-boundaries';
 import i18next from 'eslint-plugin-i18next';
 
+const NO_AS_NEVER = {
+  selector: 'TSAsExpression[typeAnnotation.type="TSNeverKeyword"]',
+  message: 'The use of "as never" is strictly forbidden. Use explicit typed casts.',
+};
+const NO_JS_EXTENSION = {
+  selector: ':matches(ImportDeclaration, ExportAllDeclaration, ExportNamedDeclaration)[source.value=/^\\.{1,2}\\/.*\\.js$/]',
+  message:
+    'Use an extensionless relative import here (e.g. "./Foo", not "./Foo.js"). Next.js resolves this package from TypeScript source and cannot find .js files.',
+};
+const PLACEHOLDER = 'Placeholder data must not reach a screen. Show real data or an honest empty state.';
+const NO_PLACEHOLDERS = [
+  'Literal[value=/Aarav Sharma|1,248|\\+18%/]',
+  'TemplateElement[value.raw=/Aarav Sharma|1,248|\\+18%/]',
+  'JSXText[value=/Aarav Sharma|1,248|\\+18%|500\\+/]',
+  'Property[key.name="count"] > Literal[value="500+"]',
+  'LogicalExpression[operator="??"] > Literal.right[value="starter"]',
+].map((selector) => ({ selector, message: PLACEHOLDER }));
+
 export default tseslint.config(
   {
     ignores: [
@@ -111,13 +129,7 @@ export default tseslint.config(
           minimumDescriptionLength: 5,
         },
       ],
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: 'TSAsExpression[typeAnnotation.type="TSNeverKeyword"]',
-          message: 'The use of "as never" is strictly forbidden. Use explicit typed casts.',
-        },
-      ],
+      'no-restricted-syntax': ['error', NO_AS_NEVER],
     },
   },
   {
@@ -148,18 +160,7 @@ export default tseslint.config(
       'packages/ui-kit/**/*.{ts,tsx}',
     ],
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: 'TSAsExpression[typeAnnotation.type="TSNeverKeyword"]',
-          message: 'The use of "as never" is strictly forbidden. Use explicit typed casts.',
-        },
-        {
-          selector: ':matches(ImportDeclaration, ExportAllDeclaration, ExportNamedDeclaration)[source.value=/^\\.{1,2}\\/.*\\.js$/]',
-          message:
-            'Use an extensionless relative import here (e.g. "./Foo", not "./Foo.js"). Next.js resolves this package from TypeScript source and cannot find .js files.',
-        },
-      ],
+      'no-restricted-syntax': ['error', NO_AS_NEVER, NO_JS_EXTENSION],
     },
   },
   {
@@ -171,5 +172,16 @@ export default tseslint.config(
         { paths: [{ name: '@onebridge/shared', message: 'Import from @onebridge/shared/browser here.', allowTypeImports: true }] },
       ],
     },
+  },
+  {
+    // Made-up people, numbers and plans must not reach a screen (Phase 3, task 03).
+    files: ['apps/web-app/{src,app}/**/*.{ts,tsx}', 'apps/web-public/{src,app}/**/*.{ts,tsx}'],
+    ignores: ['**/*.{spec,test}.{ts,tsx}'],
+    rules: { 'no-restricted-syntax': ['error', NO_AS_NEVER, NO_JS_EXTENSION, ...NO_PLACEHOLDERS] },
+  },
+  {
+    files: ['apps/admin-console/{src,app}/**/*.{ts,tsx}'],
+    ignores: ['**/*.{spec,test}.{ts,tsx}'],
+    rules: { 'no-restricted-syntax': ['error', NO_AS_NEVER, ...NO_PLACEHOLDERS] },
   },
 );
