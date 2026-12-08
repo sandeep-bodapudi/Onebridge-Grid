@@ -14,6 +14,7 @@ import {
   PlatformRole,
   RequestAuthenticator,
   assertPlatformRole,
+  logStaffAction,
 } from '@onebridge/shared';
 import { NotificationsService } from '../application/notifications.service.js';
 import { DeliveryStatus } from '../domain/channels.js';
@@ -70,7 +71,7 @@ export class OpsNotificationsController {
     @Query('limit') limit?: string,
     @Query('offset') offset?: string
   ) {
-    const { tenantId } = await this.auth(req, ['ops_reviewer']);
+    const { tenantId } = await this.auth(req, ['support']);
     const parsedLimit = limit ? Math.min(Math.max(1, parseInt(limit, 10)), 100) : 50;
     const parsedOffset = offset ? Math.max(0, parseInt(offset, 10)) : 0;
     const parsedStatus = ['sent', 'failed', 'suppressed_quiet_hours', 'retry_pending'].includes(status || '')
@@ -101,7 +102,8 @@ export class OpsNotificationsController {
   @Post('delivery-logs/retry')
   @HttpCode(HttpStatus.OK)
   async retryPendingLogs(@Req() req: RequestLike) {
-    const { tenantId } = await this.auth(req, ['ops_reviewer']);
+    const { personId, tenantId } = await this.auth(req, ['support']);
+    logStaffAction(personId, 'notifications.retry', { tenantId });
     const retriedCount = await this.notificationsService.retryPendingDeliveries(tenantId);
     return { retriedCount };
   }

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
-import { connectMongo, MongoConnectionHandle, disconnectMongo, InMemoryEventBus } from '@onebridge/shared';
+import { connectMongo, MongoConnectionHandle, disconnectMongo, InMemoryEventBus, RequestAuthenticator, PlatformRole } from '@onebridge/shared';
+import { createHmac } from 'node:crypto';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { MongoStudentRepository } from '../src/infrastructure/mongo-student.repository.js';
 import { MongoFeatureFlagRepository } from '../src/infrastructure/repositories/mongo-feature-flag.repository.js';
@@ -21,7 +22,12 @@ describe('StudentController & OpsStudentController (F27 Endpoints)', () => {
   let studentController: StudentController;
   let opsController: OpsStudentController;
 
-  const _jwtSecret = 'test-jwt-secret-at-least-32-chars-long-123456';
+  const jwtSecret = 'test-jwt-secret-at-least-32-chars-long-123456';
+  const bearer = (sub: string, platformRoles?: PlatformRole[]) => {
+    const b64 = (v: unknown) => Buffer.from(JSON.stringify(v)).toString('base64url');
+    const body = `${b64({ alg: 'HS256' })}.${b64({ sub, type: 'access', exp: Math.floor(Date.now() / 1000) + 600, platformRoles })}`;
+    return `Bearer ${body}.${createHmac('sha256', jwtSecret).update(body).digest('base64url')}`;
+  };
   const personId = 'person_student_123';
   let validAuthHeader: string;
 
@@ -49,15 +55,15 @@ describe('StudentController & OpsStudentController (F27 Endpoints)', () => {
         if (token === 'valid-token') {
           return { sub: personId, userId: personId };
         }
-        if (token === 'ops-token') {
-          return { sub: 'ops-user-1', userId: 'ops-user-1' };
-        }
         throw new Error('Invalid token');
       },
     } as unknown as TokenService;
 
     studentController = new StudentController(studentService, flagService, tokenService);
-    opsController = new OpsStudentController(studentService, tokenService);
+    opsController = new OpsStudentController(
+      studentService,
+      new RequestAuthenticator({ jwtSecret, roleLookup: { getRole: async () => null }, trustTestHeaders: false })
+    );
 
     validAuthHeader = 'Bearer valid-token';
   });
@@ -152,20 +158,26 @@ describe('StudentController & OpsStudentController (F27 Endpoints)', () => {
     expect(me?.personId).toBe(personId);
     expect(me?.institution).toBe('IIT Bombay');
 
+    // Only staff reviewers may see or decide the queue.
+    await expect(opsController.listQueue(undefined)).rejects.toMatchObject({ status: 401 });
+    await expect(opsController.listQueue(bearer(personId))).rejects.toMatchObject({ status: 403 });
+    await expect(opsController.decide(idRes!.id, bearer(personId), { decision: 'approve' })).rejects.toMatchObject({ status: 403 });
+    const reviewer = bearer('ops-user-1', ['ops_reviewer']);
+
     // 5. Ops list queue
-    const queue = await opsController.listQueue('Bearer ops-token', 'pending_review');
+    const queue = await opsController.listQueue(reviewer, 'pending_review');
     expect(queue).toHaveLength(1);
     expect(queue![0].id).toBe(idRes!.id);
 
     // 6. Ops approve
-    const approved = await opsController.decide(idRes!.id, 'Bearer ops-token', {
+    const approved = await opsController.decide(idRes!.id, reviewer, {
       decision: 'approve',
     });
     expect(approved?.status).toBe('approved');
     expect(approved?.studentId).toMatch(/^OB-S[0-9A-HJKMNP-TV-Z]{6}$/);
 
     // 7. Ops purge
-    const purgeRes = await opsController.purgeExpired('Bearer ops-token');
+    const purgeRes = await opsController.purgeExpired(reviewer);
     expect(purgeRes?.purgedCount).toBe(0);
   });
 });

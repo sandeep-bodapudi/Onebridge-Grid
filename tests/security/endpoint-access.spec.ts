@@ -20,8 +20,16 @@ let memberToken: string;
 
 const b64 = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
 
-function signAccessToken(personId: string, secret: string): string {
-  const body = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: personId, sessionId: 'check', type: 'access', exp: Math.floor(Date.now() / 1000) + 900 })}`;
+/** Which staff role each ops area belongs to (super_admin passes everything). */
+function staffRoleFor(route: string): string {
+  if (route.includes('ops/flags') || route.includes('ops/impersonate')) return 'super_admin';
+  if (route.includes('nfc-orders')) return 'fulfilment';
+  if (route.includes('ops/notifications')) return 'support';
+  return 'ops_reviewer';
+}
+
+function signAccessToken(personId: string, secret: string, platformRoles?: string[]): string {
+  const body = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: personId, sessionId: 'check', type: 'access', exp: Math.floor(Date.now() / 1000) + 900, platformRoles })}`;
   return `${body}.${createHmac('sha256', secret).update(body).digest('base64url')}`;
 }
 
@@ -121,5 +129,23 @@ describe('endpoint access on the production API', () => {
     for (const line of answers) console.log(line);
     // Equal, not "subset": a new hole fails, and so does a fixed one still on the list.
     expect(holes.sort()).toEqual([...KNOWN_OPEN_UNTIL_PHASE_2].sort());
+  }, 300_000);
+
+  it('lets the right staff role in and keeps other staff out', async () => {
+    const wrong: string[] = [];
+    const staffRoutes = Object.keys(ENDPOINTS).filter((r) => accessOf(r) === 'staff');
+    const as = (role: string) => ({ authorization: `Bearer ${signAccessToken('staff-1', api.env.JWT_SECRET, [role])}` });
+    for (const route of staffRoutes) {
+      const role = staffRoleFor(route);
+      const allowed = await call(route, as(role));
+      if (REFUSED.includes(allowed)) wrong.push(`${role} refused (${allowed}): ${route}`);
+      const other = role === 'fulfilment' ? 'support' : 'fulfilment';
+      const refused = await call(route, as(other));
+      if (!REFUSED.includes(refused) && !KNOWN_OPEN_UNTIL_PHASE_2.includes(`ordinary member: ${route}`)) {
+        wrong.push(`${other} allowed (${refused}): ${route}`);
+      }
+    }
+    console.log(`Checked ${staffRoutes.length} staff routes with the right and a wrong role.`);
+    expect(wrong).toEqual([]);
   }, 300_000);
 });

@@ -1,7 +1,7 @@
 import { APP_GUARD } from '@nestjs/core';
 import { Module, DynamicModule, Global } from '@nestjs/common';
 import crypto from 'node:crypto';
-import { MongoConnectionHandle, connectMongo, FakeOtpSender, FakeEventBus, InMemoryEventBus, PublishableEventBus, EmailSender, createEmailSender, assertNotFakeInProduction } from '@onebridge/shared';
+import { MongoConnectionHandle, connectMongo, FakeOtpSender, FakeEventBus, InMemoryEventBus, PublishableEventBus, EmailSender, createEmailSender, assertNotFakeInProduction, RequestAuthenticator, trustTestHeaders } from '@onebridge/shared';
 import { IdentityEnvConfig, loadAndValidateEnv } from './config/env.js';
 import { KeyService } from './application/key.service.js';
 import { TokenService } from './application/token.service.js';
@@ -93,6 +93,17 @@ export class IdentityModule {
       useFactory: () => new ServiceKeyGuard(config.internalServiceKey),
     };
 
+    // Verifies staff sign-ins on ops endpoints. Identity needs no company role here.
+    const requestAuthenticatorProvider = {
+      provide: RequestAuthenticator,
+      useFactory: () =>
+        new RequestAuthenticator({
+          jwtSecret: config.jwtSecret,
+          roleLookup: { getRole: async () => null },
+          trustTestHeaders: trustTestHeaders(config.nodeEnv),
+        }),
+    };
+
     const csrfOriginGuardProvider = {
       provide: CsrfOriginGuard,
       useFactory: () => new CsrfOriginGuard(config.appUrl),
@@ -116,6 +127,7 @@ export class IdentityModule {
         tokenServiceProvider,
         serviceKeyGuardProvider,
         csrfOriginGuardProvider,
+        requestAuthenticatorProvider,
         {
           provide: 'INTERNAL_SERVICE_KEY',
           useValue: config.internalServiceKey,

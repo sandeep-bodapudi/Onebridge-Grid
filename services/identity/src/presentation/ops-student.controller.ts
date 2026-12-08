@@ -6,44 +6,24 @@ import {
   HttpCode,
   HttpException,
   HttpStatus,
+  Inject,
   Param,
   Post,
   Query,
-  UnauthorizedException,
 } from '@nestjs/common';
 import { StudentService, StudentError } from '../application/student.service.js';
-import { TokenService } from '../application/token.service.js';
+import { RequestAuthenticator, logStaffAction, requireStaff } from '@onebridge/shared';
 import type { DecideStudentInput } from '../application/student.service.js';
 
 @Controller('ops/students')
 export class OpsStudentController {
   constructor(
     private readonly studentService: StudentService,
-    private readonly tokenService: TokenService
+    @Inject(RequestAuthenticator) private readonly authenticator: RequestAuthenticator
   ) {}
 
-  private authenticateOps(authHeader?: string): string {
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      throw new UnauthorizedException({
-        type: 'https://tools.ietf.org/html/rfc7807',
-        title: 'Unauthorized',
-        status: HttpStatus.UNAUTHORIZED,
-        detail: 'Missing or invalid Authorization header for Ops endpoint',
-      });
-    }
-
-    try {
-      const token = authHeader.substring(7);
-      const decoded = this.tokenService.verifyAccessToken(token);
-      return (decoded.sub || decoded.userId) as string;
-    } catch {
-      throw new UnauthorizedException({
-        type: 'https://tools.ietf.org/html/rfc7807',
-        title: 'Unauthorized',
-        status: HttpStatus.UNAUTHORIZED,
-        detail: 'Expired or invalid access token',
-      });
-    }
+  private staff(authorization: string | undefined): Promise<string> {
+    return requireStaff(this.authenticator, { authorization }, ['ops_reviewer']);
   }
 
   private handleStudentError(err: unknown): never {
@@ -68,7 +48,7 @@ export class OpsStudentController {
     @Query('status') status?: string,
     @Query('needsSeniorReview') needsSeniorReview?: string
   ) {
-    this.authenticateOps(authHeader);
+    await this.staff(authHeader);
 
     try {
       const filter: { status?: string; needsSeniorReview?: boolean } = {};
@@ -89,7 +69,8 @@ export class OpsStudentController {
     @Headers('authorization') authHeader: string | undefined,
     @Body() body: DecideStudentInput
   ) {
-    const reviewerPersonId = this.authenticateOps(authHeader);
+    const reviewerPersonId = await this.staff(authHeader);
+    logStaffAction(reviewerPersonId, 'student.decide', { id });
 
     try {
       return await this.studentService.decideApplication(id, reviewerPersonId, body);
@@ -101,7 +82,8 @@ export class OpsStudentController {
   @Post('purge-expired')
   @HttpCode(HttpStatus.OK)
   async purgeExpired(@Headers('authorization') authHeader: string | undefined) {
-    this.authenticateOps(authHeader);
+    const staffId = await this.staff(authHeader);
+    logStaffAction(staffId, 'student.purge-expired');
 
     try {
       const purgedCount = await this.studentService.purgeExpiredDocuments();

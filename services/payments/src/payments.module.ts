@@ -3,8 +3,7 @@ import {
   MongoConnectionHandle,
   PublishableEventBus,
   InMemoryEventBus,
-  assertNotFakeInProduction,
-} from '@onebridge/shared';
+  assertNotFakeInProduction, RequestAuthenticator, createRequestAuthenticator, resolveInternalServiceKey, resolveServiceJwtSecret } from '@onebridge/shared';
 import { PaymentsConfig, loadAndValidateEnv } from './config/env.js';
 import type { PaymentGateway } from './domain/payment-gateway.interface.js';
 import { FakePaymentGateway } from './infrastructure/fake-payment-gateway.js';
@@ -29,6 +28,7 @@ export interface PaymentsModuleOptions {
   connectionHandle?: MongoConnectionHandle;
   eventBus?: PublishableEventBus;
   paymentGateway?: PaymentGateway;
+  requestAuthenticator?: RequestAuthenticator;
 }
 
 @Global()
@@ -84,6 +84,18 @@ export class PaymentsModule implements OnModuleInit {
           webhookSecret: config.razorpayWebhookSecret || '',
         });
       },
+    };
+
+    const requestAuthenticatorProvider = {
+      provide: RequestAuthenticator,
+      useFactory: () =>
+        options.requestAuthenticator ||
+        createRequestAuthenticator({
+          nodeEnv: config.nodeEnv,
+          jwtSecret: resolveServiceJwtSecret(config.nodeEnv, config.jwtSecret),
+          identityApiUrl: config.identityApiUrl || 'http://localhost:4001',
+          internalServiceKey: resolveInternalServiceKey(config.internalServiceKey, config.nodeEnv),
+        }),
     };
 
     const subscriptionRepoProvider = {
@@ -204,6 +216,7 @@ export class PaymentsModule implements OnModuleInit {
         envProvider,
         eventBusProvider,
         gatewayProvider,
+        requestAuthenticatorProvider,
         subscriptionRepoProvider,
         transactionRepoProvider,
         invoiceRepoProvider,

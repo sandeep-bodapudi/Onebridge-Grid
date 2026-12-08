@@ -2,32 +2,41 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   HttpCode,
   HttpException,
   HttpStatus,
+  Inject,
   Param,
   Put,
   Query,
 } from '@nestjs/common';
+import { RequestAuthenticator, logStaffAction, requireStaff } from '@onebridge/shared';
 import { FeatureFlagService } from '../application/feature-flag.service.js';
 import type { SetFeatureFlagInput } from '../domain/feature-flag.js';
 
 @Controller()
 export class FeatureFlagController {
-  constructor(private readonly featureFlagService: FeatureFlagService) {}
+  constructor(
+    private readonly featureFlagService: FeatureFlagService,
+    @Inject(RequestAuthenticator) private readonly authenticator: RequestAuthenticator
+  ) {}
 
   @Get('ops/flags')
-  async listFlags() {
+  async listFlags(@Headers() headers: Record<string, string | undefined>) {
+    await requireStaff(this.authenticator, headers, ['super_admin']);
     return this.featureFlagService.listFlags();
   }
 
   @Put('ops/flags/:key')
   @HttpCode(HttpStatus.OK)
   async setFlag(
+    @Headers() headers: Record<string, string | undefined>,
     @Param('key') key: string,
-    @Body() body: Omit<SetFeatureFlagInput, 'key'> & { updatedBy?: string }
+    @Body() body: Omit<SetFeatureFlagInput, 'key'>
   ) {
-    const updatedBy = body.updatedBy || 'ops_super_admin';
+    const staffId = await requireStaff(this.authenticator, headers, ['super_admin']);
+    logStaffAction(staffId, 'flag.set', { id: key });
     return this.featureFlagService.setFlag(
       {
         key,
@@ -36,7 +45,7 @@ export class FeatureFlagController {
         allowedTenants: body.allowedTenants,
         rolloutPercentage: body.rolloutPercentage,
       },
-      updatedBy
+      staffId
     );
   }
 

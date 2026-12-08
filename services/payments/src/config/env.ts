@@ -1,4 +1,5 @@
 import dotenv from 'dotenv';
+import { resolveInternalServiceKey, resolveServiceJwtSecret } from '@onebridge/shared';
 dotenv.config();
 
 export interface PaymentsConfig {
@@ -11,6 +12,10 @@ export interface PaymentsConfig {
   razorpayKeySecret?: string;
   razorpayWebhookSecret?: string;
   useFakeGateway: boolean;
+  /** Same values as identity, to verify sign-ins and look up company roles. */
+  jwtSecret?: string;
+  identityApiUrl?: string;
+  internalServiceKey?: string;
 }
 
 export function loadPaymentsConfig(): PaymentsConfig {
@@ -25,6 +30,9 @@ export function loadPaymentsConfig(): PaymentsConfig {
     razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET,
     razorpayWebhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET,
     useFakeGateway: process.env.USE_FAKE_PAYMENT_GATEWAY === 'true' || nodeEnv !== 'production',
+    jwtSecret: resolveServiceJwtSecret(nodeEnv, process.env.JWT_SECRET),
+    identityApiUrl: process.env.IDENTITY_API_URL || 'http://localhost:4001',
+    internalServiceKey: resolveInternalServiceKey(process.env.INTERNAL_SERVICE_KEY, nodeEnv),
   };
 }
 
