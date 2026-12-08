@@ -22,7 +22,8 @@ const b64 = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('bas
 
 /** Which staff role each ops area belongs to (super_admin passes everything). */
 function staffRoleFor(route: string): string {
-  if (route.includes('ops/flags') || route.includes('ops/impersonate')) return 'super_admin';
+  if (route.includes('ops/flags')) return 'super_admin';
+  if (route.includes('ops/impersonate') || route.includes('ops/support-requests')) return 'support';
   if (route.includes('nfc-orders')) return 'fulfilment';
   if (route.includes('ops/notifications')) return 'support';
   return 'ops_reviewer';
@@ -129,6 +130,18 @@ describe('endpoint access on the production API', () => {
     for (const line of answers) console.log(line);
     // Equal, not "subset": a new hole fails, and so does a fixed one still on the list.
     expect(holes.sort()).toEqual([...KNOWN_OPEN_UNTIL_PHASE_2].sort());
+  }, 300_000);
+
+  it('lets a support view change nothing, anywhere, and read nothing once it has ended', async () => {
+    // A well-signed token for the member's own company whose support session does not exist.
+    const body = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: MEMBER, sessionId: 'x', type: 'access', impersonationSessionId: 'ended', impersonatedBy: 'staff-1', exp: Math.floor(Date.now() / 1000) + 900 })}`;
+    const headers = { authorization: `Bearer ${body}.${createHmac('sha256', api.env.JWT_SECRET).update(body).digest('base64url')}`, 'x-tenant-id': MY_COMPANY };
+    const allowed: string[] = [];
+    for (const route of Object.keys(ENDPOINTS)) {
+      const status = await call(route, headers, MY_COMPANY);
+      if (!REFUSED.includes(status)) allowed.push(`${status}  ${route}`);
+    }
+    expect(allowed).toEqual([]);
   }, 300_000);
 
   it('lets the right staff role in and keeps other staff out', async () => {

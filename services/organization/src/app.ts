@@ -3,7 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import type { INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
-import { GlobalExceptionFilter, correlationIdMiddleware } from '@onebridge/shared';
+import { GlobalExceptionFilter, correlationIdMiddleware, supportViewMiddleware } from '@onebridge/shared';
 import { OrganizationModule, OrganizationModuleOptions } from './organization.module.js';
 import { loadAndValidateEnv } from './config/env.js';
 
@@ -46,6 +46,7 @@ export async function createApp(options: OrganizationModuleOptions = {}): Promis
     ],
   });
 
+  app.use(supportViewMiddleware());
   app.useGlobalFilters(new GlobalExceptionFilter());
 
   return app;

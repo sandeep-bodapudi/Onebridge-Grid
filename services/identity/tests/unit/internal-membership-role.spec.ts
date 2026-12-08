@@ -18,7 +18,7 @@ describe('GET /internal/memberships/role (D-SERVICE-AUTH)', () => {
       scope: { branchId: 'B01' },
     });
     const rbacService = new RbacService(membershipRepo, new InMemoryPersonRepository(), new FakeEventBus());
-    controller = new NestInternalController(rbacService);
+    controller = new NestInternalController(rbacService, {} as unknown as ConstructorParameters<typeof NestInternalController>[1]);
   });
 
   it("returns the person's role and scope in the company", async () => {

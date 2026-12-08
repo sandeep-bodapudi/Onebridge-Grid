@@ -14,6 +14,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { RbacService } from '../application/rbac.service.js';
+import { ImpersonationService } from '../application/impersonation.service.js';
 import { MembershipProps } from '../domain/membership.js';
 import { Role } from '@onebridge/shared';
 import { ServiceKeyGuard } from './guards/service-key.guard.js';
@@ -21,7 +22,10 @@ import { ServiceKeyGuard } from './guards/service-key.guard.js';
 @Controller('internal')
 @UseGuards(ServiceKeyGuard)
 export class NestInternalController {
-  constructor(private readonly rbacService: RbacService) {}
+  constructor(
+    private readonly rbacService: RbacService,
+    private readonly impersonation: ImpersonationService
+  ) {}
 
   private idempotencyCache = new Map<
     string,
@@ -33,6 +37,12 @@ export class NestInternalController {
    * requests after verifying the access token themselves (D-SERVICE-AUTH).
    * Service-key protected; never reachable with a user token.
    */
+  /** Is this support session still running? Every service asks before honouring its token. */
+  @Get('support-sessions/:id')
+  async supportSession(@Param('id') id: string): Promise<{ active: boolean }> {
+    return { active: await this.impersonation.isActive(id) };
+  }
+
   @Get('memberships/role')
   async getMembershipRole(
     @Query('personId') personId?: string,

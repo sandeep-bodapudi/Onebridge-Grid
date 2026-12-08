@@ -34,94 +34,81 @@ describe('F25 Consented Impersonation & Runtime Feature Flags', () => {
 
   beforeEach(async () => {
     await handle._getInternalDb().collection('impersonation_sessions').deleteMany({});
+    await handle._getInternalDb().collection('support_requests').deleteMany({});
     await handle._getInternalDb().collection('feature_flags').deleteMany({});
   });
 
   describe('Consented Impersonation', () => {
-    it('rejects impersonation request without explicit reason or consent ticket', async () => {
-      await expect(
-        impersonationService.startSession({
-          adminPersonId: 'admin-1',
-          targetPersonId: 'user-100',
-          tenantId: 'tenant-100',
-          reason: '',
-          consentTicket: 'TICKET-99',
-        })
-      ).rejects.toThrow(ImpersonationError);
+    /** Staff ask, the company's owner allows. */
+    async function approvedRequest(tenantId = 'tenant-acme', owner = 'owner-1') {
+      const request = await impersonationService.requestAccess('admin-ops', { tenantId, reason: 'Card will not publish' });
+      await impersonationService.approve(tenantId, request.id, owner);
+      return request;
+    }
 
-      await expect(
-        impersonationService.startSession({
-          adminPersonId: 'admin-1',
-          targetPersonId: 'user-100',
-          tenantId: 'tenant-100',
-          reason: 'Diagnosing invite failure',
-          consentTicket: '',
-        })
-      ).rejects.toThrow(ImpersonationError);
+    it('rejects a request without a company or a reason', async () => {
+      await expect(impersonationService.requestAccess('admin-ops', { tenantId: 'tenant-acme', reason: ' ' })).rejects.toThrow(ImpersonationError);
+      await expect(impersonationService.requestAccess('admin-ops', { reason: 'help' })).rejects.toThrow(ImpersonationError);
     });
 
-    it('initiates 30-minute timeboxed session and returns dual-context token', async () => {
-      const result = await impersonationService.startSession({
-        adminPersonId: 'admin-ops',
-        targetPersonId: 'user-emp-5',
-        tenantId: 'tenant-acme',
-        reason: 'Customer requested help setting up digital card',
-        consentTicket: 'ZEN-48291',
-      });
+    it('refuses to start on free text, an unanswered request or a declined one', async () => {
+      await expect(impersonationService.startSession('admin-ops', { consentTicket: 'ZEN-48291' })).rejects.toMatchObject({ statusCode: 403 });
+      const request = await impersonationService.requestAccess('admin-ops', { tenantId: 'tenant-acme', reason: 'help' });
+      await expect(impersonationService.startSession('admin-ops', { consentTicket: request.id })).rejects.toMatchObject({ statusCode: 403 });
+      await impersonationService.withdraw('tenant-acme', request.id, 'owner-1');
+      await expect(impersonationService.startSession('admin-ops', { consentTicket: request.id })).rejects.toMatchObject({ statusCode: 403 });
+    });
 
-      expect(result.session.id).toBeDefined();
+    it('lets only the company concerned answer', async () => {
+      const request = await impersonationService.requestAccess('admin-ops', { tenantId: 'tenant-acme', reason: 'help' });
+      await expect(impersonationService.approve('tenant-other', request.id, 'owner-9')).rejects.toMatchObject({ statusCode: 404 });
+    });
+
+    it('starts a 30-minute session as the person who approved, once per approval', async () => {
+      const request = await approvedRequest();
+      const result = await impersonationService.startSession('admin-ops', { consentTicket: request.id });
+
       expect(result.session.adminPersonId).toBe('admin-ops');
-      expect(result.session.targetPersonId).toBe('user-emp-5');
+      expect(result.session.targetPersonId).toBe('owner-1');
       expect(result.session.tenantId).toBe('tenant-acme');
-      expect(result.expiresInSeconds).toBe(1800); // 30 minutes
+      expect(result.expiresInSeconds).toBe(1800);
 
-      // Parse JWT payload without verification
-      const parts = result.accessToken.split('.');
-      expect(parts.length).toBe(3);
-      const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString('utf8'));
-      expect(payload.sub).toBe('user-emp-5');
+      const payload = JSON.parse(Buffer.from(result.accessToken.split('.')[1], 'base64').toString('utf8'));
+      expect(payload.type).toBe('access');
+      expect(payload.sub).toBe('owner-1');
       expect(payload.impersonatedBy).toBe('admin-ops');
       expect(payload.impersonationSessionId).toBe(result.session.id);
       expect(payload.tenantId).toBe('tenant-acme');
+      expect(payload.platformRoles).toBeUndefined();
 
-      // Validate session is active
-      const validated = await impersonationService.validateSession(result.session.id);
-      expect(validated.id).toBe(result.session.id);
+      expect((await impersonationService.validateSession(result.session.id)).id).toBe(result.session.id);
+      await expect(impersonationService.startSession('admin-ops', { consentTicket: request.id })).rejects.toMatchObject({ statusCode: 403 });
     });
 
-    it('terminates impersonation session on demand', async () => {
-      const { session } = await impersonationService.startSession({
-        adminPersonId: 'admin-ops',
-        targetPersonId: 'user-emp-5',
-        tenantId: 'tenant-acme',
-        reason: 'Investigate access issue',
-        consentTicket: 'ZEN-11223',
-      });
-
-      await impersonationService.terminateSession(session.id);
-
-      await expect(impersonationService.validateSession(session.id)).rejects.toThrow(
-        'This impersonation session has been terminated'
-      );
+    it('refuses an approval older than a day', async () => {
+      const request = await approvedRequest();
+      vi.setSystemTime(new Date(Date.now() + 25 * 3600_000));
+      await expect(impersonationService.startSession('admin-ops', { consentTicket: request.id })).rejects.toMatchObject({ statusCode: 403 });
+      vi.useRealTimers();
     });
 
-    it('rejects expired session after 30 minutes', async () => {
-      const { session } = await impersonationService.startSession({
-        adminPersonId: 'admin-ops',
-        targetPersonId: 'user-emp-5',
-        tenantId: 'tenant-acme',
-        reason: 'Investigate access issue',
-        consentTicket: 'ZEN-11223',
-      });
+    it('ends at once when staff or the company stop it', async () => {
+      const request = await approvedRequest();
+      const { session } = await impersonationService.startSession('admin-ops', { consentTicket: request.id });
+      expect(await impersonationService.isActive(session.id)).toBe(true);
 
-      // Fast forward time past 30 minutes
-      const past30Mins = new Date(Date.now() + 31 * 60 * 1000);
-      vi.setSystemTime(past30Mins);
+      await impersonationService.withdraw('tenant-acme', request.id, 'owner-1');
 
-      await expect(impersonationService.validateSession(session.id)).rejects.toThrow(
-        'The 30-minute impersonation timebox has expired'
-      );
+      expect(await impersonationService.isActive(session.id)).toBe(false);
+      await expect(impersonationService.validateSession(session.id)).rejects.toThrow('This support session has been ended');
+    });
 
+    it('rejects an expired session after 30 minutes', async () => {
+      const request = await approvedRequest();
+      const { session } = await impersonationService.startSession('admin-ops', { consentTicket: request.id });
+      vi.setSystemTime(new Date(Date.now() + 31 * 60 * 1000));
+
+      await expect(impersonationService.validateSession(session.id)).rejects.toThrow('The 30-minute support session has expired');
       vi.useRealTimers();
     });
   });

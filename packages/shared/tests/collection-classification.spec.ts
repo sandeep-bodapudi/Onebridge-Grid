@@ -53,6 +53,7 @@ describe('Collection Classification Registry & Base Class Guard', () => {
       'invoice_counters',
       // F25: Consented ops admin impersonation sessions and global feature flags
       'impersonation_sessions',
+      'support_requests',
       'feature_flags',
       // F24: Web Push notification VAPID subscriptions per device/browser
       'push_subscriptions',

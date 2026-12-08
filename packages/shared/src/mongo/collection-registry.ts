@@ -340,6 +340,11 @@ export const KNOWN_COLLECTIONS: Record<string, CollectionMetadata> = {
     classification: 'tenant-scoped',
     description: 'F25: Ops KYB company verification queue records with GSTIN and SLA timers',
   },
+  support_requests: {
+    name: 'support_requests',
+    classification: 'global',
+    description: 'Support access requests that a company owner or admin approves or declines',
+  },
   impersonation_sessions: {
     name: 'impersonation_sessions',
     classification: 'global',

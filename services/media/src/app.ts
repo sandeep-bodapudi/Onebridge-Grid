@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import type { INestApplication } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
-import { GlobalExceptionFilter, correlationIdMiddleware } from '@onebridge/shared';
+import { GlobalExceptionFilter, correlationIdMiddleware, supportViewMiddleware } from '@onebridge/shared';
 import { MediaModule, MediaModuleOptions } from './media.module.js';
 import { loadEnv } from './config/env.js';
 
@@ -37,6 +37,7 @@ export async function createApp(options: MediaModuleOptions = {}): Promise<INest
     ],
   });
 
+  app.use(supportViewMiddleware());
   app.useGlobalFilters(new GlobalExceptionFilter());
 
   return app;

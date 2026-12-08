@@ -380,7 +380,9 @@ export class OrganizationModule implements OnModuleInit {
         orgRepo: MongoOrganizationRepository,
         eventBus: EventBusLike
       ) => {
-        return new AuditLogService(auditRepo, orgRepo, eventBus);
+        const audit = new AuditLogService(auditRepo, orgRepo, eventBus);
+        audit.followSupportAccess();
+        return audit;
       },
       inject: [MongoAuditRepository, MongoOrganizationRepository, 'EVENT_BUS'],
     };

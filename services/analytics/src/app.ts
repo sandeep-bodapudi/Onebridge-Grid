@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import type { INestApplication } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
-import { GlobalExceptionFilter, correlationIdMiddleware } from '@onebridge/shared';
+import { GlobalExceptionFilter, correlationIdMiddleware, supportViewMiddleware } from '@onebridge/shared';
 import { AnalyticsModule, AnalyticsModuleOptions } from './analytics.module.js';
 import { loadAndValidateEnv } from './config/env.js';
 
@@ -37,6 +37,7 @@ export async function createApp(
     ],
   });
 
+  app.use(supportViewMiddleware());
   app.useGlobalFilters(new GlobalExceptionFilter());
 
   return app;

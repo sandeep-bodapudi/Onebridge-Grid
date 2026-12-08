@@ -3,6 +3,7 @@ import {
   TenantContext,
   EventBus,
   redactSensitiveFields,
+  SubscribableEventBus,
 } from '@onebridge/shared';
 import { AuditLogProps, AuditQueryFilter } from '../domain/audit-log.js';
 import { MongoAuditRepository } from '../infrastructure/mongo-audit.repository.js';
@@ -86,6 +87,21 @@ export class AuditLogService {
     private readonly orgRepo: MongoOrganizationRepository,
     private readonly eventBus: EventBusLike | EventBus
   ) {}
+
+  /** The company sees in its own audit log when OneBridge support looked at its account. */
+  followSupportAccess(): void {
+    const bus = this.eventBus as Partial<SubscribableEventBus>;
+    for (const type of ['support.access_started', 'support.access_ended']) {
+      bus.subscribe?.(type, async (event) => {
+        const { sessionId, actorId, viewedPersonId, expiresAt } = event.payload as Record<string, string>;
+        await this.recordAudit(
+          event.tenantId,
+          { actor: actorId, action: type, entityType: 'support_session', entityId: sessionId, after: { viewedPersonId, expiresAt } },
+          event.correlationId
+        );
+      });
+    }
+  }
 
   // AC-1, AC-5: Record audit entry with actor, action, entity, before, after, timestamp, IP
   // Auto-redacting passwords, tokens, secrets, hashes, and OTPs

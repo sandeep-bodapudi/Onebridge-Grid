@@ -93,15 +93,16 @@ export class IdentityModule {
       useFactory: () => new ServiceKeyGuard(config.internalServiceKey),
     };
 
-    // Verifies staff sign-ins on ops endpoints. Identity needs no company role here.
+    // Verifies staff sign-ins on ops endpoints, and company roles for support-access consent.
     const requestAuthenticatorProvider = {
       provide: RequestAuthenticator,
-      useFactory: () =>
+      useFactory: (rbac: RbacService) =>
         new RequestAuthenticator({
           jwtSecret: config.jwtSecret,
-          roleLookup: { getRole: async () => null },
+          roleLookup: { getRole: (personId, tenantId) => rbac.getMembershipRole(personId, tenantId) },
           trustTestHeaders: trustTestHeaders(config.nodeEnv),
         }),
+      inject: [RbacService],
     };
 
     const csrfOriginGuardProvider = {
