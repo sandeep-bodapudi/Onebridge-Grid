@@ -10,7 +10,8 @@
     "test:e2e": "playwright test",
     "check:scripts": "node scripts/check-no-echo-scripts.mjs",
     "check:budgets": "node scripts/check-public-budgets.mjs",
-    "contracts:gen": "pnpm -r --if-present run contracts:gen"
+    "contracts:gen": "pnpm -r --if-present run contracts:gen",
+    "check:start": "node scripts/check-start.mjs"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.3",

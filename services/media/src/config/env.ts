@@ -30,3 +30,6 @@ export function loadEnv(overrides?: Partial<MediaEnv>): MediaEnv {
     publicMediaBase: overrides?.publicMediaBase ?? (process.env.PUBLIC_MEDIA_BASE || '/media'),
   };
 }
+
+/** The name scripts/prod-api.mjs calls on every service. */
+export const loadAndValidateEnv = loadEnv;

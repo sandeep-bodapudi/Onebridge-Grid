@@ -2,9 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feat/**', 'launch/**']
   pull_request:
-    branches: [main]
 
 jobs:
   validate:
@@ -46,11 +45,23 @@ jobs:
       - name: Build Workspace Packages
         run: pnpm -r --filter "./packages/**" --if-present run build
 
+      - name: Build All Services
+        run: pnpm -r --filter "./services/**" run build
+
       - name: Build Web Public
         run: pnpm --filter @onebridge/web-public build
 
       - name: Check Visitor Page JS & LCP Budgets (CI Gate Condition 2)
         run: pnpm run check:budgets
+
+      - name: Build Web App
+        run: pnpm --filter @onebridge/web-app build
+
+      - name: Build Admin Console
+        run: pnpm --filter @onebridge/admin-console build
+
+      - name: Start the API and check health
+        run: pnpm run check:start
 
       - name: Typecheck
         run: pnpm run typecheck
