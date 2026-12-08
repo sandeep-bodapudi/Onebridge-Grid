@@ -2,6 +2,8 @@ import { serviceKeyMatches } from '@onebridge/shared';
 import {
   Controller,
   Post,
+  Get,
+  Query,
   Body,
   Headers,
   HttpCode,
@@ -28,6 +30,24 @@ export class InternalCardsController {
         detail: 'Service key required',
       });
     }
+  }
+
+  /** Who each card belongs to, for the analytics service. */
+  @Get('directory')
+  async cardDirectory(
+    @Query('tenantId') tenantId?: string,
+    @Headers('x-service-key') serviceKey?: string
+  ) {
+    this.checkServiceKey(serviceKey);
+    if (!tenantId) {
+      throw new BadRequestException({
+        type: 'https://tools.ietf.org/html/rfc7807',
+        title: 'Bad Request',
+        status: 400,
+        detail: 'tenantId is required',
+      });
+    }
+    return { cards: await this.cardsService.listCardDirectory(String(tenantId)) };
   }
 
   @Post('repoint')

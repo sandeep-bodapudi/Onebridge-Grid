@@ -11,6 +11,8 @@ export interface RollupIncrement {
   qrScans?: number;
   nfcTaps?: number;
   sourceTag?: string;
+  /** Events behind `sourceTag` (1 when not given). */
+  sourceHits?: number;
 }
 
 export interface AnalyticsSummaryResult {

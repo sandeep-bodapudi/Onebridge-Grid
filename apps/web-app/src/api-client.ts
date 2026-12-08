@@ -2383,28 +2383,28 @@ export const apiClient = {
     return res.json() as Promise<T>;
   },
 
-  async getAnalyticsSummary(params: { tenantId?: string; cardId?: string; branchId?: string; periodDays?: number }): Promise<AnalyticsSummary> {
+  async getAnalyticsSummary(params: { tenantId?: string; cardId?: string; branchId?: string; periodDays?: 7 | 30 | 90 }): Promise<AnalyticsSummary> {
     const query = new URLSearchParams();
     if (params.cardId) query.set('cardId', params.cardId);
     if (params.branchId) query.set('branchId', params.branchId);
-    if (params.periodDays) query.set('periodDays', String(params.periodDays));
+    if (params.periodDays) query.set('period', `${params.periodDays}d`);
     const qs = query.toString();
     return this.analyticsRequest<AnalyticsSummary>(`/analytics/summary${qs ? `?${qs}` : ''}`, { method: 'GET' }, params.tenantId, 'Could not load analytics summary');
   },
 
-  async getAnalyticsTimeseries(params: { tenantId?: string; cardId?: string; branchId?: string; periodDays?: number }): Promise<AnalyticsTimeseriesResponse> {
+  async getAnalyticsTimeseries(params: { tenantId?: string; cardId?: string; branchId?: string; periodDays?: 7 | 30 | 90 }): Promise<AnalyticsTimeseriesResponse> {
     const query = new URLSearchParams();
     if (params.cardId) query.set('cardId', params.cardId);
     if (params.branchId) query.set('branchId', params.branchId);
-    if (params.periodDays) query.set('periodDays', String(params.periodDays));
+    if (params.periodDays) query.set('period', `${params.periodDays}d`);
     const qs = query.toString();
     return this.analyticsRequest<AnalyticsTimeseriesResponse>(`/analytics/timeseries${qs ? `?${qs}` : ''}`, { method: 'GET' }, params.tenantId, 'Could not load analytics timeseries');
   },
 
-  async getAnalyticsLeaderboard(params: { tenantId?: string; branchId?: string; periodDays?: number; limit?: number }): Promise<AnalyticsLeaderboardResponse> {
+  async getAnalyticsLeaderboard(params: { tenantId?: string; branchId?: string; periodDays?: 7 | 30 | 90; limit?: number }): Promise<AnalyticsLeaderboardResponse> {
     const query = new URLSearchParams();
     if (params.branchId) query.set('branchId', params.branchId);
-    if (params.periodDays) query.set('periodDays', String(params.periodDays));
+    if (params.periodDays) query.set('period', `${params.periodDays}d`);
     if (params.limit) query.set('limit', String(params.limit));
     const qs = query.toString();
     return this.analyticsRequest<AnalyticsLeaderboardResponse>(`/analytics/leaderboard${qs ? `?${qs}` : ''}`, { method: 'GET' }, params.tenantId, 'Could not load analytics leaderboard');

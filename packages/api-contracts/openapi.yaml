@@ -4449,6 +4449,9 @@ paths:
           name: branchId
           schema: { type: string }
         - in: query
+          name: period
+          schema: { type: string, enum: ['7d', '30d', '90d'], default: '7d' }
+        - in: query
           name: limit
           schema: { type: integer, default: 10 }
       responses:

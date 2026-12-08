@@ -20,8 +20,9 @@ import { MongoAnalyticsStore } from './infrastructure/mongo-analytics-store.js';
 import { AnalyticsIngestionService } from './application/analytics-ingestion.service.js';
 import {
   AnalyticsQueryService,
-  CardMembershipLookup,
+  CardDirectory,
 } from './application/analytics-query.service.js';
+import { HttpCardDirectory } from './infrastructure/http-card-directory.js';
 import { RetentionCleaner } from './application/retention-cleaner.js';
 import { AnalyticsIngestionController } from './presentation/analytics-ingestion.controller.js';
 import { AnalyticsQueryController } from './presentation/analytics-query.controller.js';
@@ -31,13 +32,13 @@ import {
 } from './presentation/guards/tenant-auth.guard.js';
 
 export const ANALYTICS_STORE = 'ANALYTICS_STORE';
-export const CARD_MEMBERSHIP_LOOKUP = 'CARD_MEMBERSHIP_LOOKUP';
+export const CARD_DIRECTORY = 'CARD_DIRECTORY';
 
 export interface AnalyticsModuleOptions {
   envConfig?: AnalyticsEnvConfig;
   connectionHandle?: MongoConnectionHandle;
   analyticsStore?: AnalyticsStore;
-  cardMembershipLookup?: CardMembershipLookup;
+  cardDirectory?: CardDirectory;
   eventBus?: PublishableEventBus;
   requestAuthenticator?: RequestAuthenticator;
 }
@@ -89,9 +90,10 @@ export class AnalyticsModule implements OnModuleInit {
       },
     };
 
-    const cardLookupProvider = {
-      provide: CARD_MEMBERSHIP_LOOKUP,
-      useValue: options.cardMembershipLookup,
+    const cardDirectoryProvider = {
+      provide: CARD_DIRECTORY,
+      useValue:
+        options.cardDirectory || new HttpCardDirectory(config.cardsApiUrl, config.internalServiceKey),
     };
 
     const ingestionServiceProvider = {
@@ -104,10 +106,10 @@ export class AnalyticsModule implements OnModuleInit {
 
     const queryServiceProvider = {
       provide: AnalyticsQueryService,
-      useFactory: (store: AnalyticsStore, lookup?: CardMembershipLookup) => {
-        return new AnalyticsQueryService(store, lookup);
+      useFactory: (store: AnalyticsStore, directory: CardDirectory) => {
+        return new AnalyticsQueryService(store, directory);
       },
-      inject: [ANALYTICS_STORE, { token: CARD_MEMBERSHIP_LOOKUP, optional: true }],
+      inject: [ANALYTICS_STORE, CARD_DIRECTORY],
     };
 
     const retentionCleanerProvider = {
@@ -138,7 +140,7 @@ export class AnalyticsModule implements OnModuleInit {
         envProvider,
         eventBusProvider,
         storeProvider,
-        cardLookupProvider,
+        cardDirectoryProvider,
         ingestionServiceProvider,
         queryServiceProvider,
         retentionCleanerProvider,

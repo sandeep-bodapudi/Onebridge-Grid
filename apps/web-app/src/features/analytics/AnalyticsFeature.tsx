@@ -79,8 +79,8 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
               branchId,
               periodDays,
               limit: 10,
-            }).catch(() => ({ entries: [] }))
-          : Promise.resolve({ entries: [] }),
+            }).catch(() => null) // the totals still show if only the team table fails
+          : Promise.resolve(null),
       ]);
 
       setSummary(sum);
@@ -105,9 +105,11 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
   const saveRate = totalViews > 0 ? ((totalSaves / totalViews) * 100).toFixed(1) : '0.0';
   const leadRate = totalViews > 0 ? ((totalLeads / totalViews) * 100).toFixed(1) : '0.0';
 
+  const nothingYet = !loading && !error && totalViews + totalSaves + totalLeads === 0;
+
   // Timeseries transformation for TrendBars
   const trendPoints =
-    timeseries?.points.map((pt) => ({
+    timeseries?.points?.map((pt) => ({
       date: pt.date,
       primary: pt.views,
       secondary: pt.saves,
@@ -143,7 +145,7 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
               className={cn(
                 'min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors',
                 periodDays === d
-                  ? 'bg-brand-orange text-charcoal shadow-sm'
+                  ? 'bg-bridge-orange text-charcoal shadow-sm'
                   : 'text-warm-paper/70 hover:text-warm-paper hover:bg-white/5'
               )}
             >
@@ -162,13 +164,20 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
       </div>
 
       {error ? (
-        <div className="p-4 rounded-[12px] bg-error/15 border border-error/30 text-error flex items-center justify-between">
-          <span>{error}</span>
+        // No tiles under a failed load: zeros would read as real numbers.
+        <div role="alert" className="p-4 rounded-[12px] bg-error/15 border border-error/30 text-error flex items-center justify-between gap-3">
+          <span>Could not load. Try again.</span>
           <Button variant="secondary" onClick={fetchData}>
             Retry
           </Button>
         </div>
-      ) : null}
+      ) : nothingYet ? (
+        <div className={cn(panel, 'text-center py-10')}>
+          <p className="text-sm font-bold text-warm-paper">No data for this period yet</p>
+          <p className="text-xs text-warm-paper/60 mt-1">Numbers appear here after someone opens a card.</p>
+        </div>
+      ) : (
+        <>
 
       {/* Primary KPI Tiles */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -293,7 +302,7 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
               </div>
               <div className="h-2 w-full bg-white/10 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-brand-orange rounded-full transition-all duration-300"
+                  className="h-full bg-bridge-orange rounded-full transition-all duration-300"
                   style={{ width: `${(sources.qr / totalSourceEvents) * 100}%` }}
                 />
               </div>
@@ -382,7 +391,9 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
               <Skeleton width="100%" height={36} />
               <Skeleton width="100%" height={36} />
             </div>
-          ) : (leaderboard?.entries.length ?? 0) > 0 ? (
+          ) : !leaderboard?.entries ? (
+            <div className="text-center py-8 text-xs text-warm-paper/60">Could not load. Try again.</div>
+          ) : leaderboard.entries.length > 0 ? (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-warm-paper/80">
                 <thead>
@@ -397,7 +408,7 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5">
-                  {leaderboard?.entries.map((entry, idx) => {
+                  {leaderboard.entries.map((entry, idx) => {
                     const rowSaveRate =
                       entry.views > 0 ? ((entry.saves / entry.views) * 100).toFixed(1) + '%' : '0.0%';
                     return (
@@ -406,7 +417,7 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
                           {idx === 0 ? '🥇 #1' : idx === 1 ? '🥈 #2' : idx === 2 ? '🥉 #3' : `#${idx + 1}`}
                         </td>
                         <td className="py-3 px-3 font-bold text-warm-paper">{entry.personName}</td>
-                        <td className="py-3 px-3 text-warm-paper/60">{entry.branchName || 'Headquarters'}</td>
+                        <td className="py-3 px-3 text-warm-paper/60">{entry.branchName || '—'}</td>
                         <td className="py-3 px-3 text-right font-medium">{entry.views.toLocaleString('en-IN')}</td>
                         <td className="py-3 px-3 text-right font-medium">{entry.saves.toLocaleString('en-IN')}</td>
                         <td className="py-3 px-3 text-right font-medium text-[#8FD7AE]">
@@ -425,6 +436,8 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
             </div>
           )}
         </div>
+      )}
+        </>
       )}
     </div>
   );

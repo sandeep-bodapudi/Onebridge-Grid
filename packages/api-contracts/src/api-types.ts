@@ -4178,6 +4178,7 @@ export interface paths {
       parameters: {
         query?: {
           branchId?: string;
+          period?: "7d" | "30d" | "90d";
           limit?: number;
         };
       };

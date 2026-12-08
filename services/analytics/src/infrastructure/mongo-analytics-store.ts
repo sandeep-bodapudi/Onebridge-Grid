@@ -92,7 +92,7 @@ export class MongoAnalyticsStore implements AnalyticsStore {
         if (inc.shares) incFields.shares = inc.shares;
         if (inc.qrScans) incFields.qrScans = inc.qrScans;
         if (inc.nfcTaps) incFields.nfcTaps = inc.nfcTaps;
-        if (inc.sourceTag) incFields[`sourceCounts.${inc.sourceTag}`] = 1;
+        if (inc.sourceTag) incFields[`sourceCounts.${inc.sourceTag}`] = inc.sourceHits ?? 1;
 
         const updateDoc: Record<string, unknown> = {
           $set: { updatedAt: new Date() },
@@ -195,9 +195,10 @@ export class MongoAnalyticsStore implements AnalyticsStore {
         sourceBreakdown: {
           qr: sourceBreakdown.qr || 0,
           nfc: sourceBreakdown.nfc || 0,
-          direct: sourceBreakdown.direct || 0,
+          // A scan or tap is followed by a page view that cannot tell it was
+          // one, so those views are taken off "direct": one visit, one channel.
+          direct: Math.max(0, (sourceBreakdown.direct || 0) - (sourceBreakdown.qr || 0) - (sourceBreakdown.nfc || 0)),
           social: sourceBreakdown.social || 0,
-          ...sourceBreakdown,
         },
       };
     });

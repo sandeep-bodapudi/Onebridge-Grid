@@ -18,10 +18,21 @@ export interface CallerContext {
   };
 }
 
-export interface CardMembershipLookup {
-  getCardsForPerson(tenantId: string, personId: string): Promise<string[]>;
-  getCardsForBranch(tenantId: string, branchId: string): Promise<string[]>;
+export interface CardDirectoryEntry {
+  cardId: string;
+  seatId: string;
+  personId?: string;
+  branchId?: string;
+  personName: string;
+  branchName?: string;
 }
+
+/** Who each card belongs to. Cards owns this; analytics only asks. */
+export interface CardDirectory {
+  listCards(tenantId: string): Promise<CardDirectoryEntry[]>;
+}
+
+export type LeaderboardEntry = CardDirectoryEntry & Omit<LeaderboardEntryResult, 'cardId'> & { rank: number };
 
 export type AnalyticsPeriod = '7d' | '30d' | '90d';
 
@@ -48,58 +59,47 @@ export function calculateDateRange(
 export class AnalyticsQueryService {
   constructor(
     private readonly store: AnalyticsStore,
-    private readonly cardLookup?: CardMembershipLookup
+    private readonly directory?: CardDirectory
   ) {}
 
+  private async cardsOf(
+    tenantId: string,
+    matches: (card: CardDirectoryEntry) => boolean
+  ): Promise<string[]> {
+    // No directory means we cannot tell whose a card is, so nothing is shown.
+    const cards = this.directory ? await this.directory.listCards(tenantId) : [];
+    return cards.filter(matches).map((c) => c.cardId);
+  }
+
+  /** `undefined` means the whole company; `[]` means nothing. */
   private async resolveAllowedCardIds(
     caller: CallerContext,
     requestedCardId?: string,
     requestedBranchId?: string
   ): Promise<string[] | undefined> {
     const { role, tenantId, personId, scope } = caller;
+    let allowed: string[] | undefined;
+    let refusal = '';
 
     if (role === 'employee') {
-      if (this.cardLookup) {
-        const ownCards = await this.cardLookup.getCardsForPerson(tenantId, personId);
-        if (requestedCardId) {
-          if (!ownCards.includes(requestedCardId)) {
-            throw new ForbiddenException('Employees can only view analytics for their own card');
-          }
-          return [requestedCardId];
-        }
-        return ownCards;
-      }
-      if (requestedCardId) {
-        return [requestedCardId];
-      }
-      return [];
+      allowed = await this.cardsOf(tenantId, (c) => c.personId === personId);
+      refusal = 'Employees can only view analytics for their own card';
+    } else if (role === 'branch_manager') {
+      // The manager's own branch wins over whatever the request asks for.
+      const branchId = scope?.branchId || requestedBranchId;
+      allowed = branchId ? await this.cardsOf(tenantId, (c) => c.branchId === branchId) : [];
+      refusal = 'Branch Managers can only view analytics for cards in their branch';
     }
 
-    if (role === 'branch_manager') {
-      const branchId = requestedBranchId || scope?.branchId;
-      if (this.cardLookup && branchId) {
-        const branchCards = await this.cardLookup.getCardsForBranch(tenantId, branchId);
-        if (requestedCardId) {
-          if (!branchCards.includes(requestedCardId)) {
-            throw new ForbiddenException('Branch Managers can only view analytics for cards in their branch');
-          }
-          return [requestedCardId];
-        }
-        return branchCards;
-      }
-      if (requestedCardId) {
-        return [requestedCardId];
-      }
-      return undefined;
+    if (allowed) {
+      if (!requestedCardId) return allowed;
+      if (!allowed.includes(requestedCardId)) throw new ForbiddenException(refusal);
+      return [requestedCardId];
     }
 
     // super_admin, owner, admin, viewer
-    if (requestedCardId) {
-      return [requestedCardId];
-    }
-    if (requestedBranchId && this.cardLookup) {
-      return await this.cardLookup.getCardsForBranch(tenantId, requestedBranchId);
-    }
+    if (requestedCardId) return [requestedCardId];
+    if (requestedBranchId) return this.cardsOf(tenantId, (c) => c.branchId === requestedBranchId);
     return undefined;
   }
 
@@ -145,13 +145,15 @@ export class AnalyticsQueryService {
     cardId?: string,
     branchId?: string,
     now: Date = new Date()
-  ): Promise<{ points: TimeseriesPointResult[] }> {
+  ): Promise<{ points: TimeseriesPointResult[]; period: string; interval: 'day' }> {
     const cardIds = await this.resolveAllowedCardIds(caller, cardId, branchId);
 
     const { startDate, endDate, allDates } = calculateDateRange(period, now);
 
     if (cardIds !== undefined && cardIds.length === 0) {
       return {
+        period,
+        interval: 'day',
         points: allDates.map((date) => ({
           date,
           views: 0,
@@ -184,7 +186,7 @@ export class AnalyticsQueryService {
       };
     });
 
-    return { points: continuousPoints };
+    return { points: continuousPoints, period, interval: 'day' };
   }
 
   async getLeaderboard(
@@ -193,41 +195,35 @@ export class AnalyticsQueryService {
     branchId?: string,
     limit = 10,
     now: Date = new Date()
-  ): Promise<{ items: LeaderboardEntryResult[] }> {
+  ): Promise<{ entries: LeaderboardEntry[] }> {
     if (caller.role === 'employee') {
       throw new ForbiddenException(
         'Leaderboard is restricted to Admin and Branch Manager roles'
       );
     }
 
-    const cappedLimit = Math.min(Math.max(limit, 1), 50);
+    const cappedLimit = Math.min(Math.max(limit || 10, 1), 50);
     const { startDate, endDate } = calculateDateRange(period, now);
-
-    let cardIds: string[] | undefined;
-    if (caller.role === 'branch_manager') {
-      const effectiveBranchId = caller.scope?.branchId || branchId;
-      if (this.cardLookup && effectiveBranchId) {
-        cardIds = await this.cardLookup.getCardsForBranch(
-          caller.tenantId,
-          effectiveBranchId
-        );
-      }
-    } else if (branchId && this.cardLookup) {
-      cardIds = await this.cardLookup.getCardsForBranch(caller.tenantId, branchId);
-    }
+    const cardIds = await this.resolveAllowedCardIds(caller, undefined, branchId);
 
     if (cardIds !== undefined && cardIds.length === 0) {
-      return { items: [] };
+      return { entries: [] };
     }
 
-    const items = await this.store.getLeaderboard(
+    const rows = await this.store.getLeaderboard(
       caller.tenantId,
       cardIds,
       cappedLimit,
       startDate,
       endDate
     );
+    if (rows.length === 0 || !this.directory) return { entries: [] };
 
-    return { items };
+    const cards = new Map((await this.directory.listCards(caller.tenantId)).map((c) => [c.cardId, c]));
+    // A count for a card the company no longer has is not shown.
+    const known = rows.filter((row) => cards.has(row.cardId));
+    return {
+      entries: known.map((row, i) => ({ ...cards.get(row.cardId)!, ...row, rank: i + 1 })),
+    };
   }
 }

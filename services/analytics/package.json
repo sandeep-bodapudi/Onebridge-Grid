@@ -28,6 +28,8 @@
     "@types/cookie-parser": "1.4.7",
     "@types/node": "^20.0.0",
     "@types/supertest": "6.0.2",
+    "ajv": "8.20.0",
+    "js-yaml": "4.3.2",
     "mongodb-memory-server": "10.0.1",
     "supertest": "7.0.0",
     "typescript": "^5.2.2",

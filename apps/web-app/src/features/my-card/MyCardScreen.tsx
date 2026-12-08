@@ -239,7 +239,7 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
           <span
             className={cn(
               'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold',
-              isOnline ? 'bg-success/20 text-[#8FD7AE]' : 'bg-brand-orange/20 text-brand-orange'
+              isOnline ? 'bg-success/20 text-[#8FD7AE]' : 'bg-bridge-orange/20 text-brand-orange'
             )}
             title={isOnline ? 'Connected to OneBridge Cloud' : 'Offline storage active'}
           >
@@ -272,7 +272,7 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
             <button
               type="button"
               onClick={promptInstall}
-              className="min-h-[44px] px-3.5 py-1.5 rounded-control bg-brand-orange text-charcoal text-xs font-bold hover:brightness-105"
+              className="min-h-[44px] px-3.5 py-1.5 rounded-control bg-bridge-orange text-charcoal text-xs font-bold hover:brightness-105"
             >
               Install
             </button>
@@ -411,7 +411,7 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
       <div className="mb-5">
         <Button
           onClick={() => setIsModalOpen(true)}
-          className="w-full min-h-[48px] rounded-[14px] bg-brand-orange text-charcoal font-bold text-sm shadow-md flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.99] transition-transform"
+          className="w-full min-h-[48px] rounded-[14px] bg-bridge-orange text-charcoal font-bold text-sm shadow-md flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.99] transition-transform"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           Capture Lead (Offline Ready)
@@ -556,7 +556,7 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
                     value={leadName}
                     onChange={(e) => setLeadName(e.target.value)}
                     placeholder="e.g. Priya Sharma"
-                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-white/5 border border-white/15 text-xs text-warm-paper placeholder:text-warm-paper/30 focus:outline-none focus:border-brand-orange"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-white/5 border border-white/15 text-xs text-warm-paper placeholder:text-warm-paper/30 focus:outline-none focus:border-bridge-orange"
                   />
                 </div>
 
@@ -571,7 +571,7 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
                     value={leadPhone}
                     onChange={(e) => setLeadPhone(e.target.value)}
                     placeholder="+91 98765 43210"
-                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-white/5 border border-white/15 text-xs text-warm-paper placeholder:text-warm-paper/30 focus:outline-none focus:border-brand-orange"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-white/5 border border-white/15 text-xs text-warm-paper placeholder:text-warm-paper/30 focus:outline-none focus:border-bridge-orange"
                   />
                 </div>
 
@@ -585,7 +585,7 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
                     value={leadEmail}
                     onChange={(e) => setLeadEmail(e.target.value)}
                     placeholder="priya@example.in"
-                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-white/5 border border-white/15 text-xs text-warm-paper placeholder:text-warm-paper/30 focus:outline-none focus:border-brand-orange"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-white/5 border border-white/15 text-xs text-warm-paper placeholder:text-warm-paper/30 focus:outline-none focus:border-bridge-orange"
                   />
                 </div>
 
@@ -599,7 +599,7 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
                     value={leadCompany}
                     onChange={(e) => setLeadCompany(e.target.value)}
                     placeholder="e.g. Sharma Enterprises"
-                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-white/5 border border-white/15 text-xs text-warm-paper placeholder:text-warm-paper/30 focus:outline-none focus:border-brand-orange"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-white/5 border border-white/15 text-xs text-warm-paper placeholder:text-warm-paper/30 focus:outline-none focus:border-bridge-orange"
                   />
                 </div>
 
@@ -613,7 +613,7 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
                     value={leadNote}
                     onChange={(e) => setLeadNote(e.target.value)}
                     placeholder="e.g. Met at Tech Expo"
-                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-white/5 border border-white/15 text-xs text-warm-paper placeholder:text-warm-paper/30 focus:outline-none focus:border-brand-orange"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-white/5 border border-white/15 text-xs text-warm-paper placeholder:text-warm-paper/30 focus:outline-none focus:border-bridge-orange"
                   />
                 </div>
 
@@ -643,7 +643,7 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
                   </Button>
                   <Button
                     type="submit"
-                    className="flex-1 min-h-[44px] bg-brand-orange text-charcoal font-bold text-xs hover:brightness-105"
+                    className="flex-1 min-h-[44px] bg-bridge-orange text-charcoal font-bold text-xs hover:brightness-105"
                   >
                     Save Lead
                   </Button>

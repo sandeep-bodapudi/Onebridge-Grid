@@ -183,7 +183,7 @@ async function main() {
   await start('moderation');
   await start('notifications');
   await start('payments');
-  await start('analytics');
+  await start('analytics', { cardsApiUrl: local(PORTS.cards) });
   await start('graph');
   await start('requirements', { searchApiUrl: local(PORTS.search) });
   await start('organization', { mediaPublicBase: `http://localhost:${PORTS.organization}` });

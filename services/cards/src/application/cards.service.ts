@@ -94,6 +94,31 @@ export class CardsService {
     });
   }
 
+  /** Whose each card is (analytics scope and leaderboard names). */
+  async listCardDirectory(tenantId: string) {
+    return TenantContext.run(tenantId, async () => {
+      const [cards, seats, branches] = await Promise.all([
+        this.cardRepo.listByTenant(),
+        this.seatReadModelRepo.listByTenant(),
+        this.branchReadModelRepo?.listByTenant() ?? [],
+      ]);
+      const seatById = new Map(seats.map((s) => [s.seatId, s]));
+      const branchNames = new Map(branches.map((b) => [b.branchId, b.name]));
+      return cards.map((card) => {
+        const seat = seatById.get(card.ownerId);
+        const about = card.sections.find((s) => s.type === 'about')?.content as { name?: string } | undefined;
+        return {
+          cardId: card.id,
+          seatId: card.ownerId,
+          personId: seat?.personId,
+          branchId: seat?.branchId,
+          personName: about?.name || seat?.title || 'Unnamed card',
+          branchName: seat?.branchId ? branchNames.get(seat.branchId) : undefined,
+        };
+      });
+    });
+  }
+
   async listPublishedCardsForTenant(tenantId: string): Promise<CardProps[]> {
     return TenantContext.run(tenantId, () => this.cardRepo.listPublishedByTenant());
   }

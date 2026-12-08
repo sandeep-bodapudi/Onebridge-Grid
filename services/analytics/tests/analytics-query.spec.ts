@@ -10,7 +10,7 @@ import {
 import {
   AnalyticsQueryService,
   CallerContext,
-  CardMembershipLookup,
+  CardDirectory,
   calculateDateRange,
 } from '../src/application/analytics-query.service.js';
 import {
@@ -170,29 +170,26 @@ class InMemoryAnalyticsStore implements AnalyticsStore {
   }
 }
 
-class FakeCardMembershipLookup implements CardMembershipLookup {
-  async getCardsForPerson(_tenantId: string, personId: string): Promise<string[]> {
-    if (personId === 'person-emp-1') return ['card-emp-1'];
-    return [];
-  }
-
-  async getCardsForBranch(_tenantId: string, branchId: string): Promise<string[]> {
-    if (branchId === 'branch-blr') return ['card-emp-1', 'card-emp-2'];
-    return [];
+class FakeCardDirectory implements CardDirectory {
+  async listCards() {
+    return [
+      { cardId: 'card-emp-1', seatId: 'card-emp-1', personId: 'person-emp-1', branchId: 'branch-blr', personName: 'Employee One' },
+      { cardId: 'card-emp-2', seatId: 'card-emp-2', personId: 'person-emp-2', branchId: 'branch-blr', personName: 'Employee Two' },
+    ];
   }
 }
 
 describe('Analytics Query Service & Retention Cleaner', () => {
   let store: InMemoryAnalyticsStore;
-  let cardLookup: FakeCardMembershipLookup;
+  let directory: FakeCardDirectory;
   let queryService: AnalyticsQueryService;
   let cleaner: RetentionCleaner;
   const mockNow = new Date('2026-10-31T12:00:00.000Z');
 
   beforeEach(() => {
     store = new InMemoryAnalyticsStore();
-    cardLookup = new FakeCardMembershipLookup();
-    queryService = new AnalyticsQueryService(store, cardLookup);
+    directory = new FakeCardDirectory();
+    queryService = new AnalyticsQueryService(store, directory);
     cleaner = new RetentionCleaner(store);
 
     // Seed rollups for testing
@@ -284,9 +281,9 @@ describe('Analytics Query Service & Retention Cleaner', () => {
 
     it('returns ranked leaderboard', async () => {
       const lb = await queryService.getLeaderboard(adminCaller, '7d', undefined, 10, mockNow);
-      expect(lb.items).toHaveLength(2);
-      expect(lb.items[0].cardId).toBe('card-emp-2'); // 20 views
-      expect(lb.items[1].cardId).toBe('card-emp-1'); // 15 views
+      expect(lb.entries).toHaveLength(2);
+      expect(lb.entries[0].cardId).toBe('card-emp-2'); // 20 views
+      expect(lb.entries[1].cardId).toBe('card-emp-1'); // 15 views
     });
   });
 
@@ -320,6 +317,35 @@ describe('Analytics Query Service & Retention Cleaner', () => {
       ).rejects.toThrow(ForbiddenException);
     });
 
+    it('shows a branch manager nothing from a branch that is not theirs', async () => {
+      const other: CallerContext = {
+        personId: 'bm-2',
+        role: 'branch_manager',
+        tenantId: 'tenant-1',
+        scope: { branchId: 'branch-pune' },
+      };
+
+      const summary = await queryService.getSummary(other, '7d', undefined, 'branch-blr', mockNow);
+      expect(summary.totalViews).toBe(0);
+      await expect(
+        queryService.getSummary(other, '7d', 'card-emp-1', undefined, mockNow)
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('shows nothing to a manager or employee when card ownership is unknown', async () => {
+      const blind = new AnalyticsQueryService(store);
+      for (const role of ['employee', 'branch_manager'] as const) {
+        const summary = await blind.getSummary(
+          { personId: 'x', role, tenantId: 'tenant-1' },
+          '7d',
+          undefined,
+          undefined,
+          mockNow
+        );
+        expect(summary.totalViews).toBe(0);
+      }
+    });
+
     it('scopes branch manager to branch cards', async () => {
       const bmCaller: CallerContext = {
         personId: 'bm-1',
@@ -329,7 +355,7 @@ describe('Analytics Query Service & Retention Cleaner', () => {
       };
 
       const lb = await queryService.getLeaderboard(bmCaller, '7d', undefined, 10, mockNow);
-      expect(lb.items).toHaveLength(2);
+      expect(lb.entries).toHaveLength(2);
     });
   });
 

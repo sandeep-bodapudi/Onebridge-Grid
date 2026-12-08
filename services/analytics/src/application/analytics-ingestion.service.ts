@@ -25,6 +25,18 @@ export interface IngestEventsResult {
   failed: number;
 }
 
+/**
+ * How a visit arrived. Only views, scans and taps have a channel. The tag comes
+ * from an anonymous visitor and becomes a database field name, so it is limited
+ * to the known channels.
+ */
+function channelOf(eventType: string, tag?: string): string | undefined {
+  if (eventType === 'qr_scanned') return 'qr';
+  if (eventType === 'nfc_tapped') return 'nfc';
+  if (eventType !== 'card_viewed') return undefined;
+  return tag === 'qr' || tag === 'nfc' || tag === 'social' ? tag : 'direct';
+}
+
 export class AnalyticsIngestionService {
   constructor(
     private readonly store: AnalyticsStore,
@@ -69,6 +81,7 @@ export class AnalyticsIngestionService {
       const dateStr = occurredAt.toISOString().slice(0, 10);
       const sessionHash = computeDailySessionHash(clientIp, userAgent, dateStr, this.salt);
       const sourceTag = item.sourceTag || 'direct';
+      const channel = channelOf(item.eventType, item.sourceTag);
 
       const rawDoc: RawAnalyticsEventDoc = {
         id: crypto.randomUUID(),
@@ -92,7 +105,7 @@ export class AnalyticsIngestionService {
         tenantRollupsMap.set(tenantId, new Map());
       }
       const rollupsForTenant = tenantRollupsMap.get(tenantId)!;
-      const rollupKey = `${item.cardId}:${dateStr}`;
+      const rollupKey = `${item.cardId}:${dateStr}:${channel ?? ''}`;
 
       if (!rollupsForTenant.has(rollupKey)) {
         rollupsForTenant.set(rollupKey, {
@@ -105,11 +118,13 @@ export class AnalyticsIngestionService {
           shares: 0,
           qrScans: 0,
           nfcTaps: 0,
-          sourceTag,
+          sourceTag: channel,
+          sourceHits: 0,
         });
       }
 
       const inc = rollupsForTenant.get(rollupKey)!;
+      if (channel) inc.sourceHits = (inc.sourceHits || 0) + 1;
 
       if (item.eventType === 'card_viewed') {
         inc.views = (inc.views || 0) + 1;

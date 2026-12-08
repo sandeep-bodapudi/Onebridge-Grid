@@ -110,7 +110,7 @@ async function startServices() {
   await start('moderation', moderation, {});
   await start('notifications', notifications, {});
   await start('payments', payments, {});
-  await start('analytics', analytics, {});
+  await start('analytics', analytics, { cardsApiUrl: local(TARGETS.cards) });
   await start('graph', graph, {});
   await start('requirements', requirements, { searchApiUrl: local(TARGETS.search) });
   await start('organization', organization, {});

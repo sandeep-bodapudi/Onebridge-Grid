@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import dotenv from 'dotenv';
 import { resolveInternalServiceKey, resolveServiceJwtSecret } from '@onebridge/shared';
 
@@ -9,6 +10,7 @@ export interface AnalyticsEnvConfig {
   appUrl: string;
   mongoUri: string;
   identityApiUrl: string;
+  cardsApiUrl: string;
   internalServiceKey: string;
   jwtSecret?: string;
   analyticsSalt: string;
@@ -16,6 +18,14 @@ export interface AnalyticsEnvConfig {
 
 export function loadAndValidateEnv(): AnalyticsEnvConfig {
   const nodeEnv = process.env.NODE_ENV || 'development';
+  const internalServiceKey = resolveInternalServiceKey(process.env.INTERNAL_SERVICE_KEY, nodeEnv);
+  // The salt is what stops a stored visitor hash being turned back into an address,
+  // so production never uses the one written in this file.
+  const analyticsSalt =
+    process.env.ANALYTICS_SALT ||
+    (nodeEnv === 'production'
+      ? crypto.createHmac('sha256', internalServiceKey).update('analytics-salt').digest('hex')
+      : 'onebridge_analytics_salt_2026');
 
   return {
     nodeEnv,
@@ -24,7 +34,8 @@ export function loadAndValidateEnv(): AnalyticsEnvConfig {
     appUrl: process.env.APP_URL || 'http://localhost:3000',
     mongoUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/onebridge_dev',
     identityApiUrl: process.env.IDENTITY_API_URL || 'http://localhost:4001',
-    internalServiceKey: resolveInternalServiceKey(process.env.INTERNAL_SERVICE_KEY, nodeEnv),
-    analyticsSalt: process.env.ANALYTICS_SALT || 'onebridge_analytics_salt_2026',
+    cardsApiUrl: process.env.CARDS_API_URL || 'http://localhost:4003',
+    internalServiceKey,
+    analyticsSalt,
   };
 }
