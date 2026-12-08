@@ -3,6 +3,7 @@ import { EventBus, generateBase32StudentId } from '@onebridge/shared';
 import { StudentProps, StudentStatus } from '../domain/student.js';
 import { validateInstitutionEmailDomain } from '../domain/institution-allowlist.js';
 import { MongoStudentRepository } from '../infrastructure/mongo-student.repository.js';
+import { randomInt } from 'node:crypto';
 
 export class StudentError extends Error {
   constructor(
@@ -53,13 +54,15 @@ export interface DecideStudentInput {
 export type EmailSender = (to: string, subject: string, body: string) => Promise<void>;
 
 export class StudentService {
-  private otpStore = new Map<string, { code: string; expiresAt: number }>();
+  private otpStore = new Map<string, { code: string; expiresAt: number; attempts: number }>();
 
   constructor(
     private readonly studentRepo: MongoStudentRepository,
     private readonly eventBus: EventBus,
     private readonly emailSender: EmailSender = async () => {},
-    private readonly now: () => Date = () => new Date()
+    private readonly now: () => Date = () => new Date(),
+    /** Demo and test builds only (ENABLE_FAKE_OTP, refused in production). */
+    private readonly fixedCode?: string
   ) {}
 
   async sendEmailOtp(personId: string, input: SendEmailOtpInput): Promise<{ status: string; message: string }> {
@@ -73,10 +76,11 @@ export class StudentService {
       throw new StudentError(409, 'Duplicate Registration', 'A student registration already exists for this person.');
     }
 
-    const code = '123456'; // standard test/demo OTP code
+    const code = this.fixedCode ?? randomInt(100000, 1000000).toString();
     this.otpStore.set(`${personId}:${input.email.toLowerCase()}`, {
       code,
       expiresAt: this.now().getTime() + 15 * 60 * 1000,
+      attempts: 0,
     });
 
     const studentData: StudentProps = {
@@ -119,8 +123,9 @@ export class StudentService {
     const key = `${personId}:${input.email.toLowerCase()}`;
     const stored = this.otpStore.get(key);
 
-    const isValid = input.code === '123456' || (stored && stored.code === input.code && stored.expiresAt >= this.now().getTime());
-    if (!isValid) {
+    // Five tries per code, so six digits cannot be guessed.
+    if (!stored || stored.expiresAt < this.now().getTime() || stored.attempts >= 5 || stored.code !== input.code) {
+      if (stored) stored.attempts += 1;
       throw new StudentError(400, 'Invalid Code', 'The verification code is invalid or has expired.');
     }
     this.otpStore.delete(key);

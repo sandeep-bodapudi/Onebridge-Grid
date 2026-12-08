@@ -341,7 +341,7 @@ export class IdentityModule {
                 tag: 'student_verification_otp',
               });
             };
-            return new StudentService(repo, events, sendEmail);
+            return new StudentService(repo, events, sendEmail, undefined, config.enableFakeOtp ? '123456' : undefined);
           },
           inject: [MongoStudentRepository, IDENTITY_EVENT_BUS, EMAIL_SENDER],
         },

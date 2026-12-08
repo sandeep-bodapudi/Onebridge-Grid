@@ -33,8 +33,27 @@ describe('StudentService (F27 Student Plan)', () => {
       studentRepo,
       eventBus,
       async () => {}, // mock email sender
-      () => clock
+      () => clock,
+      '123456'
     );
+  });
+
+  it('sends a random code, refuses 123456, and stops after five wrong tries', async () => {
+    let mailed = '';
+    const real = new StudentService(studentRepo, eventBus, async (_to, _subject, body) => {
+      mailed = /code is (\d{6})/.exec(body)![1]!;
+    });
+    const email = 'student@iitb.ac.in';
+    const details = { email, institution: 'IIT Bombay', course: 'B.Tech', expectedGraduationYear: 2027 };
+    await real.sendEmailOtp('person-real', details);
+    const wrong = mailed === '123456' ? '654321' : '123456';
+    for (let i = 0; i < 5; i += 1) {
+      await expect(real.confirmEmailOtp('person-real', { email, code: wrong })).rejects.toThrowError(/invalid or has expired/i);
+    }
+    await expect(real.confirmEmailOtp('person-real', { email, code: mailed })).rejects.toThrowError(/invalid or has expired/i);
+
+    await real.sendEmailOtp('person-real', details);
+    await expect(real.confirmEmailOtp('person-real', { email, code: mailed })).resolves.toMatchObject({ status: 'email_confirmed' });
   });
 
   it('rejects freemail domains immediately with 400 Problem', async () => {

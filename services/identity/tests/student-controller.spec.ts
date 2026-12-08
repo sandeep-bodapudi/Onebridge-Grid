@@ -45,7 +45,8 @@ describe('StudentController & OpsStudentController (F27 Endpoints)', () => {
       studentRepo,
       eventBus,
       async () => {},
-      () => new Date('2026-11-24T12:00:00.000Z')
+      () => new Date('2026-11-24T12:00:00.000Z'),
+      '123456'
     );
     flagService = new FeatureFlagService(flagRepo);
 
