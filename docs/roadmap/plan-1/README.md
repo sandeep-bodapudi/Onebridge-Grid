@@ -29,13 +29,13 @@ Claude Code now does the building here (Antigravity is no longer used). The rule
 
 | # | Task | Status |
 |---|---|---|
-| 06 | [Upgrade Next.js and vulnerable packages (do this first)](phase-02-security/06-upgrade-dependencies.md) | To do |
-| 01 | [Staff-only check on every ops endpoint](phase-02-security/01-staff-only-ops-endpoints.md) | To do |
-| 02 | [Company comes from the login, never from a header](phase-02-security/02-company-from-login.md) | To do |
-| 03 | [Fix the cross-site (CSRF) check](phase-02-security/03-fix-csrf-guard.md) | To do |
-| 04 | [Impersonation done properly](phase-02-security/04-impersonation.md) | To do |
-| 05 | [Remove the fake two-factor codes](phase-02-security/05-remove-fake-2fa-codes.md) | To do |
-| 07 | [Ops console: real staff sign-in](phase-02-security/07-ops-console-sign-in.md) | To do |
+| 06 | [Upgrade Next.js and vulnerable packages (do this first)](phase-02-security/06-upgrade-dependencies.md) | In progress |
+| 01 | [Staff-only check on every ops endpoint](phase-02-security/01-staff-only-ops-endpoints.md) | In progress |
+| 02 | [Company comes from the login, never from a header](phase-02-security/02-company-from-login.md) | In progress |
+| 03 | [Fix the cross-site (CSRF) check](phase-02-security/03-fix-csrf-guard.md) | In progress |
+| 04 | [Impersonation done properly](phase-02-security/04-impersonation.md) | In progress |
+| 05 | [Remove the fake two-factor codes](phase-02-security/05-remove-fake-2fa-codes.md) | In progress |
+| 07 | [Ops console: real staff sign-in](phase-02-security/07-ops-console-sign-in.md) | In progress |
 
 ## Phase 3: Stable and honest (branch `launch/phase-03-stable`)
 

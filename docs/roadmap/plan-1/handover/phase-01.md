@@ -169,7 +169,11 @@ Starting the web apps
   web-public     /search answered 200
 Start check passed
 ```
-**Not done or open questions:** The CI security job will keep failing until the Next.js upgrade (Phase 2). The deliberate-break test is still to do.
+**Deliberate break, run on GitHub:**
+- Broken commit `34a092f` failed at "Build All Services": https://github.com/sandeep-bodapudi/Onebridge-Grid/actions/runs/48040110001
+- Revert `b0d4569`: build, start and unit tests passed; the browser tests and the package audit still failed: https://github.com/sandeep-bodapudi/Onebridge-Grid/actions/runs/48041205027
+
+**Not done or open questions:** No CI run has yet passed to the end. The package audit is fixed in Phase 2; the browser tests are still failing (see `phase-02.md`).
 **Suggestions (not done):** None
 
 ## Task 03: Automatic endpoint security check
