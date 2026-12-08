@@ -10,6 +10,7 @@ storybook-static
 .dev-data
 .mongo-temp
 .mongo-data
+.data/
 *.tsbuildinfo
 src/**/*.js
 src/**/*.d.ts
