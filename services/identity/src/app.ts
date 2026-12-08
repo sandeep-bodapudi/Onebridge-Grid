@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import type { INestApplication } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
-import { GlobalExceptionFilter, correlationIdMiddleware, supportViewMiddleware, opsOrigins } from '@onebridge/shared';
+import { GlobalExceptionFilter, correlationIdMiddleware, supportViewMiddleware, opsOrigins, featureGate, resolveServiceJwtSecret } from '@onebridge/shared';
 import { IdentityModule, IdentityModuleOptions } from './identity.module.js';
 import { loadAndValidateEnv } from './config/env.js';
 
@@ -39,6 +39,14 @@ export async function createApp(options: IdentityModuleOptions = {}): Promise<IN
   });
 
   app.use(supportViewMiddleware());
+  app.use(
+    featureGate({
+      service: 'identity',
+      jwtSecret: config.jwtSecret || resolveServiceJwtSecret(config.nodeEnv, undefined),
+      internalServiceKey: config.internalServiceKey,
+      identityApiUrl: `http://127.0.0.1:${config.port}`,
+    })
+  );
   app.useGlobalFilters(new GlobalExceptionFilter());
 
   return app;

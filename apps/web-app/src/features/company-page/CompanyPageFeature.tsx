@@ -5,6 +5,7 @@ import { AlertTriangle, CheckCircle2, ExternalLink, Plus, Trash2 } from 'lucide-
 import { Avatar, Button, Input, PageHeader, Skeleton } from '@onebridge/ui-kit';
 import type { ActorSummary, Branch, CardSummary, CompanyProfileSettings, Organization } from '@onebridge/api-contracts';
 import { apiClient } from '../../api-client';
+import { useFeatures } from '../../flags/useFeatures';
 
 export interface CompanyPageFeatureProps {
   tenantId: string;
@@ -96,6 +97,7 @@ const AddButton: React.FC<{ onClick: () => void; children: React.ReactNode; disa
  * settings in the cards service.
  */
 export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId, organization, onOrganizationSaved }) => {
+  const features = useFeatures();
   const [tab, setTab] = useState<Tab>('profile');
   const [settings, setSettings] = useState<CompanyProfileSettings | null>(null);
   const [savedSettings, setSavedSettings] = useState<string>('');
@@ -251,7 +253,7 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
       ) : null}
 
       <div role="tablist" aria-label="Company page sections" className="flex gap-1 overflow-x-auto mb-5 border-b border-white/10">
-        {TABS.map((t) => (
+        {TABS.filter((t) => t.id !== 'followers' || features?.has('network_profiles_directory')).map((t) => (
           <button
             key={t.id}
             role="tab"

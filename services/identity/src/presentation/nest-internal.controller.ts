@@ -14,6 +14,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { RbacService } from '../application/rbac.service.js';
+import { FeatureFlagService } from '../application/feature-flag.service.js';
 import { ImpersonationService } from '../application/impersonation.service.js';
 import { MembershipProps } from '../domain/membership.js';
 import { Role } from '@onebridge/shared';
@@ -24,8 +25,17 @@ import { ServiceKeyGuard } from './guards/service-key.guard.js';
 export class NestInternalController {
   constructor(
     private readonly rbacService: RbacService,
-    private readonly impersonation: ImpersonationService
+    private readonly impersonation: ImpersonationService,
+    private readonly featureFlags: FeatureFlagService
   ) {}
+
+  /** Features on for any company this person belongs to, for requests that name no company. */
+  @Get('flags/person')
+  async personFeatures(@Query('personId') personId?: string): Promise<{ enabled: string[] }> {
+    const companies = personId ? await this.rbacService.getCompanyIds(personId) : [];
+    const lists = await Promise.all([undefined, ...companies].map((id) => this.featureFlags.enabledFeatures(id)));
+    return { enabled: [...new Set(lists.flat())] };
+  }
 
   private idempotencyCache = new Map<
     string,

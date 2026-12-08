@@ -8,6 +8,7 @@ import { ConversationList } from './ConversationList';
 import { OutboxItem, SeatOption, Thread } from './Thread';
 import { applyRead, isMine, mergeMessages, newClientId, otherSide } from './chat-state';
 import { RealtimeFrame, useRealtime } from './useRealtime';
+import { useFeatures } from '../../flags/useFeatures';
 
 type Folder = 'inbox' | 'requests' | 'done';
 type Assigned = '' | 'me' | 'unassigned';
@@ -44,6 +45,7 @@ export function MessagesApp({
   initialConversationId?: string;
   target?: NewConversationTarget;
 }) {
+  const features = useFeatures();
   const canUseCompany = Boolean(session.companyId);
   const [inbox, setInbox] = useState<'personal' | 'company'>(canUseCompany ? initialInbox : 'personal');
   const asCompany = inbox === 'company' ? session.companyId : undefined;
@@ -428,10 +430,16 @@ export function MessagesApp({
                 ) : (
                   <>
                     <p className="font-semibold text-charcoal">No messages yet.</p>
-                    <p className="mt-1">Find companies and people, then tap Message on their page.</p>
-                    <a href="/network/search" className="mt-3 inline-flex min-h-[44px] items-center px-4 rounded-[12px] bg-charcoal text-warm-paper font-bold">
-                      Find companies and people
-                    </a>
+                    {features?.has('network_profiles_directory') ? (
+                      <>
+                        <p className="mt-1">Find companies and people, then tap Message on their page.</p>
+                        <a href="/network/search" className="mt-3 inline-flex min-h-[44px] items-center px-4 rounded-[12px] bg-charcoal text-warm-paper font-bold">
+                          Find companies and people
+                        </a>
+                      </>
+                    ) : (
+                      <p className="mt-1">Messages from people who open your card or company page arrive here.</p>
+                    )}
                   </>
                 )}
               </div>

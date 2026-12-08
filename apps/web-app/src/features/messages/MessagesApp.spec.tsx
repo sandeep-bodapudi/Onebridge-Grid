@@ -8,6 +8,9 @@ import { MessagesApp } from './MessagesApp';
 import { applyRead, mergeMessages, preview } from './chat-state';
 import { apiClient } from '../../api-client';
 
+// The launch switches are not what these tests are about, and must not reach the network.
+vi.mock('../../flags/useFeatures', () => ({ useFeatures: () => new Set<string>() }));
+
 const ME = { type: 'member' as const, id: 'p1' };
 const now = new Date().toISOString();
 const msg = (id: string, from: typeof ME, text: string, extra: Partial<ChatMessage> = {}): ChatMessage => ({

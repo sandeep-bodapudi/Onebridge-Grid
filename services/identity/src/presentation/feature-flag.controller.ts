@@ -49,6 +49,12 @@ export class FeatureFlagController {
     );
   }
 
+  /** Which launch features are on: for menus and pages, signed in or not. Names only. */
+  @Get('flags/public')
+  async publicFlags(@Query('tenantId') tenantId?: string) {
+    return { enabled: await this.featureFlagService.enabledFeatures(tenantId ? String(tenantId) : undefined) };
+  }
+
   @Get('flags/evaluate')
   async evaluate(
     @Headers() headers: Record<string, string | undefined>,

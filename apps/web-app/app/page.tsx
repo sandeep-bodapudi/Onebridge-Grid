@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { MapPin, MessageCircle, Phone, Search, ShieldCheck } from 'lucide-react';
 import { ScanToLead } from '../src/landing/ScanToLead';
+import { enabledFeatures } from '../src/flags/server';
 
 export const metadata: Metadata = {
   title: 'OneBridge Grid | Business cards your company owns',
@@ -165,7 +166,10 @@ const primaryButton =
 const secondaryButton =
   'inline-flex min-h-[52px] items-center justify-center rounded-[14px] border border-white/20 px-6 text-[15px] font-semibold hover:bg-white/10';
 
-export default function HomePage() {
+export default async function HomePage() {
+  // The network is switched off for the first release, so nothing here points to it.
+  const network = (await enabledFeatures()).has('network_profiles_directory');
+
   return (
     <div className="min-h-screen bg-charcoal-deep text-warm-paper">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-warm-paper focus:px-4 focus:py-3 focus:text-[#2B2728]">
@@ -185,12 +189,16 @@ export default function HomePage() {
             <a href="#customers" className={linkMuted}>
               What customers see
             </a>
-            <a href="#network" className={linkMuted}>
-              Business network
-            </a>
-            <a href={`${WEB_PUBLIC_URL}/search`} className={linkMuted}>
-              Find companies
-            </a>
+            {network ? (
+              <a href="#network" className={linkMuted}>
+                Business network
+              </a>
+            ) : null}
+            {network ? (
+              <a href={`${WEB_PUBLIC_URL}/search`} className={linkMuted}>
+                Find companies
+              </a>
+            ) : null}
           </nav>
           <div className="flex items-center gap-2">
             <Link href="/login" data-testid="home-sign-in" className="flex min-h-[44px] items-center rounded-[10px] px-3 text-sm font-semibold hover:bg-white/10">
@@ -220,9 +228,11 @@ export default function HomePage() {
               <Link href="/signup" data-testid="home-sign-up" className={primaryButton}>
                 Create free account
               </Link>
-              <a href={`${WEB_PUBLIC_URL}/search`} className={secondaryButton}>
-                Find companies
-              </a>
+              {network ? (
+                <a href={`${WEB_PUBLIC_URL}/search`} className={secondaryButton}>
+                  Find companies
+                </a>
+              ) : null}
             </div>
             <p className="mt-5 text-sm text-warm-paper/60">Invited by your company? Open the link in your invite email to claim your card.</p>
           </div>
@@ -269,14 +279,16 @@ export default function HomePage() {
                 What your customers see.
               </h2>
               <p className="mt-4 max-w-[52ch] text-[#5E5758]">Light, quick and made for a phone, because that is where a card gets opened.</p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a
-                  href={`${WEB_PUBLIC_URL}/search`}
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-[12px] bg-[#2B2728] px-5 text-sm font-semibold text-[#FAF7F2] hover:bg-[#1E1E1E]"
-                >
-                  Browse company pages
-                </a>
-              </div>
+              {network ? (
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                  <a
+                    href={`${WEB_PUBLIC_URL}/search`}
+                    className="inline-flex min-h-[48px] items-center justify-center rounded-[12px] bg-[#2B2728] px-5 text-sm font-semibold text-[#FAF7F2] hover:bg-[#1E1E1E]"
+                  >
+                    Browse company pages
+                  </a>
+                </div>
+              ) : null}
             </div>
             <dl className="divide-y divide-[#E3D9C8] border-y border-[#E3D9C8]">
               {VISITOR_SIDE.map((item) => (
@@ -308,25 +320,27 @@ export default function HomePage() {
         </section>
 
         {/* The network: public, so the visitor's paper again */}
-        <section id="network" aria-labelledby="network-title" className="light scroll-mt-16 bg-[#EFE8DC] text-[#2B2728]">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
-            <h2 id="network-title" className="max-w-[22ch] text-3xl font-bold leading-tight tracking-[-0.03em] sm:text-[40px]">
-              Where businesses find each other.
-            </h2>
-            <p className="mt-4 max-w-[60ch] text-[#5E5758]">
-              Anyone can create a free professional profile, follow companies and people, and start a conversation. Every company page is part of the same directory.
-            </p>
-            <ul className="mt-12 grid gap-10 md:grid-cols-3">
-              {NETWORK.map(({ icon: Icon, title, body }) => (
-                <li key={title}>
-                  <Icon className="h-6 w-6" aria-hidden="true" />
-                  <h3 className="mt-4 text-lg font-bold">{title}</h3>
-                  <p className="mt-2 leading-relaxed text-[#5E5758]">{body}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        {network ? (
+          <section id="network" aria-labelledby="network-title" className="light scroll-mt-16 bg-[#EFE8DC] text-[#2B2728]">
+            <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
+              <h2 id="network-title" className="max-w-[22ch] text-3xl font-bold leading-tight tracking-[-0.03em] sm:text-[40px]">
+                Where businesses find each other.
+              </h2>
+              <p className="mt-4 max-w-[60ch] text-[#5E5758]">
+                Anyone can create a free professional profile, follow companies and people, and start a conversation. Every company page is part of the same directory.
+              </p>
+              <ul className="mt-12 grid gap-10 md:grid-cols-3">
+                {NETWORK.map(({ icon: Icon, title, body }) => (
+                  <li key={title}>
+                    <Icon className="h-6 w-6" aria-hidden="true" />
+                    <h3 className="mt-4 text-lg font-bold">{title}</h3>
+                    <p className="mt-2 leading-relaxed text-[#5E5758]">{body}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        ) : null}
 
         {/* Close on the company's side */}
         <section aria-labelledby="start-title" className="border-t border-white/[0.06]">
@@ -356,9 +370,11 @@ export default function HomePage() {
             OneBridge Grid
           </span>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-2">
-            <a href={`${WEB_PUBLIC_URL}/search`} className="flex min-h-[44px] items-center px-2 hover:text-warm-paper">
-              Find companies
-            </a>
+            {network ? (
+              <a href={`${WEB_PUBLIC_URL}/search`} className="flex min-h-[44px] items-center px-2 hover:text-warm-paper">
+                Find companies
+              </a>
+            ) : null}
             <a href={`${WEB_PUBLIC_URL}/terms`} className="flex min-h-[44px] items-center px-2 hover:text-warm-paper">
               Terms of Service
             </a>

@@ -21,3 +21,5 @@ process.env.MONGOMS_VERSION = '7.0.14';
 process.env.TMP = mongoTmpDir;
 process.env.TEMP = mongoTmpDir;
 process.env.TMPDIR = mongoTmpDir;
+// Features that are off for launch are on in their own tests.
+process.env.FEATURE_FLAGS_OVERRIDE = 'all';

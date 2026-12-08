@@ -43,7 +43,7 @@ export default defineConfig({
     {
       command: 'pnpm --filter @onebridge/web-public run dev',
       // web-public has no page at "/", so wait for one that exists.
-      url: 'http://localhost:3001/search',
+      url: 'http://localhost:3001/privacy',
       timeout: 120 * 1000,
       reuseExistingServer: !process.env.CI,
     },

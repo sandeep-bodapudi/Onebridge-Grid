@@ -6,6 +6,7 @@ import { Bell } from 'lucide-react';
 import { SpanMark } from '@onebridge/ui-kit';
 import { apiClient } from '../../api-client';
 import type { MemberSession } from '../../member-session';
+import { useFeatures } from '../../flags/useFeatures';
 
 export type { MemberSession };
 
@@ -17,6 +18,7 @@ export const MemberPageShell: React.FC<{ children: (session: MemberSession) => R
   const router = useRouter();
   const [session, setSession] = useState<MemberSession | null>(null);
   const [unreadNotifications, setUnreadNotifications] = useState<number>(0);
+  const network = useFeatures()?.has('network_profiles_directory') ?? false;
 
   useEffect(() => {
     (async () => {
@@ -41,7 +43,7 @@ export const MemberPageShell: React.FC<{ children: (session: MemberSession) => R
     <div className={`min-h-screen ${light ? 'light bg-warm-paper text-charcoal' : 'bg-charcoal-deep text-warm-paper'}`}>
       <header className="sticky top-0 z-30 bg-charcoal border-b border-white/[0.08] text-warm-paper">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <a href={session?.hasCompany ? '/dashboard' : '/profile'} className="flex items-center gap-2.5 font-bold min-h-[44px]">
+          <a href={session?.hasCompany ? '/dashboard' : network ? '/profile' : '/messages'} className="flex items-center gap-2.5 font-bold min-h-[44px]">
             <SpanMark />
             OneBridge Grid
           </a>
@@ -54,15 +56,21 @@ export const MemberPageShell: React.FC<{ children: (session: MemberSession) => R
             <a href="/messages" className="min-h-[44px] px-3 inline-flex items-center rounded-[10px] hover:bg-white/10">
               Messages
             </a>
-            <a href="/network/search" className="min-h-[44px] px-3 inline-flex items-center rounded-[10px] hover:bg-white/10">
-              Search
-            </a>
-            <a href="/network/following" className="min-h-[44px] px-3 inline-flex items-center rounded-[10px] hover:bg-white/10">
-              Following
-            </a>
-            <a href="/profile" className="min-h-[44px] px-3 inline-flex items-center rounded-[10px] hover:bg-white/10">
-              My profile
-            </a>
+            {network ? (
+              <a href="/network/search" className="min-h-[44px] px-3 inline-flex items-center rounded-[10px] hover:bg-white/10">
+                Search
+              </a>
+            ) : null}
+            {network ? (
+              <a href="/network/following" className="min-h-[44px] px-3 inline-flex items-center rounded-[10px] hover:bg-white/10">
+                Following
+              </a>
+            ) : null}
+            {network ? (
+              <a href="/profile" className="min-h-[44px] px-3 inline-flex items-center rounded-[10px] hover:bg-white/10">
+                My profile
+              </a>
+            ) : null}
             <a
               href="/notifications"
               className="relative min-h-[44px] px-3 inline-flex items-center rounded-[10px] hover:bg-white/10"

@@ -103,6 +103,8 @@ services:
     <<: *app
     working_dir: /app/apps/web-app
     command: ['node', 'node_modules/next/dist/bin/next', 'start', '-p', '3100', '-H', '0.0.0.0']
+    environment:
+      IDENTITY_SERVICE_URL: http://api:8080/identity
     healthcheck:
       test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3100/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 15s
@@ -121,13 +123,14 @@ services:
       ASSET_PREFIX: /_cards
       # Server-side rendering reads the api inside this network.
       CARDS_SERVICE_URL: http://api:8080/cards
+      IDENTITY_SERVICE_URL: http://api:8080/identity
       PROFILES_SERVICE_URL: http://api:8080/profiles
       SEARCH_SERVICE_URL: http://api:8080/search
       REQUIREMENTS_API_URL: http://api:8080/requirements
     depends_on:
       api: { condition: service_healthy }
     healthcheck:
-      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3200/search').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3200/privacy').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
       interval: 15s
       timeout: 5s
       retries: 8

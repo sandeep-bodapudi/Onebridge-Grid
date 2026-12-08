@@ -7,6 +7,9 @@ import type { CompanyProfileSettings, Organization } from '@onebridge/api-contra
 import { CompanyPageFeature } from './CompanyPageFeature';
 import { apiClient } from '../../api-client';
 
+const on = vi.hoisted(() => ({ features: new Set<string>() }));
+vi.mock('../../flags/useFeatures', () => ({ useFeatures: () => on.features }));
+
 const tenantId = '01JACTENANTA00000000000000';
 const org = { id: tenantId, businessId: 'OB-7KQ2MX', name: 'Acme Steels', slug: 'acme-steels', about: 'Steel.', website: '' } as unknown as Organization;
 
@@ -25,6 +28,7 @@ const settings = (products = 0): CompanyProfileSettings => ({
 describe('CompanyPageFeature (F26)', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    on.features = new Set(['network_profiles_directory']);
     vi.spyOn(apiClient, 'listCardSummaries').mockResolvedValue([
       {
         id: 'OB-7KQ2MX-E0001',
@@ -104,5 +108,13 @@ describe('CompanyPageFeature (F26)', () => {
     fireEvent.click(await screen.findByRole('tab', { name: 'Followers' }));
     expect(await screen.findByText('1 follower')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Ravi Teja Reddy/ }).getAttribute('href')).toBe('/network/in/ravi-teja-reddy');
+  });
+
+  it('has no Followers tab while the network is switched off', async () => {
+    on.features = new Set();
+    vi.spyOn(apiClient, 'getCompanyProfile').mockResolvedValue(settings());
+    render(<CompanyPageFeature tenantId={tenantId} organization={org} />);
+    expect(await screen.findByRole('tab', { name: 'People and enquiries' })).toBeTruthy();
+    expect(screen.queryByRole('tab', { name: 'Followers' })).toBeNull();
   });
 });

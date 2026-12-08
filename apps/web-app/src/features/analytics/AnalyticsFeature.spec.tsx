@@ -37,6 +37,9 @@ const leaderboard: AnalyticsLeaderboardResponse = {
   ],
 };
 
+const on = vi.hoisted(() => ({ features: new Set<string>() }));
+vi.mock('../../flags/useFeatures', () => ({ useFeatures: () => on.features }));
+
 const settle = () => act(async () => { await Promise.resolve(); });
 
 describe('AnalyticsFeature Component (F23 Analytics)', () => {
@@ -44,6 +47,7 @@ describe('AnalyticsFeature Component (F23 Analytics)', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    on.features = new Set(['analytics_advanced']);
 
     vi.spyOn(apiClient, 'getAnalyticsSummary').mockResolvedValue(summary);
     vi.spyOn(apiClient, 'getAnalyticsTimeseries').mockResolvedValue(timeseries);
@@ -148,5 +152,20 @@ describe('AnalyticsFeature Component (F23 Analytics)', () => {
     await settle();
 
     expect(screen.getByTestId('analytics-feature')).toBeTruthy();
+  });
+
+  it('shows only views, saves and leads while advanced analytics is off', async () => {
+    on.features = new Set();
+    render(<AnalyticsFeature tenantId={tenantId} userRole="owner" />);
+    await settle();
+
+    expect(screen.getByText('1,240')).toBeTruthy();
+    expect(screen.getByText('Results by person')).toBeTruthy();
+    expect(screen.getByText('Demo Person One')).toBeTruthy();
+    expect(screen.queryByText('Traffic Channels')).toBeNull();
+    expect(screen.queryByText('Daily Engagement Trend')).toBeNull();
+    expect(screen.queryByText('Save Rate')).toBeNull();
+    expect(screen.queryByText('Rank')).toBeNull();
+    expect(apiClient.getAnalyticsTimeseries).not.toHaveBeenCalled();
   });
 });

@@ -9,9 +9,11 @@ export interface CompanyPageClientProps {
   branchId?: string;
   /** Admin app origin; Follow opens the signed-in company view there (N04). Empty means same origin. */
   appUrl?: string;
+  /** Follow is part of the network features, off for the first release. */
+  canFollow?: boolean;
 }
 
-export function CompanyPageClient({ data, state = 'ready', branchId, appUrl = '' }: CompanyPageClientProps) {
+export function CompanyPageClient({ data, state = 'ready', branchId, appUrl = '', canFollow = false }: CompanyPageClientProps) {
   const slug = data?.company.slug;
 
   useEffect(() => {
@@ -49,7 +51,7 @@ export function CompanyPageClient({ data, state = 'ready', branchId, appUrl = ''
       state={data ? state : 'not_found'}
       onEnquirySubmit={handleEnquiry}
       heroActions={
-        data ? <FollowButton tone="band" following={false} href={`${appUrl}/network/company/${data.company.slug}`} targetName={data.company.name} /> : null
+        data && canFollow ? <FollowButton tone="band" following={false} href={`${appUrl}/network/company/${data.company.slug}`} targetName={data.company.name} /> : null
       }
     />
   );

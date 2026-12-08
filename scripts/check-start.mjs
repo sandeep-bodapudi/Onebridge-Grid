@@ -15,7 +15,7 @@ import { assertPortsFree, rootDir, startNode, startProductionApi, stopNode, wait
 const API_PORT = 8180;
 const APPS = [
   { name: 'web-app', port: 3180, page: '/login' },
-  { name: 'web-public', port: 3181, page: '/search' },
+  { name: 'web-public', port: 3181, page: '/privacy' },
 ];
 const stops = [];
 

@@ -119,6 +119,10 @@ export class RbacService {
     };
   }
 
+  async getCompanyIds(personId: string): Promise<string[]> {
+    return (await this.membershipRepo.findByPersonId(personId)).map((m) => m.orgId);
+  }
+
   /**
    * Role of a person in one company, for other services' request
    * authentication (GET /internal/memberships/role, D-SERVICE-AUTH).

@@ -5,6 +5,7 @@ import type { ChatMessage, Conversation, InternalNote } from '@onebridge/api-con
 import { apiClient } from '../../api-client';
 import { Avatar } from './ConversationList';
 import { canChange, isMine, otherSide, shortTime } from './chat-state';
+import { useFeatures } from '../../flags/useFeatures';
 
 export interface OutboxItem {
   clientMessageId: string;
@@ -377,6 +378,7 @@ export interface ThreadProps {
 }
 
 export function Thread(props: ThreadProps) {
+  const features = useFeatures();
   const { conv, messages, outbox } = props;
   const other = otherSide(conv);
   const [draft, setDraft] = useState('');
@@ -498,7 +500,7 @@ export function Thread(props: ThreadProps) {
         <Avatar name={other.name} photoUrl={other.photoUrl} size={40} online={conv.otherOnline} />
         <div className="min-w-0">
           <h2 className="font-bold truncate">
-            {other.handle ? (
+            {other.handle && features?.has('network_profiles_directory') ? (
               <a href={other.type === 'company' ? `/network/company/${other.handle}` : `/network/in/${other.handle}`} className="hover:underline underline-offset-2">
                 {other.name}
               </a>

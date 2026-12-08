@@ -106,6 +106,7 @@ import type {
   StudentPatchInput,
   StudentStatusResponse,
 } from '@onebridge/api-contracts';
+import type { FeatureKey } from '@onebridge/shared/browser';
 
 /** D-AUTH-EMAIL: a problem+json answer from identity, with the code the screens act on. */
 export class AuthApiError extends Error {
@@ -475,6 +476,13 @@ export const apiClient = {
       inMemoryAccessToken = data.accessToken;
     }
     return data;
+  },
+
+  async getEnabledFeatures(tenantId?: string): Promise<FeatureKey[]> {
+    const query = tenantId ? `?tenantId=${encodeURIComponent(tenantId)}` : '';
+    const res = await fetch(`${IDENTITY_API_URL}/flags/public${query}`);
+    if (!res.ok) throw new Error('Could not read the features');
+    return ((await res.json()) as { enabled: FeatureKey[] }).enabled;
   },
 
   async getMe(): Promise<Record<string, unknown>> {

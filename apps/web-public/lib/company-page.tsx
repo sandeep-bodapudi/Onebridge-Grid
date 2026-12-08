@@ -82,7 +82,7 @@ export function companyStructuredData(company: PublicCompanyProfile, path: strin
   };
 }
 
-export function CompanyPageView({ company, path, branchId }: { company: PublicCompanyProfile | null; path: string; branchId?: string }) {
+export function CompanyPageView({ company, path, branchId, canFollow }: { company: PublicCompanyProfile | null; path: string; branchId?: string; canFollow?: boolean }) {
   // Unknown companies get a real 404 (rendered by app/[company]/not-found.tsx).
   if (!company) notFound();
   // "<" is escaped so profile text can never close the script tag.
@@ -90,7 +90,7 @@ export function CompanyPageView({ company, path, branchId }: { company: PublicCo
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />
-      <CompanyPageClient data={company as unknown as CompanyProfileData} branchId={branchId} appUrl={(process.env.APP_URL || '').replace(/\/+$/, '')} />
+      <CompanyPageClient data={company as unknown as CompanyProfileData} branchId={branchId} appUrl={(process.env.APP_URL || '').replace(/\/+$/, '')} canFollow={canFollow} />
     </>
   );
 }

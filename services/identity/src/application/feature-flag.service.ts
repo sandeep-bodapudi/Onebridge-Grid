@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { FEATURE_KEYS, LAUNCH_FLAGS, FeatureKey } from '@onebridge/shared';
 import { MongoFeatureFlagRepository } from '../infrastructure/repositories/mongo-feature-flag.repository.js';
 import type { FeatureFlag, SetFeatureFlagInput } from '../domain/feature-flag.js';
 
@@ -30,7 +31,22 @@ export class FeatureFlagService {
   }
 
   async listFlags(): Promise<FeatureFlag[]> {
-    return this.repo.findAll();
+    const saved = await this.repo.findAll();
+    const known = new Set(saved.map((flag) => flag.key));
+    // The launch features are always listed, so staff can switch one on.
+    const unsaved = FEATURE_KEYS.filter((key) => !known.has(key)).map((key) => ({
+      key,
+      description: LAUNCH_FLAGS[key],
+      enabled: false,
+      updatedBy: 'default',
+      updatedAt: new Date(0).toISOString(),
+    }));
+    return [...saved, ...unsaved];
+  }
+
+  async enabledFeatures(tenantId?: string): Promise<FeatureKey[]> {
+    const states = await Promise.all(FEATURE_KEYS.map((key) => this.evaluate(key, tenantId)));
+    return FEATURE_KEYS.filter((_, i) => states[i]);
   }
 
   async evaluate(flagKey: string, tenantId?: string): Promise<boolean> {

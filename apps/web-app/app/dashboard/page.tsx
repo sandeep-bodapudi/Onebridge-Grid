@@ -19,6 +19,7 @@ import { CompanyPageFeature } from '../../src/features/company-page';
 import { AccessRequestsPanel, RequestAccessForm } from '../../src/features/access-requests';
 import { OnboardingFlow, enOnboardingLabels, type OnboardingFormData } from '../../src/features/onboarding';
 import { NfcFeature } from '../../src/features/nfc';
+import { useFeatures } from '../../src/flags/useFeatures';
 import { BillingFeature } from '../../src/features/billing/BillingFeature';
 import { SupportAccessPanel } from '../../src/features/support-access/SupportAccessPanel';
 
@@ -76,6 +77,7 @@ export default function DashboardPage() {
   const [onboardingBusy, setOnboardingBusy] = useState(false);
   const [takenGstin, setTakenGstin] = useState<string | null>(null);
   const [unreadNotifications, setUnreadNotifications] = useState<number>(0);
+  const features = useFeatures();
 
   const loadProfile = useCallback(async () => {
     // Access token lives in memory only; after a reload, restore it from the
@@ -232,17 +234,19 @@ export default function DashboardPage() {
           </Button>
         </header>
         <div className="max-w-5xl mx-auto px-4 md:px-8 py-8">
-          <a
-            href="/profile"
-            data-testid="member-only-link"
-            className="mb-6 flex items-center justify-between gap-4 rounded-[14px] border border-white/10 bg-charcoal p-4 hover:border-white/25"
-          >
-            <span>
-              <span className="block font-bold text-warm-paper">Joining as a professional, not a company?</span>
-              <span className="block text-sm text-warm-paper/60">Create your personal profile. You can add a company later.</span>
-            </span>
-            <CircleUser className="w-6 h-6 shrink-0 text-warm-paper/70" aria-hidden="true" />
-          </a>
+          {features?.has('network_profiles_directory') ? (
+            <a
+              href="/profile"
+              data-testid="member-only-link"
+              className="mb-6 flex items-center justify-between gap-4 rounded-[14px] border border-white/10 bg-charcoal p-4 hover:border-white/25"
+            >
+              <span>
+                <span className="block font-bold text-warm-paper">Joining as a professional, not a company?</span>
+                <span className="block text-sm text-warm-paper/60">Create your personal profile. You can add a company later.</span>
+              </span>
+              <CircleUser className="w-6 h-6 shrink-0 text-warm-paper/70" aria-hidden="true" />
+            </a>
+          ) : null}
           {takenGstin ? (
             <RequestAccessForm gstin={takenGstin} suggestedName={profile.person?.name} onBack={() => setTakenGstin(null)} />
           ) : (
@@ -273,7 +277,7 @@ export default function DashboardPage() {
       ? ['company', 'structure', 'brand', 'audit']
       : ['company']
     : isAdmin
-      ? (['overview', 'cards', 'seats', ...(leadsEnabled ? (['leads'] as Section[]) : []), 'analytics', 'nfc', 'billing', 'company', 'structure', 'brand', 'audit'] as Section[])
+      ? (['overview', 'cards', 'seats', ...(leadsEnabled ? (['leads'] as Section[]) : []), 'analytics', ...(features?.has('nfc_orders') ? (['nfc'] as Section[]) : []), 'billing', 'company', 'structure', 'brand', 'audit'] as Section[])
       : ['overview', 'cards', 'analytics'];
   const current = visible.includes(section) ? section : visible[0];
 
@@ -320,7 +324,9 @@ export default function DashboardPage() {
         { id: 'billing', label: 'Billing & Plans', href: '#billing', icon: <Receipt className="w-4 h-4" aria-hidden="true" /> },
         { id: 'notifications', label: 'Notifications', href: '/notifications', icon: <Bell className="w-4 h-4" aria-hidden="true" /> },
         { id: 'messages', label: 'Messages', href: '/messages?inbox=company', icon: <MessageSquare className="w-4 h-4" aria-hidden="true" /> },
-        { id: 'profile', label: 'My profile', href: '/profile', icon: <CircleUser className="w-4 h-4" aria-hidden="true" /> },
+        ...(features?.has('network_profiles_directory')
+          ? [{ id: 'profile', label: 'My profile', href: '/profile', icon: <CircleUser className="w-4 h-4" aria-hidden="true" /> }]
+          : []),
         { id: 'notification-settings', label: 'Notification Settings', href: '/settings/notifications', icon: <Settings className="w-4 h-4" aria-hidden="true" /> },
         { id: 'terms', label: 'Terms of Service', href: apiClient.publicPageUrl('/terms'), icon: <FileText className="w-4 h-4" aria-hidden="true" /> },
         { id: 'privacy', label: 'Privacy Policy', href: apiClient.publicPageUrl('/privacy'), icon: <Shield className="w-4 h-4" aria-hidden="true" /> },

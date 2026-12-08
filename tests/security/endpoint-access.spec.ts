@@ -5,6 +5,7 @@
 import { createHmac } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startProductionApi } from '../../scripts/lib/start-api.mjs';
+import { FEATURE_KEYS } from '../../packages/shared/src/feature-flags';
 import { discoverRoutes } from './discover-routes';
 import { ENDPOINTS } from './endpoint-inventory';
 import { KNOWN_OPEN_UNTIL_PHASE_2 } from './known-open';
@@ -94,6 +95,16 @@ describe('endpoint access on the production API', () => {
       body: JSON.stringify({ personId: MEMBER, orgId: MY_COMPANY, role: 'owner' }),
     });
     expect(created.status).toBe(201);
+    // A switched-off feature answers 404 to everyone, which would hide who may call it. Switch all on.
+    const staff = signAccessToken('staff-1', api.env.JWT_SECRET, ['super_admin']);
+    for (const key of FEATURE_KEYS) {
+      const set = await fetch(`${api.baseUrl}/identity/ops/flags/${key}`, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${staff}` },
+        body: JSON.stringify({ description: key, enabled: true }),
+      });
+      expect(set.status).toBe(200);
+    }
   }, 200_000);
 
   afterAll(async () => {

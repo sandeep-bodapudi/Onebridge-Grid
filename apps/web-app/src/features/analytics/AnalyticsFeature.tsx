@@ -26,6 +26,7 @@ import type {
   AnalyticsLeaderboardResponse,
 } from '@onebridge/api-contracts';
 import { apiClient } from '../../api-client';
+import { useFeatures } from '../../flags/useFeatures';
 
 export interface AnalyticsFeatureProps {
   tenantId: string;
@@ -56,7 +57,12 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
 
   const isAdmin = userRole === 'owner' || userRole === 'admin';
 
+  // The basic page is views, saves and leads per person. Trends, channels and rates are the advanced feature.
+  const features = useFeatures();
+  const advanced = features?.has('analytics_advanced') ?? false;
+
   const fetchData = useCallback(async () => {
+    if (!features) return;
     setLoading(true);
     setError(null);
     try {
@@ -67,12 +73,14 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
           cardId,
           periodDays,
         }),
-        apiClient.getAnalyticsTimeseries({
-          tenantId,
-          branchId,
-          cardId,
-          periodDays,
-        }),
+        advanced
+          ? apiClient.getAnalyticsTimeseries({
+              tenantId,
+              branchId,
+              cardId,
+              periodDays,
+            })
+          : Promise.resolve(null),
         isAdmin
           ? apiClient.getAnalyticsLeaderboard({
               tenantId,
@@ -91,7 +99,7 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
     } finally {
       setLoading(false);
     }
-  }, [tenantId, branchId, cardId, periodDays, isAdmin]);
+  }, [tenantId, branchId, cardId, periodDays, isAdmin, features, advanced]);
 
   useEffect(() => {
     fetchData();
@@ -133,7 +141,7 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <PageHeader
           title="Analytics & Insights"
-          subtitle={`Track card engagement, visitor scans, and contact exchange performance over the last ${periodDays} days.`}
+          subtitle={`How many people opened your cards, saved the contact and sent their details in the last ${periodDays} days.`}
         />
 
         <div className="flex items-center gap-2 bg-charcoal border border-white/10 rounded-[10px] p-1">
@@ -180,7 +188,7 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
         <>
 
       {/* Primary KPI Tiles */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className={cn('grid grid-cols-1 sm:grid-cols-3 gap-4', advanced && 'lg:grid-cols-5')}>
         {/* Card Views */}
         <div className={panel}>
           <div className="flex items-center justify-between text-warm-paper/60 mb-2">
@@ -223,6 +231,8 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
           <p className="text-xs text-warm-paper/50 mt-1">Share-back forms submitted</p>
         </div>
 
+        {advanced && (
+          <>
         {/* Save Rate */}
         <div className={panel}>
           <div className="flex items-center justify-between text-warm-paper/60 mb-2">
@@ -250,9 +260,12 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
           )}
           <p className="text-xs text-warm-paper/50 mt-1">Leads per 100 views</p>
         </div>
+          </>
+        )}
       </div>
 
       {/* Engagement Timeseries Chart & Channel Breakdown */}
+      {advanced && (
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Continuous Timeseries */}
         <div className={cn(panel, 'lg:col-span-2')}>
@@ -369,6 +382,7 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
           </div>
         </div>
       </div>
+      )}
 
       {/* Leaderboard (Admins & Branch Managers) */}
       {isAdmin && (
@@ -377,10 +391,10 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
             <div>
               <h2 className="text-sm font-bold text-warm-paper flex items-center gap-2">
                 <Award className="w-4 h-4 text-brand-orange" aria-hidden="true" />
-                Team Card Performance Leaderboard
+                {advanced ? 'Team Card Performance Leaderboard' : 'Results by person'}
               </h2>
               <p className="text-xs text-warm-paper/60">
-                Top performing employees ranked by card engagement and lead capture.
+                {advanced ? 'Top performing employees ranked by card engagement and lead capture.' : 'Views, saves and leads for each card.'}
               </p>
             </div>
           </div>
@@ -398,13 +412,13 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
               <table className="w-full text-left text-xs text-warm-paper/80">
                 <thead>
                   <tr className="border-b border-white/10 text-warm-paper/50 uppercase tracking-wider">
-                    <th scope="col" className="py-2.5 px-3">Rank</th>
+                    {advanced && <th scope="col" className="py-2.5 px-3">Rank</th>}
                     <th scope="col" className="py-2.5 px-3">Card Name</th>
                     <th scope="col" className="py-2.5 px-3">Branch</th>
                     <th scope="col" className="py-2.5 px-3 text-right">Views</th>
                     <th scope="col" className="py-2.5 px-3 text-right">vCards</th>
                     <th scope="col" className="py-2.5 px-3 text-right">Leads</th>
-                    <th scope="col" className="py-2.5 px-3 text-right">Save Rate</th>
+                    {advanced && <th scope="col" className="py-2.5 px-3 text-right">Save Rate</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5">
@@ -413,9 +427,11 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
                       entry.views > 0 ? ((entry.saves / entry.views) * 100).toFixed(1) + '%' : '0.0%';
                     return (
                       <tr key={entry.cardId} className="hover:bg-white/[0.03] transition-colors">
-                        <td className="py-3 px-3 font-semibold text-warm-paper">
-                          {idx === 0 ? '🥇 #1' : idx === 1 ? '🥈 #2' : idx === 2 ? '🥉 #3' : `#${idx + 1}`}
-                        </td>
+                        {advanced && (
+                          <td className="py-3 px-3 font-semibold text-warm-paper">
+                            {idx === 0 ? '🥇 #1' : idx === 1 ? '🥈 #2' : idx === 2 ? '🥉 #3' : `#${idx + 1}`}
+                          </td>
+                        )}
                         <td className="py-3 px-3 font-bold text-warm-paper">{entry.personName}</td>
                         <td className="py-3 px-3 text-warm-paper/60">{entry.branchName || '—'}</td>
                         <td className="py-3 px-3 text-right font-medium">{entry.views.toLocaleString('en-IN')}</td>
@@ -423,7 +439,7 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
                         <td className="py-3 px-3 text-right font-medium text-[#8FD7AE]">
                           {entry.leads.toLocaleString('en-IN')}
                         </td>
-                        <td className="py-3 px-3 text-right font-bold text-brand-orange">{rowSaveRate}</td>
+                        {advanced && <td className="py-3 px-3 text-right font-bold">{rowSaveRate}</td>}
                       </tr>
                     );
                   })}

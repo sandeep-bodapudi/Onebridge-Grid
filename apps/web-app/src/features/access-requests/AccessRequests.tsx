@@ -5,6 +5,7 @@ import { Send, UserPlus } from 'lucide-react';
 import { Button, Input } from '@onebridge/ui-kit';
 import type { AccessRequest } from '@onebridge/api-contracts';
 import { apiClient } from '../../api-client';
+import { useFeatures } from '../../flags/useFeatures';
 
 const panel = 'rounded-[14px] bg-charcoal border border-white/[0.08]';
 
@@ -89,6 +90,7 @@ export const AccessRequestsPanel: React.FC<{ tenantId: string }> = ({ tenantId }
  * for access; the answer is the same whether or not the company exists.
  */
 export const RequestAccessForm: React.FC<{ gstin: string; suggestedName?: string; onBack: () => void }> = ({ gstin, suggestedName, onBack }) => {
+  const features = useFeatures();
   const [name, setName] = useState(suggestedName ?? '');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -100,9 +102,11 @@ export const RequestAccessForm: React.FC<{ gstin: string; suggestedName?: string
       <div className={`${panel} p-6 space-y-3`} role="status" data-testid="access-request-sent">
         <h2 className="text-lg font-bold">Request sent</h2>
         <p className="text-sm text-warm-paper/70">If this company is on OneBridge Grid, its owner will see your request. You will get access when they approve it.</p>
-        <a href="/profile" className="inline-flex min-h-[44px] items-center text-sm font-bold underline underline-offset-4">
-          Set up your personal profile meanwhile
-        </a>
+        {features?.has('network_profiles_directory') ? (
+          <a href="/profile" className="inline-flex min-h-[44px] items-center text-sm font-bold underline underline-offset-4">
+            Set up your personal profile meanwhile
+          </a>
+        ) : null}
       </div>
     );
   }

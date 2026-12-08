@@ -11,3 +11,4 @@ export * from './legal-versions.js';
 export * from './limits/plans.js';
 export * from './nfc/catalogue.js';
 export * from './rbac/roles.js';
+export * from './feature-flags.js';
