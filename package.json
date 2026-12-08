@@ -1,6 +1,7 @@
 {
   "name": "onebridge-grid",
   "private": true,
+  "packageManager": "pnpm@12.10.1",
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "seed": "tsx services/identity/src/infrastructure/seed.ts",
