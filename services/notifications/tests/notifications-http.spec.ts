@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
 import request from 'supertest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import type { INestApplication } from '@nestjs/common';
@@ -68,6 +68,13 @@ describe('F22 Notifications Service HTTP & Event Handling', () => {
       throw new AuthenticationError('Invalid token');
     },
   };
+
+  // WhatsApp, SMS and push are held back from 22:00 to 07:00, so these tests run at a fixed midday.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-10-15T12:00:00+05:30'));
+  });
+  afterEach(() => vi.useRealTimers());
 
   beforeAll(async () => {
     mongod = await MongoMemoryServer.create();
@@ -398,6 +405,27 @@ describe('F22 Notifications Service HTTP & Event Handling', () => {
 
     // Push failed, so WhatsApp or SMS should have been attempted
     expect(whatsAppNotifier.sent.length + smsNotifier.sent.length).toBeGreaterThan(0);
+  });
+
+  it('holds WhatsApp and SMS back at night', async () => {
+    vi.setSystemTime(new Date('2026-10-15T23:00:00+05:30'));
+    const before = whatsAppNotifier.sent.length + smsNotifier.sent.length;
+    // Make push fail
+    pushNotifier.send = async () => false;
+
+    // Dispatch notification targeting push with fallback to whatsapp/sms
+    await request(app.getHttpServer())
+      .post('/internal/notify')
+      .set('x-service-key', SERVICE_KEY)
+      .send({
+        tenantId: TENANT_A,
+        recipientPersonId: PERSON_1,
+        category: 'lead',
+        title: 'High Priority Lead',
+        body: 'Contact ASAP',
+      });
+
+    expect(whatsAppNotifier.sent.length + smsNotifier.sent.length).toBe(before);
   });
 
   it('dispatches confirmation notices to admin and departing employee when seat.offboarded is published', async () => {
