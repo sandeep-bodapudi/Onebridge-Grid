@@ -1,5 +1,7 @@
 # Phase 2, task 06: Upgrade Next.js and vulnerable packages
 
+**Order:** this is the **first** task of Phase 2 (founder decision, 2026-12-08). The file keeps its number so links do not break.
+
 **Why:** `pnpm audit --prod` on 2026-11-26 reported 3 critical and 17 high issues. The critical one: Next.js 14.2.35 (all three apps) has an unauthenticated remote code execution flaw in image optimisation; the fix needs Next.js 15.5.28 or later. Others: nodemailer, multer, body-parser, follow-redirects.
 
 **What the user gets:** the servers cannot be taken over through known flaws.

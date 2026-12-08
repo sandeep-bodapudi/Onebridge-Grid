@@ -4,6 +4,8 @@
 
 **What the user gets:** a product checked by its first real customers before the public launch.
 
+**Order:** the pilot runs before phase 7 (payments); see the task list. Billing is off during the pilot.
+
 ## Founder tasks first
 The founder finds 3 to 5 pilot companies (10 to 100 people each, who meet customers face to face) and agrees the pilot terms with them (for example free for the pilot month).
 

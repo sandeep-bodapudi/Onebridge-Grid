@@ -6,6 +6,16 @@ The plan itself: [../plan-1-smaller-launch.md](../plan-1-smaller-launch.md). Rul
 
 **Status values:** To do, In progress, Done, Not done (with the reason in the hand-over note).
 
+## Order of work (changed by the founder, 2026-12-08)
+
+The pilot comes **before** payments. Pilot companies use the product free, so they do not need checkout, and prices are set after seeing how they use it.
+
+Phases 1 to 6, then phase 8 (server), then phase 9 tasks 01 to 03, then the pilot (phase 9 task 04), then phase 7 (payments), then phase 9 task 05 (release).
+
+For the pilot: billing stays switched off (flag `billing`), production must start without Razorpay keys while it is off, and journey J6 is tested after phase 7.
+
+Claude Code now does the building here (Antigravity is no longer used). The rules, task files and phase gates stay the same.
+
 ## Phase 1: Ground rules (branch `launch/phase-01-ground-rules`)
 
 | # | Task | Status |
@@ -19,12 +29,12 @@ The plan itself: [../plan-1-smaller-launch.md](../plan-1-smaller-launch.md). Rul
 
 | # | Task | Status |
 |---|---|---|
+| 06 | [Upgrade Next.js and vulnerable packages (do this first)](phase-02-security/06-upgrade-dependencies.md) | To do |
 | 01 | [Staff-only check on every ops endpoint](phase-02-security/01-staff-only-ops-endpoints.md) | To do |
 | 02 | [Company comes from the login, never from a header](phase-02-security/02-company-from-login.md) | To do |
 | 03 | [Fix the cross-site (CSRF) check](phase-02-security/03-fix-csrf-guard.md) | To do |
 | 04 | [Impersonation done properly](phase-02-security/04-impersonation.md) | To do |
 | 05 | [Remove the fake two-factor codes](phase-02-security/05-remove-fake-2fa-codes.md) | To do |
-| 06 | [Upgrade Next.js and vulnerable packages](phase-02-security/06-upgrade-dependencies.md) | To do |
 | 07 | [Ops console: real staff sign-in](phase-02-security/07-ops-console-sign-in.md) | To do |
 
 ## Phase 3: Stable and honest (branch `launch/phase-03-stable`)
@@ -68,6 +78,7 @@ The plan itself: [../plan-1-smaller-launch.md](../plan-1-smaller-launch.md). Rul
 | # | Task | Status |
 |---|---|---|
 | 01 | [Lead status, notes and follow-up dates](phase-06-leads/01-lead-status-and-notes.md) | To do |
+| 06 | [Spam protection on the share-your-details form](phase-06-leads/06-spam-protection.md) (before 02) | To do |
 | 02 | [Leads delivered on WhatsApp and email](phase-06-leads/02-whatsapp-delivery.md) | To do |
 | 03 | [Leads screen](phase-06-leads/03-leads-screen.md) | To do |
 | 04 | [Reminders and daily summary](phase-06-leads/04-reminders.md) | To do |
