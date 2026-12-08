@@ -6,14 +6,16 @@ import { CompanyPageView, companyMetadata, fetchCompany } from '../../lib/compan
 export const revalidate = 60;
 
 interface PageProps {
-  params: { company: string };
+  params: Promise<{ company: string }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params: paramsPromise }: PageProps): Promise<Metadata> {
+  const params = await paramsPromise;
   return companyMetadata(await fetchCompany(params.company), `/${params.company}`);
 }
 
-export default async function CompanyPage({ params }: PageProps) {
+export default async function CompanyPage({ params: paramsPromise }: PageProps) {
+  const params = await paramsPromise;
   const company = await fetchCompany(params.company);
   return <CompanyPageView company={company} path={`/${params.company}`} />;
 }

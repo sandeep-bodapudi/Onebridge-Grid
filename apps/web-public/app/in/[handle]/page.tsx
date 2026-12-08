@@ -40,10 +40,11 @@ async function fetchMember(handle: string): Promise<Lookup> {
 }
 
 interface PageProps {
-  params: { handle: string };
+  params: Promise<{ handle: string }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params: paramsPromise }: PageProps): Promise<Metadata> {
+  const params = await paramsPromise;
   const result = await fetchMember(params.handle);
   if (result.kind !== 'profile') return { title: 'Profile | OneBridge Grid', robots: { index: false, follow: false } };
   const p = result.profile;
@@ -59,7 +60,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function MemberProfilePage({ params }: PageProps) {
+export default async function MemberProfilePage({ params: paramsPromise }: PageProps) {
+  const params = await paramsPromise;
   const result = await fetchMember(params.handle);
   if (result.kind === 'moved') permanentRedirect(`/in/${result.handle}`);
   if (result.kind === 'none') {

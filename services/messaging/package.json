@@ -22,7 +22,7 @@
     "mongodb": "6.9.0",
     "reflect-metadata": "0.2.2",
     "ulid": "2.3.0",
-    "ws": "8.22.0"
+    "ws": "^8.23.0"
   },
   "devDependencies": {
     "@nestjs/testing": "10.4.4",

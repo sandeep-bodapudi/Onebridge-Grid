@@ -4,8 +4,9 @@ import { NextRequest } from 'next/server';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { org: string; person: string } }
+  { params: paramsPromise }: { params: Promise<{ org: string; person: string }> }
 ) {
+  const params = await paramsPromise;
   const slugPath = `${params.org}/${params.person}`;
 
   try {

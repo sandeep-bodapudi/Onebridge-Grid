@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { cardsServiceUrl } from '../../../../lib/cards-service';
 
 /** Counts the download in the cards service, then sends the visitor to the PDF. */
-export async function GET(_req: Request, { params }: { params: { company: string; documentId: string } }) {
+export async function GET(_req: Request, { params: paramsPromise }: { params: Promise<{ company: string; documentId: string }> }) {
+  const params = await paramsPromise;
   const company = encodeURIComponent(params.company);
   const documentId = encodeURIComponent(params.documentId);
   try {

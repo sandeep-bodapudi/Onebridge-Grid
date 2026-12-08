@@ -3,9 +3,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 interface PageProps {
-  params: {
+  params: Promise<{
     uid: string;
-  };
+  }>;
 }
 
 export const metadata: Metadata = {
@@ -17,8 +17,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ActivateCardPage({ params }: PageProps) {
-  const { uid } = params;
+export default async function ActivateCardPage({ params }: PageProps) {
+  const { uid } = await params;
 
   return (
     <main className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-lg mx-auto">

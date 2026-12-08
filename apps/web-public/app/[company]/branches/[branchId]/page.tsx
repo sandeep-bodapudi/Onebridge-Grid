@@ -6,15 +6,17 @@ import { CompanyPageView, companyMetadata, fetchCompany } from '../../../../lib/
 export const revalidate = 60;
 
 interface PageProps {
-  params: { company: string; branchId: string };
+  params: Promise<{ company: string; branchId: string }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params: paramsPromise }: PageProps): Promise<Metadata> {
+  const params = await paramsPromise;
   // Canonical is the company page, so branch links do not compete with it in search.
   return companyMetadata(await fetchCompany(params.company, params.branchId), `/${params.company}`);
 }
 
-export default async function CompanyBranchPage({ params }: PageProps) {
+export default async function CompanyBranchPage({ params: paramsPromise }: PageProps) {
+  const params = await paramsPromise;
   const company = await fetchCompany(params.company, params.branchId);
   return <CompanyPageView company={company} path={`/${params.company}`} branchId={params.branchId} />;
 }

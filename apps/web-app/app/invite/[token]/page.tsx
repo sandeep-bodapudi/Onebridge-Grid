@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { use, useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Clock, Link2Off, ShieldCheck } from 'lucide-react';
 import { Button, Input, SpanMark } from '@onebridge/ui-kit';
 import type { InvitePreview } from '@onebridge/api-contracts';
@@ -19,8 +19,8 @@ const CLOSED_COPY: Record<string, { icon: React.ReactNode; title: string; body: 
 const panel = 'rounded-[18px] bg-charcoal border border-white/[0.08] p-6 sm:p-7';
 
 /** F14: the invitee confirms their number or email, accepts the privacy notice and claims the seat. */
-export default function InvitePage({ params }: { params: { token: string } }) {
-  const { token } = params;
+export default function InvitePage({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = use(params);
   const [step, setStep] = useState<Step>('loading');
   const [invite, setInvite] = useState<InvitePreview | null>(null);
   const [closedStatus, setClosedStatus] = useState('invalid');

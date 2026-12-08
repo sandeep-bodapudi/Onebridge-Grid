@@ -8,7 +8,8 @@ import { cardsServiceUrl } from '../../../lib/cards-service';
  * Production QR codes and NFC chips use https://obg.in, served by
  * edge/shortlink, which also records scan analytics off the redirect path.
  */
-export async function GET(_req: Request, { params }: { params: { code: string } }): Promise<Response> {
+export async function GET(_req: Request, { params: paramsPromise }: { params: Promise<{ code: string }> }): Promise<Response> {
+  const params = await paramsPromise;
   const code = encodeURIComponent(params.code);
 
   let upstream: Response;

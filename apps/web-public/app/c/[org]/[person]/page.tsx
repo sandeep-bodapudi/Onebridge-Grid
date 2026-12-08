@@ -11,16 +11,17 @@ interface PageProps {
   // Card slugs are always "<company-slug>/<person-slug>". A catch-all
   // ([...slug]) cannot be followed by /vcard in Next.js, which stopped the
   // whole app from routing, so the two segments are explicit.
-  params: {
+  params: Promise<{
     org: string;
     person: string;
-  };
-  searchParams?: Record<string, string | string[] | undefined>;
+  }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
 async function fetchCardData(slug: string): Promise<PublicCardResponse | null> {
   try {
     const res = await fetch(`${cardsServiceUrl()}/public/c/${slug}`, {
+      cache: 'force-cache',
       next: { tags: [`card-${slug}`] },
     });
 
@@ -39,7 +40,8 @@ async function fetchCardData(slug: string): Promise<PublicCardResponse | null> {
   }
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params: paramsPromise }: PageProps): Promise<Metadata> {
+  const params = await paramsPromise;
   const slugPath = `${params.org}/${params.person}`;
   const card = await fetchCardData(slugPath);
 
@@ -78,7 +80,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function VisitorCardPage({ params }: PageProps) {
+export default async function VisitorCardPage({ params: paramsPromise }: PageProps) {
+  const params = await paramsPromise;
   const slugPath = `${params.org}/${params.person}`;
   const card = await fetchCardData(slugPath);
 

@@ -5,8 +5,8 @@ import Link from 'next/link';
 export const revalidate = 300;
 
 interface PageProps {
-  params: { city: string; industry: string };
-  searchParams?: { cursor?: string };
+  params: Promise<{ city: string; industry: string }>;
+  searchParams: Promise<{ cursor?: string }>;
 }
 
 function getRequirementsApiUrl(): string {
@@ -57,7 +57,8 @@ async function fetchPublicBoard(city: string, industry: string, cursor?: string)
   }
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params: paramsPromise }: PageProps): Promise<Metadata> {
+  const params = await paramsPromise;
   const city = decodeURIComponent(params.city);
   const industry = decodeURIComponent(params.industry);
   const data = await fetchPublicBoard(params.city, params.industry);
@@ -83,7 +84,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function PublicBoardPage({ params, searchParams }: PageProps) {
+export default async function PublicBoardPage({ params: paramsPromise, searchParams: searchParamsPromise }: PageProps) {
+  const params = await paramsPromise;
+  const searchParams = await searchParamsPromise;
   const city = decodeURIComponent(params.city);
   const industry = decodeURIComponent(params.industry);
   const data = await fetchPublicBoard(params.city, params.industry, searchParams?.cursor);

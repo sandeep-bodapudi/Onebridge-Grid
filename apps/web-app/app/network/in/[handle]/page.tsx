@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { use, useEffect, useState } from 'react';
 import { FollowButton, MemberProfileView, Skeleton } from '@onebridge/ui-kit';
 import type { FollowState, PublicMemberProfile } from '@onebridge/api-contracts';
 import { apiClient } from '../../../../src/api-client';
@@ -86,6 +86,7 @@ function ProfileBody({ handle, session }: { handle: string; session: MemberSessi
 }
 
 /** N01, N04: a member's profile as a signed-in member sees it, with Follow. */
-export default function NetworkProfilePage({ params }: { params: { handle: string } }) {
-  return <MemberPageShell light>{(session) => <ProfileBody handle={params.handle} session={session} />}</MemberPageShell>;
+export default function NetworkProfilePage({ params }: { params: Promise<{ handle: string }> }) {
+  const { handle } = use(params);
+  return <MemberPageShell light>{(session) => <ProfileBody handle={handle} session={session} />}</MemberPageShell>;
 }

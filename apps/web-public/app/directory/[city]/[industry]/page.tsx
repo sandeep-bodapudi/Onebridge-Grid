@@ -8,15 +8,17 @@ import { SearchResultsClient } from '../../../search/SearchResultsClient';
 export const revalidate = 300;
 
 interface PageProps {
-  params: { city: string; industry: string };
-  searchParams: { sub?: string };
+  params: Promise<{ city: string; industry: string }>;
+  searchParams: Promise<{ sub?: string }>;
 }
 
 function siteUrl(): string {
   return (process.env.WEB_PUBLIC_URL || 'http://localhost:3003').replace(/\/+$/, '');
 }
 
-export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params: paramsPromise, searchParams: searchParamsPromise }: PageProps): Promise<Metadata> {
+  const params = await paramsPromise;
+  const searchParams = await searchParamsPromise;
   const page = await fetchDirectory(params.city, params.industry, searchParams.sub);
   if (!page) return { title: 'Directory | OneBridge Grid', robots: { index: false, follow: false } };
   const sub = page.industry.subCategories.find((s) => s.id === searchParams.sub);
@@ -33,7 +35,9 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   };
 }
 
-export default async function DirectoryPageView({ params, searchParams }: PageProps) {
+export default async function DirectoryPageView({ params: paramsPromise, searchParams: searchParamsPromise }: PageProps) {
+  const params = await paramsPromise;
+  const searchParams = await searchParamsPromise;
   const page = await fetchDirectory(params.city, params.industry, searchParams.sub);
   if (!page) notFound();
   const sub = page.industry.subCategories.find((s) => s.id === searchParams.sub);

@@ -9,18 +9,13 @@ allowBuilds:
   '@swc/core': true
   mongodb-memory-server: true
 overrides:
+  # One copy of React in the whole workspace: two copies break hooks.
+  react: '19.3.1'
+  react-dom: '19.3.1'
   postcss: '>=8.5.18'
   path-to-regexp: '>=0.1.13'
-  multer: '>=2.0.2'
-auditConfig:
-  ignoreGhsas:
-    - GHSA-h25m-26qc-wcjf
-    - GHSA-q4gf-8mx6-v5v3
-    - GHSA-8h8q-6873-q5fj
-    - GHSA-c4j6-fc7j-m34r
-    - GHSA-36qx-fr4f-26g5
-    - GHSA-m99w-x7hq-7vfj
-    - GHSA-89xv-2m56-2m9x
-    - GHSA-p9j2-gv94-2wf4
-    - GHSA-p293-qw3h-jr36
-    - GHSA-2xp9-vwfh-vxw4
+  multer: '>=2.5.0'
+  # Each of these closes a "high" advisory in a package we do not depend on directly.
+  'body-parser@<1.20.9': '^1.20.9'
+  follow-redirects: '>=1.16.2'
+  'unzipper@<0.12.4': '^0.12.4'

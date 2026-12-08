@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { use, useEffect, useState } from 'react';
 import { CompanyProfilePage, FollowButton, type CompanyProfileData } from '@onebridge/ui-kit';
 import type { FollowState } from '@onebridge/api-contracts';
 import { apiClient } from '../../../../src/api-client';
@@ -58,6 +58,7 @@ function CompanyBody({ slug, ownCompanyId }: { slug: string; ownCompanyId?: stri
 }
 
 /** N04: a company page as a signed-in member sees it, with Follow. */
-export default function NetworkCompanyPage({ params }: { params: { slug: string } }) {
-  return <MemberPageShell light>{(session) => <CompanyBody slug={params.slug} ownCompanyId={session.companyId} />}</MemberPageShell>;
+export default function NetworkCompanyPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = use(params);
+  return <MemberPageShell light>{(session) => <CompanyBody slug={slug} ownCompanyId={session.companyId} />}</MemberPageShell>;
 }

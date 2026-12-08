@@ -20,7 +20,8 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 const field = 'w-full min-h-[48px] px-3 rounded-[12px] border border-sand-border bg-white text-charcoal text-base focus:outline-none focus:border-bridge-orange focus:ring-1 focus:ring-bridge-orange';
 
 /** N03: public search. Works without JavaScript (a plain GET form). */
-export default async function SearchPage({ searchParams }: { searchParams: SP }) {
+export default async function SearchPage({ searchParams: searchParamsPromise }: { searchParams: Promise<SP> }) {
+  const searchParams = await searchParamsPromise;
   const q = one(searchParams.q).slice(0, 100);
   const type = one(searchParams.type);
   const industry = one(searchParams.industry);
@@ -36,7 +37,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
   if (verified) params.set('verified', 'true');
   if (cursor) params.set('cursor', cursor);
 
-  const h = headers();
+  const h = await headers();
   const clientIp = h.get('cf-connecting-ip') || h.get('x-forwarded-for')?.split(',')[0].trim() || undefined;
   const [industries, outcome] = await Promise.all([fetchTaxonomy(), fetchSearch(params, clientIp)]);
   const nextParams = new URLSearchParams(params);
