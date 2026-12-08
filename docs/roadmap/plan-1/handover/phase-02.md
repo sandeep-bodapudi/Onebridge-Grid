@@ -58,6 +58,13 @@ After this run one menu line was removed from the ops console (`174d264`); lint,
 
 Package audit after the upgrade (`pnpm audit --prod`): `10 vulnerabilities found. Severity: 2 low | 8 moderate`. No high or critical. The moderate ones are in `@nestjs`, `qs`, `glob` and `uuid`.
 
+## GitHub checks (run on `1f2b935`)
+
+https://github.com/sandeep-bodapudi/Onebridge-Grid/actions/runs/48072321956
+
+- Validate job: every step passed except **E2E Tests** (the failures above).
+- Security job: failed at **Run Secret Scan**. Run locally, the scanner finds nothing in this branch's commits and 9 matches in older commits already in `feat/vps-auth`. The lines checked are test placeholders (an idempotency key, a GSTIN example, a fake push key) and a development-only default. The scanner was not loosened.
+
 ## Requests that are now refused
 
 ```text
@@ -101,3 +108,4 @@ The billing screenshot shows "Starter plan, Active" for a company with no subscr
 2. May the 6 old browser test failures wait for Phase 3 task 06 and Phase 9, and these tasks be marked Done?
 3. The GitHub repository is public. Its history now describes the weak points that this branch fixes, while `main` and `feat/vps-auth` still have them. Make the repository private, or merge soon?
 4. Is the old demo on Render still running? It has the old code. Switch it off.
+5. May those 9 placeholder matches be added to the secret scanner's allowed list?
