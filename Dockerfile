@@ -1,18 +1,19 @@
-# OneBridge Grid: one image, three processes (D-VPS-DEPLOY B4).
+# OneBridge Grid: one image, four processes (D-VPS-DEPLOY B4).
 # docker-compose.yml runs it as:
 #   api         node scripts/prod-api.mjs                  (port 8080, all services)
 #   web-app     next start (apps/web-app)       -p 3100    (admin app)
 #   web-public  next start (apps/web-public)    -p 3200    (public site, assets under /_cards)
+#   admin-console  next start (apps/admin-console) -p 3300 (staff ops console, under /ops)
 #
 # Build:  docker compose build            (PUBLIC_URL comes from .env)
 # The build needs about 3 GB of memory: add a 2 GB swap file on a 4 GB server (see deploy/DEPLOYMENT-GUIDE.md, section 4).
-# Node 20 and pnpm 9 match CI (.github/workflows/ci.yml) and the lockfile format (9.0).
+# Node 24 and pnpm 12.10.1 match the repository (package.json "packageManager") and its lockfile.
 
 # ---------------------------------------------------------------- build stage
-FROM node:20.18.1-bookworm-slim AS build
+FROM node:24.14.0-bookworm-slim AS build
 # MONGOMS_DISABLE_POSTINSTALL: the test-only mongodb-memory-server must not download a MongoDB binary.
 ENV CI=true NEXT_TELEMETRY_DISABLED=1 MONGOMS_DISABLE_POSTINSTALL=1
-RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
+RUN corepack enable && corepack prepare pnpm@12.10.1 --activate
 WORKDIR /app
 
 COPY . .
@@ -29,7 +30,7 @@ RUN pnpm prune --prod \
  && find . -path ./node_modules -prune -o \( -name "*.spec.ts" -o -name "*.spec.tsx" \) -type f -print -delete > /dev/null
 
 # -------------------------------------------------------------- runtime stage
-FROM node:20.18.1-bookworm-slim AS runtime
+FROM node:24.14.0-bookworm-slim AS runtime
 RUN apt-get update \
  && apt-get install -y --no-install-recommends tini ca-certificates \
  && rm -rf /var/lib/apt/lists/*

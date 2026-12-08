@@ -5388,6 +5388,8 @@ export interface components {
       error?: string;
     };
     PaginatedDeliveryLogs: {
+      /** @description Channels this server has no provider for; nothing is sent on them. */
+      offChannels?: components["schemas"]["NotificationChannel"][];
       items: components["schemas"]["NotificationDeliveryLog"][];
       total: number;
       limit: number;

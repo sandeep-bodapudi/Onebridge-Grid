@@ -45,8 +45,14 @@ export class NotificationsService {
     private readonly smsNotifier: SmsNotifier,
     private readonly whatsAppNotifier: WhatsAppNotifier,
     private readonly pushNotifier: PushNotifier,
-    private readonly appUrl: string = 'http://localhost:3000'
+    private readonly appUrl: string = 'http://localhost:3000',
+    /** Channels this server has no provider for. Nothing is sent on them. */
+    private readonly offChannels: ReadonlySet<NotificationChannel> = new Set()
   ) {}
+
+  getOffChannels(): NotificationChannel[] {
+    return [...this.offChannels];
+  }
 
   async dispatch(tenantId: string, input: DispatchInput): Promise<NotificationProps> {
     const now = new Date();
@@ -154,6 +160,7 @@ export class NotificationsService {
       };
 
       const sendSms = async (): Promise<boolean> => {
+        if (this.offChannels.has('sms')) return false;
         if (inQuietHours) {
           await this.deliveryLogsRepo.logDelivery({
             id: ulid(),
@@ -239,6 +246,7 @@ export class NotificationsService {
       };
 
       const sendPush = async (): Promise<boolean> => {
+        if (this.offChannels.has('push')) return false;
         if (inQuietHours) {
           await this.deliveryLogsRepo.logDelivery({
             id: ulid(),

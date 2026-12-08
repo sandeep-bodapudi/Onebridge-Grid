@@ -96,6 +96,7 @@ export class OpsNotificationsController {
       limit: parsedLimit,
       offset: parsedOffset,
       stats,
+      offChannels: this.notificationsService.getOffChannels(),
     };
   }
 

@@ -20,6 +20,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { ADMIN_PATHS } from './lib/admin-paths.mjs';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const log = (msg) => console.log(`[single-server] ${msg}`);
@@ -73,6 +74,7 @@ start('admin app', process.execPath, [nextBin('web-app'), 'start', '-p', String(
   NODE_ENV: 'production',
   PORT: String(ADMIN_PORT),
   API_PROXY_TARGET: `http://127.0.0.1:${API_PORT}`,
+  IDENTITY_SERVICE_URL: `http://127.0.0.1:${API_PORT}/identity`,
 });
 start('public site', process.execPath, [nextBin('web-public'), 'start', '-p', String(PUBLIC_PORT), '-H', '127.0.0.1'], path.join(rootDir, 'apps/web-public'), {
   ...shared,
@@ -81,11 +83,12 @@ start('public site', process.execPath, [nextBin('web-public'), 'start', '-p', St
   CARDS_SERVICE_URL: `http://127.0.0.1:${API_PORT}/cards`,
   PROFILES_SERVICE_URL: `http://127.0.0.1:${API_PORT}/profiles`,
   SEARCH_SERVICE_URL: `http://127.0.0.1:${API_PORT}/search`,
+  ANALYTICS_SERVICE_URL: `http://127.0.0.1:${API_PORT}/analytics`,
+  IDENTITY_SERVICE_URL: `http://127.0.0.1:${API_PORT}/identity`,
+  REQUIREMENTS_API_URL: `http://127.0.0.1:${API_PORT}/requirements`,
   // next.config is read again at start, so the asset prefix must match the build.
   ASSET_PREFIX: PUBLIC_ASSET_PREFIX,
 });
-
-const ADMIN_PATHS = [/^\/$/, /^\/(login|signup|forgot-password|dashboard|demo-access|invite|profile|network|messages|notifications|settings|billing|feed|student)(\/|$)/, /^\/api\/demo-access(\/|$)/, /^\/_next\//, /^\/fonts\//, /^\/favicon\.ico$/];
 
 function route(url) {
   const pathname = url.split('?')[0];

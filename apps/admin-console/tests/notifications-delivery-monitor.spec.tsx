@@ -12,7 +12,7 @@ vi.mock('../src/ops-auth', () => ({
 vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
 vi.mock('../src/ops-api', () => ({
   LOAD_FAILED: 'Could not load. Try again.',
-  opsApi: { listDeliveryLogs: vi.fn(), retryPendingDeliveries: vi.fn() },
+  opsApi: { listDeliveryLogs: vi.fn(), retryPendingDeliveries: vi.fn(), offChannels: vi.fn() },
 }));
 
 describe('F22 Admin Console: Notification Delivery Monitor & Failure Triage', () => {
@@ -20,6 +20,7 @@ describe('F22 Admin Console: Notification Delivery Monitor & Failure Triage', ()
     vi.clearAllMocks();
     vi.mocked(opsApi.listDeliveryLogs).mockResolvedValue(INITIAL_LOGS);
     vi.mocked(opsApi.retryPendingDeliveries).mockResolvedValue({ retriedCount: 2 });
+    vi.mocked(opsApi.offChannels).mockResolvedValue([]);
   });
 
   it('renders delivery health summary cards and the logs the API returns', async () => {
@@ -38,6 +39,12 @@ describe('F22 Admin Console: Notification Delivery Monitor & Failure Triage', ()
     expect(screen.getByText('log-103')).toBeDefined();
     expect(screen.getByText('log-104')).toBeDefined();
     expect(screen.getByText('log-105')).toBeDefined();
+  });
+
+  it('says which channels are off on this server', async () => {
+    vi.mocked(opsApi.offChannels).mockResolvedValue(['sms', 'push']);
+    render(<NotificationsDeliveryPage />);
+    expect(await screen.findByText(/Off on this server: SMS and browser notifications/)).toBeDefined();
   });
 
   it('filters delivery logs by channel', async () => {

@@ -20,7 +20,7 @@ Internet ──443/80──▶ caddy ──/svc/*──────────�
                          mongo-init (runs once per deploy: replica set + app user)
 ```
 
-- One Ubuntu server, Docker Compose, six containers. Only Caddy opens ports (80, 443).
+- One Ubuntu server, Docker Compose, seven containers. Only Caddy opens ports (80, 443).
 - Code comes from GitHub. The server never has code edited on it: `git pull` then `./deploy/deploy.sh`.
 - Data lives in Docker volumes: `mongo_data` (database), `media_data` (uploaded logos), `caddy_data` (certificates).
 - Settings and secrets are in `/opt/onebridge/.env` (never in git).
@@ -53,6 +53,7 @@ At the registrar, add:
 |---|---|---|
 | A | `@` | the server's IPv4 |
 | A | `www` | the server's IPv4 |
+| A | `ops` | the server's IPv4 (the staff ops console) |
 
 Do this early: records can take up to an hour to spread. Check later with `dig` (section 5).
 
@@ -169,7 +170,7 @@ docker compose version
 
 ## 5. Check DNS
 
-Both must print the server's IP before you deploy (Caddy needs them to get HTTPS certificates):
+All three must print the server's IP before you deploy (Caddy needs them to get HTTPS certificates):
 
 ```bash
 dig +short onebridgecard.com
@@ -177,6 +178,10 @@ dig +short onebridgecard.com
 
 ```bash
 dig +short www.onebridgecard.com
+```
+
+```bash
+dig +short ops.onebridgecard.com
 ```
 
 ---
@@ -233,6 +238,9 @@ Fill **every** empty value. The comment above each one says what it is and how t
 Then:
 - Put `MONGO_APP_PASSWORD` into `MONGODB_URI` in place of `CHANGE_ME`.
 - Fill `GOOGLE_CLIENT_ID`, the `SMTP_*` settings and `EMAIL_FROM` from section 3.
+- Fill `WHATSAPP_AUTH_KEY` and `WHATSAPP_INTEGRATED_NUMBER` from your WhatsApp Business provider (MSG91). New leads are sent on WhatsApp, so the api does not start without them.
+- `MSG91_AUTH_KEY` (SMS) and the `VAPID_*` keys (browser notifications) are optional. Left empty, that channel is off and nothing is sent on it.
+- Set `OPS_URL` to `https://ops.` plus your domain.
 - Leave `TURNSTILE_SECRET` empty.
 - Do not put a `$` sign in any value.
 
@@ -267,7 +275,7 @@ Then look at everything:
 ./deploy/status.sh
 ```
 
-Expected: `caddy`, `mongo`, `api`, `web-app`, `web-public` are running (the last four "healthy"); `mongo-init` shows "Exited (0)" (that is correct: it runs once); the health line shows `"status":"ok"` with every service `ok`.
+Expected: `caddy`, `mongo`, `api`, `web-app`, `web-public`, `admin-console` are running (all but `caddy` "healthy"); `mongo-init` shows "Exited (0)" (that is correct: it runs once); the health line shows `"status":"ok"` with every service `ok`.
 
 If it fails, see section 11.
 
@@ -354,7 +362,7 @@ Start here:
 ./deploy/logs.sh api 200
 ```
 
-(Other containers: `caddy`, `mongo`, `mongo-init`, `web-app`, `web-public`.)
+(Other containers: `caddy`, `mongo`, `mongo-init`, `web-app`, `web-public`, `admin-console`.)
 
 | What you see | Likely cause | Fix |
 |---|---|---|
@@ -385,6 +393,19 @@ Start here:
 ---
 
 ## 12. After the first deploy
+
+**Give yourself staff access** (the ops console at `https://ops.onebridgecard.com`):
+
+1. Create a normal account on the site with your work email.
+2. On the server, give it the role:
+
+```bash
+cd /opt/onebridge && docker compose exec api node scripts/grant-ops-role.mjs you@yourcompany.com super_admin
+```
+
+3. Open `https://ops.onebridgecard.com` and sign in. The first time, it asks you to set up an authenticator app.
+
+**Everything else:**
 
 - Every later deploy: `cd /opt/onebridge && ./deploy/deploy.sh` (see [RUNBOOK.md](RUNBOOK.md)).
 - Never edit code on the server; changes arrive through GitHub.

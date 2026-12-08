@@ -45,6 +45,8 @@ const required = [
   'MEDIA_DIR',
   'SMTP_HOST',
   'EMAIL_FROM',
+  'WHATSAPP_AUTH_KEY',
+  'WHATSAPP_INTEGRATED_NUMBER',
   ...(methods.includes('google') ? ['GOOGLE_CLIENT_ID'] : []),
 ];
 const missing = required.filter((k) => !(process.env[k] || '').trim());

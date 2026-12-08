@@ -806,3 +806,10 @@
      - `pnpm typecheck`: 100% clean across all 23 monorepo workspace packages (0 errors).
      - `pnpm check:scripts`: 100% clean (no echo / no-op scripts in CI).
      - Full vitest suite: 8 test files, 74/74 tests passed.
+
+## D-OPS-CONSOLE-HOST: the ops console runs on its own host (2026-12-08)
+
+- The staff ops console is served at `ops.<domain>` by its own container (`admin-console`), not under a path of the public site.
+- It calls the APIs through `/svc/*` on that same host, so its sign-in cookie is never shared with the customer site and no extra cross-origin access is opened. Identity accepts the host through `OPS_URL`.
+- Needs one extra DNS record (`ops`). Caddy gets the certificate itself.
+- `/calls` stays routed to the web app although the feature is switched off: the app answers "not found" until the switch is on, so turning it on needs no server change.

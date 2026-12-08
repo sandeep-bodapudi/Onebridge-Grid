@@ -98,6 +98,9 @@ export async function startProductionApi({ port, appUrl, webPublicUrl }) {
     MEDIA_DIR: mediaDir,
     SMTP_HOST: '127.0.0.1',
     EMAIL_FROM: 'OneBridge check <no-reply@example.com>',
+    // Placeholders: nothing is sent during a check.
+    WHATSAPP_AUTH_KEY: 'check-only',
+    WHATSAPP_INTEGRATED_NUMBER: '910000000000',
     // Payments refuses to start in production without Razorpay settings. These are made up: the
     // client sends nothing until a checkout, and these checks never complete one.
     RAZORPAY_KEY_ID: 'rzp_test_startcheck',

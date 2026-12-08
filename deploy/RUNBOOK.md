@@ -2,7 +2,7 @@
 
 Day-to-day operations for the engineer who runs `onebridgecard.com`. **First deployment:** follow [DEPLOYMENT-GUIDE.md](DEPLOYMENT-GUIDE.md) (server setup, accounts, DNS, configuration, first deploy, smoke test, troubleshooting); this runbook assumes that is done. Every command is meant to be copied as is. Run them as the `deploy` user unless the step says `sudo`.
 
-How it fits together: one Ubuntu server runs Docker Compose with six containers. **Caddy** takes HTTPS on ports 80 and 443 and sends requests to **api** (all backend services in one Node process), **web-app** (the admin app) or **web-public** (cards and company pages). **mongo** holds the data and is never reachable from outside. **mongo-init** runs once per deploy to set up the database.
+How it fits together: one Ubuntu server runs Docker Compose with seven containers. **Caddy** takes HTTPS on ports 80 and 443 and sends requests to **api** (all backend services in one Node process), **web-app** (the admin app) or **web-public** (cards and company pages). **admin-console** is the staff ops console on `ops.<domain>`. **mongo** holds the data and is never reachable from outside. **mongo-init** runs once per deploy to set up the database.
 
 ---
 
@@ -61,7 +61,7 @@ See what is running and whether the site is healthy:
 ./deploy/status.sh
 ```
 
-Read the latest logs (containers: `caddy`, `mongo`, `mongo-init`, `api`, `web-app`, `web-public`). The guide's section 11 has a table of common failures and fixes.
+Read the latest logs (containers: `caddy`, `mongo`, `mongo-init`, `api`, `web-app`, `web-public`, `admin-console`). The guide's section 11 has a table of common failures and fixes.
 
 Read the logs:
 

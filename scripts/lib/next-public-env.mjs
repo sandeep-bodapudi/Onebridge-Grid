@@ -3,14 +3,15 @@
  * Render demo build (scripts/single-build.mjs) and the VPS image build (deploy/build.mjs), so a
  * new service is added in one place (D-VPS-DEPLOY B4).
  */
-export const SERVICES = ['identity', 'organization', 'cards', 'profiles', 'social', 'search', 'messaging', 'notifications', 'media', 'calls', 'moderation', 'payments'];
+export const SERVICES = ['identity', 'organization', 'cards', 'profiles', 'social', 'search', 'messaging', 'notifications', 'media', 'calls', 'moderation', 'payments', 'analytics', 'graph', 'requirements'];
 
 /**
  * @param {string} publicUrl  Site origin, e.g. https://onebridgecard.com ('' = the browser's own origin)
  * @param {{ demo: boolean }} options  demo: the hosted prototype's leads panel and one-tap demo sign-in
  */
 export function nextPublicEnv(publicUrl, { demo }) {
-  const env = { NEXT_PUBLIC_WEB_PUBLIC_URL: publicUrl };
+  // The ops console's support view opens the web app at NEXT_PUBLIC_APP_URL.
+  const env = { NEXT_PUBLIC_WEB_PUBLIC_URL: publicUrl, NEXT_PUBLIC_APP_URL: publicUrl };
   for (const s of SERVICES) env[`NEXT_PUBLIC_${s.toUpperCase()}_API_URL`] = `/svc/${s}`;
   if (demo) {
     env.NEXT_PUBLIC_DEMO_LEADS_PANEL = process.env.NEXT_PUBLIC_DEMO_LEADS_PANEL || 'true';

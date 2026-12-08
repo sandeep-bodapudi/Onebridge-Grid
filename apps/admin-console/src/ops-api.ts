@@ -6,7 +6,7 @@ import type { AdminDeliveryLog } from '../app/notifications/page';
 import type { FeatureFlagItem } from './FeatureFlagsView';
 import { IDENTITY_API_BASE, getOpsToken, refreshOpsToken } from './ops-auth';
 
-const ORG_API_BASE = process.env.NEXT_PUBLIC_ORG_API_URL || 'http://localhost:4002';
+const ORG_API_BASE = process.env.NEXT_PUBLIC_ORGANIZATION_API_URL || 'http://localhost:4002';
 const PAYMENTS_API_BASE = process.env.NEXT_PUBLIC_PAYMENTS_API_URL || 'http://localhost:4010';
 const NOTIFICATIONS_API_BASE = process.env.NEXT_PUBLIC_NOTIFICATIONS_API_URL || 'http://localhost:4008';
 
@@ -71,6 +71,8 @@ export const opsApi = {
     call<void>(`${PAYMENTS_API_BASE}/ops/nfc-orders/${id(orderId)}/dispatch`, 'POST', dispatch),
 
   // ---- Notifications Delivery Logs ----
+  offChannels: () =>
+    call<{ offChannels?: string[] }>(`${NOTIFICATIONS_API_BASE}/ops/notifications/delivery-logs?limit=1`).then((r) => r.offChannels ?? []),
   listDeliveryLogs: (params: { status?: string; channel?: string } = {}) =>
     call<{ items: AdminDeliveryLog[] }>(`${NOTIFICATIONS_API_BASE}/ops/notifications/delivery-logs${query(params)}`).then(list),
   retryPendingDeliveries: () => call<{ retriedCount: number }>(`${NOTIFICATIONS_API_BASE}/ops/notifications/delivery-logs/retry`, 'POST'),

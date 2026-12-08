@@ -104,21 +104,20 @@ export class NotificationsModule implements OnModuleInit {
 
     const emailSender =
       options.emailSender || createEmailSender(config.emailEnv ?? {}, config.nodeEnv);
-    const smsNotifier =
-      options.smsNotifier ||
-      (config.nodeEnv === 'production' && process.env.MSG91_AUTH_KEY
-        ? new Msg91SmsNotifier()
-        : new FakeSmsNotifier());
-    const whatsAppNotifier =
-      options.whatsAppNotifier ||
-      (config.nodeEnv === 'production' && process.env.WHATSAPP_AUTH_KEY
-        ? new WhatsAppBusinessNotifier()
-        : new FakeWhatsAppNotifier());
-    const pushNotifier =
-      options.pushNotifier ||
-      (config.nodeEnv === 'production' && process.env.VAPID_PUBLIC_KEY
-        ? new WebPushNotifier()
-        : new FakePushNotifier());
+    const production = config.nodeEnv === 'production';
+    // A new lead reaches its person on WhatsApp, so the live site does not start without it.
+    if (production && !options.whatsAppNotifier) {
+      const missing = ['WHATSAPP_AUTH_KEY', 'WHATSAPP_INTEGRATED_NUMBER'].filter((key) => !process.env[key]?.trim());
+      if (missing.length) throw new Error(`Missing environment variables: ${missing.join(', ')}`);
+    }
+    // SMS and push are optional. Without their keys the channel is off and reported as off, never faked.
+    const offChannels: Array<'sms' | 'push'> = [];
+    if (production && !options.smsNotifier && !process.env.MSG91_AUTH_KEY) offChannels.push('sms');
+    if (production && !options.pushNotifier && !(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY)) offChannels.push('push');
+
+    const smsNotifier = options.smsNotifier || (production ? new Msg91SmsNotifier() : new FakeSmsNotifier());
+    const whatsAppNotifier = options.whatsAppNotifier || (production ? new WhatsAppBusinessNotifier() : new FakeWhatsAppNotifier());
+    const pushNotifier = options.pushNotifier || (production ? new WebPushNotifier() : new FakePushNotifier());
     const contactLookup =
       options.contactLookup ||
       (config.nodeEnv === 'test'
@@ -170,7 +169,8 @@ export class NotificationsModule implements OnModuleInit {
               smsNotifier,
               whatsAppNotifier,
               pushNotifier,
-              config.appUrl
+              config.appUrl,
+              new Set(offChannels)
             ),
           inject: [
             MongoNotificationRepository,

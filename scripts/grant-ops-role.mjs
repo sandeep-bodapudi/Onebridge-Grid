@@ -4,7 +4,10 @@
  * Usage: node scripts/grant-ops-role.mjs <email-or-phone> <role>
  * Roles: ops_reviewer | fulfilment | support | super_admin
  */
-import { MongoClient } from 'mongodb';
+import { createRequire } from 'node:module';
+
+// The production image keeps only each package's own dependencies, so take the driver from shared.
+const { MongoClient } = createRequire(new URL('../packages/shared/package.json', import.meta.url))('mongodb');
 
 const [identifier, role] = process.argv.slice(2);
 const VALID_ROLES = ['ops_reviewer', 'fulfilment', 'support', 'super_admin'];

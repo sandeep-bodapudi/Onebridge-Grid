@@ -43,6 +43,8 @@ function DeliveryMonitor() {
     [selectedStatus, selectedChannel]
   );
 
+  const { items: offChannels } = useOpsList(() => opsApi.offChannels(), []);
+
   // Stats calculation
   const totalSent = logs.filter((l) => l.status === 'sent').length;
   const totalFailed = logs.filter((l) => l.status === 'failed').length;
@@ -105,6 +107,13 @@ function DeliveryMonitor() {
               ✕
             </button>
           </div>
+        )}
+
+        {offChannels.length > 0 && (
+          <p role="status" className="p-3.5 rounded-xl border border-amber-800 bg-amber-950/80 text-xs text-amber-200">
+            Off on this server: {offChannels.map((c) => (c === 'sms' ? 'SMS' : 'browser notifications')).join(' and ')}. No
+            provider keys are set, so nothing is sent on {offChannels.length > 1 ? 'them' : 'it'}.
+          </p>
         )}
 
         {/* Health Summary Cards */}

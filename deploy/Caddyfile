@@ -42,9 +42,9 @@ www.{$SITE_DOMAIN:onebridgecard.com} {
 		reverse_proxy web-public:3200
 	}
 
-	# The admin app (same list as ADMIN_PATHS in scripts/single-server.mjs).
+	# The admin app (same list as scripts/lib/admin-paths.mjs).
 	@admin {
-		path / /login /login/* /signup /signup/* /forgot-password /forgot-password/* /dashboard /dashboard/* /feed /feed/* /demo-access /demo-access/* /invite /invite/* /profile /profile/* /network /network/* /messages /messages/* /notifications /notifications/* /settings /settings/* /billing /billing/* /student /student/* /api/demo-access /api/demo-access/* /_next/* /fonts/* /favicon.ico
+		path / /login /login/* /signup /signup/* /forgot-password /forgot-password/* /dashboard /dashboard/* /feed /feed/* /demo-access /demo-access/* /invite /invite/* /profile /profile/* /network /network/* /messages /messages/* /notifications /notifications/* /settings /settings/* /billing /billing/* /student /student/* /my-card /my-card/* /my-card-sw.js /my-card-manifest.json /calls /calls/* /support-view /support-view/* /api/demo-access /api/demo-access/* /_next/* /fonts/* /favicon.ico
 	}
 	handle @admin {
 		reverse_proxy web-app:3100
@@ -53,5 +53,32 @@ www.{$SITE_DOMAIN:onebridgecard.com} {
 	# Everything else is the public site: cards (/c/...), company pages, members, search, short links (/r/...).
 	handle {
 		reverse_proxy web-public:3200
+	}
+}
+
+# The staff ops console. It calls the APIs on its own host, so its sign-in cookie stays here.
+ops.{$SITE_DOMAIN:onebridgecard.com} {
+	encode zstd gzip
+
+	request_header -Cf-Connecting-Ip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		X-Robots-Tag noindex
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	redir / /ops
+
+	handle_path /svc/* {
+		reverse_proxy api:8080
+	}
+
+	handle {
+		reverse_proxy admin-console:3300
 	}
 }

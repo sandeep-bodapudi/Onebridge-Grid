@@ -32,7 +32,7 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     # Started, not healthy: Caddy gets its certificates at once, and a failed deploy shows 502, not nothing.
-    depends_on: [api, web-app, web-public]
+    depends_on: [api, web-app, web-public, admin-console]
     networks: [internal]
     logging:
       driver: json-file
@@ -85,6 +85,8 @@ services:
       MEDIA_DIR: /data/media
       # The api reaches web-public inside this network to refresh cached card pages.
       WEB_PUBLIC_INTERNAL_URL: http://web-public:3200
+      # Staff sign-in is accepted from the ops console's own host.
+      OPS_URL: ${OPS_URL:-https://ops.${SITE_DOMAIN:-onebridgecard.com}}
     volumes:
       - media_data:/data/media
     depends_on:
@@ -126,6 +128,7 @@ services:
       IDENTITY_SERVICE_URL: http://api:8080/identity
       PROFILES_SERVICE_URL: http://api:8080/profiles
       SEARCH_SERVICE_URL: http://api:8080/search
+      ANALYTICS_SERVICE_URL: http://api:8080/analytics
       REQUIREMENTS_API_URL: http://api:8080/requirements
     depends_on:
       api: { condition: service_healthy }
@@ -138,6 +141,23 @@ services:
     deploy:
       resources:
         limits: { memory: 512m }
+
+  # Staff only, on ops.<domain> (deploy/Caddyfile). Every API call is checked again by the service.
+  admin-console:
+    <<: *app
+    working_dir: /app/apps/admin-console
+    command: ['node', 'node_modules/next/dist/bin/next', 'start', '-p', '3300', '-H', '0.0.0.0']
+    environment:
+      NODE_ENV: production
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3300/ops/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 30s
+    deploy:
+      resources:
+        limits: { memory: 256m }
 
 networks:
   internal: {}

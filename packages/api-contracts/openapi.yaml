@@ -5818,6 +5818,10 @@ components:
       type: object
       required: [items, total, limit, offset]
       properties:
+        offChannels:
+          type: array
+          description: Channels this server has no provider for; nothing is sent on them.
+          items: { $ref: '#/components/schemas/NotificationChannel' }
         items:
           type: array
           items: { $ref: '#/components/schemas/NotificationDeliveryLog' }
