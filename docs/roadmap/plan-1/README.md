@@ -22,8 +22,8 @@ Claude Code now does the building here (Antigravity is no longer used). The rule
 |---|---|---|
 | 00 | [Green baseline](phase-01-ground-rules/00-green-baseline.md) | Done |
 | 01 | [Remove committed tool files](phase-01-ground-rules/01-remove-committed-tool-files.md) | Done |
-| 02 | [CI builds and starts the real app](phase-01-ground-rules/02-ci-builds-and-starts-the-app.md) | To do |
-| 03 | [Automatic endpoint security check](phase-01-ground-rules/03-endpoint-security-check.md) | To do |
+| 02 | [CI builds and starts the real app](phase-01-ground-rules/02-ci-builds-and-starts-the-app.md) | In progress |
+| 03 | [Automatic endpoint security check](phase-01-ground-rules/03-endpoint-security-check.md) | In progress |
 
 ## Phase 2: Security fixes (branch `launch/phase-02-security`)
 

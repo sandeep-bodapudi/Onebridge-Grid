@@ -138,3 +138,53 @@ git show --stat HEAD | Select-Object -Last 3:
 **Not done or open questions:** None
 **Suggestions (not done):** None
 
+
+## Task 02: CI builds and starts the real app
+**Status:** In progress (waiting for a CI run that gets to the end, and the deliberate-break test)
+**Branch and commits:** `launch/phase-01-ground-rules`, `a5486c8`, `9fa81e1` (both pushed)
+**What changed:** CI now runs on every pull request and on `feat/**` and `launch/**` pushes, builds every service and all three apps, and starts the production API and two web apps (`pnpm check:start`). The check found that the production API could not start (the media service's settings loader had a different name), which is fixed. CI itself had failed at install on every run since at least 2026-10-12 because it used pnpm 9; it now uses the version in `package.json`.
+**Proof:**
+```text
+pnpm check:start
+$ node scripts/check-start.mjs
+Starting the production API
+  identity       ok
+  organization   ok
+  cards          ok
+  profiles       ok
+  social         ok
+  search         ok
+  messaging      ok
+  notifications  ok
+  moderation     ok
+  payments       ok
+  analytics      ok
+  media          ok
+  calls          ok
+  graph          ok
+  requirements   ok
+  mongo          ok
+Starting the web apps
+  web-app        /login answered 200
+  web-public     /search answered 200
+Start check passed
+```
+**Not done or open questions:** The CI security job will keep failing until the Next.js upgrade (Phase 2). The deliberate-break test is still to do.
+**Suggestions (not done):** None
+
+## Task 03: Automatic endpoint security check
+**Status:** In progress (built and passing on this machine; not pushed, so not yet in CI)
+**Branch and commits:** `launch/phase-01-ground-rules`, `d75bdc6` (local only)
+**What changed:** `pnpm check:endpoints` starts the production API and calls all 301 routes the way an outsider would. It checks against the real production runner instead of starting each service inside the test, so it tests what customers run. 144 findings are listed in `tests/security/known-open.ts`; 39 of them answered with success. The most serious: any signed-in person can read another company's staff list.
+**Proof:**
+```text
+pnpm check:endpoints
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+
+With a dummy route added to the media controller:   1 failed  (+ "GET media/media/dummy-unclassified")
+With one entry removed from known-open.ts:          1 failed  (+ "no sign-in: GET identity/ops/flags")
+Full suite on the same tree: pnpm lint, pnpm typecheck passed; pnpm test: 1444 passed
+```
+**Not done or open questions:** The repository is public on GitHub. The founder decides whether to make it private before the list of weak points is pushed.
+**Suggestions (not done):** None
