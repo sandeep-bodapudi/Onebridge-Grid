@@ -2,11 +2,10 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import {
-  Download,
   Copy,
   Check,
-  Radio,
   MessageCircle,
+  Phone,
   Plus,
   RefreshCw,
   Wifi,
@@ -15,7 +14,7 @@ import {
   Smartphone,
   X,
 } from 'lucide-react';
-import { Button, SpanMark, cn } from '@onebridge/ui-kit';
+import { Button, cn } from '@onebridge/ui-kit';
 import { generateOfflineQrSvg } from './qr-offline-generator';
 import { OfflineSyncQueue } from './offline-sync-queue';
 import { usePwaInstall } from './usePwaInstall';
@@ -30,7 +29,6 @@ export interface MyCardProps {
   phone?: string;
   email?: string;
   shortUrl: string;
-  brandColor?: string;
   vcardUrl?: string;
   onSignOut?: () => void;
 }
@@ -44,7 +42,6 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
   phone: _phone,
   email: _email,
   shortUrl,
-  brandColor = '#1B2A4A',
   vcardUrl,
   onSignOut,
 }) => {
@@ -53,7 +50,8 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
   );
   const [qrSvg, setQrSvg] = useState<string>('');
   const [copied, setCopied] = useState(false);
-  const [showNfcHint, setShowNfcHint] = useState(false);
+  const [visits, setVisits] = useState(0);
+  const [installDismissed, setInstallDismissed] = useState(true);
 
   // Offline queue state
   const [queue] = useState(() => new OfflineSyncQueue());
@@ -75,7 +73,33 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
   const [leadSuccess, setLeadSuccess] = useState(false);
 
   // PWA Install Hook
-  const { isInstallable, isIosSafari, promptInstall, dismissBanner, showBanner } = usePwaInstall();
+  const { isInstallable, isIosSafari, promptInstall, dismissBanner } = usePwaInstall();
+
+  // The home-screen prompt appears from the second visit on, and never again once dismissed.
+  useEffect(() => {
+    try {
+      const n = Number(localStorage.getItem('onebridge_mycard_visits') ?? '0') + 1;
+      localStorage.setItem('onebridge_mycard_visits', String(n));
+      setVisits(n);
+      setInstallDismissed(localStorage.getItem('onebridge_mycard_install_dismissed') === '1');
+    } catch {
+      // Storage not available: no prompt.
+    }
+  }, []);
+  const showInstall = visits >= 2 && !installDismissed && (isInstallable || isIosSafari);
+  const closeInstall = () => {
+    try {
+      localStorage.setItem('onebridge_mycard_install_dismissed', '1');
+    } catch {
+      // ignore
+    }
+    setInstallDismissed(true);
+    dismissBanner();
+  };
+  const newest = recentLeads[0];
+  const newestPhone = newest?.leadData?.phone?.replace(/[^\d+]/g, '');
+  const newestWa = newestPhone?.replace(/^\+/, '');
+  const newestFirst = (newest?.leadData?.name || 'visitor').split(' ')[0];
 
   // Load offline queue status and generate QR
   const refreshQueueStatus = useCallback(async () => {
@@ -94,8 +118,6 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
   useEffect(() => {
     // Generate QR code client-side
     generateOfflineQrSvg(shortUrl, {
-      darkColor: brandColor,
-      lightColor: '#FFFFFF',
       width: 240,
     })
       .then(setQrSvg)
@@ -129,7 +151,7 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
-  }, [shortUrl, brandColor, queue, refreshQueueStatus, onSignOut]);
+  }, [shortUrl, queue, refreshQueueStatus, onSignOut]);
 
   // Copy shortlink
   const handleCopyLink = async () => {
@@ -158,7 +180,7 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
 
   // Share via WhatsApp
   const handleWhatsAppShare = () => {
-    const text = `Hi, here is my digital business card from ${companyName}:\n${shortUrl}`;
+    const text = `Hi, here is my digital card from ${companyName}:\n${shortUrl}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
@@ -180,15 +202,15 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
     setLeadError(null);
 
     if (!leadName.trim()) {
-      setLeadError('Please enter visitor name.');
+      setLeadError('Enter the visitor’s name.');
       return;
     }
     if (!leadPhone.trim()) {
-      setLeadError('Please enter visitor phone number.');
+      setLeadError('Enter the visitor’s phone number.');
       return;
     }
     if (!leadConsent) {
-      setLeadError('Visitor consent is required under DPDP regulations.');
+      setLeadError('Ask the visitor to agree before you save their details.');
       return;
     }
 
@@ -220,274 +242,132 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
 
       await refreshQueueStatus();
     } catch (err) {
-      setLeadError(err instanceof Error ? err.message : 'Could not save lead');
+      setLeadError(err instanceof Error ? err.message : 'Could not save this lead. Try again.');
     }
   };
 
+  const tab = 'min-h-[52px] flex flex-col items-center justify-center gap-1 text-xs font-semibold text-muted';
   return (
-    <div
-      className="max-w-[420px] mx-auto min-h-screen bg-charcoal text-warm-paper flex flex-col p-4 pb-20 select-none"
-      data-testid="my-card-screen"
-    >
-      {/* Top Bar: Network & Security */}
-      <header className="flex items-center justify-between mb-4 pb-2 border-b border-white/10">
-        <div className="flex items-center gap-2">
-          <SpanMark className="w-5 h-5" />
-          <span className="text-xs font-bold tracking-tight">OneBridge My Card</span>
+    <div className="max-w-[420px] mx-auto min-h-screen bg-page text-ink flex flex-col pb-24" data-testid="my-card-screen">
+      <header className="px-5 pt-5 pb-2 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm text-muted truncate">{companyName}</p>
+          <h1 className="text-2xl font-extrabold tracking-tight">My card</h1>
         </div>
-        <div className="flex items-center gap-2">
-          <span
-            className={cn(
-              'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold',
-              isOnline ? 'bg-success/20 text-[#8FD7AE]' : 'bg-bridge-orange/20 text-brand-orange'
-            )}
-            title={isOnline ? 'Connected to OneBridge Cloud' : 'Offline storage active'}
-          >
-            {isOnline ? (
-              <>
-                <Wifi className="w-3 h-3" aria-hidden="true" />
-                Online
-              </>
-            ) : (
-              <>
-                <WifiOff className="w-3 h-3" aria-hidden="true" />
-                Offline
-              </>
-            )}
-          </span>
-        </div>
+        <span
+          className={cn('inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold', isOnline ? 'bg-status-won-bg text-status-won-text' : 'bg-selected text-ink')}
+          role="status"
+        >
+          {isOnline ? <Wifi className="w-3.5 h-3.5" aria-hidden="true" /> : <WifiOff className="w-3.5 h-3.5" aria-hidden="true" />}
+          {isOnline ? 'Online' : 'Offline'}
+        </span>
       </header>
 
-      {/* PWA In-Context Install Prompt */}
-      {showBanner && isInstallable && (
-        <div className="mb-4 p-3 rounded-[12px] bg-white/5 border border-white/15 flex items-center justify-between gap-3 animate-fade-in">
-          <div className="flex items-center gap-2">
-            <Smartphone className="w-5 h-5 text-brand-orange shrink-0" aria-hidden="true" />
-            <div className="text-xs">
-              <span className="font-bold block">Add to Home Screen</span>
-              <span className="text-warm-paper/70">Instant offline card sharing</span>
+      <div className="px-4 flex flex-col gap-3.5">
+        {showInstall && (
+          <div className="p-3 rounded-xl bg-surface border border-line flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <Smartphone className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <p className="text-sm">
+                <span className="font-semibold block">Keep this card on your phone</span>
+                {isIosSafari ? 'Tap Share, then Add to Home Screen.' : 'Add it to your home screen to open it fast.'}
+              </p>
+            </div>
+            <div className="flex items-center gap-1 shrink-0">
+              {isInstallable && (
+                <button type="button" onClick={promptInstall} className="min-h-[44px] px-3 rounded-lg bg-action text-on-action text-sm font-bold hover:bg-action-hover">
+                  Add
+                </button>
+              )}
+              <button type="button" onClick={closeInstall} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-muted hover:text-ink" aria-label="Not now">
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={promptInstall}
-              className="min-h-[44px] px-3.5 py-1.5 rounded-control bg-bridge-orange text-charcoal text-xs font-bold hover:brightness-105"
-            >
-              Install
-            </button>
-            <button
-              type="button"
-              onClick={dismissBanner}
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center text-warm-paper/50 hover:text-warm-paper"
-              aria-label="Dismiss banner"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* iOS Safari Installation Guide */}
-      {isIosSafari && (
-        <div className="mb-4 p-3 rounded-[12px] bg-white/5 border border-white/10 text-xs text-warm-paper/80">
-          <p className="font-semibold text-warm-paper mb-1 flex items-center gap-1.5">
-            <Smartphone className="w-4 h-4 text-brand-orange" aria-hidden="true" />
-            Install on your iPhone:
-          </p>
-          <p className="text-[11px] text-warm-paper/70">
-            Tap the <span className="font-bold text-warm-paper">Share</span> button in Safari and select{' '}
-            <span className="font-bold text-warm-paper">Add to Home Screen</span>.
-          </p>
-        </div>
-      )}
-
-      {/* Hero Card Container */}
-      <div className="rounded-[18px] bg-white text-charcoal p-6 shadow-xl border border-sand-border flex flex-col items-center text-center mb-5">
-        {businessId && (
-          <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-charcoal/60 bg-sand/30 px-2 py-0.5 rounded mb-2">
-            ID: {businessId}
-          </span>
         )}
-        <h1 className="text-xl font-bold tracking-tight text-charcoal">{name}</h1>
-        {designation && <p className="text-xs font-medium text-charcoal/70 mt-0.5">{designation}</p>}
-        <p className="text-xs font-semibold text-brand-orange mt-1">{companyName}</p>
 
-        {/* QR Code Canvas */}
-        <div className="my-5 p-3 rounded-[14px] bg-white border border-sand-border shadow-sm flex items-center justify-center min-h-[220px]">
-          {qrSvg ? (
-            <div
-              dangerouslySetInnerHTML={{ __html: qrSvg }}
-              className="w-[200px] h-[200px] flex items-center justify-center"
-              aria-label={`QR code for ${name}'s digital card`}
-            />
+        <section aria-label="Newest lead" className="rounded-2xl bg-surface border border-line p-4 flex flex-col gap-2">
+          {newest ? (
+            <>
+              <span className="inline-flex self-start items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-selected text-ink text-xs font-bold">
+                {newest.status === 'synced' ? 'Newest lead' : 'Newest lead, saved on this phone'}
+              </span>
+              <p className="text-base font-bold">
+                {newest.leadData?.name || 'Visitor'}
+                {newest.leadData?.company ? `, ${newest.leadData.company}` : ''}
+              </p>
+              {newest.leadData?.note && <p className="text-sm text-muted">{newest.leadData.note}</p>}
+              <div className="grid grid-cols-2 gap-2 mt-1">
+                <a href={`tel:${newestPhone}`} className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-lg bg-action text-on-action font-bold text-sm hover:bg-action-hover">
+                  <Phone className="w-4 h-4" aria-hidden="true" />
+                  Call {newestFirst}
+                </a>
+                <a href={`https://wa.me/${newestWa}`} target="_blank" rel="noopener noreferrer" className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-lg border border-line-strong font-semibold text-sm hover:bg-selected">
+                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                  WhatsApp
+                </a>
+              </div>
+            </>
           ) : (
-            <div className="w-[200px] h-[200px] flex items-center justify-center text-xs text-charcoal/40 animate-pulse">
-              Generating offline QR...
+            <p className="text-sm text-muted">No leads yet. When someone shares their details with you, they appear here.</p>
+          )}
+          <button type="button" onClick={() => setIsModalOpen(true)} className="min-h-[44px] mt-1 flex items-center justify-center gap-2 rounded-lg border border-line-strong text-sm font-semibold hover:bg-selected">
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            Add a lead
+          </button>
+          {pendingCount > 0 && (
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <span className="flex items-center gap-1.5 text-sm text-muted">
+                <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
+                {pendingCount} {pendingCount > 1 ? 'leads' : 'lead'} waiting to send
+              </span>
+              <button type="button" disabled={!isOnline || isSyncing} onClick={handleManualSync} className="min-h-[44px] px-3 rounded-lg text-sm font-semibold border border-line-strong disabled:opacity-50 flex items-center">
+                <RefreshCw className={cn('w-3.5 h-3.5 mr-1', isSyncing && 'animate-spin')} aria-hidden="true" />
+                Send now
+              </button>
             </div>
           )}
-        </div>
+        </section>
 
-        {/* Hero Actions */}
-        <div className="flex items-center gap-2 w-full">
-          <button
-            type="button"
-            onClick={handleDownloadQr}
-            className="flex-1 min-h-[44px] px-3 py-2 rounded-control border border-charcoal/20 text-charcoal text-xs font-semibold hover:bg-sand/20 flex items-center justify-center"
-          >
-            <Download className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
-            Download QR
-          </button>
-
-          <button
-            type="button"
-            onClick={handleCopyLink}
-            className="flex-1 min-h-[44px] px-3 py-2 rounded-control border border-charcoal/20 text-charcoal text-xs font-semibold hover:bg-sand/20 flex items-center justify-center"
-          >
-            {copied ? (
-              <>
-                <Check className="w-3.5 h-3.5 mr-1.5 text-success" aria-hidden="true" />
-                Copied!
-              </>
+        <section aria-label="Your QR code" className="rounded-2xl bg-surface border border-line p-5 flex flex-col items-center gap-3 text-center">
+          <p className="text-sm text-muted">Show this to a customer. It works without internet.</p>
+          <div className="p-3 rounded-xl bg-white border border-line flex items-center justify-center min-h-[220px]">
+            {qrSvg ? (
+              <div
+                dangerouslySetInnerHTML={{ __html: qrSvg }}
+                className="w-[200px] h-[200px] flex items-center justify-center"
+                role="img"
+                aria-label={`QR code for ${name}'s card`}
+              />
             ) : (
-              <>
-                <Copy className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
-                Copy Link
-              </>
+              <div className="w-[200px] h-[200px] flex items-center justify-center text-sm text-muted">Getting your QR…</div>
             )}
-          </button>
-        </div>
-      </div>
-
-      {/* Quick Share Action Row */}
-      <div className="grid grid-cols-3 gap-2 mb-5">
-        <button
-          type="button"
-          onClick={handleWhatsAppShare}
-          className="min-h-[44px] p-3 rounded-[12px] bg-white/5 border border-white/10 hover:border-white/25 flex flex-col items-center justify-center text-center transition-colors"
-        >
-          <MessageCircle className="w-5 h-5 text-[#8FD7AE] mb-1" aria-hidden="true" />
-          <span className="text-[11px] font-semibold text-warm-paper">WhatsApp</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setShowNfcHint((v) => !v)}
-          className="min-h-[44px] p-3 rounded-[12px] bg-white/5 border border-white/10 hover:border-white/25 flex flex-col items-center justify-center text-center transition-colors"
-        >
-          <Radio className="w-5 h-5 text-sky-400 mb-1" aria-hidden="true" />
-          <span className="text-[11px] font-semibold text-warm-paper">NFC Tap</span>
-        </button>
-
-        <a
-          href={vcardUrl || `/c/${cardId}.vcf`}
-          download
-          className="min-h-[44px] p-3 rounded-[12px] bg-white/5 border border-white/10 hover:border-white/25 flex flex-col items-center justify-center text-center transition-colors"
-        >
-          <Download className="w-5 h-5 text-brand-orange mb-1" aria-hidden="true" />
-          <span className="text-[11px] font-semibold text-warm-paper">Save vCard</span>
-        </a>
-      </div>
-
-      {/* NFC Tap Hint Popup */}
-      {showNfcHint && (
-        <div className="mb-5 p-3 rounded-[12px] bg-sky-950/40 border border-sky-500/30 text-xs text-sky-200 flex items-start justify-between gap-2">
-          <div>
-            <span className="font-bold block mb-0.5">NFC Card Sharing</span>
-            Hold your physical OneBridge card or phone near the top of the visitor’s phone. NFC opens your card instantly with no app needed.
           </div>
-          <button
-            type="button"
-            onClick={() => setShowNfcHint(false)}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-sky-300 hover:text-white"
-            aria-label="Dismiss NFC tip"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
-
-      {/* Quick Lead Capture CTA */}
-      <div className="mb-5">
-        <Button
-          onClick={() => setIsModalOpen(true)}
-          className="w-full min-h-[48px] rounded-[14px] bg-bridge-orange text-charcoal font-bold text-sm shadow-md flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.99] transition-transform"
-        >
-          <Plus className="w-4 h-4" aria-hidden="true" />
-          Capture Lead (Offline Ready)
-        </Button>
-      </div>
-
-      {/* Offline Sync Status & Queue Bar */}
-      {pendingCount > 0 && (
-        <div className="mb-5 p-3 rounded-[12px] bg-amber-950/40 border border-amber-500/30 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
-            <span className="text-xs text-amber-200">
-              <span className="font-bold">{pendingCount}</span> lead{pendingCount > 1 ? 's' : ''} stored locally (encrypted)
-            </span>
+          <p className="text-base font-bold">{name}</p>
+          {designation && <p className="text-sm text-muted -mt-2">{designation}</p>}
+          <p className="text-sm font-semibold break-all">{shortUrl.replace(/^https?:\/\//, '')}</p>
+          <div className="grid grid-cols-2 gap-2 w-full">
+            <button type="button" onClick={handleWhatsAppShare} className="min-h-[44px] rounded-lg border border-line-strong text-sm font-bold hover:bg-selected flex items-center justify-center gap-1.5">
+              <MessageCircle className="w-4 h-4" aria-hidden="true" />
+              Share on WhatsApp
+            </button>
+            <button type="button" onClick={handleCopyLink} className="min-h-[44px] rounded-lg border border-line-strong text-sm font-bold hover:bg-selected flex items-center justify-center gap-1.5">
+              {copied ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+              {copied ? 'Copied' : 'Copy link'}
+            </button>
           </div>
-          <button
-            type="button"
-            disabled={!isOnline || isSyncing}
-            onClick={handleManualSync}
-            className="min-h-[44px] px-3 py-1.5 rounded-control text-xs font-bold border border-amber-500/40 text-amber-200 hover:bg-amber-500/20 disabled:opacity-50 flex items-center"
-          >
-            <RefreshCw className={cn('w-3.5 h-3.5 mr-1', isSyncing && 'animate-spin')} aria-hidden="true" />
-            Sync Now
-          </button>
-        </div>
-      )}
-
-      {/* Recent Leads Captured on Device */}
-      <div className="rounded-[14px] bg-white/5 border border-white/10 p-4 mb-6">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-warm-paper/70">
-            Recent Captured Leads
-          </h2>
-          <span className="text-[10px] text-warm-paper/40">Encrypted AES-GCM</span>
-        </div>
-
-        {recentLeads.length === 0 ? (
-          <p className="text-xs text-warm-paper/40 py-2 text-center">
-            No leads captured yet on this device.
-          </p>
-        ) : (
-          <div className="divide-y divide-white/5">
-            {recentLeads.map((item) => (
-              <div key={item.id} className="py-2.5 flex items-center justify-between gap-2">
-                <div>
-                  <span className="text-xs font-bold text-warm-paper block">
-                    {item.leadData?.name || 'Visitor'}
-                  </span>
-                  <span className="text-[11px] text-warm-paper/60 block">
-                    {item.leadData?.phone || 'Contact'}
-                    {item.leadData?.company ? ` • ${item.leadData.company}` : ''}
-                  </span>
-                </div>
-                <div className="shrink-0">
-                  {item.status === 'synced' ? (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-success/20 text-[#8FD7AE]">
-                      <Check className="w-3 h-3" aria-hidden="true" />
-                      Synced
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">
-                      <Clock className="w-3 h-3" aria-hidden="true" />
-                      Queued
-                    </span>
-                  )}
-                </div>
-              </div>
-            ))}
+          <div className="flex items-center gap-4">
+            <button type="button" onClick={handleDownloadQr} className="min-h-[44px] px-2 text-sm font-semibold underline">
+              Download QR
+            </button>
+            <a href={vcardUrl || `/c/${cardId}.vcf`} download className="min-h-[44px] px-2 inline-flex items-center text-sm font-semibold underline">
+              Save contact
+            </a>
           </div>
-        )}
-      </div>
+        </section>
 
-      {/* Statutory Security Wipe & Offboarding Notice */}
-      <footer className="mt-auto pt-4 border-t border-white/10 text-center">
-        <p className="text-[11px] text-warm-paper/40 mb-3">
-          Identity belongs to {companyName}. Offline leads are encrypted with non-extractable WebCrypto keys and purged after 14 days off-grid.
+        <p className="text-xs text-muted text-center px-2">
+          This card belongs to {companyName}{businessId ? ` (${businessId})` : ''}. Leads saved on this phone are locked, and removed after 14 days offline.
         </p>
         {onSignOut && (
           <button
@@ -496,156 +376,88 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
               await executeSecurityWipe();
               onSignOut();
             }}
-            className="min-h-[44px] px-4 text-xs font-semibold text-rose-400 hover:text-rose-300 hover:underline"
+            className="min-h-[44px] px-4 text-sm font-semibold text-status-lost-text underline self-center"
           >
-            Clear Offline Cache & Sign Out
+            Sign out and clear this phone
           </button>
         )}
-      </footer>
+      </div>
 
-      {/* Modal: Capture Offline Lead */}
+      <nav aria-label="Main" className="fixed bottom-0 inset-x-0 mx-auto max-w-[420px] grid grid-cols-4 bg-surface border-t border-line px-1.5 pb-3 pt-1.5">
+        <a href="/my-card" aria-current="page" className={cn(tab, 'text-ink font-extrabold')}>
+          <span className="w-[22px] h-[3px] rounded bg-action" aria-hidden="true" />
+          My card
+        </a>
+        <a href="/leads" className={tab}>
+          <span className="w-[22px] h-[3px]" aria-hidden="true" />
+          My leads
+        </a>
+        <a href="/messages" className={tab}>
+          <span className="w-[22px] h-[3px]" aria-hidden="true" />
+          Messages
+        </a>
+        <a href="/profile" className={tab}>
+          <span className="w-[22px] h-[3px]" aria-hidden="true" />
+          Profile
+        </a>
+      </nav>
+
       {isModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="capture-lead-title"
-          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 animate-fade-in"
-        >
-          <div className="w-full max-w-sm rounded-[16px] bg-charcoal border border-white/15 p-5 text-warm-paper shadow-2xl relative">
-            <div className="flex items-center justify-between mb-4 pb-2 border-b border-white/10">
-              <h3 id="capture-lead-title" className="text-sm font-bold flex items-center gap-2">
-                <Plus className="w-4 h-4 text-brand-orange" aria-hidden="true" />
-                Capture Visitor Lead
-              </h3>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-warm-paper/60 hover:text-warm-paper"
-                aria-label="Close dialog"
-              >
-                <X className="w-5 h-5" />
+        <div role="dialog" aria-modal="true" aria-labelledby="capture-lead-title" className="fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-4">
+          <div className="w-full max-w-sm max-h-full overflow-y-auto rounded-2xl bg-surface border border-line p-5 text-ink shadow-xl">
+            <div className="flex items-center justify-between mb-4 pb-2 border-b border-line">
+              <h2 id="capture-lead-title" className="text-base font-bold">Add a lead</h2>
+              <button type="button" onClick={() => setIsModalOpen(false)} className="min-h-[44px] min-w-[44px] flex items-center justify-center text-muted hover:text-ink" aria-label="Close">
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
             {leadError && (
-              <div className="mb-3 p-2.5 rounded-[8px] bg-error/20 border border-error/40 text-xs text-error">
+              <div role="alert" className="mb-3 p-2.5 rounded-lg bg-status-lost-bg text-status-lost-text text-sm">
                 {leadError}
               </div>
             )}
 
             {leadSuccess ? (
-              <div className="py-6 text-center space-y-2">
-                <div className="w-12 h-12 rounded-full bg-success/20 text-[#8FD7AE] flex items-center justify-center mx-auto">
-                  <Check className="w-6 h-6" />
+              <div className="py-6 text-center space-y-2" role="status">
+                <div className="w-12 h-12 rounded-full bg-status-won-bg text-status-won-text flex items-center justify-center mx-auto">
+                  <Check className="w-6 h-6" aria-hidden="true" />
                 </div>
-                <p className="text-sm font-bold text-warm-paper">Lead Saved Securely</p>
-                <p className="text-xs text-warm-paper/60">
-                  {isOnline ? 'Synced to company leads cloud.' : 'Encrypted offline. Will sync when online.'}
-                </p>
+                <p className="text-base font-bold">Lead saved</p>
+                <p className="text-sm text-muted">{isOnline ? 'Sent to your company.' : 'Saved on this phone. It will send when you are back online.'}</p>
               </div>
             ) : (
               <form onSubmit={handleAddLead} className="space-y-3">
                 <div>
-                  <label htmlFor="lead-name" className="block text-xs font-semibold text-warm-paper/80 mb-1">
-                    Visitor Name *
-                  </label>
-                  <input
-                    id="lead-name"
-                    type="text"
-                    required
-                    value={leadName}
-                    onChange={(e) => setLeadName(e.target.value)}
-                    placeholder="e.g. Priya Sharma"
-                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-white/5 border border-white/15 text-xs text-warm-paper placeholder:text-warm-paper/30 focus:outline-none focus:border-bridge-orange"
-                  />
+                  <label htmlFor="lead-name" className="block text-sm font-semibold text-ink mb-1">Visitor name</label>
+                  <input id="lead-name" type="text" required value={leadName} onChange={(e) => setLeadName(e.target.value)} placeholder="Priya Sharma" className="w-full min-h-[44px] px-3 rounded-lg bg-page border border-line-strong text-sm text-ink placeholder:text-muted focus:outline-none focus:border-action" />
                 </div>
-
                 <div>
-                  <label htmlFor="lead-phone" className="block text-xs font-semibold text-warm-paper/80 mb-1">
-                    Phone Number *
-                  </label>
-                  <input
-                    id="lead-phone"
-                    type="tel"
-                    required
-                    value={leadPhone}
-                    onChange={(e) => setLeadPhone(e.target.value)}
-                    placeholder="+91 98765 43210"
-                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-white/5 border border-white/15 text-xs text-warm-paper placeholder:text-warm-paper/30 focus:outline-none focus:border-bridge-orange"
-                  />
+                  <label htmlFor="lead-phone" className="block text-sm font-semibold text-ink mb-1">Phone number</label>
+                  <input id="lead-phone" type="tel" required value={leadPhone} onChange={(e) => setLeadPhone(e.target.value)} placeholder="+91 98765 43210" className="w-full min-h-[44px] px-3 rounded-lg bg-page border border-line-strong text-sm text-ink placeholder:text-muted focus:outline-none focus:border-action" />
                 </div>
-
                 <div>
-                  <label htmlFor="lead-email" className="block text-xs font-semibold text-warm-paper/80 mb-1">
-                    Email Address
-                  </label>
-                  <input
-                    id="lead-email"
-                    type="email"
-                    value={leadEmail}
-                    onChange={(e) => setLeadEmail(e.target.value)}
-                    placeholder="priya@example.in"
-                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-white/5 border border-white/15 text-xs text-warm-paper placeholder:text-warm-paper/30 focus:outline-none focus:border-bridge-orange"
-                  />
+                  <label htmlFor="lead-email" className="block text-sm font-semibold text-ink mb-1">Email (optional)</label>
+                  <input id="lead-email" type="email" value={leadEmail} onChange={(e) => setLeadEmail(e.target.value)} placeholder="priya@example.in" className="w-full min-h-[44px] px-3 rounded-lg bg-page border border-line-strong text-sm text-ink placeholder:text-muted focus:outline-none focus:border-action" />
                 </div>
-
                 <div>
-                  <label htmlFor="lead-company" className="block text-xs font-semibold text-warm-paper/80 mb-1">
-                    Company
-                  </label>
-                  <input
-                    id="lead-company"
-                    type="text"
-                    value={leadCompany}
-                    onChange={(e) => setLeadCompany(e.target.value)}
-                    placeholder="e.g. Sharma Enterprises"
-                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-white/5 border border-white/15 text-xs text-warm-paper placeholder:text-warm-paper/30 focus:outline-none focus:border-bridge-orange"
-                  />
+                  <label htmlFor="lead-company" className="block text-sm font-semibold text-ink mb-1">Company (optional)</label>
+                  <input id="lead-company" type="text" value={leadCompany} onChange={(e) => setLeadCompany(e.target.value)} placeholder="Sharma Enterprises" className="w-full min-h-[44px] px-3 rounded-lg bg-page border border-line-strong text-sm text-ink placeholder:text-muted focus:outline-none focus:border-action" />
                 </div>
-
                 <div>
-                  <label htmlFor="lead-note" className="block text-xs font-semibold text-warm-paper/80 mb-1">
-                    Meeting Note
-                  </label>
-                  <input
-                    id="lead-note"
-                    type="text"
-                    value={leadNote}
-                    onChange={(e) => setLeadNote(e.target.value)}
-                    placeholder="e.g. Met at Tech Expo"
-                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-white/5 border border-white/15 text-xs text-warm-paper placeholder:text-warm-paper/30 focus:outline-none focus:border-bridge-orange"
-                  />
+                  <label htmlFor="lead-note" className="block text-sm font-semibold text-ink mb-1">Note (optional)</label>
+                  <input id="lead-note" type="text" value={leadNote} onChange={(e) => setLeadNote(e.target.value)} placeholder="Needs a quote this week" className="w-full min-h-[44px] px-3 rounded-lg bg-page border border-line-strong text-sm text-ink placeholder:text-muted focus:outline-none focus:border-action" />
                 </div>
-
-                <div className="pt-1">
-                  <label className="flex items-start gap-2.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      required
-                      checked={leadConsent}
-                      onChange={(e) => setLeadConsent(e.target.checked)}
-                      className="mt-0.5 rounded border-white/20 bg-white/5 text-brand-orange focus:ring-0"
-                    />
-                    <span className="text-[11px] text-warm-paper/70 leading-snug">
-                      Visitor granted explicit consent to record contact details under DPDP Act.
-                    </span>
-                  </label>
-                </div>
-
+                <label className="flex items-start gap-2.5 cursor-pointer pt-1">
+                  <input type="checkbox" required checked={leadConsent} onChange={(e) => setLeadConsent(e.target.checked)} className="mt-1 w-4 h-4" />
+                  <span className="text-sm text-muted">The visitor agreed to share their contact details with {companyName}.</span>
+                </label>
                 <div className="pt-2 flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => setIsModalOpen(false)}
-                    className="flex-1 min-h-[44px] text-xs font-semibold text-warm-paper/70"
-                  >
+                  <Button type="button" variant="ghost" onClick={() => setIsModalOpen(false)} className="flex-1 min-h-[44px] text-sm font-semibold">
                     Cancel
                   </Button>
-                  <Button
-                    type="submit"
-                    className="flex-1 min-h-[44px] bg-bridge-orange text-charcoal font-bold text-xs hover:brightness-105"
-                  >
-                    Save Lead
+                  <Button type="submit" className="flex-1 min-h-[44px] bg-action text-on-action font-bold text-sm hover:bg-action-hover">
+                    Save lead
                   </Button>
                 </div>
               </form>

@@ -15,7 +15,7 @@ export async function generateOfflineQrSvg(
   const {
     errorCorrectionLevel = 'M',
     margin = 2,
-    darkColor = '#1B2A4A',
+    darkColor = '#000000',
     lightColor = '#FFFFFF',
     width = 280,
   } = options;

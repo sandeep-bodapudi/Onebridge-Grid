@@ -30,21 +30,23 @@ describe('MyCardScreen Component (F24 PWA)', () => {
     expect(screen.getByText('Vikram Merchant')).toBeTruthy();
     expect(screen.getByText('Managing Partner')).toBeTruthy();
     expect(screen.getByText('Merchant & Co')).toBeTruthy();
-    expect(screen.getByText('ID: IN-MH-2026-001')).toBeTruthy();
+    expect(screen.getByText(/IN-MH-2026-001/)).toBeTruthy();
   });
 
-  it('renders quick action buttons: WhatsApp, NFC Tap, and vCard', async () => {
+  it('renders the share actions in plain words', async () => {
     render(<MyCardScreen {...defaultProps} />);
 
     await act(async () => {
       await Promise.resolve();
     });
 
-    expect(screen.getByText('WhatsApp')).toBeTruthy();
-    expect(screen.getByText('NFC Tap')).toBeTruthy();
-    expect(screen.getByText('Save vCard')).toBeTruthy();
+    expect(screen.getByText('Share on WhatsApp')).toBeTruthy();
+    expect(screen.getByText('Copy link')).toBeTruthy();
     expect(screen.getByText('Download QR')).toBeTruthy();
-    expect(screen.getByText('Copy Link')).toBeTruthy();
+    expect(screen.getByText('Save contact')).toBeTruthy();
+    expect(screen.getByText('Show this to a customer. It works without internet.')).toBeTruthy();
+    expect(screen.queryByText(/NFC/)).toBeNull();
+    for (const t of ['My card', 'My leads', 'Messages', 'Profile']) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
   });
 
   it('opens and closes offline lead capture modal', async () => {
@@ -54,21 +56,21 @@ describe('MyCardScreen Component (F24 PWA)', () => {
       await Promise.resolve();
     });
 
-    const openModalBtn = screen.getByText('Capture Lead (Offline Ready)');
+    const openModalBtn = screen.getByText('Add a lead');
     await act(async () => {
       fireEvent.click(openModalBtn);
     });
 
-    expect(screen.getByText('Capture Visitor Lead')).toBeTruthy();
-    expect(screen.getByLabelText('Visitor Name *')).toBeTruthy();
-    expect(screen.getByLabelText('Phone Number *')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Add a lead' })).toBeTruthy();
+    expect(screen.getByLabelText('Visitor name')).toBeTruthy();
+    expect(screen.getByLabelText('Phone number')).toBeTruthy();
 
     const cancelBtn = screen.getByText('Cancel');
     await act(async () => {
       fireEvent.click(cancelBtn);
     });
 
-    expect(screen.queryByText('Capture Visitor Lead')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Add a lead' })).toBeNull();
   });
 
   it('validates required DPDP consent before saving lead', async () => {
@@ -78,15 +80,15 @@ describe('MyCardScreen Component (F24 PWA)', () => {
       await Promise.resolve();
     });
 
-    const openModalBtn = screen.getByText('Capture Lead (Offline Ready)');
+    const openModalBtn = screen.getByText('Add a lead');
     await act(async () => {
       fireEvent.click(openModalBtn);
     });
 
-    fireEvent.change(screen.getByLabelText('Visitor Name *'), {
+    fireEvent.change(screen.getByLabelText('Visitor name'), {
       target: { value: 'Anita Roy' },
     });
-    fireEvent.change(screen.getByLabelText('Phone Number *'), {
+    fireEvent.change(screen.getByLabelText('Phone number'), {
       target: { value: '+91 99000 88776' },
     });
 
@@ -97,7 +99,7 @@ describe('MyCardScreen Component (F24 PWA)', () => {
 
     // Consent was unchecked, so error is displayed
     expect(
-      screen.getByText('Visitor consent is required under DPDP regulations.')
+      screen.getByText('Ask the visitor to agree before you save their details.')
     ).toBeTruthy();
   });
 });

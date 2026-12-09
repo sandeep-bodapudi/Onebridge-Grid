@@ -18,7 +18,6 @@ export default function MyCardPage() {
     phone?: string;
     email?: string;
     shortUrl: string;
-    brandColor?: string;
   } | null>(null);
 
   useEffect(() => {
@@ -57,8 +56,8 @@ export default function MyCardPage() {
         ) || cardSummaries[0];
 
         const cardId = ownCard?.id || ownSeat?.id || 'card-pwa-default';
-        const cardName = ownCard?.name || me.person?.name || 'Professional Cardholder';
-        const companyName = org?.name || 'OneBridge Network';
+        const cardName = ownCard?.name || me.person?.name || 'Your name';
+        const companyName = org?.name || 'Your company';
         const businessId = org?.businessId || me.activeTenant?.businessId;
         const shortUrl = ownCard?.publicUrl || apiClient.publicCardUrl(ownCard?.slug || cardId);
 
@@ -71,7 +70,6 @@ export default function MyCardPage() {
           phone: me.person?.phone,
           email: me.person?.email,
           shortUrl,
-          brandColor: '#1B2A4A',
         });
       } catch {
         router.push('/login');
@@ -85,9 +83,9 @@ export default function MyCardPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-charcoal text-warm-paper flex items-center justify-center p-4">
-        <div className="text-sm font-mono text-warm-paper/60 animate-pulse">
-          Loading your card...
+      <main className="min-h-screen bg-page text-ink flex items-center justify-center p-4">
+        <div className="text-sm text-muted" role="status">
+          Opening your card…
         </div>
       </main>
     );
@@ -96,7 +94,7 @@ export default function MyCardPage() {
   if (!cardData) return null;
 
   return (
-    <main className="min-h-screen bg-charcoal-deep">
+    <main className="min-h-screen bg-page">
       <MyCardScreen
         cardId={cardData.cardId}
         name={cardData.name}
@@ -106,7 +104,6 @@ export default function MyCardPage() {
         phone={cardData.phone}
         email={cardData.email}
         shortUrl={cardData.shortUrl}
-        brandColor={cardData.brandColor}
         onSignOut={async () => {
           await apiClient.logout();
           router.push('/login');
