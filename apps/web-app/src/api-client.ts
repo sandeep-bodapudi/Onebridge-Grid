@@ -485,6 +485,25 @@ export const apiClient = {
     return ((await res.json()) as { enabled: FeatureKey[] }).enabled;
   },
 
+  /** Saves the look chosen in Settings with the account, so it follows the person to every device. */
+  async setThemePreference(theme: 'light' | 'dark' | 'device'): Promise<void> {
+    if (!inMemoryAccessToken) throw new Error('Not authenticated');
+    const res = await fetch(`${IDENTITY_API_URL}/me/preferences`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${inMemoryAccessToken}`,
+        'X-CSRF-Token': 'onebridge-csrf-token',
+      },
+      credentials: 'include',
+      body: JSON.stringify({ theme }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || 'Could not save your choice. Try again.');
+    }
+  },
+
   async getMe(): Promise<Record<string, unknown>> {
     if (!inMemoryAccessToken) {
       throw new Error('Not authenticated');

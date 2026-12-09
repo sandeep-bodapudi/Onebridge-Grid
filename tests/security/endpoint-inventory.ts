@@ -66,6 +66,7 @@ export const ENDPOINTS: Record<string, Access> = {
   'GET identity/internal/memberships/role': 'internal',
   'GET identity/internal/persons/:personId/contacts': 'internal',
   'GET identity/me': 'member',
+  'PATCH identity/me/preferences': 'member',
   'GET identity/ops/flags': 'staff',
   'GET identity/ops/impersonate/:id/validate': 'staff',
   'GET identity/ops/students': 'staff',

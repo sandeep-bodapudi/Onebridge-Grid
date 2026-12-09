@@ -23,6 +23,8 @@ export interface Person {
   /** Google account id (the ID token `sub`). */
   googleSub?: string;
   language?: 'en' | 'hi';
+  /** The look the person chose in Settings. 'device' (or unset) follows the phone or computer. */
+  theme?: 'light' | 'dark' | 'device';
   roles?: { tenantId: string; role: 'Owner' | 'Admin' | 'Member'; plan: string }[];
   platformRoles?: PlatformRole[];
   createdAt: string;

@@ -2,11 +2,11 @@ import type { Config } from 'tailwindcss';
 import uiKitConfig from '../../packages/ui-kit/tailwind.config';
 
 // Design tokens (colours, radii, spacing, fonts) come from packages/ui-kit.
-// Dark mode follows the system setting (F12: "Dark and light follow the
-// system setting"); ui-kit's Storybook keeps its class-based toggle.
+// Dark follows the visitor's device (the theme script in the layout sets the
+// `dark` class before the page paints), like the web app's Device choice.
 const config: Config = {
   ...uiKitConfig,
-  darkMode: 'media',
+  darkMode: ['variant', '&:is(.dark *):not(.light *)'],
   content: ['./app/**/*.{ts,tsx}', '../../packages/ui-kit/src/**/*.{ts,tsx}'],
 };
 

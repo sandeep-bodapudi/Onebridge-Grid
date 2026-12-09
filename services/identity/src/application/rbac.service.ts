@@ -24,6 +24,7 @@ export interface MeResult {
     name?: string;
     phone: string;
     email?: string;
+    theme?: 'light' | 'dark' | 'device';
   };
   memberships: MembershipProps[];
   activeTenant?: ActiveTenantContext;
@@ -36,8 +37,18 @@ export interface IMembershipRepositoryLike {
   save(item: MembershipProps): Promise<MembershipProps>;
 }
 
+export interface PersonLike {
+  userId?: string;
+  id?: string;
+  name?: string;
+  phone?: string;
+  email?: string;
+  theme?: 'light' | 'dark' | 'device';
+}
+
 export interface IPersonRepositoryLike {
-  findById(personId: string): Promise<{ userId?: string; id?: string; name?: string; phone?: string; email?: string } | undefined>;
+  findById(personId: string): Promise<PersonLike | undefined>;
+  update?(person: PersonLike): Promise<void>;
 }
 
 export interface ISessionRepositoryLike {
@@ -112,11 +123,19 @@ export class RbacService {
         id: person.userId || person.id || '',
         name: person.name,
         phone: person.phone || '',
-        email: person.email
+        email: person.email,
+        theme: person.theme
       },
       memberships,
       activeTenant
     };
+  }
+
+  /** The look the person chose in Settings, saved with their account. */
+  async setTheme(personId: string, theme: 'light' | 'dark' | 'device'): Promise<void> {
+    const person = await this.personRepo.findById(personId);
+    if (!person || !this.personRepo.update) throw new ProblemException(401, 'Unauthorized', 'Person profile not found', 'unknown');
+    await this.personRepo.update({ ...person, theme });
   }
 
   async getCompanyIds(personId: string): Promise<string[]> {

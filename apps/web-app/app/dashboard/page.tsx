@@ -328,6 +328,7 @@ export default function DashboardPage() {
           ? [{ id: 'profile', label: 'My profile', href: '/profile', icon: <CircleUser className="w-4 h-4" aria-hidden="true" /> }]
           : []),
         { id: 'notification-settings', label: 'Notification Settings', href: '/settings/notifications', icon: <Settings className="w-4 h-4" aria-hidden="true" /> },
+        { id: 'appearance', label: 'Appearance', href: '/settings/appearance', icon: <Settings className="w-4 h-4" aria-hidden="true" /> },
         { id: 'terms', label: 'Terms of Service', href: apiClient.publicPageUrl('/terms'), icon: <FileText className="w-4 h-4" aria-hidden="true" /> },
         { id: 'privacy', label: 'Privacy Policy', href: apiClient.publicPageUrl('/privacy'), icon: <Shield className="w-4 h-4" aria-hidden="true" /> },
       ]}

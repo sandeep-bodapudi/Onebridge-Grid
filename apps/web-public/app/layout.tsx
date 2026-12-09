@@ -2,6 +2,8 @@ import React from 'react';
 import '@onebridge/ui-kit/src/styles/tokens.css';
 import type { Metadata, Viewport } from 'next';
 import { fontManrope, fontNoto } from './fonts';
+import { THEME_INIT_SCRIPT } from '@onebridge/ui-kit/src/theme/init-script';
+import { ThemeProvider } from '@onebridge/ui-kit/src/theme/ThemeProvider';
 
 export const metadata: Metadata = {
   title: 'OneBridge Grid | Verified Digital Business Card',
@@ -24,12 +26,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${fontManrope.variable} ${fontNoto.variable}`}>
+    <html lang="en" className={`${fontManrope.variable} ${fontNoto.variable}`} suppressHydrationWarning>
       <head>
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-screen flex flex-col items-center bg-warm-paper text-charcoal font-body antialiased dark:bg-charcoal-deep dark:text-warm-paper">
-        {children}
+      <body className="min-h-screen flex flex-col items-center bg-page text-ink font-body antialiased">
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

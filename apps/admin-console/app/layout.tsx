@@ -12,7 +12,7 @@ export default function OpsRootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark" style={{ colorScheme: 'dark' }}>
+    <html lang="en" className="dark" data-theme="dark" style={{ colorScheme: 'dark' }}>
       <body className="min-h-screen bg-[#131213] text-[#f2efe9] antialiased">
         {children}
       </body>

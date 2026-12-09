@@ -21,6 +21,7 @@ interface MongoPersonDoc {
   passwordUpdatedAt?: string;
   googleSub?: string;
   language?: 'en' | 'hi';
+  theme?: 'light' | 'dark' | 'device';
   createdAt: string;
   updatedAt: string;
 }
@@ -69,6 +70,7 @@ export class MongoPersonRepository implements IPersonRepository {
       passwordUpdatedAt: doc.passwordUpdatedAt,
       googleSub: doc.googleSub,
       language: doc.language,
+      theme: doc.theme,
       createdAt: doc.createdAt,
       updatedAt: doc.updatedAt,
     };
@@ -93,12 +95,13 @@ export class MongoPersonRepository implements IPersonRepository {
       passwordUpdatedAt: person.passwordUpdatedAt,
       googleSub: person.googleSub,
       language: person.language,
+      theme: person.theme,
       createdAt: person.createdAt,
       updatedAt: person.updatedAt,
     };
     // The driver stores undefined as null, and null counts for the sparse
     // unique indexes: a second phone-only person would collide on email: null.
-    for (const key of ['phone', 'email', 'name', 'emailVerifiedAt', 'passwordHash', 'passwordUpdatedAt', 'googleSub', 'language', 'platformRoles'] as const) {
+    for (const key of ['phone', 'email', 'name', 'emailVerifiedAt', 'passwordHash', 'passwordUpdatedAt', 'googleSub', 'language', 'theme', 'platformRoles'] as const) {
       if (doc[key] === undefined || doc[key] === null) delete doc[key];
     }
     return doc;

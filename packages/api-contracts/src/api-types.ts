@@ -595,6 +595,42 @@ export interface paths {
       };
     };
   };
+  "/me/preferences": {
+    /** Save the look chosen in Settings (light, dark, or follow the device) */
+    patch: {
+      requestBody: {
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            theme: "light" | "dark" | "device";
+          };
+        };
+      };
+      responses: {
+        /** @description Saved */
+        200: {
+          content: {
+            "application/json": {
+              /** @enum {string} */
+              theme: "light" | "dark" | "device";
+            };
+          };
+        };
+        /** @description Not one of light, dark or device */
+        400: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Missing or invalid token */
+        401: {
+          content: {
+            "application/problem+json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+  };
   "/internal/memberships": {
     /** Internal membership creation/update (called by Org service or seeders) */
     post: {
@@ -4515,6 +4551,8 @@ export interface components {
         name?: string;
         phone: string;
         email?: string;
+        /** @enum {string} */
+        theme?: "light" | "dark" | "device";
       };
       memberships: components["schemas"]["Membership"][];
       activeTenant?: components["schemas"]["ActiveTenantContext"];

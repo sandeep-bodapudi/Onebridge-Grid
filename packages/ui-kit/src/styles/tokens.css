@@ -61,12 +61,74 @@
     /* D-UI-REDESIGN: steel blue marks trust and network states (verified, online, team notes). */
     --color-steel: 59 106 160;             /* #3B6AA0 on light surfaces */
 
+    /* D-UI-LIGHT-FIRST: colours by role. Light is the default; the values come from
+       .agent/rules/design-system.md. Screens use these, never a colour value. */
+    --page: 250 247 242;                   /* #FAF7F2 */
+    --surface: 255 255 255;                /* #FFFFFF */
+    --line: 233 225 211;                   /* #E9E1D3 */
+    --line-strong: 217 207 191;            /* #D9CFBF */
+    --ink: 43 39 40;                       /* #2B2728 text */
+    --muted: 94 87 88;                     /* #5E5758 text-muted */
+    --selected: 241 236 227;               /* #F1ECE3 */
+    --action: 246 135 19;                  /* #F68713 main button fill (a fill, never text) */
+    --on-action: 36 26 16;                 /* #241A10 */
+    --link: 59 106 160;                    /* #3B6AA0 links and verified */
+    --status-new-bg: 253 235 215;          /* #FDEBD7 */
+    --status-new-text: 122 62 7;           /* #7A3E07 */
+    --status-contacted-bg: 239 234 225;    /* #EFEAE1 */
+    --status-contacted-text: 74 67 68;     /* #4A4344 */
+    --status-won-bg: 226 241 232;          /* #E2F1E8 */
+    --status-won-text: 31 92 59;           /* #1F5C3B */
+    --status-lost-bg: 246 227 225;         /* #F6E3E1 */
+    --status-lost-text: 138 43 34;         /* #8A2B22 */
+
     /* Span Design Tokens (D-UI-REDESIGN: softer corners) */
     --span-line-height: 1.5px;
     --span-node-size: 5px;
     --radius-control: 10px;
     --radius-panel: 16px;
     --radius-sheet: 20px;
+  }
+
+  /* D-UI-LIGHT-FIRST dark values. The theme provider sets data-theme; the media query is the
+     fallback for a page that has not loaded its script. */
+  [data-theme="dark"] {
+    --page: 19 18 19;                      /* #131213 */
+    --surface: 27 25 26;                   /* #1B191A */
+    --line: 50 46 49;                      /* #322E31 */
+    --line-strong: 74 68 70;               /* #4A4446 */
+    --ink: 250 247 242;                    /* #FAF7F2 */
+    --muted: 185 177 172;                  /* #B9B1AC */
+    --selected: 42 38 40;                  /* #2A2628 */
+    --link: 141 180 226;                   /* #8DB4E2 */
+    --status-new-bg: 58 42 27;             /* #3A2A1B */
+    --status-new-text: 255 196 138;        /* #FFC48A */
+    --status-contacted-bg: 46 42 43;       /* #2E2A2B */
+    --status-contacted-text: 216 208 203;  /* #D8D0CB */
+    --status-won-bg: 31 58 44;             /* #1F3A2C */
+    --status-won-text: 143 214 172;        /* #8FD6AC */
+    --status-lost-bg: 68 36 33;            /* #442421 */
+    --status-lost-text: 242 165 156;       /* #F2A59C */
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --page: 19 18 19;
+      --surface: 27 25 26;
+      --line: 50 46 49;
+      --line-strong: 74 68 70;
+      --ink: 250 247 242;
+      --muted: 185 177 172;
+      --selected: 42 38 40;
+      --link: 141 180 226;
+      --status-new-bg: 58 42 27;
+      --status-new-text: 255 196 138;
+      --status-contacted-bg: 46 42 43;
+      --status-contacted-text: 216 208 203;
+      --status-won-bg: 31 58 44;
+      --status-won-text: 143 214 172;
+      --status-lost-bg: 68 36 33;
+      --status-lost-text: 242 165 156;
+    }
   }
 
   /* Dark mode: ensure text and surfaces pass WCAG AA contrast (fixing sign-in invisible heading) */
@@ -82,12 +144,9 @@
     --color-info: 66 133 244;              /* #4285F4 */
     --color-sand-border: 50 46 49;         /* #322E31 hairlines */
   }
-  .dark body {
-    background-color: rgb(var(--color-charcoal-deep));
-  }
 
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
       --color-deep-orange: 255 159 51;       /* #FF9F33 */
       --color-success: 52 168 83;            /* #34A853 */
       --color-warning: 251 188 4;            /* #FBBC04 */
@@ -98,7 +157,7 @@
   }
 
   body {
-    @apply bg-warm-paper text-charcoal font-body antialiased dark:bg-charcoal-deep dark:text-warm-paper;
+    @apply bg-page text-ink font-body antialiased;
   }
 
   /* Accessible focus outline: 2px outline with 2px offset on interactive elements */
