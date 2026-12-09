@@ -33,7 +33,14 @@ export interface DispatchInput {
   actionUrl?: string;
   channelsOverride?: NotificationChannel[];
   locale?: 'en' | 'hi';
+  /** A WhatsApp message sent with an approved template instead of the plain title and body. */
+  whatsApp?: { template: string; params: Record<string, unknown> };
+  /** When the thing that caused this alert happened. The time to the provider's answer is logged (no personal data). */
+  measureFrom?: string;
 }
+
+/** Waits before each WhatsApp retry: at most 3 retries, with back-off. */
+export const WHATSAPP_RETRY_DELAYS_MS = [30_000, 120_000, 600_000];
 
 export class NotificationsService {
   constructor(
@@ -47,8 +54,17 @@ export class NotificationsService {
     private readonly pushNotifier: PushNotifier,
     private readonly appUrl: string = 'http://localhost:3000',
     /** Channels this server has no provider for. Nothing is sent on them. */
-    private readonly offChannels: ReadonlySet<NotificationChannel> = new Set()
+    private readonly offChannels: ReadonlySet<NotificationChannel> = new Set(),
+    /** Starts a retry later. Tests pass one that runs at once. */
+    private readonly schedule: (fn: () => void, delayMs: number) => void = (fn, delayMs) => {
+      setTimeout(fn, delayMs).unref?.();
+    },
+    private readonly retryDelaysMs: readonly number[] = WHATSAPP_RETRY_DELAYS_MS
   ) {}
+
+  absoluteUrl(path: string): string {
+    return path.startsWith('http') ? path : `${this.appUrl.replace(/\/+$/, '')}${path}`;
+  }
 
   getOffChannels(): NotificationChannel[] {
     return [...this.offChannels];
@@ -129,9 +145,10 @@ export class NotificationsService {
           await this.emailSender.send(
             renderEmail('new_lead', recipientContact.email, {
               url: actionLink,
-              name: input.title,
-            })
+              name: input.category === 'lead' ? undefined : input.title,
+            }, input.locale ?? prefs.locale)
           );
+          this.logTiming(input, 'email', now);
 
           await this.deliveryLogsRepo.logDelivery({
             id: ulid(),
@@ -214,35 +231,54 @@ export class NotificationsService {
           return false;
         }
         if (!recipientContact?.phone) return false;
-        try {
-          await this.whatsAppNotifier.send(recipientContact.phone, input.category, {
-            title: input.title,
-            body: input.body,
-          });
+        const phone = recipientContact.phone;
+        const template = input.whatsApp?.template ?? input.category;
+        const params = input.whatsApp?.params ?? { title: input.title, body: input.body };
+
+        const attempt = async (attemptNo: number): Promise<boolean> => {
+          const attemptedAt = new Date();
+          let error: string;
+          try {
+            const ok = await this.whatsAppNotifier.send(phone, template, params);
+            if (ok) {
+              await this.deliveryLogsRepo.logDelivery({
+                id: ulid(),
+                tenantId,
+                notificationId,
+                channel: 'whatsapp',
+                status: 'sent',
+                attempts: attemptNo,
+                attemptedAt: attemptedAt.toISOString(),
+              });
+              this.logTiming(input, 'whatsapp', attemptedAt);
+              return true;
+            }
+            error = 'the provider did not accept the message';
+          } catch (err) {
+            error = err instanceof Error ? err.message : 'whatsapp failed';
+          }
+          // attemptNo 1 is the first try; retries are 2..4 (at most 3 retries).
+          const delay = this.retryDelaysMs[attemptNo - 1];
+          const more = input.whatsApp !== undefined && delay !== undefined;
           await this.deliveryLogsRepo.logDelivery({
             id: ulid(),
             tenantId,
             notificationId,
             channel: 'whatsapp',
-            status: 'sent',
-            attemptedAt: nowIso,
+            status: more ? 'retry_pending' : 'failed',
+            attempts: attemptNo,
+            nextAttemptAt: more ? new Date(attemptedAt.getTime() + delay).toISOString() : undefined,
+            attemptedAt: attemptedAt.toISOString(),
+            error,
           });
-          return true;
-        } catch (err) {
-          const retry = calculateNextRetry(0, now);
-          await this.deliveryLogsRepo.logDelivery({
-            id: ulid(),
-            tenantId,
-            notificationId,
-            channel: 'whatsapp',
-            status: retry.status,
-            attempts: 1,
-            nextAttemptAt: retry.nextAttemptAt,
-            attemptedAt: nowIso,
-            error: err instanceof Error ? err.message : 'whatsapp failed',
-          });
+          if (more) {
+            this.schedule(() => {
+              void TenantContext.run(tenantId, () => attempt(attemptNo + 1)).catch(() => undefined);
+            }, delay);
+          }
           return false;
-        }
+        };
+        return attempt(1);
       };
 
       const sendPush = async (): Promise<boolean> => {
@@ -325,6 +361,14 @@ export class NotificationsService {
 
       return notification;
     });
+  }
+
+  /** Logs how long a lead alert took from the event to the provider's answer. No personal data. */
+  private logTiming(input: DispatchInput, channel: string, _acceptedAt: Date): void {
+    if (!input.measureFrom) return;
+    const from = new Date(input.measureFrom).getTime();
+    if (Number.isNaN(from)) return;
+    console.info(JSON.stringify({ level: 'info', source: 'notifications', event: 'alert_delivery_time', category: input.category, channel, durationMs: Math.max(0, Date.now() - from) }));
   }
 
   async list(

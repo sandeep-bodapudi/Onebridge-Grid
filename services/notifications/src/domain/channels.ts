@@ -61,6 +61,7 @@ export class FakeWhatsAppNotifier implements WhatsAppNotifier {
   async send(phone: string, template: string, _params: Record<string, unknown>): Promise<boolean> {
     const phoneMasked = phone.length > 4 ? `+91******${phone.slice(-4)}` : '******';
     this.sent.push({ phoneMasked, template, timestamp: new Date().toISOString() });
+    console.info(JSON.stringify({ level: 'info', source: 'notifications', event: 'fake_whatsapp_sent', template, to: phoneMasked }));
     return true;
   }
 }

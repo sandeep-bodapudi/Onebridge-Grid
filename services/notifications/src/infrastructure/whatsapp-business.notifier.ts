@@ -72,6 +72,10 @@ export class WhatsAppBusinessNotifier implements WhatsAppNotifier {
 
   private resolveTemplateName(category: string): string {
     switch (category) {
+      case 'new_lead':
+        return 'new_lead';
+      case 'follow_up_reminder':
+        return 'follow_up_reminder';
       case 'lead':
         return 'lead_received_v1';
       case 'invite':

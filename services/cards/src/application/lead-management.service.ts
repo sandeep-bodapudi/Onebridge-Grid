@@ -148,6 +148,31 @@ export class LeadManagementService {
     });
   }
 
+  /**
+   * For the notifications service only (called with the internal service key): who should hear about a new lead,
+   * and what the person receiving it is allowed to see. Never goes out in an event.
+   */
+  async deliveryInfo(
+    tenantId: string,
+    leadId: string
+  ): Promise<{ leadId: string; cardId: string; ownerPersonId?: string; name: string; company?: string; note?: string } | null> {
+    return TenantContext.run(tenantId, async () => {
+      const lead = await this.leadRepo.findById(leadId);
+      if (!lead) return null;
+      const seat = await this.seatRepo.findBySeatId(lead.transferredToSeatId ?? lead.ownerSeatId);
+      const key = await this.keyVault.getKeyByKid(lead.encryptedPayload.kid);
+      const data = decryptLeadPayload({ encrypted: lead.encryptedPayload, key, tenantId, leadId: lead.id });
+      return {
+        leadId: lead.id,
+        cardId: lead.cardId,
+        ownerPersonId: seat?.personId,
+        name: data.name,
+        company: data.company,
+        note: data.note ? data.note.slice(0, 120) : undefined,
+      };
+    });
+  }
+
   private async loadVisible(leadId: string, caller: LeadCaller): Promise<LeadProps> {
     const lead = await this.leadRepo.findById(leadId);
     if (!lead) throw new ProblemError(404, 'Not Found', 'We could not find this lead');

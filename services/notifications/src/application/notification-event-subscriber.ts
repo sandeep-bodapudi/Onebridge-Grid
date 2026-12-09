@@ -2,6 +2,7 @@ import { SubscribableEventBus, DomainEvent } from '@onebridge/shared';
 import { NotificationsService } from './notifications.service.js';
 import { renderNotification } from '../domain/templates.js';
 import type { MessagingClient } from '../infrastructure/messaging.client.js';
+import type { LeadLookup } from '../infrastructure/cards-lead.client.js';
 
 export interface SeatToPersonLookup {
   personIdOfSeat(tenantId: string, seatId: string): Promise<string | null>;
@@ -12,7 +13,8 @@ export class NotificationEventSubscriber {
     private readonly notificationsService: NotificationsService,
     private readonly seatLookup?: SeatToPersonLookup,
     private readonly messagingClient?: MessagingClient,
-    private readonly chatEmailDelayMs: number = 10 * 60 * 1000
+    private readonly chatEmailDelayMs: number = 10 * 60 * 1000,
+    private readonly leadLookup?: LeadLookup
   ) {}
 
   register(bus: SubscribableEventBus): void {
@@ -30,6 +32,11 @@ export class NotificationEventSubscriber {
     bus.subscribe('security.alert', (e) => this.handleSecurityAlert(e));
   }
 
+  /**
+   * A new lead reaches the card's holder on WhatsApp and email, and as an in-app alert. Who it is for and what they may
+   * see comes from the cards service, never from the event. The time from the event to the provider's answer is logged
+   * (no personal data).
+   */
   private async handleLeadCreated(event: DomainEvent): Promise<void> {
     const payload = event.payload as {
       leadId: string;
@@ -40,31 +47,39 @@ export class NotificationEventSubscriber {
       sourceTag?: string;
     };
 
-    let recipientPersonId = payload.ownerPersonId;
+    const info = this.leadLookup ? await this.leadLookup.getDeliveryInfo(event.tenantId, payload.leadId) : null;
+    let recipientPersonId = payload.ownerPersonId ?? info?.ownerPersonId;
     if (!recipientPersonId && payload.ownerSeatId && this.seatLookup) {
       recipientPersonId = (await this.seatLookup.personIdOfSeat(event.tenantId, payload.ownerSeatId)) ?? undefined;
     }
-
     if (!recipientPersonId) {
-      // Fallback: seatId used as recipient key if seat mapping not loaded yet
+      // Nobody holds this card yet (an open seat). The alert waits under the seat so it is there once someone claims it.
       recipientPersonId = payload.ownerSeatId || 'unknown_owner';
     }
 
     const prefs = await this.notificationsService.getPreferences(event.tenantId, recipientPersonId);
-    const content = renderNotification('lead_created', prefs.locale, {
-      sourceTag: payload.sourceTag,
-    });
+    const content = renderNotification('lead_created', prefs.locale, { sourceTag: payload.sourceTag });
+    const link = `/leads/${encodeURIComponent(payload.leadId)}`;
 
     await this.notificationsService.dispatch(event.tenantId, {
       recipientPersonId,
       category: 'lead',
       title: content.title,
       body: content.body,
-      data: {
-        leadId: payload.leadId,
-        cardId: payload.cardId,
+      data: { leadId: payload.leadId, cardId: payload.cardId },
+      actionUrl: link,
+      // Leads go to the person by WhatsApp and email plus the in-app alert. Their settings can turn WhatsApp off.
+      channelsOverride: ['in_app', 'email', 'whatsapp'],
+      whatsApp: {
+        template: 'new_lead',
+        params: {
+          name: info?.name || (prefs.locale === 'hi' ? 'कोई' : 'Someone'),
+          company: info?.company || '-',
+          message: (info?.note || '-').replace(/\s+/g, ' ').trim(),
+          link: this.notificationsService.absoluteUrl(link),
+        },
       },
-      actionUrl: `/dashboard?leadId=${encodeURIComponent(payload.leadId)}`,
+      measureFrom: event.occurredAt,
     });
   }
 

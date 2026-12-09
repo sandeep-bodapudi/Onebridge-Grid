@@ -10,6 +10,7 @@ export interface NotificationsEnvConfig {
   mongoUri: string;
   identityApiUrl: string;
   messagingApiUrl?: string;
+  cardsApiUrl?: string;
   internalServiceKey: string;
   jwtSecret?: string;
   emailEnv?: Record<string, string | undefined>;
@@ -30,6 +31,7 @@ export function loadAndValidateEnv(): NotificationsEnvConfig {
     mongoUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/onebridge_dev',
     identityApiUrl: process.env.IDENTITY_API_URL || 'http://localhost:4001',
     messagingApiUrl: process.env.MESSAGING_API_URL || 'http://localhost:4007',
+    cardsApiUrl: process.env.CARDS_API_URL || 'http://localhost:4003',
     internalServiceKey: resolveInternalServiceKey(process.env.INTERNAL_SERVICE_KEY, nodeEnv),
     emailEnv,
   };

@@ -43,6 +43,7 @@ import {
   WhatsAppNotifier,
 } from './domain/channels.js';
 import { Msg91SmsNotifier } from './infrastructure/msg91-sms.notifier.js';
+import { HttpLeadLookup, FakeLeadLookup, LeadLookup } from './infrastructure/cards-lead.client.js';
 import { WhatsAppBusinessNotifier } from './infrastructure/whatsapp-business.notifier.js';
 import { WebPushNotifier } from './infrastructure/web-push.notifier.js';
 import {
@@ -63,6 +64,7 @@ export interface NotificationsModuleOptions {
   emailSender?: EmailSender;
   smsNotifier?: SmsNotifier;
   whatsAppNotifier?: WhatsAppNotifier;
+  leadLookup?: LeadLookup;
   pushNotifier?: PushNotifier;
   messagingClient?: MessagingClient;
 }
@@ -129,6 +131,12 @@ export class NotificationsModule implements OnModuleInit {
         ? new FakeMessagingClient()
         : new HttpMessagingClient(config.messagingApiUrl || 'http://localhost:4007', config.internalServiceKey));
 
+    const leadLookup =
+      options.leadLookup ||
+      (config.nodeEnv === 'test'
+        ? new FakeLeadLookup()
+        : new HttpLeadLookup(config.cardsApiUrl || 'http://localhost:4003', config.internalServiceKey));
+
     return {
       module: NotificationsModule,
       controllers: [
@@ -181,7 +189,7 @@ export class NotificationsModule implements OnModuleInit {
         {
           provide: NotificationEventSubscriber,
           useFactory: (service: NotificationsService) =>
-            new NotificationEventSubscriber(service, undefined, messagingClient),
+            new NotificationEventSubscriber(service, undefined, messagingClient, undefined, leadLookup),
           inject: [NotificationsService],
         },
         {

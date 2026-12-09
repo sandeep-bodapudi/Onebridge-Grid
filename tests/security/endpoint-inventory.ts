@@ -37,6 +37,7 @@ export const ENDPOINTS: Record<string, Access> = {
   'GET cards/cards/templates': 'member',
   'GET cards/company-profile': 'company',
   'GET cards/internal/cards/directory': 'internal',
+  'GET cards/internal/cards/leads/:leadId/delivery-info': 'internal',
   'GET cards/internal/orgs/:tenantId/enquiry-route': 'internal',
   'GET cards/leads': 'company',
   'GET cards/leads/:id/notes': 'company',

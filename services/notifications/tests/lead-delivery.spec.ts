@@ -1,0 +1,173 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { InMemoryEventBus, EmailSender, EmailMessage } from '@onebridge/shared';
+import { NotificationEventSubscriber } from '../src/application/notification-event-subscriber.js';
+import { NotificationsService } from '../src/application/notifications.service.js';
+import { DeliveryLog, FakePushNotifier, FakeSmsNotifier, WhatsAppNotifier } from '../src/domain/channels.js';
+import { FakeLeadLookup } from '../src/infrastructure/cards-lead.client.js';
+import { NotificationProps } from '../src/domain/notification.js';
+import {
+  MongoDeliveryLogRepository,
+  MongoNotificationPreferencesRepository,
+  MongoNotificationRepository,
+} from '../src/infrastructure/mongo-notification.repository.js';
+import { ContactLookup } from '../src/infrastructure/identity-contact.client.js';
+
+const LEAD_NAME = 'Rahul Mehta';
+const LEAD_PHONE_DIGITS = '9822099999';
+
+describe('Phase 6 task 02: a new lead reaches its holder on WhatsApp and email', () => {
+  let bus: InMemoryEventBus;
+  let inApp: NotificationProps[];
+  let logs: DeliveryLog[];
+  let emails: EmailMessage[];
+  let whatsApp: { calls: Array<{ phone: string; template: string; params: Record<string, unknown> }>; failTimes: number; alwaysFail: boolean };
+  let leadLookup: FakeLeadLookup;
+  let prefs: { channels: Record<string, Record<string, boolean>>; locale: 'en' | 'hi' };
+  let emailFails: boolean;
+  let consoleLines: string[];
+  const scheduled: Array<{ fn: () => void; delayMs: number }> = [];
+
+  beforeEach(() => {
+    inApp = [];
+    logs = [];
+    emails = [];
+    scheduled.length = 0;
+    consoleLines = [];
+    emailFails = false;
+    whatsApp = { calls: [], failTimes: 0, alwaysFail: false };
+    prefs = { channels: { lead: { in_app: true, email: true, sms: true, whatsapp: true, push: true } }, locale: 'en' };
+    vi.spyOn(console, 'info').mockImplementation((m: unknown) => void consoleLines.push(String(m)));
+    vi.spyOn(console, 'warn').mockImplementation((m: unknown) => void consoleLines.push(String(m)));
+
+    const notifRepo = { insertOne: vi.fn(async (d: NotificationProps) => void inApp.push(d)) };
+    const prefsRepo = {
+      findByPerson: vi.fn(async () => ({
+        tenantId: 't1',
+        recipientPersonId: 'owner-1',
+        channels: prefs.channels,
+        quietHours: { enabled: false, start: '22:00', end: '07:00', timezone: 'Asia/Kolkata' },
+        locale: prefs.locale,
+      })),
+      savePreferences: vi.fn(),
+    };
+    const logsRepo = { logDelivery: vi.fn(async (l: DeliveryLog) => void logs.push({ ...l })) };
+    const contacts = { getContacts: vi.fn(async () => ({ phone: `+91${LEAD_PHONE_DIGITS.slice(0, 0)}9000000001`, email: 'owner@acme.test' })) };
+    const emailSender: EmailSender = {
+      send: async (m: EmailMessage) => {
+        if (emailFails) throw new Error('smtp down');
+        emails.push(m);
+      },
+    } as EmailSender;
+    const wa: WhatsAppNotifier = {
+      send: async (phone, template, params) => {
+        whatsApp.calls.push({ phone, template, params });
+        if (whatsApp.alwaysFail) throw new Error('provider 500');
+        if (whatsApp.calls.length <= whatsApp.failTimes) throw new Error('provider 500');
+        return true;
+      },
+    };
+    const service = new NotificationsService(
+      notifRepo as unknown as MongoNotificationRepository,
+      prefsRepo as unknown as MongoNotificationPreferencesRepository,
+      logsRepo as unknown as MongoDeliveryLogRepository,
+      contacts as unknown as ContactLookup,
+      emailSender,
+      new FakeSmsNotifier(),
+      wa,
+      new FakePushNotifier(),
+      'https://app.example',
+      new Set(),
+      (fn, delayMs) => void scheduled.push({ fn, delayMs }),
+      [30_000, 120_000, 600_000]
+    );
+    leadLookup = new FakeLeadLookup();
+    leadLookup.set({ leadId: 'L1', cardId: 'C1', ownerPersonId: 'owner-1', name: LEAD_NAME, company: 'Mehta Builders', note: 'Need 20 tonnes of TMT bars' });
+    bus = new InMemoryEventBus();
+    new NotificationEventSubscriber(service, undefined, undefined, undefined, leadLookup).register(bus);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const publish = () =>
+    bus.publish({
+      eventId: 'e1',
+      type: 'lead.created',
+      version: '1.0.0',
+      tenantId: 't1',
+      occurredAt: new Date().toISOString(),
+      correlationId: 'c1',
+      aggregateVersion: 1,
+      payload: { leadId: 'L1', cardId: 'C1', ownerSeatId: 'seat-1', source: 'shareback' },
+    });
+
+  it('sends the WhatsApp template, the email and the in-app alert to the card holder, with a link to the lead', async () => {
+    await publish();
+    expect(whatsApp.calls).toHaveLength(1);
+    expect(whatsApp.calls[0].template).toBe('new_lead');
+    expect(whatsApp.calls[0].params).toMatchObject({ name: LEAD_NAME, company: 'Mehta Builders', message: 'Need 20 tonnes of TMT bars', link: 'https://app.example/leads/L1' });
+    expect(emails).toHaveLength(1);
+    expect(emails[0].to).toBe('owner@acme.test');
+    expect(emails[0].text).toContain('https://app.example/leads/L1');
+    expect(emails[0].text).not.toContain(LEAD_NAME);
+    expect(inApp[0].actionUrl).toBe('/leads/L1');
+    expect(logs.filter((l) => l.channel === 'whatsapp').map((l) => l.status)).toEqual(['sent']);
+  });
+
+  it('writes the email in Hindi when the person uses Hindi', async () => {
+    prefs.locale = 'hi';
+    await publish();
+    expect(emails[0].subject).toBe('OneBridge पर आपके लिए एक नया लीड');
+  });
+
+  it('still sends the email when WhatsApp fails, records the failure, and retries at most 3 times with back-off', async () => {
+    whatsApp.alwaysFail = true;
+    await publish();
+    expect(emails).toHaveLength(1);
+    expect(whatsApp.calls).toHaveLength(1);
+    expect(scheduled.map((s) => s.delayMs)).toEqual([30_000]);
+
+    for (let i = 0; i < 5 && scheduled.length; i++) {
+      const next = scheduled.shift()!;
+      next.fn();
+      await new Promise((r) => setTimeout(r, 5));
+    }
+    expect(whatsApp.calls).toHaveLength(4); // first try plus 3 retries, never more
+    const wa = logs.filter((l) => l.channel === 'whatsapp');
+    expect(wa.map((l) => l.status)).toEqual(['retry_pending', 'retry_pending', 'retry_pending', 'failed']);
+    expect(wa.at(-1)?.error).toContain('provider 500');
+  });
+
+  it('stops retrying as soon as one retry works', async () => {
+    whatsApp.failTimes = 1;
+    await publish();
+    scheduled.shift()!.fn();
+    await new Promise((r) => setTimeout(r, 5));
+    expect(whatsApp.calls).toHaveLength(2);
+    expect(scheduled).toHaveLength(0);
+    expect(logs.filter((l) => l.channel === 'whatsapp').map((l) => l.status)).toEqual(['retry_pending', 'sent']);
+  });
+
+  it('respects a person who turned WhatsApp lead alerts off (email and in-app stay)', async () => {
+    prefs.channels.lead.whatsapp = false;
+    await publish();
+    expect(whatsApp.calls).toHaveLength(0);
+    expect(emails).toHaveLength(1);
+    expect(inApp).toHaveLength(1);
+  });
+
+  it('keeps the visitor’s name, phone and message out of logs and delivery records', async () => {
+    whatsApp.alwaysFail = true;
+    emailFails = true;
+    await publish();
+    const everything = JSON.stringify({ logs, consoleLines, inApp });
+    expect(everything).not.toContain(LEAD_NAME);
+    expect(everything).not.toContain('TMT bars');
+    expect(everything).not.toContain(LEAD_PHONE_DIGITS);
+  });
+
+  it('logs how long delivery took, without personal data', async () => {
+    await publish();
+    const timing = consoleLines.map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter((j) => j?.event === 'alert_delivery_time');
+    expect(timing.map((t) => t.channel).sort()).toEqual(['email', 'whatsapp']);
+    expect(timing.every((t) => typeof t.durationMs === 'number' && t.durationMs < 60_000)).toBe(true);
+  });
+});

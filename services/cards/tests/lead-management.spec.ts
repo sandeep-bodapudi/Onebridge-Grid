@@ -158,4 +158,10 @@ describe('LeadManagementService (status, notes, follow-up dates)', () => {
     await expect(svc.addNote(A, 'L1', 'x'.repeat(2001), priya)).rejects.toMatchObject({ status: 400 });
     await expect(svc.addNote(A, 'LB', 'hi', owner)).rejects.toMatchObject({ status: 404 });
   });
+
+  it('tells notifications who a lead is for and what that person may see (and nothing for another company)', async () => {
+    const info = await svc.deliveryInfo(A, 'L1');
+    expect(info).toMatchObject({ leadId: 'L1', ownerPersonId: 'p-priya', name: 'Visitor L1' });
+    expect(await svc.deliveryInfo(A, 'LB')).toBeNull();
+  });
 });

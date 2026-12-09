@@ -4,6 +4,7 @@ import {
   Post,
   Get,
   Query,
+  Param,
   Body,
   Headers,
   HttpCode,
@@ -13,11 +14,14 @@ import {
   Inject,
 } from '@nestjs/common';
 import { CardsService } from '../application/cards.service.js';
+import { LeadManagementService } from '../application/lead-management.service.js';
+import { NotFoundException } from '@nestjs/common';
 
 @Controller('internal/cards')
 export class InternalCardsController {
   constructor(
     private readonly cardsService: CardsService,
+    private readonly leads: LeadManagementService,
     @Inject('INTERNAL_SERVICE_KEY') private readonly expectedKey: string
   ) {}
 
@@ -48,6 +52,22 @@ export class InternalCardsController {
       });
     }
     return { cards: await this.cardsService.listCardDirectory(String(tenantId)) };
+  }
+
+  /** Who a new lead should reach and what they may see (name, company, short note). Used by notifications. */
+  @Get('leads/:leadId/delivery-info')
+  async leadDeliveryInfo(
+    @Param('leadId') leadId: string,
+    @Query('tenantId') tenantId?: string,
+    @Headers('x-service-key') serviceKey?: string
+  ) {
+    this.checkServiceKey(serviceKey);
+    if (!tenantId) {
+      throw new BadRequestException({ type: 'https://tools.ietf.org/html/rfc7807', title: 'Bad Request', status: 400, detail: 'tenantId is required' });
+    }
+    const info = await this.leads.deliveryInfo(String(tenantId), leadId);
+    if (!info) throw new NotFoundException({ type: 'https://tools.ietf.org/html/rfc7807', title: 'Not Found', status: 404, detail: 'No such lead' });
+    return info;
   }
 
   @Post('repoint')
