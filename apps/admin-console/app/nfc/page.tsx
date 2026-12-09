@@ -147,7 +147,7 @@ function NfcFulfilmentBody() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold tracking-tight">NFC Fulfilment Queue</h1>
-          <p className="text-xs text-[#a39fa2] mt-1">
+          <p className="text-xs text-muted mt-1">
             Manage print vendors, export batch NDEF encoding payloads, execute QC checklists, and dispatch couriers.
           </p>
         </div>
@@ -156,7 +156,7 @@ function NfcFulfilmentBody() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-[#171617] border border-[#333133] rounded-xl px-3 py-2 text-xs text-[#f2efe9] focus:outline-none focus:border-[#f37021]"
+            className="bg-surface border border-line-strong rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-ink"
           >
             <option value="all">All Statuses</option>
             <option value="printing">In Print</option>
@@ -168,18 +168,18 @@ function NfcFulfilmentBody() {
       </div>
 
       {message && (
-        <div className="p-4 rounded-xl bg-emerald-950/60 border border-emerald-800/80 text-emerald-200 text-xs flex items-center justify-between">
+        <div className="p-4 rounded-xl bg-status-won-bg border border-line-strong text-status-won-text text-xs flex items-center justify-between">
           <span>{message}</span>
-          <button onClick={() => setMessage(null)} className="text-emerald-400 font-bold hover:underline">
+          <button onClick={() => setMessage(null)} className="text-status-won-text font-bold hover:underline">
             Dismiss
           </button>
         </div>
       )}
 
-      <div className="bg-[#1a181a] border border-[#2d2b2d] rounded-2xl overflow-hidden shadow-xl">
+      <div className="bg-surface border border-line rounded-2xl overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-[#d6d2d5]">
-            <thead className="bg-[#141314] text-[#a39fa2] uppercase text-[10px] tracking-wider border-b border-[#2d2b2d]">
+          <table className="w-full text-left text-xs text-ink">
+            <thead className="bg-surface text-muted uppercase text-xs tracking-wider border-b border-line">
               <tr>
                 <th className="px-5 py-3.5">Order / Company</th>
                 <th className="px-5 py-3.5">Units &amp; Material</th>
@@ -189,65 +189,65 @@ function NfcFulfilmentBody() {
                 <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#242224]">
+            <tbody className="divide-y divide-line">
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-[#807b7f]">
+                  <td colSpan={6} className="px-5 py-8 text-center text-muted">
                     {error ? null : 'No NFC orders in queue for this status.'}
                   </td>
                 </tr>
               ) : (
                 filteredOrders.map((order) => (
-                  <tr key={order.id} className="hover:bg-[#201e20] transition-colors">
+                  <tr key={order.id} className="hover:bg-selected transition-colors">
                     <td className="px-5 py-4">
-                      <div className="font-semibold text-[#f2efe9] font-mono">{order.orderNumber}</div>
-                      <div className="text-[11px] text-[#a39fa2]">{order.tenantName}</div>
+                      <div className="font-semibold text-ink font-mono">{order.orderNumber}</div>
+                      <div className="text-xs text-muted">{order.tenantName}</div>
                     </td>
                     <td className="px-5 py-4">
                       <div>
                         {order.items.length} card{order.items.length > 1 ? 's' : ''}
                       </div>
-                      <div className="text-[11px] text-[#807b7f] uppercase">
+                      <div className="text-xs text-muted uppercase">
                         {Array.from(new Set(order.items.map((i) => i.material))).join(', ')}
                       </div>
                     </td>
                     <td className="px-5 py-4">
-                      <div className="font-medium text-[#f2efe9]">{order.shippingAddress.recipientName}</div>
-                      <div className="text-[11px] text-[#807b7f]">
+                      <div className="font-medium text-ink">{order.shippingAddress.recipientName}</div>
+                      <div className="text-xs text-muted">
                         {order.shippingAddress.city}, {order.shippingAddress.state}
                       </div>
                     </td>
                     <td className="px-5 py-4">
                       <span
-                        className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider ${
+                        className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider ${
                           order.status === 'dispatched'
                             ? 'bg-blue-950/80 text-blue-300 border border-blue-800/60'
                             : order.status === 'qc'
-                            ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-800/60'
+                            ? 'bg-status-won-bg text-status-won-text border border-line-strong'
                             : order.status === 'printing'
-                            ? 'bg-amber-950/80 text-amber-300 border border-amber-800/60'
-                            : 'bg-zinc-800 text-zinc-300'
+                            ? 'bg-status-lost-bg text-status-lost-text border border-line-strong'
+                            : 'bg-selected text-muted'
                         }`}
                       >
                         {order.status.replace('_', ' ')}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-[11px]">
+                    <td className="px-5 py-4 text-xs">
                       {order.tracking ? (
                         <div>
                           <span className="font-semibold">{order.tracking.courier}: </span>
                           <span className="font-mono">{order.tracking.trackingNumber}</span>
                         </div>
                       ) : order.vendor ? (
-                        <div className="text-[#a39fa2]">Assigned: {order.vendor.vendorName}</div>
+                        <div className="text-muted">Assigned: {order.vendor.vendorName}</div>
                       ) : (
-                        <span className="text-[#807b7f]">Unassigned</span>
+                        <span className="text-muted">Unassigned</span>
                       )}
                     </td>
                     <td className="px-5 py-4 text-right space-x-2">
                       <button
                         onClick={() => setExportModalOrder(order)}
-                        className="px-2.5 py-1.5 rounded-lg bg-[#272527] hover:bg-[#333133] text-[#d6d2d5] text-xs border border-[#3e3c3e]"
+                        className="px-2.5 py-1.5 rounded-lg bg-selected hover:bg-selected text-ink text-xs border border-line-strong"
                       >
                         NDEF
                       </button>
@@ -259,7 +259,7 @@ function NfcFulfilmentBody() {
                             setNfcChipRead(true);
                             setQrScanTest(true);
                           }}
-                          className="px-2.5 py-1.5 rounded-lg bg-[#272527] hover:bg-[#333133] text-[#f37021] text-xs font-semibold border border-[#3e3c3e]"
+                          className="px-2.5 py-1.5 rounded-lg bg-selected hover:bg-selected text-ink text-xs font-semibold border border-line-strong"
                         >
                           QC Checklist
                         </button>
@@ -271,7 +271,7 @@ function NfcFulfilmentBody() {
                             setTrackingNumber('');
                             setAwbUrl('');
                           }}
-                          className="px-3 py-1.5 rounded-lg bg-[#f37021] text-[#131213] text-xs font-bold shadow-sm"
+                          className="px-3 py-1.5 rounded-lg bg-action text-on-action text-xs font-bold shadow-sm"
                         >
                           Dispatch
                         </button>
@@ -287,22 +287,22 @@ function NfcFulfilmentBody() {
 
       {/* QC Modal */}
       {qcModalOrder && (
-        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-          <div className="bg-[#1c1a1c] border border-[#333133] rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
-            <h2 className="text-base font-bold text-[#f2efe9]">
+        <div className="fixed inset-0 z-50 bg-ink/50 flex items-center justify-center p-4">
+          <div className="bg-surface border border-line-strong rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+            <h2 className="text-base font-bold text-ink">
               Quality Control Checklist — {qcModalOrder.orderNumber}
             </h2>
-            <p className="text-xs text-[#a39fa2]">
+            <p className="text-xs text-muted">
               Every physical card must pass all three inspections before courier dispatch is authorised.
             </p>
 
-            <div className="space-y-3 bg-[#141314] p-4 rounded-xl border border-[#2b292b] text-xs">
+            <div className="space-y-3 bg-surface p-4 rounded-xl border border-line text-xs">
               <label className="flex items-center gap-3 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={visualInspection}
                   onChange={(e) => setVisualInspection(e.target.checked)}
-                  className="rounded text-[#f37021] focus:ring-[#f37021]"
+                  className="rounded text-ink focus:ring-action"
                 />
                 <span>1. Visual inspection: 300 DPI print clarity, bleed trim $90 \times 54$ mm, contrast pass</span>
               </label>
@@ -312,7 +312,7 @@ function NfcFulfilmentBody() {
                   type="checkbox"
                   checked={nfcChipRead}
                   onChange={(e) => setNfcChipRead(e.target.checked)}
-                  className="rounded text-[#f37021] focus:ring-[#f37021]"
+                  className="rounded text-ink focus:ring-action"
                 />
                 <span>2. NFC Chip read &amp; NDEF URI verification (NTAG213/215 read test)</span>
               </label>
@@ -322,22 +322,22 @@ function NfcFulfilmentBody() {
                   type="checkbox"
                   checked={qrScanTest}
                   onChange={(e) => setQrScanTest(e.target.checked)}
-                  className="rounded text-[#f37021] focus:ring-[#f37021]"
+                  className="rounded text-ink focus:ring-action"
                 />
                 <span>3. High-density 2D QR camera scanner test (&ge;20 mm size verified)</span>
               </label>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#2d2b2d]">
+            <div className="flex justify-end gap-2 pt-2 border-t border-line">
               <button
                 onClick={() => setQcModalOrder(null)}
-                className="px-4 py-2 rounded-lg bg-[#272527] text-[#f2efe9] text-xs"
+                className="px-4 py-2 rounded-lg bg-selected text-ink text-xs"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSaveQc}
-                className="px-5 py-2.5 rounded-lg bg-[#f37021] text-[#131213] font-bold text-xs shadow-sm hover:brightness-105"
+                className="px-5 py-2.5 rounded-lg bg-action text-on-action font-bold text-xs shadow-sm hover:brightness-105"
               >
                 Record QC Results
               </button>
@@ -348,23 +348,23 @@ function NfcFulfilmentBody() {
 
       {/* Dispatch Modal */}
       {dispatchModalOrder && (
-        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-          <div className="bg-[#1c1a1c] border border-[#333133] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <h2 className="text-base font-bold text-[#f2efe9]">
+        <div className="fixed inset-0 z-50 bg-ink/50 flex items-center justify-center p-4">
+          <div className="bg-surface border border-line-strong rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <h2 className="text-base font-bold text-ink">
               Courier Dispatch — {dispatchModalOrder.orderNumber}
             </h2>
-            <p className="text-xs text-[#a39fa2]">
+            <p className="text-xs text-muted">
               Recipient: {dispatchModalOrder.shippingAddress.recipientName},{' '}
               {dispatchModalOrder.shippingAddress.city}
             </p>
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="text-[#a39fa2] block mb-1">Courier Partner</label>
+                <label className="text-muted block mb-1">Courier Partner</label>
                 <select
                   value={courier}
                   onChange={(e) => setCourier(e.target.value)}
-                  className="w-full bg-[#141314] border border-[#333133] rounded-xl p-2.5 text-xs text-[#f2efe9] focus:outline-none focus:border-[#f37021]"
+                  className="w-full bg-surface border border-line-strong rounded-xl p-2.5 text-xs text-ink focus:outline-none focus:border-ink"
                 >
                   <option value="Blue Dart">Blue Dart</option>
                   <option value="Delhivery">Delhivery</option>
@@ -374,39 +374,39 @@ function NfcFulfilmentBody() {
               </div>
 
               <div>
-                <label className="text-[#a39fa2] block mb-1">AWB / Tracking Number</label>
+                <label className="text-muted block mb-1">AWB / Tracking Number</label>
                 <input
                   type="text"
                   placeholder="e.g. BLUEDART-12345678"
                   value={trackingNumber}
                   onChange={(e) => setTrackingNumber(e.target.value)}
-                  className="w-full bg-[#141314] border border-[#333133] rounded-xl p-2.5 text-xs text-[#f2efe9] focus:outline-none focus:border-[#f37021]"
+                  className="w-full bg-surface border border-line-strong rounded-xl p-2.5 text-xs text-ink focus:outline-none focus:border-ink"
                 />
               </div>
 
               <div>
-                <label className="text-[#a39fa2] block mb-1">Tracking URL (Optional)</label>
+                <label className="text-muted block mb-1">Tracking URL (Optional)</label>
                 <input
                   type="url"
                   placeholder="https://track.courier.com/..."
                   value={awbUrl}
                   onChange={(e) => setAwbUrl(e.target.value)}
-                  className="w-full bg-[#141314] border border-[#333133] rounded-xl p-2.5 text-xs text-[#f2efe9] focus:outline-none focus:border-[#f37021]"
+                  className="w-full bg-surface border border-line-strong rounded-xl p-2.5 text-xs text-ink focus:outline-none focus:border-ink"
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-[#2d2b2d]">
+            <div className="flex justify-end gap-2 pt-3 border-t border-line">
               <button
                 onClick={() => setDispatchModalOrder(null)}
-                className="px-4 py-2 rounded-lg bg-[#272527] text-[#f2efe9] text-xs"
+                className="px-4 py-2 rounded-lg bg-selected text-ink text-xs"
               >
                 Cancel
               </button>
               <button
                 onClick={handleDispatch}
                 disabled={!trackingNumber.trim()}
-                className="px-5 py-2.5 rounded-lg bg-[#f37021] disabled:opacity-50 text-[#131213] font-bold text-xs shadow-sm hover:brightness-105"
+                className="px-5 py-2.5 rounded-lg bg-action disabled:opacity-50 text-on-action font-bold text-xs shadow-sm hover:brightness-105"
               >
                 Confirm Dispatch
               </button>
@@ -417,26 +417,26 @@ function NfcFulfilmentBody() {
 
       {/* NDEF Export Modal */}
       {exportModalOrder && (
-        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-          <div className="bg-[#1c1a1c] border border-[#333133] rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#2d2b2d] pb-3">
-              <h2 className="text-sm font-bold text-[#f2efe9]">
+        <div className="fixed inset-0 z-50 bg-ink/50 flex items-center justify-center p-4">
+          <div className="bg-surface border border-line-strong rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-line pb-3">
+              <h2 className="text-sm font-bold text-ink">
                 NDEF Chip Encoding Batch — {exportModalOrder.orderNumber}
               </h2>
               <button
                 onClick={() => setExportModalOrder(null)}
-                className="text-[#a39fa2] hover:text-[#f2efe9] text-lg font-bold"
+                className="text-muted hover:text-ink text-lg font-bold"
               >
                 &times;
               </button>
             </div>
 
-            <div className="bg-[#141314] p-3 rounded-xl border border-[#2b292b] max-h-60 overflow-y-auto space-y-2 font-mono text-[11px]">
+            <div className="bg-surface p-3 rounded-xl border border-line max-h-60 overflow-y-auto space-y-2 font-mono text-xs">
               {exportModalOrder.items.map((item, idx) => (
-                <div key={idx} className="p-2 bg-[#1b191b] rounded border border-[#262426]">
-                  <div className="text-[#f37021]">Card {idx + 1} ({item.material.toUpperCase()}):</div>
-                  <div className="text-[#a39fa2]">NDEF URL: https://obg.in/r/{item.cardId}</div>
-                  <div className="text-[#6b676a] text-[10px]">Proof SHA-256: {item.proofHash.slice(0, 16)}...</div>
+                <div key={idx} className="p-2 bg-selected rounded border border-line">
+                  <div className="text-ink">Card {idx + 1} ({item.material.toUpperCase()}):</div>
+                  <div className="text-muted">NDEF URL: https://obg.in/r/{item.cardId}</div>
+                  <div className="text-muted text-xs">Proof SHA-256: {item.proofHash.slice(0, 16)}...</div>
                 </div>
               ))}
             </div>
@@ -444,7 +444,7 @@ function NfcFulfilmentBody() {
             <div className="flex justify-end pt-2">
               <button
                 onClick={() => setExportModalOrder(null)}
-                className="px-4 py-2 rounded-lg bg-[#272527] text-[#f2efe9] text-xs"
+                className="px-4 py-2 rounded-lg bg-selected text-ink text-xs"
               >
                 Close
               </button>

@@ -29,7 +29,7 @@ function TenantsDirectoryBody() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold tracking-tight">Tenant Directory</h1>
-          <p className="text-xs text-[#a39fa2] mt-1">
+          <p className="text-xs text-muted mt-1">
             Inspect companies, business IDs, KYB verification status, and seat allotments.
           </p>
         </div>
@@ -40,12 +40,12 @@ function TenantsDirectoryBody() {
             placeholder="Search by name, slug or Business ID..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="bg-[#171617] border border-[#333133] rounded-xl px-3 py-2 text-xs text-[#f2efe9] placeholder-[#6b676a] focus:outline-none focus:border-[#f37021] w-64"
+            className="bg-surface border border-line-strong rounded-xl px-3 py-2 text-xs text-ink placeholder:text-muted focus:outline-none focus:border-ink w-64"
           />
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-[#171617] border border-[#333133] rounded-xl px-3 py-2 text-xs text-[#f2efe9] focus:outline-none focus:border-[#f37021]"
+            className="bg-surface border border-line-strong rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-ink"
           >
             <option value="all">All Statuses</option>
             <option value="active">Active</option>
@@ -55,10 +55,10 @@ function TenantsDirectoryBody() {
         </div>
       </div>
 
-      <div className="bg-[#1a181a] border border-[#2d2b2d] rounded-2xl overflow-hidden shadow-xl">
+      <div className="bg-surface border border-line rounded-2xl overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-[#d6d2d5]">
-            <thead className="bg-[#141314] text-[#a39fa2] uppercase text-[10px] tracking-wider border-b border-[#2d2b2d]">
+          <table className="w-full text-left text-xs text-ink">
+            <thead className="bg-surface text-muted uppercase text-xs tracking-wider border-b border-line">
               <tr>
                 <th className="px-5 py-3.5">Company / Business ID</th>
                 <th className="px-5 py-3.5">Slug</th>
@@ -69,52 +69,52 @@ function TenantsDirectoryBody() {
                 <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#262426]">
+            <tbody className="divide-y divide-line">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-5 py-8 text-center text-[#858084]">
+                  <td colSpan={7} className="px-5 py-8 text-center text-muted">
                     {error ? null : 'No tenants match the search filter.'}
                   </td>
                 </tr>
               ) : (
                 filtered.map((tenant) => (
-                  <tr key={tenant.id} className="hover:bg-[#201e20] transition-colors">
+                  <tr key={tenant.id} className="hover:bg-selected transition-colors">
                     <td className="px-5 py-3.5">
-                      <div className="font-semibold text-[#f2efe9]">{tenant.name}</div>
-                      <div className="text-[11px] font-mono text-[#f37021] mt-0.5">{tenant.businessId}</div>
+                      <div className="font-semibold text-ink">{tenant.name}</div>
+                      <div className="text-xs font-mono text-ink mt-0.5">{tenant.businessId}</div>
                     </td>
-                    <td className="px-5 py-3.5 font-mono text-[11px] text-[#a39fa2]">
+                    <td className="px-5 py-3.5 font-mono text-xs text-muted">
                       /{tenant.slug}
                     </td>
                     <td className="px-5 py-3.5">
-                      <span className="px-2 py-0.5 rounded bg-[#252325] border border-[#383638] text-[10px] font-medium">
+                      <span className="px-2 py-0.5 rounded bg-selected border border-line-strong text-xs font-medium">
                         {tenant.plan}
                       </span>
                     </td>
                     <td className="px-5 py-3.5">
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-medium border ${
+                        className={`px-2 py-0.5 rounded text-xs font-medium border ${
                           tenant.kybStatus === 'verified'
-                            ? 'bg-emerald-950/60 text-emerald-300 border-emerald-800'
+                            ? 'bg-status-won-bg text-status-won-text border-line-strong'
                             : tenant.kybStatus === 'pending'
-                            ? 'bg-amber-950/60 text-amber-300 border-amber-800'
-                            : 'bg-red-950/60 text-red-300 border-red-800'
+                            ? 'bg-status-lost-bg text-status-lost-text border-line-strong'
+                            : 'bg-status-lost-bg text-status-lost-text border-line-strong'
                         }`}
                       >
                         {tenant.kybStatus}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 font-mono text-[11px]">
+                    <td className="px-5 py-3.5 font-mono text-xs">
                       {tenant.seatsCount} seats / {tenant.cardsCount} cards
                     </td>
                     <td className="px-5 py-3.5">
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-medium ${
+                        className={`px-2 py-0.5 rounded text-xs font-medium ${
                           tenant.status === 'active'
-                            ? 'text-emerald-400'
+                            ? 'text-status-won-text'
                             : tenant.status === 'suspended'
-                            ? 'text-red-400'
-                            : 'text-amber-400'
+                            ? 'text-status-lost-text'
+                            : 'text-status-lost-text'
                         }`}
                       >
                         ● {tenant.status}
@@ -124,7 +124,7 @@ function TenantsDirectoryBody() {
                       <button
                         type="button"
                         onClick={() => setSelectedTenant(tenant)}
-                        className="px-2.5 py-1 rounded-lg border border-[#383638] text-[#f2efe9] hover:bg-[#2e2c2e] transition-colors"
+                        className="px-2.5 py-1 rounded-lg border border-line-strong text-ink hover:bg-selected transition-colors"
                       >
                         Inspect
                       </button>
@@ -139,43 +139,41 @@ function TenantsDirectoryBody() {
 
       {/* Inspect Tenant Modal */}
       {selectedTenant && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-[#1f1d1f] border border-[#333133] rounded-2xl p-6 w-full max-w-lg shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-[#333133] pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 backdrop-blur-sm p-4">
+          <div className="bg-surface border border-line-strong rounded-2xl p-6 w-full max-w-lg shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-line-strong pb-3">
               <div>
-                <h3 className="text-lg font-bold text-[#f2efe9]">{selectedTenant.name}</h3>
-                <span className="text-xs font-mono text-[#f37021]">{selectedTenant.businessId}</span>
+                <h3 className="text-lg font-bold text-ink">{selectedTenant.name}</h3>
+                <span className="text-xs font-mono text-ink">{selectedTenant.businessId}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedTenant(null)}
-                className="text-[#a39fa2] hover:text-[#f2efe9]"
-              >
-                ✕
-              </button>
+                className="text-muted hover:text-ink"
+               aria-label="Close">Close</button>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-xs bg-[#171617] p-3.5 rounded-xl border border-[#2e2c2e]">
+            <div className="grid grid-cols-2 gap-3 text-xs bg-surface p-3.5 rounded-xl border border-line">
               <div>
-                <span className="text-[#858084] block">Tenant ID:</span>
-                <span className="font-mono text-[#f2efe9]">{selectedTenant.id}</span>
+                <span className="text-muted block">Tenant ID:</span>
+                <span className="font-mono text-ink">{selectedTenant.id}</span>
               </div>
               <div>
-                <span className="text-[#858084] block">Plan:</span>
-                <span className="font-semibold text-[#f2efe9]">{selectedTenant.plan}</span>
+                <span className="text-muted block">Plan:</span>
+                <span className="font-semibold text-ink">{selectedTenant.plan}</span>
               </div>
               <div>
-                <span className="text-[#858084] block">KYB Status:</span>
-                <span className="font-semibold text-[#f2efe9] capitalize">{selectedTenant.kybStatus}</span>
+                <span className="text-muted block">KYB Status:</span>
+                <span className="font-semibold text-ink capitalize">{selectedTenant.kybStatus}</span>
               </div>
               <div>
-                <span className="text-[#858084] block">Seats Allocated:</span>
-                <span className="font-semibold text-[#f2efe9]">{selectedTenant.seatsCount}</span>
+                <span className="text-muted block">Seats Allocated:</span>
+                <span className="font-semibold text-ink">{selectedTenant.seatsCount}</span>
               </div>
             </div>
 
-            <div className="p-3 bg-[#151415] rounded-xl border border-[#292729] text-[11px] text-[#a39fa2] space-y-1">
-              <span className="font-semibold text-[#f2efe9] block">Ops Safety Notice:</span>
+            <div className="p-3 bg-selected rounded-xl border border-line text-xs text-muted space-y-1">
+              <span className="font-semibold text-ink block">Ops Safety Notice:</span>
               <p>
                 All tenant inspections are logged with your reviewer ID and timestamp. Direct database mutations are strictly prohibited without a recorded support ticket reference.
               </p>
@@ -185,7 +183,7 @@ function TenantsDirectoryBody() {
               <button
                 type="button"
                 onClick={() => setSelectedTenant(null)}
-                className="px-4 py-2 rounded-xl border border-[#3e3c3e] text-xs font-medium hover:bg-[#2b292b]"
+                className="px-4 py-2 rounded-xl border border-line-strong text-xs font-medium hover:bg-selected"
               >
                 Close
               </button>

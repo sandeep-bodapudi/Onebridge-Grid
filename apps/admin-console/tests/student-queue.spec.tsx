@@ -53,7 +53,7 @@ describe('F27 Student Verification Queue UI (Admin Console)', () => {
 
     expect(screen.getByText('Student Application Inspection')).toBeDefined();
     expect(screen.getByText('Attached Documents')).toBeDefined();
-    expect(screen.getByText('View ID Front ↗')).toBeDefined();
+    expect(screen.getByText('View ID Front (opens in a new tab)')).toBeDefined();
 
     const approveBtn = screen.getByText('Approve Student Plan');
     fireEvent.click(approveBtn);

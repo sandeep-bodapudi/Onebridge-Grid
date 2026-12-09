@@ -13,7 +13,7 @@ describe('F25 OpsGuard & Role Enforcement', () => {
       </OpsGuard>
     );
 
-    expect(screen.getByText('Operations Sign In Required')).toBeDefined();
+    expect(screen.getByText('Sign in to the ops console')).toBeDefined();
     expect(screen.queryByText('Protected Ops Data')).toBeNull();
   });
 
@@ -30,7 +30,7 @@ describe('F25 OpsGuard & Role Enforcement', () => {
       </OpsGuard>
     );
 
-    expect(screen.getByText('403 Access Denied')).toBeDefined();
+    expect(screen.getByText('You do not have access')).toBeDefined();
     expect(screen.queryByText('Protected Ops Data')).toBeNull();
   });
 
@@ -47,7 +47,7 @@ describe('F25 OpsGuard & Role Enforcement', () => {
       </OpsGuard>
     );
 
-    expect(screen.getByText('MFA Verification Required')).toBeDefined();
+    expect(screen.getByText('Finish your second step')).toBeDefined();
     expect(screen.queryByText('Protected Ops Data')).toBeNull();
   });
 
@@ -64,7 +64,7 @@ describe('F25 OpsGuard & Role Enforcement', () => {
       </OpsGuard>
     );
 
-    expect(screen.getByText('Insufficient Operations Role')).toBeDefined();
+    expect(screen.getByText('This section needs another role')).toBeDefined();
     expect(screen.queryByText('NFC Fulfilment Queue')).toBeNull();
   });
 
@@ -85,6 +85,20 @@ describe('F25 OpsGuard & Role Enforcement', () => {
     expect(screen.getByText('OneBridge Ops')).toBeDefined();
     expect(screen.getByText('Protected Ops Dashboard')).toBeDefined();
     expect(screen.getByText('Priya Sharma')).toBeDefined();
-    expect(screen.getByText('MFA OK')).toBeDefined();
+    expect(screen.getByText(/Signed in with a second step/)).toBeDefined();
+  });
+});
+
+describe('Ops menu at launch', () => {
+  it('hides NFC orders and student review while their switches are off, and uses no emoji', async () => {
+    const { visibleNav } = await import('../src/OpsShell');
+    expect(visibleNav([]).map((i) => i.label)).toEqual([
+      'Business verification',
+      'Companies',
+      'Feature switches',
+      'Message delivery',
+      'Support access',
+    ]);
+    expect(visibleNav(['nfc_orders', 'student_plan'])).toHaveLength(7);
   });
 });

@@ -110,10 +110,10 @@ function FeatureFlagsBody() {
     <>
       <LoadError message={saveError ?? error} onRetry={reload} />
       <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#2d2b2d] pb-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-5">
           <div>
-            <h1 className="text-2xl font-bold text-[#f2efe9] tracking-tight">Runtime Feature Flags</h1>
-            <p className="text-xs text-[#a39fa2] mt-1">
+            <h1 className="text-2xl font-bold text-ink tracking-tight">Runtime Feature Flags</h1>
+            <p className="text-xs text-muted mt-1">
               Toggle production capabilities, control tenant allowlists, and adjust canary percentage rollouts.
             </p>
           </div>
@@ -122,26 +122,26 @@ function FeatureFlagsBody() {
               resetForm();
               setIsCreating(true);
             }}
-            className="px-4 py-2.5 rounded-xl bg-[#f37021] text-[#131213] font-bold text-xs hover:bg-[#ff7d2e] transition-all shadow-md self-start md:self-auto"
+            className="px-4 py-2.5 rounded-xl bg-action text-on-action font-bold text-xs hover:bg-action-hover transition-all shadow-md self-start md:self-auto"
           >
             + Create Flag
           </button>
         </div>
 
-        <div className="flex items-center gap-4 bg-[#1a191a] border border-[#2d2b2d] p-3 rounded-xl">
+        <div className="flex items-center gap-4 bg-surface border border-line p-3 rounded-xl">
           <input
             type="text"
             placeholder="Search flags by key or description..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-[#131213] border border-[#2d2b2d] text-xs text-[#f2efe9] rounded-lg px-3 py-2 focus:outline-none focus:border-[#f37021]"
+            className="w-full bg-page border border-line text-xs text-ink rounded-lg px-3 py-2 focus:outline-none focus:border-ink"
           />
         </div>
 
-        <div className="bg-[#1a191a] border border-[#2d2b2d] rounded-2xl overflow-hidden shadow-sm">
+        <div className="bg-surface border border-line rounded-2xl overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-[#d6d2d5]">
-              <thead className="bg-[#131213] text-[#736f73] uppercase tracking-wider font-semibold border-b border-[#2d2b2d]">
+            <table className="w-full text-left text-xs text-ink">
+              <thead className="bg-page text-muted uppercase tracking-wider font-semibold border-b border-line">
                 <tr>
                   <th className="py-3 px-4">Flag Key</th>
                   <th className="py-3 px-4">Description</th>
@@ -151,20 +151,20 @@ function FeatureFlagsBody() {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#2d2b2d]">
+              <tbody className="divide-y divide-line">
                 {filteredFlags.map((flag) => (
-                  <tr key={flag.key} className="hover:bg-[#201e20] transition-colors">
-                    <td className="py-3 px-4 font-mono font-semibold text-[#f2efe9]">{flag.key}</td>
-                    <td className="py-3 px-4 text-[#a39fa2] max-w-xs">{flag.description}</td>
+                  <tr key={flag.key} className="hover:bg-selected transition-colors">
+                    <td className="py-3 px-4 font-mono font-semibold text-ink">{flag.key}</td>
+                    <td className="py-3 px-4 text-muted max-w-xs">{flag.description}</td>
                     <td className="py-3 px-4">
                       <button
                         role="switch"
                         aria-checked={flag.enabled}
                         onClick={() => handleToggle(flag.key)}
-                        className={`px-3 py-1 rounded-full text-[11px] font-bold tracking-wide transition-all ${
+                        className={`px-3 py-1 rounded-full text-xs font-bold tracking-wide transition-all ${
                           flag.enabled
-                            ? 'bg-emerald-950/70 border border-emerald-500/30 text-emerald-400'
-                            : 'bg-rose-950/70 border border-rose-500/30 text-rose-400'
+                            ? 'bg-status-won-bg border border-line-strong text-status-won-text'
+                            : 'bg-status-lost-bg border border-line-strong text-status-lost-text'
                         }`}
                       >
                         {flag.enabled ? 'ENABLED' : 'DISABLED'}
@@ -177,20 +177,20 @@ function FeatureFlagsBody() {
                           {flag.allowedTenants.map((t) => (
                             <span
                               key={t}
-                              className="px-2 py-0.5 rounded bg-[#252325] text-[#d6d2d5] text-[10px] font-mono border border-[#302e30]"
+                              className="px-2 py-0.5 rounded bg-selected text-ink text-xs font-mono border border-line"
                             >
                               {t}
                             </span>
                           ))}
                         </div>
                       ) : (
-                        <span className="text-[#736f73] italic">All tenants</span>
+                        <span className="text-muted italic">All tenants</span>
                       )}
                     </td>
                     <td className="py-3 px-4 text-right">
                       <button
                         onClick={() => startEdit(flag)}
-                        className="px-3 py-1.5 rounded-lg bg-[#252325] text-[#d6d2d5] hover:bg-[#302e30] transition-all font-semibold"
+                        className="px-3 py-1.5 rounded-lg bg-selected text-ink hover:bg-selected transition-all font-semibold"
                       >
                         Edit
                       </button>
@@ -203,14 +203,14 @@ function FeatureFlagsBody() {
         </div>
 
         {(isCreating || editingFlag) && (
-          <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-[#1a191a] border border-[#2d2b2d] rounded-2xl p-6 max-w-lg w-full space-y-4 shadow-2xl">
-              <h2 className="text-base font-bold text-[#f2efe9]">
+          <div className="fixed inset-0 bg-ink/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div className="bg-surface border border-line rounded-2xl p-6 max-w-lg w-full space-y-4 shadow-2xl">
+              <h2 className="text-base font-bold text-ink">
                 {editingFlag ? `Edit Feature Flag: ${editingFlag.key}` : 'Create Runtime Feature Flag'}
               </h2>
               <form onSubmit={handleSave} className="space-y-4 text-xs">
                 <div>
-                  <label className="block text-[#a39fa2] mb-1 font-semibold">Flag Key</label>
+                  <label className="block text-muted mb-1 font-semibold">Flag Key</label>
                   <input
                     type="text"
                     required
@@ -218,18 +218,18 @@ function FeatureFlagsBody() {
                     value={formKey}
                     onChange={(e) => setFormKey(e.target.value)}
                     placeholder="e.g. nfc_wood_preview"
-                    className="w-full bg-[#131213] border border-[#2d2b2d] text-[#f2efe9] rounded-lg px-3 py-2 disabled:opacity-50"
+                    className="w-full bg-page border border-line text-ink rounded-lg px-3 py-2 disabled:opacity-50"
                   />
                 </div>
                 <div>
-                  <label className="block text-[#a39fa2] mb-1 font-semibold">Description</label>
+                  <label className="block text-muted mb-1 font-semibold">Description</label>
                   <textarea
                     required
                     rows={2}
                     value={formDescription}
                     onChange={(e) => setFormDescription(e.target.value)}
                     placeholder="Explain what this feature flag gates..."
-                    className="w-full bg-[#131213] border border-[#2d2b2d] text-[#f2efe9] rounded-lg px-3 py-2"
+                    className="w-full bg-page border border-line text-ink rounded-lg px-3 py-2"
                   />
                 </div>
                 <div className="flex items-center gap-4">
@@ -238,13 +238,13 @@ function FeatureFlagsBody() {
                       type="checkbox"
                       checked={formEnabled}
                       onChange={(e) => setFormEnabled(e.target.checked)}
-                      className="rounded accent-[#f37021]"
+                      className="rounded accent-action"
                     />
-                    <span className="text-[#f2efe9] font-semibold">Enabled</span>
+                    <span className="text-ink font-semibold">Enabled</span>
                   </label>
                 </div>
                 <div>
-                  <label className="block text-[#a39fa2] mb-1 font-semibold">
+                  <label className="block text-muted mb-1 font-semibold">
                     Allowed Tenants (comma-separated, empty for all)
                   </label>
                   <input
@@ -252,11 +252,11 @@ function FeatureFlagsBody() {
                     value={formTenants}
                     onChange={(e) => setFormTenants(e.target.value)}
                     placeholder="tenant-acme, tenant-bharat"
-                    className="w-full bg-[#131213] border border-[#2d2b2d] text-[#f2efe9] rounded-lg px-3 py-2"
+                    className="w-full bg-page border border-line text-ink rounded-lg px-3 py-2"
                   />
                 </div>
                 <div>
-                  <label className="block text-[#a39fa2] mb-1 font-semibold">
+                  <label className="block text-muted mb-1 font-semibold">
                     Rollout Percentage ({formRollout}%)
                   </label>
                   <input
@@ -265,20 +265,20 @@ function FeatureFlagsBody() {
                     max={100}
                     value={formRollout}
                     onChange={(e) => setFormRollout(Number(e.target.value))}
-                    className="w-full accent-[#f37021]"
+                    className="w-full accent-action"
                   />
                 </div>
-                <div className="flex justify-end gap-2 pt-2 border-t border-[#2d2b2d]">
+                <div className="flex justify-end gap-2 pt-2 border-t border-line">
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="px-4 py-2 rounded-xl bg-[#252325] text-[#d6d2d5] hover:bg-[#302e30]"
+                    className="px-4 py-2 rounded-xl bg-selected text-ink hover:bg-selected"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-[#f37021] text-[#131213] font-bold hover:bg-[#ff7d2e]"
+                    className="px-4 py-2 rounded-xl bg-action text-on-action font-bold hover:bg-action-hover"
                   >
                     Save Flag
                   </button>

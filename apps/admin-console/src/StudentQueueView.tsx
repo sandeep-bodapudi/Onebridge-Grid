@@ -97,37 +97,35 @@ function StudentQueueBody() {
     <>
       <LoadError message={error} onRetry={reload} />
       <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#2d2b2d] pb-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-5">
           <div>
-            <h1 className="text-2xl font-bold text-[#f2efe9] tracking-tight">Student Verification Queue</h1>
-            <p className="text-xs text-[#a39fa2] mt-1">
+            <h1 className="text-2xl font-bold text-ink tracking-tight">Student Verification Queue</h1>
+            <p className="text-xs text-muted mt-1">
               F27 Student Plan: Review college credentials, audit secondary proofs for institutions lacking official domains, and issue student identity.
             </p>
           </div>
         </div>
 
         {feedback && (
-          <div className="p-3.5 bg-emerald-950/60 border border-emerald-500/40 rounded-xl text-emerald-300 text-xs flex items-center justify-between">
+          <div className="p-3.5 bg-status-won-bg border border-line-strong rounded-xl text-status-won-text text-xs flex items-center justify-between">
             <span>{feedback}</span>
             <button
               onClick={() => setFeedback(null)}
-              className="text-emerald-400 hover:text-emerald-200 text-sm font-bold min-h-[44px] min-w-[44px] flex items-center justify-center"
+              className="text-status-won-text text-sm font-bold min-h-[44px] min-w-[44px] flex items-center justify-center"
               aria-label="Dismiss feedback"
-            >
-              ✕
-            </button>
+            >Close</button>
           </div>
         )}
 
         {/* Filters */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2d2b2d] pb-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3 text-xs">
           <div className="flex items-center gap-2">
             <label htmlFor="student-status-filter" className="sr-only">Filter by status</label>
             <select
               id="student-status-filter"
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="bg-[#1f1d1f] border border-[#3e3c3e] text-[#f2efe9] rounded-lg px-3 py-2 text-xs font-medium focus:outline-none focus:border-[#f37021] min-h-[44px]"
+              className="bg-surface border border-line-strong text-ink rounded-lg px-3 py-2 text-xs font-medium focus:outline-none focus:border-ink min-h-[44px]"
             >
               <option value="all">All Statuses</option>
               <option value="pending_review">Pending Review</option>
@@ -139,25 +137,25 @@ function StudentQueueBody() {
               onClick={() => setFilterSeniorReviewOnly(!filterSeniorReviewOnly)}
               className={`px-3 py-2 rounded-lg font-semibold border transition-all min-h-[44px] flex items-center gap-1.5 ${
                 filterSeniorReviewOnly
-                  ? 'bg-amber-950/80 text-amber-300 border-amber-500/50'
-                  : 'bg-[#1f1d1f] text-[#a39fa2] border-[#3e3c3e] hover:text-[#f2efe9]'
+                  ? 'bg-status-lost-bg text-status-lost-text border-line-strong'
+                  : 'bg-surface text-muted border-line-strong hover:text-ink'
               }`}
             >
-              <span>⚠️</span>
+              <span aria-hidden="true">!</span>
               <span>Senior Review Only</span>
             </button>
           </div>
 
-          <div className="text-[#a39fa2] text-xs">
-            Showing <span className="text-[#f2efe9] font-bold">{filteredQueue.length}</span> applications
+          <div className="text-muted text-xs">
+            Showing <span className="text-ink font-bold">{filteredQueue.length}</span> applications
           </div>
         </div>
 
         {/* Table */}
-        <div className="bg-[#1a191a] border border-[#2d2b2d] rounded-2xl overflow-hidden shadow-sm">
+        <div className="bg-surface border border-line rounded-2xl overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-[#d6d2d5]">
-              <thead className="bg-[#131213] text-[#736f73] uppercase tracking-wider font-semibold border-b border-[#2d2b2d]">
+            <table className="w-full text-left text-xs text-ink">
+              <thead className="bg-page text-muted uppercase tracking-wider font-semibold border-b border-line">
                 <tr>
                   <th className="py-3 px-4">Institution & Course</th>
                   <th className="py-3 px-4">Verification Route</th>
@@ -166,29 +164,29 @@ function StudentQueueBody() {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#2d2b2d]">
+              <tbody className="divide-y divide-line">
                 {filteredQueue.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#201e20] transition-colors">
-                    <td className="py-3 px-4 font-semibold text-[#f2efe9]">
+                  <tr key={item.id} className="hover:bg-selected transition-colors">
+                    <td className="py-3 px-4 font-semibold text-ink">
                       <div>{item.institution}</div>
-                      <div className="text-[11px] text-[#736f73] font-normal">{item.course}</div>
+                      <div className="text-xs text-muted font-normal">{item.course}</div>
                       {item.studentId && (
-                        <div className="text-[10px] font-mono text-[#f37021] mt-0.5 font-bold">
+                        <div className="text-xs font-mono text-ink mt-0.5 font-bold">
                           ID: {item.studentId}
                         </div>
                       )}
                     </td>
                     <td className="py-3 px-4">
                       {item.collegeEmailVerified ? (
-                        <div className="text-emerald-400 font-mono text-[11px] flex items-center gap-1">
-                          <span>✓</span>
+                        <div className="text-status-won-text font-mono text-xs flex items-center gap-1">
+                          <span aria-hidden="true">Yes</span>
                           <span>{item.collegeEmail}</span>
                         </div>
                       ) : (
                         <div className="space-y-1">
-                          <div className="text-amber-400 font-medium text-[11px]">No official email domain</div>
+                          <div className="text-status-lost-text font-medium text-xs">No official email domain</div>
                           {item.needsSeniorReview && (
-                            <span className="inline-block px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-amber-950/80 text-amber-300 border border-amber-600/40">
+                            <span className="inline-block px-1.5 py-0.5 rounded text-xs font-bold uppercase bg-status-lost-bg text-status-lost-text border border-line-strong">
                               SENIOR REVIEW REQUIRED
                             </span>
                           )}
@@ -198,12 +196,12 @@ function StudentQueueBody() {
                     <td className="py-3 px-4 font-mono">{item.expectedGraduationYear}</td>
                     <td className="py-3 px-4">
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                        className={`px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider ${
                           item.status === 'approved'
-                            ? 'bg-emerald-950/70 text-emerald-400 border border-emerald-500/30'
+                            ? 'bg-status-won-bg text-status-won-text border border-line-strong'
                             : item.status === 'rejected'
-                            ? 'bg-rose-950/70 text-rose-400 border border-rose-500/30'
-                            : 'bg-amber-950/70 text-amber-400 border border-amber-500/30'
+                            ? 'bg-status-lost-bg text-status-lost-text border border-line-strong'
+                            : 'bg-status-lost-bg text-status-lost-text border border-line-strong'
                         }`}
                       >
                         {item.status}
@@ -212,7 +210,7 @@ function StudentQueueBody() {
                     <td className="py-3 px-4 text-right space-x-2">
                       <button
                         onClick={() => setSelectedItem(item)}
-                        className="px-3 py-2 rounded-lg bg-[#252325] text-[#d6d2d5] hover:bg-[#302e30] font-semibold min-h-[44px]"
+                        className="px-3 py-2 rounded-lg bg-selected text-ink hover:bg-selected font-semibold min-h-[44px]"
                       >
                         Review
                       </button>
@@ -220,13 +218,13 @@ function StudentQueueBody() {
                         <>
                           <button
                             onClick={() => handleApprove(item.id)}
-                            className="px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold min-h-[44px]"
+                            className="px-3 py-2 rounded-lg bg-status-won-bg hover:bg-status-won-bg text-ink font-semibold min-h-[44px]"
                           >
                             Approve
                           </button>
                           <button
                             onClick={() => setRejectionModalItem(item)}
-                            className="px-3 py-2 rounded-lg bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-rose-300 font-semibold min-h-[44px]"
+                            className="px-3 py-2 rounded-lg bg-status-lost-bg hover:bg-status-lost-bg border border-line-strong text-status-lost-text font-semibold min-h-[44px]"
                           >
                             Reject
                           </button>
@@ -242,112 +240,110 @@ function StudentQueueBody() {
 
         {/* Inspection Modal */}
         {selectedItem && (
-          <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-            <div className="bg-[#1a191a] border border-[#2d2b2d] rounded-2xl max-w-2xl w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto">
-              <div className="flex items-center justify-between border-b border-[#2d2b2d] pb-4">
+          <div className="fixed inset-0 z-50 bg-ink/50 flex items-center justify-center p-4">
+            <div className="bg-surface border border-line rounded-2xl max-w-2xl w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+              <div className="flex items-center justify-between border-b border-line pb-4">
                 <div>
-                  <h2 className="text-lg font-bold text-[#f2efe9]">Student Application Inspection</h2>
-                  <p className="text-xs text-[#a39fa2] mt-0.5">{selectedItem.institution} • {selectedItem.course}</p>
+                  <h2 className="text-lg font-bold text-ink">Student Application Inspection</h2>
+                  <p className="text-xs text-muted mt-0.5">{selectedItem.institution} • {selectedItem.course}</p>
                 </div>
                 <button
                   onClick={() => setSelectedItem(null)}
-                  className="text-[#a39fa2] hover:text-[#f2efe9] text-base p-2 min-h-[44px] min-w-[44px]"
+                  className="text-muted hover:text-ink text-base p-2 min-h-[44px] min-w-[44px]"
                   aria-label="Close modal"
-                >
-                  ✕
-                </button>
+                >Close</button>
               </div>
 
               <div className="space-y-4 text-xs">
-                <div className="grid grid-cols-2 gap-3 bg-[#131213] p-4 rounded-xl border border-[#2d2b2d]">
+                <div className="grid grid-cols-2 gap-3 bg-page p-4 rounded-xl border border-line">
                   <div>
-                    <span className="text-[#736f73] block">Person ID</span>
-                    <span className="text-[#f2efe9] font-mono">{selectedItem.personId}</span>
+                    <span className="text-muted block">Person ID</span>
+                    <span className="text-ink font-mono">{selectedItem.personId}</span>
                   </div>
                   <div>
-                    <span className="text-[#736f73] block">Expected Graduation</span>
-                    <span className="text-[#f2efe9] font-mono">{selectedItem.expectedGraduationYear}</span>
+                    <span className="text-muted block">Expected Graduation</span>
+                    <span className="text-ink font-mono">{selectedItem.expectedGraduationYear}</span>
                   </div>
                   <div>
-                    <span className="text-[#736f73] block">College Email</span>
-                    <span className="text-[#f2efe9] font-mono">
+                    <span className="text-muted block">College Email</span>
+                    <span className="text-ink font-mono">
                       {selectedItem.collegeEmail || 'None (Fallback Proof)'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[#736f73] block">DPDP Consent</span>
-                    <span className="text-emerald-400 font-mono">Recorded (Version: {selectedItem.dpdpNoticeVersion})</span>
+                    <span className="text-muted block">DPDP Consent</span>
+                    <span className="text-status-won-text font-mono">Recorded (Version: {selectedItem.dpdpNoticeVersion})</span>
                   </div>
                 </div>
 
                 {selectedItem.needsSeniorReview && (
-                  <div className="p-3 bg-amber-950/50 border border-amber-500/40 rounded-xl text-amber-300">
-                    <span className="font-bold block mb-0.5">⚠️ Senior Review Required</span>
+                  <div className="p-3 bg-status-lost-bg border border-line-strong rounded-xl text-status-lost-text">
+                    <span className="font-bold block mb-0.5">Needs a senior reviewer</span>
                     <span>This applicant belongs to an institution without an official college email domain. Verify second proof (bonafide certificate or fee receipt) before approval.</span>
                   </div>
                 )}
 
                 {/* Document Previews */}
                 <div className="space-y-2">
-                  <h3 className="font-bold text-[#f2efe9]">Attached Documents</h3>
+                  <h3 className="font-bold text-ink">Attached Documents</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {selectedItem.idDocumentUrl && (
-                      <div className="p-3 bg-[#131213] border border-[#2d2b2d] rounded-xl space-y-1">
-                        <span className="text-[#736f73] font-semibold block">Front ID Document</span>
+                      <div className="p-3 bg-page border border-line rounded-xl space-y-1">
+                        <span className="text-muted font-semibold block">Front ID Document</span>
                         <a
                           href={selectedItem.idDocumentUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-[#f37021] hover:underline font-mono text-[11px] break-all block min-h-[44px] flex items-center"
+                          className="text-ink hover:underline font-mono text-xs break-all block min-h-[44px] flex items-center"
                         >
-                          View ID Front ↗
+                          View ID Front (opens in a new tab)
                         </a>
                       </div>
                     )}
                     {selectedItem.idBackDocumentUrl && (
-                      <div className="p-3 bg-[#131213] border border-[#2d2b2d] rounded-xl space-y-1">
-                        <span className="text-[#736f73] font-semibold block">Back ID Document</span>
+                      <div className="p-3 bg-page border border-line rounded-xl space-y-1">
+                        <span className="text-muted font-semibold block">Back ID Document</span>
                         <a
                           href={selectedItem.idBackDocumentUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-[#f37021] hover:underline font-mono text-[11px] break-all block min-h-[44px] flex items-center"
+                          className="text-ink hover:underline font-mono text-xs break-all block min-h-[44px] flex items-center"
                         >
-                          View ID Back ↗
+                          View ID Back (opens in a new tab)
                         </a>
                       </div>
                     )}
                     {selectedItem.secondProofDocumentUrl && (
-                      <div className="p-3 bg-[#131213] border border-amber-500/30 rounded-xl space-y-1 md:col-span-2">
-                        <span className="text-amber-400 font-semibold block">Fallback Secondary Proof (Bonafide / Receipt)</span>
+                      <div className="p-3 bg-page border border-line-strong rounded-xl space-y-1 md:col-span-2">
+                        <span className="text-status-lost-text font-semibold block">Fallback Secondary Proof (Bonafide / Receipt)</span>
                         <a
                           href={selectedItem.secondProofDocumentUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-[#f37021] hover:underline font-mono text-[11px] break-all block min-h-[44px] flex items-center"
+                          className="text-ink hover:underline font-mono text-xs break-all block min-h-[44px] flex items-center"
                         >
-                          View Secondary Document ↗
+                          View Secondary Document (opens in a new tab)
                         </a>
                       </div>
                     )}
                   </div>
-                  <p className="text-[10px] text-[#736f73] italic">
+                  <p className="text-xs text-muted italic">
                     DPDP Compliance: Document links are strictly scrubbed 30 days after decision.
                   </p>
                 </div>
               </div>
 
               {selectedItem.status === 'pending_review' && (
-                <div className="flex justify-end gap-3 pt-4 border-t border-[#2d2b2d]">
+                <div className="flex justify-end gap-3 pt-4 border-t border-line">
                   <button
                     onClick={() => setRejectionModalItem(selectedItem)}
-                    className="px-4 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-rose-300 font-semibold min-h-[44px]"
+                    className="px-4 py-2 rounded-xl bg-status-lost-bg hover:bg-status-lost-bg border border-line-strong text-status-lost-text font-semibold min-h-[44px]"
                   >
                     Reject Application
                   </button>
                   <button
                     onClick={() => handleApprove(selectedItem.id)}
-                    className="px-4 py-2 rounded-xl bg-[#f37021] hover:bg-[#d96017] text-[#131213] font-bold min-h-[44px]"
+                    className="px-4 py-2 rounded-xl bg-action hover:bg-action-hover text-on-action font-bold min-h-[44px]"
                   >
                     Approve Student Plan
                   </button>
@@ -359,10 +355,10 @@ function StudentQueueBody() {
 
         {/* Rejection Reason Modal */}
         {rejectionModalItem && (
-          <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-            <div className="bg-[#1a191a] border border-[#2d2b2d] rounded-2xl max-w-md w-full p-6 space-y-4">
-              <h2 className="text-lg font-bold text-rose-400">Reject Student Application</h2>
-              <p className="text-xs text-[#a39fa2]">
+          <div className="fixed inset-0 z-50 bg-ink/50 flex items-center justify-center p-4">
+            <div className="bg-surface border border-line rounded-2xl max-w-md w-full p-6 space-y-4">
+              <h2 className="text-lg font-bold text-status-lost-text">Reject Student Application</h2>
+              <p className="text-xs text-muted">
                 Provide an explicit audit reason for rejecting {rejectionModalItem.institution}. This will be communicated to the applicant.
               </p>
 
@@ -370,7 +366,7 @@ function StudentQueueBody() {
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
                 placeholder="Reason (e.g. Expired ID card, blurred name, illegible bonafide letter)"
-                className="w-full bg-[#131213] border border-[#2d2b2d] rounded-xl p-3 text-xs text-[#f2efe9] focus:outline-none focus:border-rose-500 h-28"
+                className="w-full bg-page border border-line rounded-xl p-3 text-xs text-ink focus:outline-none focus:border-line-strong h-28"
               />
 
               <div className="flex justify-end gap-2 pt-2">
@@ -379,14 +375,14 @@ function StudentQueueBody() {
                     setRejectionModalItem(null);
                     setRejectionReason('');
                   }}
-                  className="px-3 py-2 rounded-lg bg-[#252325] text-[#d6d2d5] text-xs font-semibold min-h-[44px]"
+                  className="px-3 py-2 rounded-lg bg-selected text-ink text-xs font-semibold min-h-[44px]"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleRejectConfirm}
                   disabled={!rejectionReason.trim()}
-                  className="px-4 py-2 rounded-lg bg-rose-700 hover:bg-rose-600 disabled:opacity-50 text-white text-xs font-bold min-h-[44px]"
+                  className="px-4 py-2 rounded-lg bg-status-lost-bg hover:bg-status-lost-bg disabled:opacity-50 text-ink text-xs font-bold min-h-[44px]"
                 >
                   Confirm Rejection
                 </button>

@@ -81,16 +81,16 @@ function DeliveryMonitor() {
       <LoadError message={error} onRetry={reload} />
       <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#2d2b2d] pb-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-5">
           <div>
-            <h1 className="text-2xl font-bold text-[#f2efe9] tracking-tight">Notification Delivery Monitor</h1>
-            <p className="text-xs text-[#a39fa2] mt-1">
+            <h1 className="text-2xl font-bold text-ink tracking-tight">Notification Delivery Monitor</h1>
+            <p className="text-xs text-muted mt-1">
               Inspect multi-channel dispatches (Push, WhatsApp, SMS, Email, In-App), analyze failure reasons, and trigger retries.
             </p>
           </div>
           <button
             onClick={handleRetryAllPending}
-            className="px-4 py-2.5 rounded-xl bg-[#f37021] text-[#131213] font-bold text-xs hover:bg-[#ff7d2e] transition-all shadow-md self-start md:self-auto"
+            className="px-4 py-2.5 rounded-xl bg-action text-on-action font-bold text-xs hover:bg-action-hover transition-all shadow-md self-start md:self-auto"
           >
             Retry All Pending ({totalRetryPending + totalFailed})
           </button>
@@ -98,19 +98,17 @@ function DeliveryMonitor() {
 
         {/* Banner Alert */}
         {notificationBanner && (
-          <div className="p-3.5 bg-emerald-950/80 border border-emerald-700/80 rounded-xl text-emerald-200 text-xs flex items-center justify-between shadow-lg">
+          <div className="p-3.5 bg-status-won-bg border border-line-strong rounded-xl text-status-won-text text-xs flex items-center justify-between shadow-lg">
             <span>{notificationBanner}</span>
             <button
               onClick={() => setNotificationBanner(null)}
-              className="text-emerald-400 hover:text-emerald-100 font-bold ml-4"
-            >
-              ✕
-            </button>
+              className="text-status-won-text font-bold ml-4"
+             aria-label="Close">Close</button>
           </div>
         )}
 
         {offChannels.length > 0 && (
-          <p role="status" className="p-3.5 rounded-xl border border-amber-800 bg-amber-950/80 text-xs text-amber-200">
+          <p role="status" className="p-3.5 rounded-xl border border-line-strong bg-status-lost-bg text-xs text-status-lost-text">
             Off on this server: {offChannels.map((c) => (c === 'sms' ? 'SMS' : 'browser notifications')).join(' and ')}. No
             provider keys are set, so nothing is sent on {offChannels.length > 1 ? 'them' : 'it'}.
           </p>
@@ -118,45 +116,45 @@ function DeliveryMonitor() {
 
         {/* Health Summary Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-[#1a181a] border border-[#2d2b2d] rounded-2xl p-4 shadow-sm">
-            <span className="text-[11px] font-semibold text-[#a39fa2] uppercase tracking-wider block">Total Sent</span>
+          <div className="bg-surface border border-line rounded-2xl p-4 shadow-sm">
+            <span className="text-xs font-semibold text-muted uppercase tracking-wider block">Total Sent</span>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-black text-emerald-400">{totalSent}</span>
-              <span className="text-[10px] text-emerald-500/80 font-mono">delivered</span>
+              <span className="text-2xl font-black text-status-won-text">{totalSent}</span>
+              <span className="text-xs text-status-won-text font-mono">delivered</span>
             </div>
           </div>
-          <div className="bg-[#1a181a] border border-[#2d2b2d] rounded-2xl p-4 shadow-sm">
-            <span className="text-[11px] font-semibold text-[#a39fa2] uppercase tracking-wider block">Failed Deliveries</span>
+          <div className="bg-surface border border-line rounded-2xl p-4 shadow-sm">
+            <span className="text-xs font-semibold text-muted uppercase tracking-wider block">Failed Deliveries</span>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-black text-rose-400">{totalFailed}</span>
-              <span className="text-[10px] text-rose-500/80 font-mono">errors</span>
+              <span className="text-2xl font-black text-status-lost-text">{totalFailed}</span>
+              <span className="text-xs text-status-lost-text font-mono">errors</span>
             </div>
           </div>
-          <div className="bg-[#1a181a] border border-[#2d2b2d] rounded-2xl p-4 shadow-sm">
-            <span className="text-[11px] font-semibold text-[#a39fa2] uppercase tracking-wider block">Retries Pending</span>
+          <div className="bg-surface border border-line rounded-2xl p-4 shadow-sm">
+            <span className="text-xs font-semibold text-muted uppercase tracking-wider block">Retries Pending</span>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-black text-amber-400">{totalRetryPending}</span>
-              <span className="text-[10px] text-amber-500/80 font-mono">backoff queued</span>
+              <span className="text-2xl font-black text-status-lost-text">{totalRetryPending}</span>
+              <span className="text-xs text-status-lost-text font-mono">backoff queued</span>
             </div>
           </div>
-          <div className="bg-[#1a181a] border border-[#2d2b2d] rounded-2xl p-4 shadow-sm">
-            <span className="text-[11px] font-semibold text-[#a39fa2] uppercase tracking-wider block">Quiet Hours Suppressed</span>
+          <div className="bg-surface border border-line rounded-2xl p-4 shadow-sm">
+            <span className="text-xs font-semibold text-muted uppercase tracking-wider block">Quiet Hours Suppressed</span>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-black text-[#a39fa2]">{totalSuppressed}</span>
-              <span className="text-[10px] text-zinc-500 font-mono">suppressed</span>
+              <span className="text-2xl font-black text-muted">{totalSuppressed}</span>
+              <span className="text-xs text-muted font-mono">suppressed</span>
             </div>
           </div>
         </div>
 
         {/* Controls & Filters */}
-        <div className="bg-[#1a181a] border border-[#2d2b2d] rounded-2xl p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <div className="bg-surface border border-line rounded-2xl p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
           <div className="flex-1">
             <input
               type="text"
               placeholder="Search by Tenant or Notification ID..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#131213] border border-[#3e3c3e] rounded-xl px-3.5 py-2 text-xs text-[#f2efe9] placeholder-[#736f73] focus:outline-none focus:border-[#f37021]"
+              className="w-full bg-page border border-line-strong rounded-xl px-3.5 py-2 text-xs text-ink placeholder:text-muted focus:outline-none focus:border-ink"
             />
           </div>
 
@@ -165,7 +163,7 @@ function DeliveryMonitor() {
               aria-label="Filter by channel"
               value={selectedChannel}
               onChange={(e) => setSelectedChannel(e.target.value)}
-              className="bg-[#131213] border border-[#3e3c3e] rounded-xl px-3 py-2 text-xs text-[#f2efe9] focus:outline-none focus:border-[#f37021]"
+              className="bg-page border border-line-strong rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-ink"
             >
               <option value="all">All Channels</option>
               <option value="in_app">In-App</option>
@@ -179,7 +177,7 @@ function DeliveryMonitor() {
               aria-label="Filter by status"
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="bg-[#131213] border border-[#3e3c3e] rounded-xl px-3 py-2 text-xs text-[#f2efe9] focus:outline-none focus:border-[#f37021]"
+              className="bg-page border border-line-strong rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-ink"
             >
               <option value="all">All Statuses</option>
               <option value="sent">Sent</option>
@@ -191,10 +189,10 @@ function DeliveryMonitor() {
         </div>
 
         {/* Delivery Logs Table */}
-        <div className="bg-[#1a181a] border border-[#2d2b2d] rounded-2xl overflow-hidden shadow-sm">
+        <div className="bg-surface border border-line rounded-2xl overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-[#f2efe9]">
-              <thead className="bg-[#201e20] text-[#a39fa2] border-b border-[#2d2b2d] font-semibold uppercase tracking-wider text-[10px]">
+            <table className="w-full text-left text-xs text-ink">
+              <thead className="bg-selected text-muted border-b border-line font-semibold uppercase tracking-wider text-xs">
                 <tr>
                   <th className="px-4 py-3">Log ID</th>
                   <th className="px-4 py-3">Attempted At</th>
@@ -206,10 +204,10 @@ function DeliveryMonitor() {
                   <th className="px-4 py-3">Error Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#2d2b2d]">
+              <tbody className="divide-y divide-line">
                 {filteredLogs.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="px-4 py-8 text-center text-[#736f73]">
+                    <td colSpan={9} className="px-4 py-8 text-center text-muted">
                       {error ? null : 'No delivery logs match the selected filters.'}
                     </td>
                   </tr>
@@ -221,61 +219,61 @@ function DeliveryMonitor() {
                     const isSent = log.status === 'sent';
 
                     return (
-                      <tr key={log.id} className="hover:bg-[#201e20]/60 transition-colors">
-                        <td className="px-4 py-3 font-mono text-[11px] font-semibold text-[#f2efe9]">{log.id}</td>
-                        <td className="px-4 py-3 font-mono text-[11px] text-[#d6d2d5]">
+                      <tr key={log.id} className="hover:bg-selected/60 transition-colors">
+                        <td className="px-4 py-3 font-mono text-xs font-semibold text-ink">{log.id}</td>
+                        <td className="px-4 py-3 font-mono text-xs text-ink">
                           {new Date(log.attemptedAt).toLocaleTimeString('en-IN', {
                             hour: '2-digit',
                             minute: '2-digit',
                             second: '2-digit',
                           })}
                         </td>
-                        <td className="px-4 py-3 font-mono text-[11px] text-[#f2efe9]">{log.tenantId}</td>
+                        <td className="px-4 py-3 font-mono text-xs text-ink">{log.tenantId}</td>
                         <td className="px-4 py-3 font-medium">
-                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#252325] border border-[#383638] text-[11px]">
-                            {log.channel === 'push' && '📱 Push'}
-                            {log.channel === 'whatsapp' && '💬 WhatsApp'}
-                            {log.channel === 'sms' && '✉️ SMS'}
-                            {log.channel === 'email' && '📧 Email'}
-                            {log.channel === 'in_app' && '🔔 In-App'}
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-selected border border-line-strong text-xs">
+                            {log.channel === 'push' && 'Push'}
+                            {log.channel === 'whatsapp' && 'WhatsApp'}
+                            {log.channel === 'sms' && 'SMS'}
+                            {log.channel === 'email' && 'Email'}
+                            {log.channel === 'in_app' && 'In the app'}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-[#a39fa2] font-mono text-[11px]">{log.provider}</td>
+                        <td className="px-4 py-3 text-muted font-mono text-xs">{log.provider}</td>
                         <td className="px-4 py-3">
                           {isSent && (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950/80 text-emerald-300 border border-emerald-800">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-status-won-bg text-status-won-text border border-line-strong">
                               SENT
                             </span>
                           )}
                           {isFailed && (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-rose-950/80 text-rose-300 border border-rose-800">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-status-lost-bg text-status-lost-text border border-line-strong">
                               FAILED
                             </span>
                           )}
                           {isRetryPending && (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-950/80 text-amber-300 border border-amber-800">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-status-lost-bg text-status-lost-text border border-line-strong">
                               RETRY PENDING
                             </span>
                           )}
                           {isSuppressed && (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-zinc-800 text-zinc-300 border border-zinc-700">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-selected text-muted border border-line">
                               QUIET HOURS
                             </span>
                           )}
                         </td>
-                        <td className="px-4 py-3 font-mono text-[11px]">
+                        <td className="px-4 py-3 font-mono text-xs">
                           {log.attempts} / 4
                         </td>
-                        <td className="px-4 py-3 max-w-xs truncate text-[11px] text-[#a39fa2]">
+                        <td className="px-4 py-3 max-w-xs truncate text-xs text-muted">
                           {log.error ? (
                             <button
                               onClick={() => setSelectedErrorLog(log)}
-                              className="text-rose-400 underline hover:text-rose-300 truncate max-w-xs block text-left"
+                              className="text-status-lost-text underline hover:text-status-lost-text truncate max-w-xs block text-left"
                             >
                               {log.error}
                             </button>
                           ) : (
-                            <span className="text-[#565356]">—</span>
+                            <span className="text-muted">—</span>
                           )}
                         </td>
                       </tr>
@@ -289,45 +287,43 @@ function DeliveryMonitor() {
 
         {/* Error Detail Modal */}
         {selectedErrorLog && (
-          <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-            <div className="bg-[#1a181a] border border-[#3e3c3e] rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
-              <div className="flex items-center justify-between border-b border-[#2d2b2d] pb-3">
-                <h3 className="font-bold text-sm text-[#f2efe9]">Delivery Failure Triage</h3>
+          <div className="fixed inset-0 bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+            <div className="bg-surface border border-line-strong rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+              <div className="flex items-center justify-between border-b border-line pb-3">
+                <h3 className="font-bold text-sm text-ink">Delivery Failure Triage</h3>
                 <button
                   onClick={() => setSelectedErrorLog(null)}
-                  className="text-[#a39fa2] hover:text-[#f2efe9] text-sm"
-                >
-                  ✕
-                </button>
+                  className="text-muted hover:text-ink text-sm"
+                 aria-label="Close">Close</button>
               </div>
 
               <div className="space-y-3 text-xs">
                 <div>
-                  <span className="text-[#736f73] block">Log ID</span>
-                  <span className="font-mono text-[#f2efe9]">{selectedErrorLog.id}</span>
+                  <span className="text-muted block">Log ID</span>
+                  <span className="font-mono text-ink">{selectedErrorLog.id}</span>
                 </div>
                 <div>
-                  <span className="text-[#736f73] block">Notification ID</span>
-                  <span className="font-mono text-[#f2efe9]">{selectedErrorLog.notificationId}</span>
+                  <span className="text-muted block">Notification ID</span>
+                  <span className="font-mono text-ink">{selectedErrorLog.notificationId}</span>
                 </div>
                 <div>
-                  <span className="text-[#736f73] block">Channel / Provider</span>
-                  <span className="font-mono text-[#f2efe9]">
+                  <span className="text-muted block">Channel / Provider</span>
+                  <span className="font-mono text-ink">
                     {selectedErrorLog.channel} / {selectedErrorLog.provider}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#736f73] block">Error Message</span>
-                  <pre className="mt-1 p-3 bg-[#131213] border border-rose-900/50 rounded-xl font-mono text-[11px] text-rose-300 whitespace-pre-wrap">
+                  <span className="text-muted block">Error Message</span>
+                  <pre className="mt-1 p-3 bg-page border border-line-strong rounded-xl font-mono text-xs text-status-lost-text whitespace-pre-wrap">
                     {selectedErrorLog.error}
                   </pre>
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-[#2d2b2d]">
+              <div className="flex justify-end gap-2 pt-2 border-t border-line">
                 <button
                   onClick={() => setSelectedErrorLog(null)}
-                  className="px-4 py-2 rounded-xl bg-[#252325] text-[#d6d2d5] hover:bg-[#302e30] text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl bg-selected text-ink hover:bg-selected text-xs font-semibold"
                 >
                   Close
                 </button>

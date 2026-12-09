@@ -60,11 +60,11 @@ export default function OpsLoginPage() {
     }
   };
 
-  const field = 'mt-1 w-full min-h-[44px] rounded-lg border border-[#3e3c3e] bg-[#171617] px-3 text-sm';
+  const field = 'mt-1 w-full min-h-[44px] rounded-lg border border-line-strong bg-surface px-3 text-sm';
 
   return (
     <main className="flex min-h-screen items-center justify-center p-4">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl border border-[#333133] bg-[#1f1d1f] p-6">
+      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl border border-line-strong bg-surface p-6">
         <h1 className="text-xl font-bold">OneBridge staff sign-in</h1>
         {step.name === 'password' ? (
           <>
@@ -91,8 +91,8 @@ export default function OpsLoginPage() {
             </label>
           </>
         )}
-        {error ? <p role="alert" className="text-sm text-red-300">{error}</p> : null}
-        <button type="submit" disabled={busy} className="min-h-[44px] w-full rounded-lg bg-[#f37021] text-sm font-semibold text-[#131213] disabled:opacity-60">
+        {error ? <p role="alert" className="text-sm text-status-lost-text">{error}</p> : null}
+        <button type="submit" disabled={busy} className="min-h-[44px] w-full rounded-lg bg-action text-sm font-semibold text-on-action disabled:opacity-60">
           {busy ? 'Checking…' : step.name === 'password' ? 'Continue' : 'Sign in'}
         </button>
       </form>

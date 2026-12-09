@@ -9,7 +9,7 @@ import { INITIAL_QUEUE } from './fixtures/ops-data';
 
 vi.mock('../src/ops-api', () => ({ LOAD_FAILED: 'Could not load. Try again.', opsApi: { listKybQueue: vi.fn(), decideKyb: vi.fn() } }));
 
-describe('F25 KYB Verification Queue UI', () => {
+describe('F25 Business verification UI', () => {
   const reviewerSession: OpsSession = {
     personId: 'ops-rev-1',
     name: 'Ops Reviewer',
@@ -27,7 +27,7 @@ describe('F25 KYB Verification Queue UI', () => {
     render(<KybQueueView session={reviewerSession} />);
     await screen.findByText('Bharat Logistics & Express Private Limited');
 
-    expect(screen.getByText('KYB Verification Queue')).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'Business verification' })).toBeDefined();
     expect(screen.getByText('Bharat Logistics & Express Private Limited')).toBeDefined();
     expect(screen.getByText('27AABCB1234F1Z8')).toBeDefined();
   });
@@ -51,15 +51,15 @@ describe('F25 KYB Verification Queue UI', () => {
     const reviewButtons = screen.getAllByText('Review');
     fireEvent.click(reviewButtons[0]);
 
-    expect(screen.getByText('KYB Application Inspection')).toBeDefined();
-    expect(screen.getByText('Approve & Issue Verified Badge')).toBeDefined();
+    expect(screen.getByText('Check this company')).toBeDefined();
+    expect(screen.getByText('Approve and give the Verified badge')).toBeDefined();
 
     // Click Approve
-    const approveBtn = screen.getByText('Approve & Issue Verified Badge');
+    const approveBtn = screen.getByText('Approve and give the Verified badge');
     fireEvent.click(approveBtn);
 
     expect(
-      await screen.findByText(/Approved KYB verification for Bharat Logistics & Express Private Limited/i)
+      await screen.findByText(/Approved business verification for Bharat Logistics & Express Private Limited/i)
     ).toBeDefined();
     expect(opsApi.decideKyb).toHaveBeenCalledWith('kyb-001', 'verified');
   });
@@ -78,7 +78,7 @@ describe('F25 KYB Verification Queue UI', () => {
     await screen.findByText('Bharat Logistics & Express Private Limited');
 
     fireEvent.click(screen.getAllByText('Review')[0]);
-    fireEvent.click(screen.getByText('Approve & Issue Verified Badge'));
+    fireEvent.click(screen.getByText('Approve and give the Verified badge'));
 
     expect(await screen.findByText(/does not have access/)).toBeDefined();
     expect(screen.queryByText(/Approved KYB verification/)).toBeNull();

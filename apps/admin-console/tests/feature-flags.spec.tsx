@@ -97,7 +97,7 @@ describe('F25 Runtime Feature Flags UI', () => {
   it('restricts access when role is not super_admin', () => {
     render(<FeatureFlagsView session={supportSession} />);
 
-    expect(screen.getByText('Insufficient Operations Role')).toBeDefined();
+    expect(screen.getByText('This section needs another role')).toBeDefined();
     expect(screen.queryByText('Runtime Feature Flags')).toBeNull();
   });
 });

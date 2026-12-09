@@ -29,14 +29,14 @@ function SupportBody() {
     }
   };
 
-  const field = 'min-h-[44px] rounded-lg border border-[#3e3c3e] bg-[#171617] px-3 text-sm';
-  const button = 'min-h-[44px] rounded-lg border border-[#3e3c3e] px-4 text-sm font-semibold';
+  const field = 'min-h-[44px] rounded-lg border border-line-strong bg-surface px-3 text-sm';
+  const button = 'min-h-[44px] rounded-lg border border-line-strong px-4 text-sm font-semibold';
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-bold">Support access</h1>
-        <p className="mt-1 text-sm text-[#a39fa2]">
+        <p className="mt-1 text-sm text-muted">
           Ask a company to let you view its account. Its owner or admin must allow it. You get 30 minutes, view only.
         </p>
       </div>
@@ -53,14 +53,14 @@ function SupportBody() {
       >
         <input aria-label="Company ID" placeholder="Company ID" required className={field} value={tenantId} onChange={(e) => setTenantId(e.target.value)} />
         <input aria-label="Reason" placeholder="Reason (the company sees this)" required className={`${field} min-w-[18rem] flex-1`} value={reason} onChange={(e) => setReason(e.target.value)} />
-        <button type="submit" className="min-h-[44px] rounded-lg bg-[#f37021] px-4 text-sm font-semibold text-[#131213]">
+        <button type="submit" className="min-h-[44px] rounded-lg bg-action px-4 text-sm font-semibold text-on-action">
           Ask for access
         </button>
       </form>
 
-      {problem ? <p role="alert" className="text-sm text-red-300">{problem}</p> : null}
+      {problem ? <p role="alert" className="text-sm text-status-lost-text">{problem}</p> : null}
       {viewLink ? (
-        <p className="rounded-xl border border-amber-700 p-4 text-sm">
+        <p className="rounded-xl border border-line-strong p-4 text-sm">
           <a className="font-semibold underline" href={viewLink} target="_blank" rel="noreferrer" onClick={() => setViewLink(null)}>
             Open the customer view
           </a>
@@ -70,11 +70,11 @@ function SupportBody() {
 
       <ul className="space-y-3">
         {items.map((request) => (
-          <li key={request.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#2d2b2d] bg-[#1a181a] p-4 text-sm">
+          <li key={request.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4 text-sm">
             <div>
               <p className="font-semibold">{statusOf(request)}</p>
-              <p className="text-[#a39fa2]">Company {request.tenantId}</p>
-              <p className="text-[#a39fa2]">{request.reason}</p>
+              <p className="text-muted">Company {request.tenantId}</p>
+              <p className="text-muted">{request.reason}</p>
             </div>
             {request.status === 'approved' ? (
               <button
@@ -96,7 +96,7 @@ function SupportBody() {
             ) : null}
           </li>
         ))}
-        {!error && items.length === 0 ? <li className="text-sm text-[#a39fa2]">No support requests yet.</li> : null}
+        {!error && items.length === 0 ? <li className="text-sm text-muted">No support requests yet.</li> : null}
       </ul>
     </div>
   );
