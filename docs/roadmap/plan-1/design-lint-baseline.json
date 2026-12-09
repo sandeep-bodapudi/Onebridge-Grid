@@ -49,7 +49,6 @@
     "apps/web-app/src/features/nfc/ProofReviewModal.tsx",
     "apps/web-app/src/features/notifications/NotificationSettingsFeature.tsx",
     "apps/web-app/src/features/notifications/NotificationsFeature.tsx",
-    "apps/web-app/src/features/onboarding/OnboardingFlow.tsx",
     "apps/web-app/src/features/overview/OverviewFeature.tsx",
     "apps/web-app/src/features/privacy/PrivacySettingsApp.tsx",
     "apps/web-app/src/features/profile/ProfileFeature.tsx",

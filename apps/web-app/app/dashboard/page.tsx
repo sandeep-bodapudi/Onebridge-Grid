@@ -17,7 +17,7 @@ import { LeadsFeature } from '../../src/features/leads';
 import { AnalyticsFeature } from '../../src/features/analytics';
 import { CompanyPageFeature } from '../../src/features/company-page';
 import { AccessRequestsPanel, RequestAccessForm } from '../../src/features/access-requests';
-import { OnboardingFlow, enOnboardingLabels, type OnboardingFormData } from '../../src/features/onboarding';
+import { OnboardingFlow, enOnboardingLabels, type OnboardingFormData, type OnboardingResult } from '../../src/features/onboarding';
 import { NfcFeature } from '../../src/features/nfc';
 import { useFeatures } from '../../src/flags/useFeatures';
 import { BillingFeature } from '../../src/features/billing/BillingFeature';
@@ -147,14 +147,14 @@ export default function DashboardPage() {
     router.push('/login');
   };
 
-  /** F06 onboarding: create the company, then the owner's own seat and first card. */
-  const handleOnboardingComplete = async (data: OnboardingFormData) => {
+  /** F06 onboarding: create the company, set its colours and logo, then make the owner's own card live. */
+  const handleOnboardingComplete = async (data: OnboardingFormData): Promise<OnboardingResult | null> => {
     setOnboardingBusy(true);
     setOnboardingError(null);
     try {
       const created = await apiClient.createOrganization({
         name: data.name,
-        industry: data.industry,
+        industry: data.industry.trim() || 'Other',
         size: data.size,
         city: data.city,
         gstin: data.gstin || undefined,
@@ -162,12 +162,22 @@ export default function DashboardPage() {
         plan: data.plan,
       });
       apiClient.setActiveTenantId(created.id);
-      if (data.plan === 'free') {
-        // N02: a free company profile has no seats or employee cards; the owner goes straight to the company page.
-        window.history.replaceState(null, '', '#company');
-        await loadProfile();
-        return;
+      const companyUrl = created.slug ? apiClient.publicCompanyUrl(created.slug) : undefined;
+
+      // The colours and logo are a nicety: a failure here must not lose the company that now exists.
+      try {
+        await apiClient.updateBrandKit(created.id, {
+          brandColours: { band: data.brandColours.primary, accent: data.brandColours.accent, text: data.brandColours.text },
+        });
+        if (data.logoFile) await apiClient.uploadLogo(created.id, data.logoFile);
+      } catch {
+        // The owner can set them again in the brand settings.
       }
+
+      if (data.plan === 'free' || !data.firstCardName.trim()) {
+        return { companyUrl };
+      }
+
       const seat = await apiClient.createSeat(created.id, {
         title: data.firstCardRole || 'Owner',
         personId: profile?.person?.id,
@@ -179,19 +189,30 @@ export default function DashboardPage() {
         {
           sections: card.sections.map((s) =>
             s.type === 'about'
-              ? { ...s, content: { ...s.content, name: data.firstCardName, designation: data.firstCardRole, phone: profile?.person?.phone } }
+              ? {
+                  ...s,
+                  content: {
+                    ...s.content,
+                    name: data.firstCardName,
+                    designation: data.firstCardRole,
+                    phone: data.firstCardPhone.trim() || profile?.person?.phone,
+                    email: data.firstCardEmail.trim() || undefined,
+                  },
+                }
               : s
           ),
         },
         created.id
       );
-      await loadProfile();
+      const published = await apiClient.publishCard(card.id, created.id);
+      return { companyUrl, cardUrl: published.slug ? apiClient.publicCardUrl(published.slug) : undefined };
     } catch (err) {
       if ((err as { code?: string }).code === 'gstin_taken' && data.gstin) {
         setTakenGstin(data.gstin.trim().toUpperCase());
-        return;
+        return null;
       }
       setOnboardingError(err instanceof Error ? err.message : 'Could not create your company. Try again.');
+      return null;
     } finally {
       setOnboardingBusy(false);
     }
@@ -199,10 +220,10 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-warm-paper dark:bg-charcoal-deep p-6" aria-busy="true">
+      <main className="min-h-screen flex items-center justify-center bg-page p-6" aria-busy="true">
         <div className="flex flex-col items-center gap-3">
           <SpanMark />
-          <p className="text-sm text-charcoal/70 dark:text-warm-paper/70">Loading your dashboard...</p>
+          <p className="text-sm text-muted">Loading your dashboard...</p>
         </div>
       </main>
     );
@@ -223,8 +244,8 @@ export default function DashboardPage() {
 
   if (!activeOrgId) {
     return (
-      <main className="min-h-screen bg-warm-paper dark:bg-charcoal-deep" data-testid="dashboard-onboarding">
-        <header className="flex items-center justify-between px-4 md:px-8 h-16 border-b border-sand-border dark:border-sand-border/30">
+      <main className="min-h-screen bg-page text-ink flex flex-col" data-testid="dashboard-onboarding">
+        <header className="flex items-center justify-between px-4 md:px-8 h-16 border-b border-line">
           <div className="flex items-center gap-3">
             <SpanMark />
             <span className="font-bold text-sm">OneBridge Grid</span>
@@ -238,28 +259,28 @@ export default function DashboardPage() {
             <a
               href="/profile"
               data-testid="member-only-link"
-              className="mb-6 flex items-center justify-between gap-4 rounded-[14px] border border-white/10 bg-charcoal p-4 hover:border-white/25"
+              className="mb-6 flex items-center justify-between gap-4 rounded-panel border border-line bg-surface p-4 hover:bg-selected"
             >
               <span>
-                <span className="block font-bold text-warm-paper">Joining as a professional, not a company?</span>
-                <span className="block text-sm text-warm-paper/60">Create your personal profile. You can add a company later.</span>
+                <span className="block font-bold text-ink">Joining as a professional, not a company?</span>
+                <span className="block text-sm text-muted">Create your personal profile. You can add a company later.</span>
               </span>
-              <CircleUser className="w-6 h-6 shrink-0 text-warm-paper/70" aria-hidden="true" />
+              <CircleUser className="w-6 h-6 shrink-0 text-muted" aria-hidden="true" />
             </a>
           ) : null}
           {takenGstin ? (
             <RequestAccessForm gstin={takenGstin} suggestedName={profile.person?.name} onBack={() => setTakenGstin(null)} />
           ) : (
-            <OnboardingFlow labels={enOnboardingLabels} isLoading={onboardingBusy} error={onboardingError} onComplete={handleOnboardingComplete} />
+            <OnboardingFlow labels={enOnboardingLabels} isLoading={onboardingBusy} error={onboardingError} onComplete={handleOnboardingComplete} onFinish={() => void loadProfile()} />
           )}
         </div>
-        <footer className="mt-auto border-t border-sand-border/80 dark:border-white/10 py-6 text-center text-xs text-charcoal/60 dark:text-warm-paper/60">
+        <footer className="mt-auto border-t border-line py-6 text-center text-sm text-muted">
           <div className="flex items-center justify-center gap-4">
-            <a href={apiClient.publicPageUrl('/terms')} target="_blank" rel="noreferrer" className="hover:underline">
+            <a href={apiClient.publicPageUrl('/terms')} target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] items-center underline">
               Terms of Service
             </a>
             <span>•</span>
-            <a href={apiClient.publicPageUrl('/privacy')} target="_blank" rel="noreferrer" className="hover:underline">
+            <a href={apiClient.publicPageUrl('/privacy')} target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] items-center underline">
               Privacy Policy
             </a>
           </div>
