@@ -296,7 +296,7 @@
 - The code-hash key for email codes is derived from JWT_SECRET, so the plan's CODE_HMAC_SECRET is not needed.
 - `render.yaml` and the Render demo stay until the VPS is live (D8).
 
-## D-UI-REDESIGN: deeper, calmer, motion with meaning
+## D-UI-REDESIGN: deeper, calmer, motion with meaning (replaced by D-UI-LIGHT-FIRST)
 
 - Date: 2026-10-28. The founder approved the concept canvas (style tile, landing hero with motion, dashboard, company inbox, phone chat) and asked for every page to follow it, with each company's public page feeling like that company's own website.
 - Same brand: Bridge Orange (fill only, never text) and Manrope. Dark canvas deepened to #131213 with #1B191A panels and #322E31 hairlines; one new token, steel (#8DB4E2 dark, #3B6AA0 light), for trust and network states (verified, online, team notes).
@@ -813,3 +813,12 @@
 - It calls the APIs through `/svc/*` on that same host, so its sign-in cookie is never shared with the customer site and no extra cross-origin access is opened. Identity accepts the host through `OPS_URL`.
 - Needs one extra DNS record (`ops`). Caddy gets the certificate itself.
 - `/calls` stays routed to the web app although the feature is switched off: the app answers "not found" until the switch is on, so turning it on needs no server change.
+
+## D-UI-LIGHT-FIRST: "Clear and calm", light by default
+
+- Date: 2026-12-09. The founder approved the Plan 1 mockups in `docs/roadmap/design/` as they are ("Approved as they are").
+- Light theme is the default everywhere. Dark is an option: it follows the device setting, and the person can choose Light, Dark or Device in Settings. Every screen works in both.
+- Same brand: Bridge Orange as a fill (never as text), Manrope. Colours are defined by role (page, surface, line, text, action, link, status) in `packages/ui-kit/src/styles/tokens.css`; the table in `.agent/rules/design-system.md` is the specification.
+- The admin app has five areas in the side menu (Home, People and cards, Leads, Company website, Messages), with Settings and Help below; on phones they become a bottom bar.
+- Plain words, sentence case, no emojis, no all-caps labels.
+- Replaces the always-dark look of D-UI-REDESIGN (its text is kept above).

@@ -17,3 +17,7 @@ They are written in a mockup format (`<x-dc>`, `{{ }}` placeholders, `<sc-for>` 
 The colour tokens and screen rules are in `.agent/rules/design-system.md`. When a mockup and the rules disagree, the rules win; note it in the hand-over.
 
 All names and numbers in the mockups are demo data. They must never appear in the product.
+
+## Approval
+
+2026-12-09: asked "Are the Plan 1 mockups approved as they are? List any changes." The founder answered: "Approved as they are". No changes requested.
