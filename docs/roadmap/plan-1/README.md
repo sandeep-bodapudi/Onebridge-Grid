@@ -53,10 +53,10 @@ Claude Code now does the building here (Antigravity is no longer used). The rule
 
 | # | Task | Status |
 |---|---|---|
-| 01 | [Founder approval of the mockups](phase-04-design/01-mockup-approval.md) | To do |
-| 02 | [Light and dark theme tokens](phase-04-design/02-theme-tokens.md) | To do |
-| 03 | [Rebuild the shared components](phase-04-design/03-components.md) | To do |
-| 04 | [Component gallery and contrast tests](phase-04-design/04-gallery-and-contrast.md) | To do |
+| 01 | [Founder approval of the mockups](phase-04-design/01-mockup-approval.md) | Done |
+| 02 | [Light and dark theme tokens](phase-04-design/02-theme-tokens.md) | Done |
+| 03 | [Rebuild the shared components](phase-04-design/03-components.md) | Done |
+| 04 | [Component gallery and contrast tests](phase-04-design/04-gallery-and-contrast.md) | Done |
 
 ## Phase 5: Rebuild the launch screens (branch `launch/phase-05-screens`)
 

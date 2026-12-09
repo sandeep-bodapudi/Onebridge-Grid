@@ -43,7 +43,7 @@ describe('production configuration', () => {
     const appDir = path.join(root, 'apps/web-app/app');
     const routes = fs
       .readdirSync(appDir, { withFileTypes: true })
-      .filter((e) => e.isDirectory())
+      .filter((e) => e.isDirectory() && e.name !== 'dev') // /dev is the component gallery: development only, deliberately not routed in production
       .map((e) => (e.name === 'api' ? '/api/demo-access' : `/${e.name}`));
     const files = fs
       .readdirSync(path.join(root, 'apps/web-app/public'), { withFileTypes: true })

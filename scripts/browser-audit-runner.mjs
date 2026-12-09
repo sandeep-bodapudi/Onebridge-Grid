@@ -260,9 +260,9 @@ async function runFullAudit() {
         const bg = style.backgroundColor;
         const color = style.color;
 
-        // Bridge Orange is #F37021 (rgb(243, 112, 33)).
+        // Bridge Orange is #F68713 (rgb(246, 135, 19)).
         // Rule: Orange is fill ONLY, NEVER text color. If background is orange, text MUST be charcoal rgb(27, 42, 74) or dark.
-        const isOrangeText = color.includes('243') && color.includes('112') && color.includes('33');
+        const isOrangeText = color.includes("246") && color.includes("135") && color.includes("19");
 
         if (isOrangeText) {
           orangeViolation = true;

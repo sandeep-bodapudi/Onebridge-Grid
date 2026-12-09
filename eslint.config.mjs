@@ -2,6 +2,7 @@ import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import boundaries from 'eslint-plugin-boundaries';
 import i18next from 'eslint-plugin-i18next';
+import { readFileSync } from 'node:fs';
 
 const NO_AS_NEVER = {
   selector: 'TSAsExpression[typeAnnotation.type="TSNeverKeyword"]',
@@ -20,6 +21,24 @@ const NO_PLACEHOLDERS = [
   'Property[key.name="count"] > Literal[value="500+"]',
   'LogicalExpression[operator="??"] > Literal.right[value="starter"]',
 ].map((selector) => ({ selector, message: PLACEHOLDER }));
+
+// Phase 4, task 04: the look of the app is set by role colours, not by values written in a screen.
+// Screens not yet moved to the new look are listed in docs/roadmap/plan-1/design-lint-baseline.json;
+// Phase 5 empties that list (each screen leaves it when it is fixed).
+const HEX = String.raw`#[0-9a-fA-F]{3,8}\b`;
+const ORANGE_TEXT = String.raw`(^|[\s:])text-(bridge-orange|action)(?![\w-])`;
+const NO_DESIGN_VIOLATIONS = [
+  { selector: `JSXAttribute[name.name="className"] Literal[value=/${HEX}/]`, message: 'No colour values in className. Use a role colour (bg-surface, text-ink, bg-action ...).' },
+  { selector: `JSXAttribute[name.name="className"] TemplateElement[value.raw=/${HEX}/]`, message: 'No colour values in className. Use a role colour (bg-surface, text-ink, bg-action ...).' },
+  { selector: `JSXAttribute[name.name="style"] Literal[value=/${HEX}/]`, message: 'No colour values in style. A customer brand colour must arrive as data, not as a literal.' },
+  { selector: String.raw`JSXText[value=/\p{Extended_Pictographic}/u]`, message: 'No emoji in screen text. Use an icon from lucide-react or words.' },
+  { selector: String.raw`JSXExpressionContainer > Literal[value=/\p{Extended_Pictographic}/u]`, message: 'No emoji in screen text. Use an icon from lucide-react or words.' },
+  { selector: `Literal[value=/${ORANGE_TEXT}/]`, message: 'Orange is a fill, never a text colour. Use text-ink or text-muted.' },
+  { selector: `TemplateElement[value.raw=/${ORANGE_TEXT}/]`, message: 'Orange is a fill, never a text colour. Use text-ink or text-muted.' },
+];
+const DESIGN_BASELINE = JSON.parse(
+  readFileSync(new URL('./docs/roadmap/plan-1/design-lint-baseline.json', import.meta.url), 'utf8'),
+).files.map((file) => file.replace(/[[\]]/g, '\\$&')); // [id] folders are glob characters
 
 export default tseslint.config(
   {
@@ -177,11 +196,22 @@ export default tseslint.config(
     // Made-up people, numbers and plans must not reach a screen (Phase 3, task 03).
     files: ['apps/web-app/{src,app}/**/*.{ts,tsx}', 'apps/web-public/{src,app}/**/*.{ts,tsx}'],
     ignores: ['**/*.{spec,test}.{ts,tsx}'],
-    rules: { 'no-restricted-syntax': ['error', NO_AS_NEVER, NO_JS_EXTENSION, ...NO_PLACEHOLDERS] },
+    rules: { 'no-restricted-syntax': ['error', NO_AS_NEVER, NO_JS_EXTENSION, ...NO_PLACEHOLDERS, ...NO_DESIGN_VIOLATIONS] },
   },
   {
     files: ['apps/admin-console/{src,app}/**/*.{ts,tsx}'],
     ignores: ['**/*.{spec,test}.{ts,tsx}'],
-    rules: { 'no-restricted-syntax': ['error', NO_AS_NEVER, ...NO_PLACEHOLDERS] },
+    rules: { 'no-restricted-syntax': ['error', NO_AS_NEVER, ...NO_PLACEHOLDERS, ...NO_DESIGN_VIOLATIONS] },
+  },
+  {
+    // The component library follows the same rules; only a company's own brand colours may be literal.
+    files: ['packages/ui-kit/src/**/*.{ts,tsx}'],
+    ignores: ['**/*.{spec,test,stories}.{ts,tsx}', '**/visitor-card-templates.ts'],
+    rules: { 'no-restricted-syntax': ['error', NO_AS_NEVER, NO_JS_EXTENSION, ...NO_DESIGN_VIOLATIONS] },
+  },
+  {
+    // Screens still to be moved to the new look (Phase 5 empties this list).
+    files: DESIGN_BASELINE.length ? DESIGN_BASELINE : ['nothing-is-listed-yet/**'],
+    rules: { 'no-restricted-syntax': ['error', NO_AS_NEVER, NO_JS_EXTENSION, ...NO_PLACEHOLDERS] },
   },
 );
