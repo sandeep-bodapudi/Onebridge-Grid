@@ -350,7 +350,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
             <p className="text-sm text-warm-paper/70">
               Add your photo and details, check the preview and publish. {result?.companyName ? `${result.companyName} may need to approve it before it goes live.` : ''}
             </p>
-            <Button variant="primary" isFullWidth onClick={() => window.location.assign('/dashboard#cards')}>
+            <Button variant="primary" isFullWidth onClick={() => window.location.assign('/people')}>
               Set up my card
             </Button>
           </div>

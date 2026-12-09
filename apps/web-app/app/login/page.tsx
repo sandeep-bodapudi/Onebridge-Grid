@@ -130,7 +130,7 @@ export default function LoginPage() {
     try {
       await apiClient.requestOtp(demoPhone);
       const res = await apiClient.verifyOtp(demoPhone, demoCode);
-      if (res.status === 'authenticated') router.push('/dashboard');
+      if (res.status === 'authenticated') router.push('/home');
     } catch (err: unknown) {
       setErrorMessage(err instanceof Error ? err.message : 'Could not open the demo. Try again in a moment.');
     } finally {

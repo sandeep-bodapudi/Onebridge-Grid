@@ -43,13 +43,13 @@ export const MemberPageShell: React.FC<{ children: (session: MemberSession) => R
     <div className={`min-h-screen ${light ? 'light bg-warm-paper text-charcoal' : 'bg-charcoal-deep text-warm-paper'}`}>
       <header className="sticky top-0 z-30 bg-charcoal border-b border-white/[0.08] text-warm-paper">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <a href={session?.hasCompany ? '/dashboard' : network ? '/profile' : '/messages'} className="flex items-center gap-2.5 font-bold min-h-[44px]">
+          <a href={session?.hasCompany ? '/home' : network ? '/profile' : '/messages'} className="flex items-center gap-2.5 font-bold min-h-[44px]">
             <SpanMark />
             OneBridge Grid
           </a>
           <nav aria-label="Account" className="flex items-center gap-1 text-sm font-semibold overflow-x-auto min-w-0">
             {session?.hasCompany ? (
-              <a href="/dashboard" className="min-h-[44px] px-3 inline-flex items-center rounded-[10px] hover:bg-white/10">
+              <a href="/home" className="min-h-[44px] px-3 inline-flex items-center rounded-[10px] hover:bg-white/10">
                 Company dashboard
               </a>
             ) : null}

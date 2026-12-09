@@ -9,6 +9,8 @@ export { PageHeader };
 export interface NavItem {
   id: string;
   label: string;
+  /** A shorter name for the phone's bottom bar, where space is tight (for example "People" for "People and cards"). */
+  shortLabel?: string;
   href: string;
   icon?: React.ReactNode;
   isActive?: boolean;
@@ -389,6 +391,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             type="button"
             onClick={() => navigate(item.id)}
             aria-current={item.isActive ? 'page' : undefined}
+            aria-label={item.shortLabel ? item.label : undefined}
             className={cn(
               'relative flex flex-col items-center justify-center gap-1 min-h-[58px] text-xs font-semibold',
               item.isActive ? 'text-ink' : 'text-muted'
@@ -403,7 +406,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 </span>
               ) : null}
             </span>
-            <span className="truncate max-w-full px-1">{item.label}</span>
+            <span className="truncate max-w-full px-1">{item.shortLabel || item.label}</span>
           </button>
         ))}
         {overflow.length > 0 ? (

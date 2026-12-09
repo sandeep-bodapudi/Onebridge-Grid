@@ -46,7 +46,7 @@ test.describe('E2E Login Flow - Seeded Owner with MFA (AC-8, AC-9)', () => {
     await verifyMfaButton.click();
 
     // 9. Assert dashboard transition
-    await page.waitForURL('**/dashboard');
+    await page.waitForURL('**/home');
     await expect(page.getByTestId('dashboard-container')).toBeVisible();
     await expect(page.getByTestId('welcome-header')).toContainText('Aarav Patel');
     await expect(page.getByTestId('active-role')).toContainText('owner', { ignoreCase: true });

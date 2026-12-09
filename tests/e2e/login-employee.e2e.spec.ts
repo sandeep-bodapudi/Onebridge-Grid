@@ -31,7 +31,7 @@ test.describe('E2E Login Flow - Seeded Employee', () => {
     await page.getByLabel('Digit 1').fill('123456');
 
     // 6. Assert dashboard transition
-    await page.waitForURL('**/dashboard');
+    await page.waitForURL('**/home');
     await expect(page.getByTestId('dashboard-container')).toBeVisible();
     await expect(page.getByTestId('welcome-header')).toContainText('Rohan Verma');
     await expect(page.getByTestId('active-role')).toContainText('employee', { ignoreCase: true });

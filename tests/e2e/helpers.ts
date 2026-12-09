@@ -66,7 +66,7 @@ export async function signInByPhone(page: Page, phone: string, totpSecret?: stri
     await form.locator('input').fill(generateTotp(totpSecret));
     await form.locator('button[type="submit"]').click();
   }
-  await page.waitForURL('**/dashboard');
+  await page.waitForURL('**/home');
 }
 
 /** OneBridge staff sign-in: password, then the emailed code, then the authenticator code. */

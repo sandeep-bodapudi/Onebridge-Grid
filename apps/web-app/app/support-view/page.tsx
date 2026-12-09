@@ -18,7 +18,7 @@ export default function SupportViewPage() {
       window.history.replaceState(null, '', window.location.pathname);
       apiClient.startSupportView(token);
     }
-    if (apiClient.getSupportView()) router.replace('/dashboard');
+    if (apiClient.getSupportView()) router.replace('/home');
     else setFailed(true);
   }, [router]);
 
