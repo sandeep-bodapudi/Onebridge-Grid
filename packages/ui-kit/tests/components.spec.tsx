@@ -311,7 +311,7 @@ describe('UI Kit Components', () => {
 
   it('SeatsManagement shows names, real card links and asks before offboarding', async () => {
     const onArchiveSeat = vi.fn();
-    const { getAllByText, getByRole } = render(
+    const { getAllByText, getByRole, queryByRole } = render(
       <SeatsManagement
         plan="business"
         onArchiveSeat={onArchiveSeat}
