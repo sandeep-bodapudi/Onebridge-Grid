@@ -1,7 +1,7 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ConsoleEmailSender } from '@onebridge/shared';
 import { EmailLeadNotifier } from '../src/infrastructure/email-lead-notifier.js';
-import { BypassTurnstileValidator, CloudflareTurnstileValidator, RateLimitOnlyTurnstileValidator, selectTurnstileValidator } from '../src/application/turnstile-validator.js';
+import { BypassTurnstileValidator, CloudflareTurnstileValidator, selectTurnstileValidator } from '../src/application/turnstile-validator.js';
 import { loadAndValidateEnv } from '../src/config/env.js';
 
 const payload = { tenantId: 't1', ownerSeatId: 'seat-1', cardId: 'c1', leadId: 'lead-1', source: 'shareback', timestamp: new Date() };
@@ -40,8 +40,38 @@ describe('D-VPS-DEPLOY B1: lead emails', () => {
 describe('D-VPS-DEPLOY B1: Turnstile in production', () => {
   it('uses Cloudflare with a secret, rate limits only in production without one, and the test bypass elsewhere', async () => {
     expect(selectTurnstileValidator('production', 'secret')).toBeInstanceOf(CloudflareTurnstileValidator);
-    expect(selectTurnstileValidator('production', undefined)).toBeInstanceOf(RateLimitOnlyTurnstileValidator);
+    expect(() => selectTurnstileValidator('production', undefined)).toThrow(/TURNSTILE_SECRET is required/);
     expect(selectTurnstileValidator('development', undefined)).toBeInstanceOf(BypassTurnstileValidator);
+  });
+});
+
+describe('Phase 6: spam check on the share-your-details forms', () => {
+  const TEST_SECRET = '1x0000000000000000000000000000000AA'; // Cloudflare's published always-pass secret
+  afterEach(() => vi.unstubAllGlobals());
+
+  function stubCloudflare(success: boolean) {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ success }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    return fetchMock;
+  }
+
+  it('refuses a request without a token and never calls Cloudflare', async () => {
+    const fetchMock = stubCloudflare(true);
+    expect(await new CloudflareTurnstileValidator(TEST_SECRET).validateToken(undefined, '203.0.113.9')).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('refuses a bad token and accepts a good one (Cloudflare answer faked, no real call)', async () => {
+    stubCloudflare(false);
+    expect(await new CloudflareTurnstileValidator(TEST_SECRET).validateToken('bad-token', '203.0.113.9')).toBe(false);
+    const good = stubCloudflare(true);
+    expect(await new CloudflareTurnstileValidator(TEST_SECRET).validateToken('XXXX.DUMMY.TOKEN.XXXX', '203.0.113.9')).toBe(true);
+    expect(String((good.mock.calls[0] as unknown[])[0])).toContain('challenges.cloudflare.com');
+  });
+
+  it('refuses when Cloudflare cannot be reached', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
+    expect(await new CloudflareTurnstileValidator(TEST_SECRET).validateToken('tok', '203.0.113.9')).toBe(false);
   });
 });
 

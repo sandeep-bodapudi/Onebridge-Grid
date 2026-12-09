@@ -111,6 +111,7 @@ export function VisitorCardClient({
       sourceTag={effectiveSourceTag}
       onSaveContact={({ cardId, slug }) => sendAnalytics('contact_saved', { cardId, slug })}
       onCtaClick={(cta) => sendAnalytics('cta_clicked', { cta })}
+      turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || undefined}
       onSharebackSubmit={handleSharebackSubmit}
     />
   );

@@ -1,3 +1,4 @@
+import { TurnstileWidget } from './TurnstileWidget';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -60,12 +61,15 @@ export interface CompanyEnquiryData {
   productId?: string;
   branchId?: string;
   consent: boolean;
+  turnstileToken?: string;
 }
 
 export interface CompanyProfilePageProps {
   data?: CompanyProfileData;
   state?: 'ready' | 'loading' | 'not_found';
   privacyNoticeUrl?: string;
+  /** Cloudflare Turnstile site key. Without it (local development) no check is shown. */
+  turnstileSiteKey?: string;
   onEnquirySubmit?: (data: CompanyEnquiryData) => Promise<{ success: boolean; message?: string } | void>;
   onDocumentClick?: (documentId: string) => void;
   /** Extra hero buttons, such as Follow (N04). */
@@ -123,6 +127,8 @@ const copy = {
     consentRequired: 'Tick the box to agree to share your details.',
     offline: 'You are offline. Connect to the internet and try again.',
     failed: 'Could not send your enquiry. Try again.',
+    spamCheckNote: 'This form is protected by a bot check so only real enquiries get through.',
+    spamCheckFailed: 'We could not run the bot check. Check your connection and try again.',
     successTitle: 'Enquiry sent',
     successBody: (company: string) => `${company} has your details and will be in touch.`,
     done: 'Done',
@@ -176,6 +182,8 @@ const copy = {
     consentRequired: 'विवरण साझा करने के लिए सहमति दें।',
     offline: 'आप ऑफ़लाइन हैं। इंटरनेट से जुड़कर फिर कोशिश करें।',
     failed: 'पूछताछ नहीं भेजी जा सकी। फिर कोशिश करें।',
+    spamCheckNote: 'यह फ़ॉर्म बॉट जाँच से सुरक्षित है, ताकि केवल असली पूछताछ पहुँचे।',
+    spamCheckFailed: 'बॉट जाँच नहीं हो सकी। अपना कनेक्शन देखें और फिर कोशिश करें।',
     successTitle: 'पूछताछ भेज दी गई',
     successBody: (company: string) => `${company} को आपका विवरण मिल गया है।`,
     done: 'ठीक है',
@@ -233,6 +241,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({
   data,
   state = 'ready',
   privacyNoticeUrl,
+  turnstileSiteKey,
   onEnquirySubmit,
   onDocumentClick,
   heroActions,
@@ -246,6 +255,9 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({
   const [errors, setErrors] = useState<{ name?: string; phone?: string; consent?: string }>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [checkToken, setCheckToken] = useState<string | null>(null);
+  const [checkFailed, setCheckFailed] = useState(false);
+  const [checkReset, setCheckReset] = useState(0);
   const [sent, setSent] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
   const lastTrigger = useRef<HTMLElement | null>(null);
@@ -359,6 +371,12 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({
       setFormError(first);
       return;
     }
+    if (turnstileSiteKey && !checkToken) {
+      setFormError(t.spamCheckFailed);
+      setCheckFailed(true);
+      setCheckReset((n) => n + 1);
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await onEnquirySubmit?.({
@@ -370,9 +388,11 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({
         productId: sheet?.productId,
         branchId: form.branchId || undefined,
         consent: true,
+        turnstileToken: checkToken ?? undefined,
       });
       if (res && res.success === false) {
         setFormError(res.message || t.failed);
+        setCheckReset((n) => n + 1);
         return;
       }
       setSent(true);
@@ -1018,6 +1038,19 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({
                     </a>
                   </span>
                 </label>
+                {turnstileSiteKey ? (
+                  <TurnstileWidget
+                    siteKey={turnstileSiteKey}
+                    onToken={(tok) => {
+                      setCheckToken(tok);
+                      if (tok) setCheckFailed(false);
+                    }}
+                    onError={() => setCheckFailed(true)}
+                    resetKey={checkReset}
+                  />
+                ) : null}
+                {checkFailed ? <p role="alert" className="text-sm text-ink">{t.spamCheckFailed}</p> : null}
+                {turnstileSiteKey ? <p className="text-xs text-muted">{t.spamCheckNote}</p> : null}
                 <button
                   type="submit"
                   disabled={submitting}

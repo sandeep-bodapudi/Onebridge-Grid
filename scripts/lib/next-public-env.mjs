@@ -13,6 +13,7 @@ export function nextPublicEnv(publicUrl, { demo }) {
   // The ops console's support view opens the web app at NEXT_PUBLIC_APP_URL.
   const env = { NEXT_PUBLIC_WEB_PUBLIC_URL: publicUrl, NEXT_PUBLIC_APP_URL: publicUrl };
   for (const s of SERVICES) env[`NEXT_PUBLIC_${s.toUpperCase()}_API_URL`] = `/svc/${s}`;
+  env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '';
   if (demo) {
     env.NEXT_PUBLIC_DEMO_LEADS_PANEL = process.env.NEXT_PUBLIC_DEMO_LEADS_PANEL || 'true';
     env.NEXT_PUBLIC_DEMO_PHONE = process.env.NEXT_PUBLIC_DEMO_PHONE || '+919988776655';

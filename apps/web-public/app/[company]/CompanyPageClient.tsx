@@ -49,6 +49,7 @@ export function CompanyPageClient({ data, state = 'ready', branchId, appUrl = ''
     <CompanyProfilePage
       data={data}
       state={data ? state : 'not_found'}
+      turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || undefined}
       onEnquirySubmit={handleEnquiry}
       heroActions={
         data && canFollow ? <FollowButton tone="band" following={false} href={`${appUrl}/network/company/${data.company.slug}`} targetName={data.company.name} /> : null

@@ -1,3 +1,4 @@
+import { TurnstileWidget } from './TurnstileWidget';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -106,6 +107,8 @@ export interface VisitorCardProps {
   isSlowConnection?: boolean;
   theme?: 'light' | 'dark' | 'system';
   privacyNoticeUrl?: string;
+  /** Cloudflare Turnstile site key. Without it (local development) no check is shown. */
+  turnstileSiteKey?: string;
   source?: 'qr' | 'nfc' | 'link';
   sourceTag?: string;
   onSaveContact?: (data: { cardId: string; slug: string }) => void;
@@ -140,6 +143,8 @@ const copy = {
     dismiss: 'Dismiss',
     offlineError: 'You are currently offline. Please reconnect to send your details.',
     sharebackError: 'Failed to share details. Please try again.',
+    spamCheckNote: 'This form is protected by a bot check so only real enquiries get through.',
+    spamCheckFailed: 'We could not run the bot check. Check your connection and try again.',
     nameRequired: 'Please enter your name.',
     phoneRequired: 'Please enter a valid mobile number.',
     consentRequired: 'You must agree to share your details.',
@@ -191,6 +196,8 @@ const copy = {
     dismiss: 'बंद करें',
     offlineError: 'आप ऑफ़लाइन हैं। विवरण भेजने के लिए कृपया इंटरनेट से जुड़ें।',
     sharebackError: 'विवरण भेजने में विफल। कृपया पुनः प्रयास करें।',
+    spamCheckNote: 'यह फ़ॉर्म बॉट जाँच से सुरक्षित है, ताकि केवल असली पूछताछ पहुँचे।',
+    spamCheckFailed: 'बॉट जाँच नहीं हो सकी। अपना कनेक्शन देखें और फिर कोशिश करें।',
     nameRequired: 'कृपया अपना नाम दर्ज करें।',
     phoneRequired: 'कृपया मान्य मोबाइल नंबर दर्ज करें।',
     consentRequired: 'विवरण साझा करने के लिए सहमति आवश्यक है।',
@@ -278,6 +285,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
   isSlowConnection = false,
   theme = 'light',
   privacyNoticeUrl,
+  turnstileSiteKey,
   source,
   sourceTag,
   onSaveContact,
@@ -290,6 +298,9 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
   const [form, setForm] = useState({ name: '', phone: '', email: '', company: '', note: '', consent: false });
   const [fieldErrors, setFieldErrors] = useState<{ name?: string; phone?: string; consent?: string }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [checkToken, setCheckToken] = useState<string | null>(null);
+  const [checkFailed, setCheckFailed] = useState(false);
+  const [checkReset, setCheckReset] = useState(0);
   const [sharebackStatus, setSharebackStatus] = useState<'idle' | 'success'>('idle');
   const [formError, setFormError] = useState<string | null>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -345,6 +356,12 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
       setFormError(firstError);
       return;
     }
+    if (turnstileSiteKey && !checkToken) {
+      setFormError(t.spamCheckFailed);
+      setCheckFailed(true);
+      setCheckReset((n) => n + 1);
+      return;
+    }
     setIsSubmitting(true);
     try {
       if (onSharebackSubmit) {
@@ -357,9 +374,11 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
           consent: form.consent,
           source,
           sourceTag,
+          turnstileToken: checkToken ?? undefined,
         });
         if (res && res.success === false) {
           setFormError(res.message || t.sharebackError);
+          setCheckReset((n) => n + 1);
           return;
         }
       }
@@ -922,6 +941,19 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
                     </a>
                   </span>
                 </label>
+                {turnstileSiteKey ? (
+                  <TurnstileWidget
+                    siteKey={turnstileSiteKey}
+                    onToken={(tok) => {
+                      setCheckToken(tok);
+                      if (tok) setCheckFailed(false);
+                    }}
+                    onError={() => setCheckFailed(true)}
+                    resetKey={checkReset}
+                  />
+                ) : null}
+                {checkFailed ? <p role="alert" className="text-sm text-ink">{t.spamCheckFailed}</p> : null}
+                {turnstileSiteKey ? <p className="text-xs text-muted">{t.spamCheckNote}</p> : null}
                 <button
                   type="submit"
                   disabled={isSubmitting}
