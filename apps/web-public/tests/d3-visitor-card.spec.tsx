@@ -136,8 +136,8 @@ describe('Phase D3: Visitor Card Component & States (Span Design System)', () =>
 
     const saveBtn = screen.getByRole('link', { name: /save contact/i });
     expect(saveBtn).toBeDefined();
-    expect(saveBtn.className).toContain('bg-bridge-orange');
-    expect(saveBtn.className).toContain('text-charcoal');
+    expect(saveBtn.className).toContain('bg-action');
+    expect(saveBtn.className).toContain('text-on-action');
     expect(saveBtn.className).toContain('rounded-[14px]');
 
     fireEvent.click(saveBtn);

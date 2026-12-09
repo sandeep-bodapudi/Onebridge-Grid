@@ -287,11 +287,11 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({
 
   if (state === 'loading') {
     return (
-      <div className="min-h-screen w-full bg-warm-paper" aria-busy="true" data-testid="company-skeleton">
+      <div className="min-h-screen w-full bg-page" aria-busy="true" data-testid="company-skeleton">
         <div className="h-72 bg-charcoal animate-pulse motion-reduce:animate-none" />
         <div className="max-w-[760px] mx-auto p-5 space-y-4">
-          <div className="h-24 rounded-2xl bg-sand animate-pulse motion-reduce:animate-none" />
-          <div className="h-40 rounded-2xl bg-sand animate-pulse motion-reduce:animate-none" />
+          <div className="h-24 rounded-2xl bg-selected animate-pulse motion-reduce:animate-none" />
+          <div className="h-40 rounded-2xl bg-selected animate-pulse motion-reduce:animate-none" />
         </div>
       </div>
     );
@@ -299,13 +299,13 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({
 
   if (state === 'not_found' || !data) {
     return (
-      <main className="min-h-screen w-full flex items-center justify-center bg-warm-paper p-6 text-charcoal">
+      <main className="min-h-screen w-full flex items-center justify-center bg-page p-6 text-ink">
         <div className="text-center max-w-sm space-y-3">
-          <span className="mx-auto w-14 h-14 rounded-2xl bg-sand flex items-center justify-center">
+          <span className="mx-auto w-14 h-14 rounded-2xl bg-selected flex items-center justify-center">
             <SearchX className="w-6 h-6" aria-hidden="true" />
           </span>
           <h1 className="text-xl font-bold">{t.notFoundTitle}</h1>
-          <p className="text-sm text-charcoal/70">{t.notFoundBody}</p>
+          <p className="text-sm text-muted">{t.notFoundBody}</p>
         </div>
       </main>
     );
@@ -407,7 +407,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({
           onBlur={() => {
             if ((key === 'name' || key === 'phone') && form[key]) setErrors((p) => ({ ...p, [key]: validate(form)[key] }));
           }}
-          className={`w-full min-h-[48px] px-3 text-base rounded-control border bg-surface text-charcoal focus:outline-none focus:border-bridge-orange focus:ring-1 focus:ring-bridge-orange ${err ? 'border-error' : 'border-sand-border'}`}
+          className={`w-full min-h-[48px] px-3 text-base rounded-control border bg-surface text-ink focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink ${err ? 'border-error' : 'border-line'}`}
         />
       </div>
     );
@@ -533,7 +533,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({
                   href={primaryBranch.directionsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[52px] px-5 rounded-[14px] bg-white/10 border border-white/25 font-bold text-sm inline-flex items-center gap-2 hover:bg-white/20"
+                  className="min-h-[52px] px-5 rounded-[14px] bg-surface border border-line font-bold text-sm inline-flex items-center gap-2 hover:bg-surface"
                 >
                   <Navigation className="w-4 h-4" aria-hidden="true" />
                   {t.directions}
@@ -544,7 +544,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({
                   href={company.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[52px] px-5 rounded-[14px] bg-white/10 border border-white/25 font-bold text-sm inline-flex items-center gap-2 hover:bg-white/20"
+                  className="min-h-[52px] px-5 rounded-[14px] bg-surface border border-line font-bold text-sm inline-flex items-center gap-2 hover:bg-surface"
                 >
                   <Globe className="w-4 h-4" aria-hidden="true" />
                   {t.website}
@@ -911,10 +911,10 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({
             aria-modal="true"
             aria-labelledby={titleId}
             tabIndex={-1}
-            className="w-full max-w-[480px] max-h-[92vh] overflow-y-auto bg-warm-paper text-charcoal rounded-t-sheet sm:rounded-sheet shadow-sheet focus:outline-none"
+            className="w-full max-w-[480px] max-h-[92vh] overflow-y-auto bg-page text-ink rounded-t-sheet sm:rounded-sheet shadow-sheet focus:outline-none"
             style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }}
           >
-            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-5 py-3 bg-warm-paper border-b border-sand-border">
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-5 py-3 bg-page border-b border-line">
               <h2 id={titleId} className="text-base font-bold">
                 {t.sheetTitle}
               </h2>
@@ -922,7 +922,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({
                 type="button"
                 onClick={() => setSheet(null)}
                 aria-label={t.close}
-                className="w-11 h-11 flex items-center justify-center rounded-control hover:bg-sand"
+                className="w-11 h-11 flex items-center justify-center rounded-control hover:bg-selected"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -930,11 +930,11 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({
 
             {sent ? (
               <div role="status" data-testid="enquiry-success" className="px-5 py-8 text-center space-y-3">
-                <span className="mx-auto w-14 h-14 rounded-2xl bg-bridge-orange flex items-center justify-center">
+                <span className="mx-auto w-14 h-14 rounded-2xl bg-action flex items-center justify-center">
                   <Send className="w-6 h-6 text-on-action" aria-hidden="true" />
                 </span>
                 <h3 className="text-lg font-bold">{t.successTitle}</h3>
-                <p className="text-sm text-charcoal/75">{t.successBody(company.name)}</p>
+                <p className="text-sm text-ink">{t.successBody(company.name)}</p>
                 <button
                   type="button"
                   onClick={() => setSheet(null)}
@@ -945,10 +945,10 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({
               </div>
             ) : (
               <form onSubmit={submit} noValidate className="px-5 pt-4 space-y-4">
-                <p className="text-sm text-charcoal/75">{t.sheetSubtitle(company.name)}</p>
+                <p className="text-sm text-ink">{t.sheetSubtitle(company.name)}</p>
                 {sheetProduct ? (
-                  <p data-testid="enquiry-product" className="text-sm rounded-xl bg-surface border border-sand-border px-3 py-2.5">
-                    <span className="text-charcoal/60">{t.about_item}: </span>
+                  <p data-testid="enquiry-product" className="text-sm rounded-xl bg-surface border border-line px-3 py-2.5">
+                    <span className="text-muted">{t.about_item}: </span>
                     <span className="font-bold">{sheetProduct.name}</span>
                   </p>
                 ) : null}
@@ -975,7 +975,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({
                       id="enquiry-branch"
                       value={form.branchId}
                       onChange={(e) => setForm({ ...form, branchId: e.target.value })}
-                      className="w-full min-h-[48px] px-3 text-base rounded-control border border-sand-border bg-surface focus:outline-none focus:border-bridge-orange focus:ring-1 focus:ring-bridge-orange"
+                      className="w-full min-h-[48px] px-3 text-base rounded-control border border-line bg-surface focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink"
                     >
                       <option value="">{t.anyBranch}</option>
                       {data.branches.map((b) => (
@@ -996,7 +996,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({
                     maxLength={1000}
                     value={form.message}
                     onChange={(e) => setForm({ ...form, message: e.target.value })}
-                    className="w-full px-3 py-2.5 text-base rounded-control border border-sand-border bg-surface focus:outline-none focus:border-bridge-orange focus:ring-1 focus:ring-bridge-orange"
+                    className="w-full px-3 py-2.5 text-base rounded-control border border-line bg-surface focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink"
                   />
                 </div>
                 <label className="flex items-start gap-3 text-sm cursor-pointer min-h-[44px]">
@@ -1021,7 +1021,7 @@ export const CompanyProfilePage: React.FC<CompanyProfilePageProps> = ({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full min-h-[56px] rounded-control bg-bridge-orange text-charcoal text-base font-bold disabled:opacity-60 hover:bg-action-hover"
+                  className="w-full min-h-[56px] rounded-control bg-action text-on-action text-base font-bold disabled:opacity-60 hover:bg-action-hover"
                 >
                   {submitting ? t.sending : t.send}
                 </button>

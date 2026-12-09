@@ -94,6 +94,7 @@
 
   /* D-UI-LIGHT-FIRST dark values. The theme provider sets data-theme; the media query is the
      fallback for a page that has not loaded its script. */
+  .dark,
   [data-theme="dark"] {
     --page: 19 18 19;                      /* #131213 */
     --surface: 27 25 26;                   /* #1B191A */

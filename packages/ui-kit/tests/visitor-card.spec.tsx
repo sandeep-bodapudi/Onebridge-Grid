@@ -177,7 +177,7 @@ describe('F12: Visitor Card UI Component', () => {
       const { container } = render(<VisitorCard data={publishedCardData} theme="dark" />);
       const darkContainer = container.querySelector('.theme-dark');
       expect(darkContainer).not.toBeNull();
-      expect(darkContainer?.classList.contains('bg-charcoal-deep')).toBe(true);
+      expect(darkContainer?.classList.contains('dark')).toBe(true);
     });
   });
 

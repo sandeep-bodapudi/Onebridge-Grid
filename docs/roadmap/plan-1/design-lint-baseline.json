@@ -18,7 +18,6 @@
     "apps/web-app/app/dashboard/nfc/page.tsx",
     "apps/web-app/app/invite/[token]/page.tsx",
     "apps/web-app/app/network/search/page.tsx",
-    "apps/web-app/app/page.tsx",
     "apps/web-app/src/features/analytics/AnalyticsFeature.tsx",
     "apps/web-app/src/features/billing/BillingFeature.tsx",
     "apps/web-app/src/features/billing/InvoicesTable.tsx",
@@ -70,7 +69,6 @@
     "apps/web-app/src/features/seats/OffboardDrawer.tsx",
     "apps/web-app/src/features/seats/SeatsFeature.tsx",
     "apps/web-app/src/features/support-access/SupportViewBanner.tsx",
-    "apps/web-app/src/landing/ScanToLead.tsx",
     "apps/web-public/app/activate/[uid]/page.tsx",
     "apps/web-public/app/board/[city]/[industry]/page.tsx",
     "apps/web-public/app/community-rules/page.tsx",
@@ -78,8 +76,6 @@
     "apps/web-public/app/grievance/page.tsx",
     "apps/web-public/app/privacy/page.tsx",
     "apps/web-public/app/search/page.tsx",
-    "apps/web-public/app/terms/page.tsx",
-    "packages/ui-kit/src/components/MemberProfileView.tsx",
-    "packages/ui-kit/src/components/VisitorCard.tsx"
+    "apps/web-public/app/terms/page.tsx"
   ]
 }

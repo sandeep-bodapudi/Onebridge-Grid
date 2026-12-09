@@ -18,7 +18,7 @@ export const KeystoneTag: React.FC<KeystoneTagProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold text-warm-paper bg-charcoal dark:bg-charcoal-deep dark:border dark:border-sand-border/40',
+        'inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold text-page bg-ink',
         className
       )}
       style={{

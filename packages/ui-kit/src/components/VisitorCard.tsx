@@ -223,13 +223,13 @@ type Copy = (typeof copy)['en'];
 /** Square-noded span between two points; animates on success (fades under reduced motion). */
 const ConnectionSpan: React.FC<{ from: string; to: string }> = ({ from, to }) => (
   <div className="flex items-center gap-2 w-full" aria-hidden="true">
-    <span className="w-10 h-10 shrink-0 rounded-control bg-charcoal text-warm-paper dark:bg-warm-paper dark:text-charcoal flex items-center justify-center text-sm font-bold">
+    <span className="w-10 h-10 shrink-0 rounded-control bg-ink text-page flex items-center justify-center text-sm font-bold">
       {from}
     </span>
-    <span className="relative flex-1 h-[2px] bg-sand-border dark:bg-sand-border/40 overflow-hidden">
-      <span className="absolute inset-0 bg-bridge-orange animate-span-fill" />
+    <span className="relative flex-1 h-[2px] bg-line overflow-hidden">
+      <span className="absolute inset-0 bg-action animate-span-fill" />
     </span>
-    <span className="w-10 h-10 shrink-0 rounded-control bg-bridge-orange text-charcoal flex items-center justify-center text-sm font-bold">
+    <span className="w-10 h-10 shrink-0 rounded-control bg-action text-on-action flex items-center justify-center text-sm font-bold">
       {to}
     </span>
   </div>
@@ -252,19 +252,19 @@ const StatePage: React.FC<{
 }> = ({ icon, title, body, footer, children, themeClass }) => (
   <div className={`min-h-screen flex flex-col items-center justify-center px-4 py-10 font-body ${themeClass}`}>
     <div className="w-full max-w-[400px] text-center space-y-4">
-      <div className="w-14 h-14 mx-auto rounded-control border border-sand-border dark:border-sand-border/30 bg-sand/60 dark:bg-charcoal flex items-center justify-center text-charcoal/70 dark:text-sand/80">
+      <div className="w-14 h-14 mx-auto rounded-control border border-line bg-selected flex items-center justify-center text-muted">
         {icon}
       </div>
       <h1 className="text-xl font-bold">{title}</h1>
-      <p className="text-sm text-charcoal/75 dark:text-sand/80 leading-relaxed">{body}</p>
+      <p className="text-sm text-ink leading-relaxed">{body}</p>
       {children}
       <div className="pt-6">
         <div className="flex items-center" aria-hidden="true">
-          <span className="w-1 h-1 bg-charcoal/40 dark:bg-sand/40" />
-          <span className="flex-1 h-px bg-charcoal/20 dark:bg-sand/20" />
-          <span className="w-1 h-1 bg-charcoal/40 dark:bg-sand/40" />
+          <span className="w-1 h-1 bg-line-strong" />
+          <span className="flex-1 h-px bg-line-strong" />
+          <span className="w-1 h-1 bg-line-strong" />
         </div>
-        <p className="pt-3 text-xs text-charcoal/60 dark:text-sand/60">{footer}</p>
+        <p className="pt-3 text-xs text-muted">{footer}</p>
       </div>
     </div>
   </div>
@@ -389,21 +389,21 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
   const resolvedCompanyName = companyName || data?.company?.name || 'OneBridge';
   const effectiveOffboardedDetails = propOffboardedDetails || data?.offboardedDetails;
   const isDark = theme === 'dark' || data?.templateId === 'keystone-dark';
-  const themeClass = isDark ? 'theme-dark bg-charcoal-deep text-sand' : 'bg-warm-paper text-charcoal dark:bg-charcoal-deep dark:text-sand';
+  const themeClass = isDark ? 'theme-dark dark bg-page text-ink' : 'bg-page text-ink';
 
   if (effectiveState === 'loading') {
     return (
       <div className={`min-h-screen flex flex-col items-center font-body ${themeClass}`} data-testid="visitor-card-skeleton" aria-busy="true">
         <div className="w-full max-w-[440px] animate-pulse motion-reduce:animate-none">
-          <div className="h-56 bg-sand dark:bg-charcoal" />
-          <div className="grid grid-cols-3 gap-px bg-sand-border dark:bg-sand-border/20">
-            <div className="h-16 bg-warm-paper dark:bg-charcoal-deep" />
-            <div className="h-16 bg-warm-paper dark:bg-charcoal-deep" />
-            <div className="h-16 bg-warm-paper dark:bg-charcoal-deep" />
+          <div className="h-56 bg-selected" />
+          <div className="grid grid-cols-3 gap-px bg-line">
+            <div className="h-16 bg-page" />
+            <div className="h-16 bg-page" />
+            <div className="h-16 bg-page" />
           </div>
           <div className="p-4 space-y-3">
-            <div className="h-20 bg-sand/60 dark:bg-charcoal rounded-panel" />
-            <div className="h-28 bg-sand/60 dark:bg-charcoal rounded-panel" />
+            <div className="h-20 bg-selected rounded-panel" />
+            <div className="h-28 bg-selected rounded-panel" />
           </div>
         </div>
       </div>
@@ -452,7 +452,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
         {successorName && successorUrl ? (
           <a
             href={successorUrl}
-            className="inline-flex items-center justify-center gap-2 w-full min-h-[52px] bg-bridge-orange text-charcoal font-bold rounded-control"
+            className="inline-flex items-center justify-center gap-2 w-full min-h-[52px] bg-action text-on-action font-bold rounded-control"
           >
             <MessageCircle className="w-5 h-5" aria-hidden="true" />
             {t.messageSuccessor(successorName)}
@@ -487,7 +487,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
         {companyProfileUrl ? (
           <a
             href={companyProfileUrl}
-            className="inline-flex items-center justify-center gap-2 w-full min-h-[52px] bg-bridge-orange text-charcoal font-bold rounded-control"
+            className="inline-flex items-center justify-center gap-2 w-full min-h-[52px] bg-action text-on-action font-bold rounded-control"
           >
             <Globe className="w-5 h-5" aria-hidden="true" />
             {resolvedCompanyName}
@@ -522,7 +522,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
     websiteUrl ? { key: 'website' as const, href: websiteUrl, label: t.website, external: true } : null,
   ].filter(Boolean) as Array<{ key: 'call' | 'email' | 'directions' | 'website'; href: string; label: string; external: boolean }>;
 
-  const sectionTitle = 'text-[13px] font-extrabold text-charcoal/60 dark:text-sand/60 mb-2.5';
+  const sectionTitle = 'text-[13px] font-extrabold text-muted mb-2.5';
   const sectionBox = '';
   const firstName = person.name.split(/\s+/)[0] || person.name;
 
@@ -534,7 +534,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
       return (
         <section key={idx} className={sectionBox}>
           <h2 className={sectionTitle}>{t.about}</h2>
-          <p className="text-sm leading-relaxed text-charcoal/85 dark:text-sand/85">{String(c.text)}</p>
+          <p className="text-sm leading-relaxed text-ink">{String(c.text)}</p>
         </section>
       );
     }
@@ -547,11 +547,11 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
             {items.map((item, i) => (
               <li
                 key={i}
-                className="flex items-start justify-between gap-3 px-3.5 py-3 rounded-xl border border-line dark:border-sand-border/20 bg-white dark:bg-charcoal"
+                className="flex items-start justify-between gap-3 px-3.5 py-3 rounded-xl border border-line bg-surface"
               >
                 <div className="min-w-0">
                   <div className="text-sm font-semibold">{item.name}</div>
-                  {item.description ? <div className="text-sm text-charcoal/70 dark:text-sand/70">{item.description}</div> : null}
+                  {item.description ? <div className="text-sm text-muted">{item.description}</div> : null}
                 </div>
                 {item.price ? <span className="text-sm font-extrabold shrink-0">{item.price}</span> : null}
               </li>
@@ -570,7 +570,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
       return (
         <section key={idx} className={sectionBox}>
           <h2 className={sectionTitle}>{t.facility}</h2>
-          {address ? <p className="text-sm leading-relaxed text-charcoal/85 dark:text-sand/85">{address}</p> : null}
+          {address ? <p className="text-sm leading-relaxed text-ink">{address}</p> : null}
           {gstin ? <p className="mt-1 text-sm font-mono">GSTIN: {gstin}</p> : null}
         </section>
       );
@@ -587,7 +587,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-3 min-h-[48px] px-3 rounded-panel border border-sand-border dark:border-sand-border/20 bg-warm-paper dark:bg-charcoal text-sm font-semibold hover:border-charcoal dark:hover:border-sand"
+                  className="flex items-center justify-between gap-3 min-h-[48px] px-3 rounded-panel border border-line bg-page text-sm font-semibold hover:border-line-strong"
                 >
                   <span className="truncate">{link.title || link.url}</span>
                   <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -605,11 +605,11 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
           <h2 className={sectionTitle}>{c.title ? String(c.title) : 'Additional details'}</h2>
           <dl className="grid gap-2">
             {items.map((item, i) => (
-              <div key={i} className="flex justify-between items-center py-1 border-b border-sand-border/30 text-sm">
-                <dt className="text-charcoal/70 dark:text-sand/70">{item.label}</dt>
-                <dd className="font-medium text-charcoal dark:text-sand">
+              <div key={i} className="flex justify-between items-center py-1 border-b border-line/30 text-sm">
+                <dt className="text-muted">{item.label}</dt>
+                <dd className="font-medium text-ink">
                   {item.type === 'url' || item.type === 'link' || /^https?:\/\//i.test(item.value) ? (
-                    <a href={item.value} target="_blank" rel="noopener noreferrer" className="text-bridge-orange hover:underline inline-flex items-center gap-1">
+                    <a href={item.value} target="_blank" rel="noopener noreferrer" className="text-link hover:underline inline-flex items-center gap-1">
                       {item.value} <ExternalLink className="w-3 h-3" />
                     </a>
                   ) : (
@@ -630,10 +630,10 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
       <article
         data-testid="card-frame"
         data-template={data.templateId}
-        className={`relative w-full max-w-[440px] min-h-screen sm:min-h-0 sm:my-6 sm:rounded-sheet sm:border border-sand-border dark:border-sand-border/20 overflow-hidden bg-warm-paper dark:bg-charcoal-deep ${style.frameClass}`}
+        className={`relative w-full max-w-[440px] min-h-screen sm:min-h-0 sm:my-6 sm:rounded-sheet sm:border border-line overflow-hidden bg-page ${style.frameClass}`}
       >
         {isSlowConnection ? (
-          <div role="status" className="flex items-center justify-center gap-2 px-4 py-2 bg-warning/15 text-sm">
+          <div role="status" className="flex items-center justify-center gap-2 px-4 py-2 bg-status-new-bg text-sm">
             <WifiOff className="w-4 h-4" aria-hidden="true" />
             {t.slowConnection}
           </div>
@@ -676,7 +676,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
             <div className="flex flex-wrap items-center gap-2 mt-3 text-[13px] font-semibold">
               {data.verifiedBadge ? (
                 <span data-testid="verified-tag" className="inline-flex">
-                  <KeystoneTag label={lang === 'hi' ? 'सत्यापित' : 'Verified'} aria-label={t.verifiedChip} role="img" className="bg-bridge-orange text-on-action dark:bg-bridge-orange dark:border-0 text-[11px] px-2 py-0.5 [&_svg]:fill-on-action" />
+                  <KeystoneTag label={lang === 'hi' ? 'सत्यापित' : 'Verified'} aria-label={t.verifiedChip} role="img" className="bg-action text-on-action text-[11px] px-2 py-0.5 [&_svg]:fill-on-action" />
                 </span>
               ) : null}
               <span className="opacity-90">
@@ -689,7 +689,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
           <span
             aria-hidden="true"
             data-span-line="true"
-            className={`absolute inset-x-0 bottom-0 h-[5px] ${data.templateId === 'bridge-orange' ? 'bg-charcoal' : 'bg-bridge-orange'}`}
+            className={`absolute inset-x-0 bottom-0 h-[5px] ${data.templateId === 'bridge-orange' ? 'bg-ink' : 'bg-action'}`}
           />
         </header>
 
@@ -698,7 +698,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
         {tiles.length > 0 ? (
           <nav
             aria-label="Quick contact actions"
-            className="grid gap-2 p-4 bg-white dark:bg-charcoal-deep"
+            className="grid gap-2 p-4 bg-surface"
             style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }}
           >
             {tiles.map((tile) => (
@@ -708,7 +708,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
                 onClick={() => (tile.key === 'website' ? undefined : onCtaClick?.(tile.key))}
                 target={tile.external ? '_blank' : undefined}
                 rel={tile.external ? 'noopener noreferrer' : undefined}
-                className="min-h-[64px] flex flex-col items-center justify-center gap-1.5 rounded-xl bg-selected dark:bg-charcoal text-xs font-bold hover:bg-line dark:hover:bg-white/10 transition-colors"
+                className="min-h-[64px] flex flex-col items-center justify-center gap-1.5 rounded-xl bg-selected text-xs font-bold hover:bg-line transition-colors"
               >
                 {ICONS[tile.key]}
                 {tile.label}
@@ -721,7 +721,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
           {person.bio ? (
             <section>
               <h2 className={sectionTitle}>{t.about}</h2>
-              <p className="text-sm leading-relaxed text-charcoal/85 dark:text-sand/85">{person.bio}</p>
+              <p className="text-sm leading-relaxed text-ink">{person.bio}</p>
             </section>
           ) : null}
 
@@ -737,9 +737,9 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
                 setSheetOpen(true);
               }}
               aria-haspopup="dialog"
-              className="w-full flex items-center gap-3 p-3.5 rounded-[14px] bg-charcoal text-warm-paper text-left hover:bg-charcoal-deep transition-colors"
+              className="w-full flex items-center gap-3 p-3.5 rounded-[14px] bg-surface border border-line-strong text-ink text-left hover:bg-selected transition-colors"
             >
-              <span className="w-[38px] h-[38px] rounded-[10px] bg-bridge-orange inline-flex items-center justify-center shrink-0">
+              <span className="w-[38px] h-[38px] rounded-[10px] bg-action inline-flex items-center justify-center shrink-0">
                 <Send className="w-[18px] h-[18px] text-on-action" aria-hidden="true" />
               </span>
               <span className="min-w-0">
@@ -752,7 +752,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
           {data.sections?.filter((x) => PLACE_TYPES.includes(x.type)).map(renderSection)}
 
           <footer className="pt-4 flex justify-center">
-            <span className="font-mono text-[11px] text-charcoal/60 dark:text-sand/60 border border-sand-border dark:border-sand-border/30 rounded-md px-2 py-1">
+            <span className="font-mono text-[11px] text-muted border border-line rounded-md px-2 py-1">
               {company?.businessId ? (
                 <>
                   <span>{company.businessId}</span>
@@ -766,13 +766,13 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
 
         <div
           data-testid="visitor-action-bar"
-          className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-30 flex gap-2 px-3.5 pt-6 bg-gradient-to-t from-warm-paper from-70% to-transparent dark:from-charcoal-deep"
+          className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-30 flex gap-2 px-3.5 pt-6 bg-gradient-to-t from-page from-70% to-transparent"
           style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}
         >
           <a
             href={data.actions.saveContactUrl}
             onClick={() => onSaveContact?.({ cardId: data.cardId, slug: data.slug })}
-            className="flex-1 min-h-[52px] bg-bridge-orange text-charcoal font-extrabold text-[15px] rounded-[14px] flex items-center justify-center gap-2 hover:bg-action-hover shadow-[0_8px_24px_rgba(246,135,19,0.35)]"
+            className="flex-1 min-h-[52px] bg-action text-on-action font-extrabold text-[15px] rounded-[14px] flex items-center justify-center gap-2 hover:bg-action-hover shadow-[0_8px_24px_rgba(246,135,19,0.35)]"
           >
             <UserPlus className="w-5 h-5" aria-hidden="true" />
             {t.saveContact}
@@ -784,7 +784,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={t.whatsapp}
-              className="w-[52px] min-h-[52px] rounded-[14px] bg-charcoal text-warm-paper flex items-center justify-center hover:bg-charcoal-deep shrink-0"
+              className="w-[52px] min-h-[52px] rounded-[14px] bg-surface border border-line-strong text-ink flex items-center justify-center hover:bg-selected shrink-0"
             >
               <MessageCircle className="w-5 h-5" aria-hidden="true" />
             </a>
@@ -805,17 +805,17 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
             aria-modal="true"
             aria-labelledby={sheetTitleId}
             tabIndex={-1}
-            className="w-full max-w-[440px] max-h-[92vh] overflow-y-auto bg-warm-paper dark:bg-charcoal text-charcoal dark:text-sand rounded-t-sheet shadow-sheet focus:outline-none"
+            className="w-full max-w-[440px] max-h-[92vh] overflow-y-auto bg-page text-ink rounded-t-sheet shadow-sheet focus:outline-none"
             style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }}
           >
-            <div className="sticky top-0 flex items-center justify-between gap-3 px-5 py-3 bg-warm-paper dark:bg-charcoal border-b border-sand-border dark:border-sand-border/20">
+            <div className="sticky top-0 flex items-center justify-between gap-3 px-5 py-3 bg-page border-b border-line">
               <h2 id={sheetTitleId} className="text-base font-bold">
                 {t.sharebackTitle}
               </h2>
               <button
                 type="button"
                 onClick={() => setSheetOpen(false)}
-                className="w-11 h-11 flex items-center justify-center rounded-control hover:bg-sand dark:hover:bg-charcoal-deep"
+                className="w-11 h-11 flex items-center justify-center rounded-control hover:bg-selected"
                 aria-label={t.closeSheet}
               >
                 <X className="w-5 h-5" aria-hidden="true" />
@@ -826,12 +826,12 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
               <div data-testid="shareback-success" className="px-5 py-6 space-y-4 text-center" role="status">
                 <ConnectionSpan from="✓" to={initials || '•'} />
                 <h3 className="text-lg font-bold">{t.sharebackSuccessTitle}</h3>
-                <p className="text-sm text-charcoal/75 dark:text-sand/75">{t.sharebackSuccessBody(person.name)}</p>
+                <p className="text-sm text-ink">{t.sharebackSuccessBody(person.name)}</p>
                 <div className="flex flex-col gap-2 pt-2">
                   <button
                     type="button"
                     onClick={() => setSheetOpen(false)}
-                    className="min-h-[48px] rounded-control bg-charcoal text-warm-paper dark:bg-sand dark:text-charcoal text-sm font-bold"
+                    className="min-h-[48px] rounded-control bg-ink text-page text-sm font-bold"
                   >
                     {t.dismiss}
                   </button>
@@ -847,7 +847,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
               </div>
             ) : (
               <form onSubmit={handleSharebackSubmit} noValidate className="px-5 pt-4 space-y-4">
-                <p className="text-sm text-charcoal/75 dark:text-sand/75">{t.sharebackSubtitle}</p>
+                <p className="text-sm text-ink">{t.sharebackSubtitle}</p>
                 {formError ? (
                   <div role="alert" className="flex items-start gap-2 px-3 py-3 rounded-panel border border-error/40 bg-error/10 text-sm">
                     <AlertTriangle className="w-4 h-4 text-error shrink-0 mt-0.5" aria-hidden="true" />
@@ -895,7 +895,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
                             setFieldErrors((prev) => ({ ...prev, [f.key]: form[f.key] ? errs[f.key] : prev[f.key as 'name' | 'phone'] }));
                           }
                         }}
-                        className={`w-full min-h-[48px] px-3 text-base rounded-control border bg-warm-paper dark:bg-charcoal-deep text-charcoal dark:text-sand focus:outline-none focus:border-bridge-orange focus:ring-1 focus:ring-bridge-orange ${err ? 'border-error' : 'border-sand-border dark:border-sand-border/30'}`}
+                        className={`w-full min-h-[48px] px-3 text-base rounded-control border bg-page text-ink focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink ${err ? 'border-error' : 'border-line'}`}
                       />
                     </div>
                   );
@@ -911,7 +911,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
                       setForm({ ...form, consent: e.target.checked });
                       if (fieldErrors.consent) setFieldErrors({ ...fieldErrors, consent: undefined });
                     }}
-                    className="mt-0.5 w-5 h-5 shrink-0 accent-charcoal"
+                    className="mt-0.5 w-5 h-5 shrink-0 accent-ink"
                     aria-required="true"
                     aria-label={t.consentCheckbox}
                   />
@@ -925,7 +925,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full min-h-[56px] rounded-control bg-bridge-orange text-charcoal text-base font-bold disabled:opacity-60 hover:bg-action-hover"
+                  className="w-full min-h-[56px] rounded-control bg-action text-on-action text-base font-bold disabled:opacity-60 hover:bg-action-hover"
                 >
                   {isSubmitting ? t.sendingShareback : t.sendShareback}
                 </button>

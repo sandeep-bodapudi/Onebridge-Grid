@@ -45,8 +45,8 @@ function duration(start: string, end?: string): string {
   return [y ? `${y} yr${y > 1 ? 's' : ''}` : '', m ? `${m} mo${m > 1 ? 's' : ''}` : ''].filter(Boolean).join(' ');
 }
 
-const sectionTitle = 'text-[13px] font-extrabold text-charcoal/60 mb-3';
-const surface = 'rounded-2xl bg-white border border-sand-border';
+const sectionTitle = 'text-[13px] font-extrabold text-muted mb-3';
+const surface = 'rounded-2xl bg-surface border border-line';
 
 /**
  * N01: a member's public profile. Never shows phone or email (D-CONTACT);
@@ -55,7 +55,7 @@ const surface = 'rounded-2xl bg-white border border-sand-border';
 export const MemberProfileView: React.FC<MemberProfileViewProps> = ({ profile, companyHref, actions, className }) => {
   const current = profile.workHistory.find((w) => !w.endDate);
   return (
-    <div className={`w-full bg-warm-paper text-charcoal font-body ${className ?? ''}`}>
+    <div className={`w-full bg-page text-ink font-body ${className ?? ''}`}>
       <div
         className="h-32 sm:h-44 bg-charcoal bg-cover bg-center"
         style={profile.coverUrl ? { backgroundImage: `url(${profile.coverUrl})` } : undefined}
@@ -64,8 +64,8 @@ export const MemberProfileView: React.FC<MemberProfileViewProps> = ({ profile, c
       <div className="max-w-[760px] mx-auto px-4 sm:px-5 pb-16">
         <header className={`${surface} -mt-14 p-5 sm:p-6 relative`}>
           <div
-            className="w-24 h-24 rounded-[24px] border-4 border-surface -mt-16 overflow-hidden flex items-center justify-center shadow-[0_10px_30px_rgba(0,0,0,0.15)]"
-            style={{ background: profile.photoUrl ? '#fff' : avatarColour(profile.name) }}
+            className="w-24 h-24 rounded-[24px] border-4 border-surface bg-surface -mt-16 overflow-hidden flex items-center justify-center shadow-[0_10px_30px_rgba(0,0,0,0.15)]"
+            style={profile.photoUrl ? undefined : { background: avatarColour(profile.name) }}
           >
             {profile.photoUrl ? (
               <img src={profile.photoUrl} alt={profile.name} className="w-full h-full object-cover" />
@@ -76,8 +76,8 @@ export const MemberProfileView: React.FC<MemberProfileViewProps> = ({ profile, c
             )}
           </div>
           <h1 className="mt-3 text-[26px] sm:text-[30px] font-bold tracking-[-0.03em] leading-tight break-words">{profile.name}</h1>
-          {profile.headline ? <p className="mt-1 text-[15px] text-charcoal/80">{profile.headline}</p> : null}
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-charcoal/70">
+          {profile.headline ? <p className="mt-1 text-[15px] text-ink">{profile.headline}</p> : null}
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-muted">
             {current ? (
               <span className="inline-flex items-center gap-1.5">
                 <Briefcase className="w-4 h-4" aria-hidden="true" />
@@ -120,22 +120,22 @@ export const MemberProfileView: React.FC<MemberProfileViewProps> = ({ profile, c
                   );
                 return (
                   <li key={w.id} className="p-4 sm:p-5 flex gap-3.5">
-                    <span className="w-11 h-11 rounded-xl bg-sand flex items-center justify-center shrink-0 text-sm font-extrabold" aria-hidden="true">
+                    <span className="w-11 h-11 rounded-xl bg-selected flex items-center justify-center shrink-0 text-sm font-extrabold" aria-hidden="true">
                       {initialsOf(w.companyName)}
                     </span>
                     <div className="min-w-0 flex-1">
                       <h3 className="font-bold leading-snug">{w.title}</h3>
                       <p className="text-sm mt-0.5">{company}</p>
-                      <p className="text-xs text-charcoal/60 mt-1">
+                      <p className="text-xs text-muted mt-1">
                         {monthYear(w.startDate)} – {w.endDate ? monthYear(w.endDate) : 'Present'} · {duration(w.startDate, w.endDate)}
                       </p>
                       {w.verified ? (
-                        <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold rounded px-1.5 py-0.5 bg-bridge-orange text-on-action">
+                        <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold rounded px-1.5 py-0.5 bg-action text-on-action">
                           <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
                           Verified by {w.companyName}
                         </span>
                       ) : (
-                        <span className="mt-2 inline-flex text-[11px] font-semibold rounded px-1.5 py-0.5 bg-sand text-charcoal/70">Not verified</span>
+                        <span className="mt-2 inline-flex text-[11px] font-semibold rounded px-1.5 py-0.5 bg-selected text-muted">Not verified</span>
                       )}
                     </div>
                   </li>
@@ -143,7 +143,7 @@ export const MemberProfileView: React.FC<MemberProfileViewProps> = ({ profile, c
               })}
             </ul>
           ) : (
-            <p className={`${surface} p-5 text-sm text-charcoal/70`}>No experience added yet.</p>
+            <p className={`${surface} p-5 text-sm text-muted`}>No experience added yet.</p>
           )}
         </section>
 
@@ -154,7 +154,7 @@ export const MemberProfileView: React.FC<MemberProfileViewProps> = ({ profile, c
             </h2>
             <ul className="flex flex-wrap gap-2">
               {profile.skills.map((skill) => (
-                <li key={skill} className="px-3 py-1.5 rounded-full bg-white border border-sand-border text-sm font-semibold">
+                <li key={skill} className="px-3 py-1.5 rounded-full bg-surface border border-line text-sm font-semibold">
                   {skill}
                 </li>
               ))}
