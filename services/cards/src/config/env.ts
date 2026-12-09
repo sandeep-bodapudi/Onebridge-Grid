@@ -21,8 +21,6 @@ export interface CardsEnvConfig {
   identityApiUrl?: string;
   /** Service key for identity's /internal endpoints. Must equal identity's INTERNAL_SERVICE_KEY. */
   internalServiceKey?: string;
-  /** Flag demo_leads_panel: exposes the read-only GET /leads list used by the hosted prototype. Off unless DEMO_LEADS_PANEL=true. */
-  demoLeadsPanel?: boolean;
   /** Call web-public's signed /api/revalidate outside production too (hosted demo runs `next start`, so ISR caches pages). */
   revalidateWebPublic?: boolean;
   /** D-VPS-DEPLOY: web-public's address inside the Docker network, for revalidation calls. Defaults to webPublicUrl. */
@@ -58,7 +56,6 @@ export function loadAndValidateEnv(): CardsEnvConfig {
     analyticsApiUrl: process.env.ANALYTICS_API_URL || 'http://localhost:4011',
     // On the VPS short links are served by web-public at <site>/r/<code> (no obg.in edge worker).
     shortLinkBaseUrl: process.env.SHORT_LINK_BASE_URL || (nodeEnv === 'production' ? `${webPublicUrl.replace(/\/+$/, '')}/r` : 'https://obg.in'),
-    demoLeadsPanel: process.env.DEMO_LEADS_PANEL === 'true',
     revalidateWebPublic: process.env.REVALIDATE_WEB_PUBLIC === 'true',
     revalidationSigningSecret: resolveSecret('REVALIDATION_SIGNING_SECRET', process.env.REVALIDATION_SIGNING_SECRET, DEV_REVALIDATION_SECRET, nodeEnv),
   };

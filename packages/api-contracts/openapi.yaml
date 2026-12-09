@@ -3139,14 +3139,31 @@ paths:
 
   /leads:
     get:
-      summary: Read-only list of share-back leads (prototype, flag demo_leads_panel)
-      description: Owners and admins only. Returns 404 unless the DEMO_LEADS_PANEL flag is on. Full leads management is outside F13.
+      summary: Leads of the company, newest first (or by follow-up date)
+      description: Owners and admins see every lead, a branch manager sees their branch, an employee sees the leads of their own card. Paginated with `cursor`.
       security:
         - BearerAuth: []
       parameters:
         - in: header
           name: X-Tenant-Id
           required: true
+          schema: { type: string }
+        - in: query
+          name: status
+          schema: { type: string, enum: [new, contacted, won, lost] }
+        - in: query
+          name: due
+          description: Open leads whose follow-up date is today, before today, or after today (India time). Sorted by follow-up date.
+          schema: { type: string, enum: [today, overdue, upcoming] }
+        - in: query
+          name: owner
+          description: "`me` limits the list to the caller's own cards, even for admins."
+          schema: { type: string, enum: [me, all] }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+        - in: query
+          name: cursor
           schema: { type: string }
       responses:
         '200':
@@ -3160,10 +3177,108 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/LeadSummary'
+                  nextCursor: { type: string }
+        '400':
+          description: Unknown status or due value
         '403':
-          description: Caller is not an owner or admin
+          description: The caller's role cannot see leads
+
+  /leads/{id}:
+    patch:
+      summary: Change a lead's status, follow-up date or lost reason
+      description: The card's holder, a branch manager of that branch, owners and admins. Sends `lead.status_changed` and `lead.follow_up_set`.
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string }
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateLeadRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeadSummary'
+        '400':
+          description: A value is not valid
+        '403':
+          description: The lead belongs to someone else's card
         '404':
-          description: Leads panel is not enabled
+          description: No such lead in this company
+
+  /leads/{id}/notes:
+    get:
+      summary: Notes on a lead, newest first
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string }
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/LeadNote'
+        '403':
+          description: The lead belongs to someone else's card
+        '404':
+          description: No such lead in this company
+    post:
+      summary: Add a note to a lead
+      description: The note text is encrypted at rest.
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema: { type: string }
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLeadNoteRequest'
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeadNote'
+        '400':
+          description: The note is empty or longer than 2,000 characters
+        '403':
+          description: The lead belongs to someone else's card
+        '404':
+          description: No such lead in this company
 
   /company-profile:
     get:
@@ -5537,7 +5652,7 @@ components:
 
     LeadSummary:
       type: object
-      required: [id, cardId, source, name, phone, createdAt]
+      required: [id, cardId, source, name, phone, status, lastActivityAt, createdAt]
       properties:
         id: { type: string }
         cardId: { type: string }
@@ -5549,7 +5664,34 @@ components:
         email: { type: string }
         company: { type: string }
         note: { type: string }
+        status: { type: string, enum: [new, contacted, won, lost] }
+        followUpAt: { type: string, format: date-time }
+        lostReason: { type: string, maxLength: 200 }
+        lastActivityAt: { type: string, format: date-time }
         createdAt: { type: string, format: date-time }
+
+    UpdateLeadRequest:
+      type: object
+      properties:
+        status: { type: string, enum: [new, contacted, won, lost] }
+        followUpAt: { type: string, format: date-time, nullable: true, description: Send null to clear the date }
+        lostReason: { type: string, maxLength: 200, nullable: true }
+
+    LeadNote:
+      type: object
+      required: [id, leadId, authorPersonId, text, createdAt]
+      properties:
+        id: { type: string }
+        leadId: { type: string }
+        authorPersonId: { type: string }
+        text: { type: string, maxLength: 2000 }
+        createdAt: { type: string, format: date-time }
+
+    CreateLeadNoteRequest:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 2000 }
 
     Card:
       type: object

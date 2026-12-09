@@ -15,14 +15,13 @@ import {
   MongoAnalyticsEventRepository,
   MongoCardRepository,
   MongoLeadRepository,
-  ProblemError,
 } from '../src/index.js';
 
 const TENANT_A = '01JACTENANTA00000000000000';
 const TENANT_B = '01JACTENANTB00000000000000';
 const NOW = '2026-10-24T10:00:00.000Z';
 
-describe('DashboardService (card summaries, overview, prototype leads list)', () => {
+describe('DashboardService (card summaries, overview, leads count)', () => {
   let mongod: MongoMemoryServer;
   let handle: MongoConnectionHandle;
   let cardRepo: MongoCardRepository;
@@ -90,8 +89,7 @@ describe('DashboardService (card summaries, overview, prototype leads list)', ()
     );
   });
 
-  const service = (leadsPanel = true) =>
-    new DashboardService(cardRepo, leadRepo, analyticsRepo, keyVault, 'https://cards.example/', leadsPanel, () => new Date(NOW));
+  const service = () => new DashboardService(cardRepo, leadRepo, analyticsRepo, keyVault, 'https://cards.example/', () => new Date(NOW));
 
   it('lists card summaries with names and public URLs, only for the caller company', async () => {
     const items = await service().listCardSummaries(TENANT_A);
@@ -127,17 +125,5 @@ describe('DashboardService (card summaries, overview, prototype leads list)', ()
     const other = await service().getOverviewStats(TENANT_B);
     expect(other.leads).toBe(0);
     expect(other.views).toBe(0);
-  });
-
-  it('decrypts leads for owners and admins when the panel is enabled', async () => {
-    const leads = await service().listLeads(TENANT_A, 'owner');
-    expect(leads).toHaveLength(1);
-    expect(leads[0]).toMatchObject({ name: 'Rahul Mehta', phone: '+919822099999', company: 'Mehta Builders', ownerName: 'Priya Kulkarni' });
-  });
-
-  it('refuses leads to employees and when the panel flag is off', async () => {
-    await expect(service().listLeads(TENANT_A, 'employee')).rejects.toMatchObject({ status: 403 });
-    await expect(service(false).listLeads(TENANT_A, 'owner')).rejects.toBeInstanceOf(ProblemError);
-    await expect(service(false).listLeads(TENANT_A, 'owner')).rejects.toMatchObject({ status: 404 });
   });
 });

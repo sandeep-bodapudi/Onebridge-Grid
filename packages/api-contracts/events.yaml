@@ -788,6 +788,45 @@ components:
             sourceTag: { type: string }
             createdAt: { type: string, format: date-time }
         aggregateVersion: { type: integer }
+    LeadStatusChangedEvent:
+      description: "A lead moved to a new status (ids and status only, no personal data)."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "lead.status_changed" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [leadId, cardId, from, to]
+          properties:
+            leadId: { type: string }
+            cardId: { type: string }
+            from: { type: string, enum: [new, contacted, won, lost] }
+            to: { type: string, enum: [new, contacted, won, lost] }
+        aggregateVersion: { type: integer }
+    LeadFollowUpSetEvent:
+      description: "A follow-up date was set or cleared on a lead (ids and date only)."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "lead.follow_up_set" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [leadId, cardId]
+          properties:
+            leadId: { type: string }
+            cardId: { type: string }
+            followUpAt: { type: string, format: date-time, nullable: true }
+        aggregateVersion: { type: integer }
     MemberRegisteredEvent:
       description: "N01. A person created a member profile (IDs only)."
       type: object

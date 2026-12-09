@@ -44,3 +44,5 @@ export * from './application/lead-sync.service.js';
 export * from './presentation/lead.controller.js';
 
 
+export * from './application/lead-management.service.js';
+export * from './infrastructure/mongo-lead-note.repository.js';

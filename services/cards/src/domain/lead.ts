@@ -25,6 +25,9 @@ export type LeadSource =
   | 'call_request';
 
 
+export const LEAD_STATUSES = ['new', 'contacted', 'won', 'lost'] as const;
+export type LeadStatus = (typeof LEAD_STATUSES)[number];
+
 export interface LeadConsent {
   granted: boolean;
   timestamp: string;
@@ -44,6 +47,11 @@ export interface LeadProps {
   indexVersion: number;
   consent: LeadConsent;
   transferredToSeatId?: string;
+  /** Missing on leads saved before statuses existed: read it as 'new'. */
+  status?: LeadStatus;
+  followUpAt?: Date;
+  lostReason?: string;
+  lastActivityAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }

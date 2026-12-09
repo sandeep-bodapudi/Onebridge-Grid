@@ -2930,11 +2930,20 @@ export interface paths {
   };
   "/leads": {
     /**
-     * Read-only list of share-back leads (prototype, flag demo_leads_panel)
-     * @description Owners and admins only. Returns 404 unless the DEMO_LEADS_PANEL flag is on. Full leads management is outside F13.
+     * Leads of the company, newest first (or by follow-up date)
+     * @description Owners and admins see every lead, a branch manager sees their branch, an employee sees the leads of their own card. Paginated with `cursor`.
      */
     get: {
       parameters: {
+        query?: {
+          status?: "new" | "contacted" | "won" | "lost";
+          /** @description Open leads whose follow-up date is today, before today, or after today (India time). Sorted by follow-up date. */
+          due?: "today" | "overdue" | "upcoming";
+          /** @description `me` limits the list to the caller's own cards, even for admins. */
+          owner?: "me" | "all";
+          limit?: number;
+          cursor?: string;
+        };
         header: {
           "X-Tenant-Id": string;
         };
@@ -2944,14 +2953,123 @@ export interface paths {
           content: {
             "application/json": {
               items: components["schemas"]["LeadSummary"][];
+              nextCursor?: string;
             };
           };
         };
-        /** @description Caller is not an owner or admin */
+        /** @description Unknown status or due value */
+        400: {
+          content: never;
+        };
+        /** @description The caller's role cannot see leads */
         403: {
           content: never;
         };
-        /** @description Leads panel is not enabled */
+      };
+    };
+  };
+  "/leads/{id}": {
+    /**
+     * Change a lead's status, follow-up date or lost reason
+     * @description The card's holder, a branch manager of that branch, owners and admins. Sends `lead.status_changed` and `lead.follow_up_set`.
+     */
+    patch: {
+      parameters: {
+        header: {
+          "X-Tenant-Id": string;
+        };
+        path: {
+          id: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["UpdateLeadRequest"];
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": components["schemas"]["LeadSummary"];
+          };
+        };
+        /** @description A value is not valid */
+        400: {
+          content: never;
+        };
+        /** @description The lead belongs to someone else's card */
+        403: {
+          content: never;
+        };
+        /** @description No such lead in this company */
+        404: {
+          content: never;
+        };
+      };
+    };
+  };
+  "/leads/{id}/notes": {
+    /** Notes on a lead, newest first */
+    get: {
+      parameters: {
+        header: {
+          "X-Tenant-Id": string;
+        };
+        path: {
+          id: string;
+        };
+      };
+      responses: {
+        200: {
+          content: {
+            "application/json": {
+              items: components["schemas"]["LeadNote"][];
+            };
+          };
+        };
+        /** @description The lead belongs to someone else's card */
+        403: {
+          content: never;
+        };
+        /** @description No such lead in this company */
+        404: {
+          content: never;
+        };
+      };
+    };
+    /**
+     * Add a note to a lead
+     * @description The note text is encrypted at rest.
+     */
+    post: {
+      parameters: {
+        header: {
+          "X-Tenant-Id": string;
+        };
+        path: {
+          id: string;
+        };
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["CreateLeadNoteRequest"];
+        };
+      };
+      responses: {
+        201: {
+          content: {
+            "application/json": components["schemas"]["LeadNote"];
+          };
+        };
+        /** @description The note is empty or longer than 2,000 characters */
+        400: {
+          content: never;
+        };
+        /** @description The lead belongs to someone else's card */
+        403: {
+          content: never;
+        };
+        /** @description No such lead in this company */
         404: {
           content: never;
         };
@@ -5173,8 +5291,36 @@ export interface components {
       email?: string;
       company?: string;
       note?: string;
+      /** @enum {string} */
+      status: "new" | "contacted" | "won" | "lost";
+      /** Format: date-time */
+      followUpAt?: string;
+      lostReason?: string;
+      /** Format: date-time */
+      lastActivityAt: string;
       /** Format: date-time */
       createdAt: string;
+    };
+    UpdateLeadRequest: {
+      /** @enum {string} */
+      status?: "new" | "contacted" | "won" | "lost";
+      /**
+       * Format: date-time
+       * @description Send null to clear the date
+       */
+      followUpAt?: string | null;
+      lostReason?: string | null;
+    };
+    LeadNote: {
+      id: string;
+      leadId: string;
+      authorPersonId: string;
+      text: string;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    CreateLeadNoteRequest: {
+      text: string;
     };
     Card: {
       /** @example OB-7KQ2MX-E0001 */

@@ -80,6 +80,11 @@ export const KNOWN_COLLECTIONS: Record<string, CollectionMetadata> = {
     classification: 'tenant-scoped',
     description: 'Visitor contacts captured via card share-back',
   },
+  lead_notes: {
+    name: 'lead_notes',
+    classification: 'tenant-scoped',
+    description: 'Notes on leads. The text is encrypted like the lead itself.',
+  },
   audit_logs: {
     name: 'audit_logs',
     classification: 'tenant-scoped',

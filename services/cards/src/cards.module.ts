@@ -56,6 +56,8 @@ import { NfcChipService } from './application/nfc-chip.service.js';
 import { NfcChipController } from './presentation/nfc-chip.controller.js';
 import { LeadController } from './presentation/lead.controller.js';
 import { LeadSyncService } from './application/lead-sync.service.js';
+import { LeadManagementService } from './application/lead-management.service.js';
+import { MongoLeadNoteRepository } from './infrastructure/mongo-lead-note.repository.js';
 import {
   TelemetryDispatcher,
   HttpTelemetryDispatcher,
@@ -85,6 +87,7 @@ export class CardsModule implements OnModuleInit {
     @Optional() private readonly cardRepo?: MongoCardRepository,
     @Optional() private readonly shortLinkRepo?: MongoShortLinkRepository,
     @Optional() private readonly leadRepo?: MongoLeadRepository,
+    @Optional() private readonly leadNoteRepo?: MongoLeadNoteRepository,
     @Optional() private readonly orgReadModelRepo?: MongoOrgReadModelRepository,
     @Optional() private readonly seatReadModelRepo?: MongoSeatReadModelRepository,
     @Optional() private readonly branchReadModelRepo?: MongoBranchReadModelRepository,
@@ -99,6 +102,7 @@ export class CardsModule implements OnModuleInit {
       if (this.cardRepo) await this.cardRepo.createIndexes();
       if (this.shortLinkRepo) await this.shortLinkRepo.createIndexes();
       if (this.leadRepo) await this.leadRepo.ensureIndexes();
+      if (this.leadNoteRepo) await this.leadNoteRepo.ensureIndexes();
       if (this.orgReadModelRepo) await this.orgReadModelRepo.createIndexes();
       if (this.seatReadModelRepo) await this.seatReadModelRepo.createIndexes();
       if (this.branchReadModelRepo) await this.branchReadModelRepo.createIndexes();
@@ -363,6 +367,27 @@ export class CardsModule implements OnModuleInit {
       ],
     };
 
+    const leadNoteRepoProvider = {
+      provide: MongoLeadNoteRepository,
+      useFactory: () => {
+        if (!options.connectionHandle) throw new Error('MongoConnectionHandle is required for MongoLeadNoteRepository');
+        return new MongoLeadNoteRepository(options.connectionHandle);
+      },
+    };
+
+    const leadManagementServiceProvider = {
+      provide: LeadManagementService,
+      useFactory: (
+        leadRepo: MongoLeadRepository,
+        noteRepo: MongoLeadNoteRepository,
+        cardRepo: MongoCardRepository,
+        seatRepo: MongoSeatReadModelRepository,
+        keyVault: KeyVaultProvider,
+        eventBus: PublishableEventBus
+      ) => new LeadManagementService(leadRepo, noteRepo, cardRepo, seatRepo, keyVault, eventBus),
+      inject: [MongoLeadRepository, MongoLeadNoteRepository, MongoCardRepository, MongoSeatReadModelRepository, 'KEY_VAULT_PROVIDER', 'EVENT_BUS'],
+    };
+
     const dashboardServiceProvider = {
       provide: DashboardService,
       useFactory: (
@@ -376,8 +401,7 @@ export class CardsModule implements OnModuleInit {
           leadRepo,
           analyticsRepo,
           keyVault,
-          config.webPublicUrl || 'https://grid.onebridge.in',
-          config.demoLeadsPanel === true
+          config.webPublicUrl || 'https://grid.onebridge.in'
         ),
       inject: [MongoCardRepository, MongoLeadRepository, MongoAnalyticsEventRepository, 'KEY_VAULT_PROVIDER'],
     };
@@ -552,6 +576,8 @@ export class CardsModule implements OnModuleInit {
         sharebackServiceProvider,
         readModelSyncProvider,
         dashboardServiceProvider,
+        leadNoteRepoProvider,
+        leadManagementServiceProvider,
         companyProfileRepoProvider,
         companyProfileServiceProvider,
         nfcProofRepoProvider,

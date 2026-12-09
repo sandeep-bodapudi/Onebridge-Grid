@@ -1,13 +1,11 @@
-import { KeyVaultProvider, Role, TenantContext, decryptLeadPayload } from '@onebridge/shared';
-import type { CardSummary, DailyCount, LeadSummary, OverviewStats } from '@onebridge/api-contracts';
+import { KeyVaultProvider, TenantContext } from '@onebridge/shared';
+import type { CardSummary, DailyCount, OverviewStats } from '@onebridge/api-contracts';
 import { CardProps } from '../domain/card.js';
 import { LeadProps } from '../domain/lead.js';
 import { MongoCardRepository } from '../infrastructure/mongo-card.repository.js';
 import { MongoLeadRepository } from '../infrastructure/mongo-lead.repository.js';
 import { MongoAnalyticsEventRepository } from '../infrastructure/mongo-analytics-event.repository.js';
-import { ProblemError } from './cards.service.js';
 
-const ADMIN_ROLES: Role[] = ['owner', 'admin'];
 const PERIOD_DAYS = 14;
 const DAY_MS = 86_400_000;
 
@@ -44,8 +42,6 @@ export class DashboardService {
     private readonly keyVault: KeyVaultProvider,
     /** apps/web-public origin (WEB_PUBLIC_URL); visitor pages live at /c/<slug>. */
     private readonly publicBaseUrl: string,
-    /** Flag demo_leads_panel: the read-only leads list is a prototype feature, off by default. */
-    private readonly leadsPanelEnabled = false,
     private readonly now: () => Date = () => new Date()
   ) {}
 
@@ -179,38 +175,6 @@ export class DashboardService {
         daily,
         topCards,
       };
-    });
-  }
-
-  async listLeads(tenantId: string, role: Role): Promise<LeadSummary[]> {
-    if (!this.leadsPanelEnabled) {
-      throw new ProblemError(404, 'Not Found', 'The leads panel is not enabled');
-    }
-    if (!ADMIN_ROLES.includes(role)) {
-      throw new ProblemError(403, 'Forbidden', 'Only owners and admins can view leads');
-    }
-    return TenantContext.run(tenantId, async () => {
-      const [leads, cards] = await Promise.all([this.leadRepo.listByTenant(), this.cardRepo.listByTenant()]);
-      const ownerNames = new Map(cards.map((c) => [c.id, aboutOf(c).name]));
-      const items: LeadSummary[] = [];
-      for (const lead of leads) {
-        const key = await this.keyVault.getKeyByKid(lead.encryptedPayload.kid);
-        const data = decryptLeadPayload({ encrypted: lead.encryptedPayload, key, tenantId, leadId: lead.id });
-        items.push({
-          id: lead.id,
-          cardId: lead.cardId,
-          ownerName: ownerNames.get(lead.cardId) || undefined,
-          source: lead.source,
-          sourceTag: lead.sourceTag,
-          name: data.name,
-          phone: data.phone || '',
-          email: data.email,
-          company: data.company,
-          note: data.note,
-          createdAt: new Date(lead.createdAt).toISOString(),
-        });
-      }
-      return items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     });
   }
 }
