@@ -45,24 +45,24 @@ export function RenewalWarningBanner({
   return (
     <div
       role="alert"
-      className="mb-6 rounded-lg border border-[#A04E08] bg-[#1c1917] p-4 text-[#F5F5F7] shadow-lg flex flex-col md:flex-row md:items-center md:justify-between gap-4"
+      className="mb-6 rounded-lg border border-line bg-surface p-4 text-ink shadow-lg flex flex-col md:flex-row md:items-center md:justify-between gap-4"
     >
       <div className="flex items-start gap-3">
         <span
-          className="mt-0.5 inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#A04E08]/20 text-[#A04E08] font-bold text-sm shrink-0"
+          className="mt-0.5 inline-flex items-center justify-center w-6 h-6 rounded-full bg-selected text-ink font-bold text-sm shrink-0"
           aria-hidden="true"
         >
           !
         </span>
         <div>
-          <h4 className="font-semibold text-[#FFFFFF] text-base mb-1">{title}</h4>
-          <p className="text-sm text-[#D1D5DB] leading-relaxed">{message}</p>
+          <h4 className="font-semibold text-ink text-base mb-1">{title}</h4>
+          <p className="text-sm text-muted leading-relaxed">{message}</p>
         </div>
       </div>
       <button
         type="button"
         onClick={onRenew}
-        className="min-h-[44px] min-w-[120px] px-4 py-2 rounded-md bg-[#f37021] hover:bg-[#ff7a29] text-[#131213] font-semibold text-sm transition-colors duration-150 self-start md:self-auto shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#f37021] focus:ring-offset-2 focus:ring-offset-[#131213]"
+        className="min-h-[44px] min-w-[120px] px-4 py-2 rounded-md bg-action hover:bg-action-hover text-on-action font-semibold text-sm transition-colors duration-150 self-start md:self-auto shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-action focus:ring-offset-2 focus:ring-offset-surface"
       >
         Renew Now
       </button>

@@ -50,7 +50,7 @@ describe('CompanyPageFeature (F26)', () => {
     const put = vi.spyOn(apiClient, 'updateCompanyProfile').mockImplementation(async (s) => s);
     render(<CompanyPageFeature tenantId={tenantId} organization={org} />);
 
-    fireEvent.click(await screen.findByRole('tab', { name: 'Products and services' }));
+    fireEvent.click(await screen.findByRole('tab', { name: /^Products and services/ }));
     expect((screen.getByTestId('company-page-save') as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Add product' }));
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'TMT bars' } });
@@ -65,7 +65,7 @@ describe('CompanyPageFeature (F26)', () => {
   it('stops adding products at the Starter limit', async () => {
     vi.spyOn(apiClient, 'getCompanyProfile').mockResolvedValue(settings(50));
     render(<CompanyPageFeature tenantId={tenantId} organization={org} />);
-    fireEvent.click(await screen.findByRole('tab', { name: 'Products and services' }));
+    fireEvent.click(await screen.findByRole('tab', { name: /^Products and services/ }));
     expect((screen.getByRole('button', { name: 'Add product' }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText(/Business has no limit/)).toBeTruthy();
   });
@@ -83,7 +83,7 @@ describe('CompanyPageFeature (F26)', () => {
     vi.spyOn(apiClient, 'getCompanyProfile').mockResolvedValue(settings());
     vi.spyOn(apiClient, 'updateCompanyProfile').mockRejectedValue(new Error('Videos must be a YouTube or Vimeo link'));
     render(<CompanyPageFeature tenantId={tenantId} organization={org} />);
-    fireEvent.click(await screen.findByRole('tab', { name: 'Search engines' }));
+    fireEvent.click(await screen.findByRole('tab', { name: /^Search engines/ }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Let search engines list this page' }));
     fireEvent.click(screen.getByTestId('company-page-save'));
     expect((await screen.findByRole('alert')).textContent).toContain('YouTube or Vimeo');
@@ -92,7 +92,7 @@ describe('CompanyPageFeature (F26)', () => {
   it('chooses who receives enquiries from published cards, without axe violations', async () => {
     vi.spyOn(apiClient, 'getCompanyProfile').mockResolvedValue(settings());
     const { container } = render(<CompanyPageFeature tenantId={tenantId} organization={org} />);
-    fireEvent.click(await screen.findByRole('tab', { name: 'People and enquiries' }));
+    fireEvent.click(await screen.findByRole('tab', { name: /^Team/ }));
     const select = screen.getByLabelText('General enquiries') as HTMLSelectElement;
     expect(Array.from(select.options).map((o) => o.text)).toEqual(['First published card', 'Sneha Reddy']);
     expect((await axe(container)).violations).toEqual([]);
@@ -105,7 +105,7 @@ describe('CompanyPageFeature (F26)', () => {
       total: 1,
     });
     render(<CompanyPageFeature tenantId={tenantId} organization={org} />);
-    fireEvent.click(await screen.findByRole('tab', { name: 'Followers' }));
+    fireEvent.click(await screen.findByRole('tab', { name: /^Followers/ }));
     expect(await screen.findByText('1 follower')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Ravi Teja Reddy/ }).getAttribute('href')).toBe('/network/in/ravi-teja-reddy');
   });
@@ -114,7 +114,20 @@ describe('CompanyPageFeature (F26)', () => {
     on.features = new Set();
     vi.spyOn(apiClient, 'getCompanyProfile').mockResolvedValue(settings());
     render(<CompanyPageFeature tenantId={tenantId} organization={org} />);
-    expect(await screen.findByRole('tab', { name: 'People and enquiries' })).toBeTruthy();
-    expect(screen.queryByRole('tab', { name: 'Followers' })).toBeNull();
+    expect(await screen.findByRole('tab', { name: /^Team/ })).toBeTruthy();
+    expect(screen.queryByRole('tab', { name: /^Followers/ })).toBeNull();
+  });
+
+  it('shows which sections are filled in and a live preview that follows what is typed', async () => {
+    vi.spyOn(apiClient, 'getCompanyProfile').mockResolvedValue(settings());
+    render(<CompanyPageFeature tenantId={tenantId} organization={org} />);
+    expect((await screen.findByTestId('company-page-checklist')).textContent).toBe('2 of 6 sections filled in');
+    const preview = screen.getByTestId('company-page-preview');
+    expect(preview.textContent).toContain('Steel.');
+    fireEvent.change(screen.getByLabelText('About the company'), { target: { value: 'Structural steel for builders.' } });
+    expect(preview.textContent).toContain('Structural steel for builders.');
+    fireEvent.click(screen.getByRole('button', { name: 'Desktop' }));
+    expect(screen.getByRole('button', { name: 'Desktop' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Phone' }).getAttribute('aria-pressed')).toBe('false');
   });
 });

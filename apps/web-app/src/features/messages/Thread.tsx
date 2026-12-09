@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { Paperclip, FileText } from 'lucide-react';
 import type { ChatMessage, Conversation, InternalNote } from '@onebridge/api-contracts';
 import { apiClient } from '../../api-client';
 import { Avatar } from './ConversationList';
@@ -41,13 +42,21 @@ export interface SeatOption {
 }
 
 const field =
-  'w-full rounded-[12px] border border-sand-border bg-white text-charcoal text-base px-3 py-2.5 focus:outline-none focus:border-bridge-orange focus:ring-1 focus:ring-bridge-orange';
-const quiet = 'min-h-[44px] px-4 rounded-[12px] border border-sand-border bg-white text-sm font-bold disabled:opacity-60';
-const primary = 'min-h-[44px] px-5 rounded-[12px] bg-bridge-orange text-[#241A10] text-sm font-extrabold disabled:opacity-60';
+  'w-full rounded-[12px] border border-line-strong bg-surface text-ink text-base px-3 py-2.5 focus:outline-none focus:border-ink focus:ring-1 focus:ring-action';
+/** Short answers a company sends again and again. Tapping one puts it in the message box to edit. */
+const QUICK_REPLIES = [
+  'Thank you for reaching out. We will get back to you today.',
+  'Could you share your phone number so we can call you?',
+  'Our price list is on our company page. Which products do you need?',
+  'We are open Monday to Saturday, 10 am to 6 pm.',
+];
+
+const quiet = 'min-h-[44px] px-4 rounded-[12px] border border-line-strong bg-surface text-sm font-bold disabled:opacity-60';
+const primary = 'min-h-[44px] px-5 rounded-[12px] bg-action text-on-action text-sm font-extrabold disabled:opacity-60';
 
 function StateLabel({ state }: { state: ChatMessage['state'] }) {
   const text = state === 'read' ? 'Read' : state === 'delivered' ? 'Delivered' : state === 'sent' ? 'Sent' : '';
-  return text ? <span className="text-xs text-charcoal/60">{text}</span> : null;
+  return text ? <span className="text-xs text-muted">{text}</span> : null;
 }
 
 function Bubble({
@@ -93,11 +102,11 @@ function Bubble({
       <div className={`group flex items-center gap-1 max-w-[85%] sm:max-w-[70%] ${mine ? 'flex-row-reverse' : ''}`}>
         <div
           className={`rounded-[16px] px-3.5 py-2.5 text-[15px] leading-relaxed break-words whitespace-pre-wrap ${
-            removed ? 'bg-transparent border border-dashed border-sand-border text-charcoal/60 italic' : mine ? 'bg-charcoal text-warm-paper' : 'bg-white border border-sand-border text-charcoal'
+            removed ? 'bg-transparent border border-dashed border-line-strong text-muted italic' : mine ? 'bg-surface text-ink' : 'bg-surface border border-line-strong text-ink'
           }`}
         >
           {quoted && !removed ? (
-            <span className={`block mb-1.5 pl-2 border-l-2 text-sm ${mine ? 'border-warm-paper/40 text-warm-paper/75' : 'border-sand-border text-charcoal/65'}`}>
+            <span className={`block mb-1.5 pl-2 border-l-2 text-sm ${mine ? 'border-line text-muted' : 'border-line-strong text-muted'}`}>
               {quoted.state === 'unsent' ? 'Message removed' : (quoted.text ?? '').slice(0, 120)}
             </span>
           ) : null}
@@ -112,7 +121,7 @@ function Bubble({
               <label className="sr-only" htmlFor={`edit-${message.id}`}>
                 Edit message
               </label>
-              <textarea id={`edit-${message.id}`} value={text} onChange={(e) => setText(e.target.value)} rows={3} maxLength={4000} className={`${field} text-charcoal`} autoFocus />
+              <textarea id={`edit-${message.id}`} value={text} onChange={(e) => setText(e.target.value)} rows={3} maxLength={4000} className={`${field} text-ink`} autoFocus />
               <span className="flex gap-2 justify-end">
                 <button type="button" className={quiet} onClick={() => setMode('view')}>
                   Cancel
@@ -146,10 +155,10 @@ function Bubble({
                           rel="noopener noreferrer"
                           download={att.name}
                           className={`flex items-center gap-2 rounded-[10px] border p-2.5 text-xs font-semibold hover:underline min-h-[44px] ${
-                            mine ? 'border-warm-paper/30 bg-warm-paper/10 text-warm-paper' : 'border-sand-border bg-warm-paper/60 text-charcoal'
+                            mine ? 'border-line bg-selected text-ink' : 'border-line-strong bg-surface text-ink'
                           }`}
                         >
-                          <span aria-hidden="true" className="text-base">📄</span>
+                          <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
                           <span className="truncate max-w-[200px]">{att.name}</span>
                           <span className="opacity-70 shrink-0 font-normal">({formatBytes(att.sizeBytes)})</span>
                         </a>
@@ -171,7 +180,7 @@ function Bubble({
             aria-label="Message options"
             aria-expanded={mode === 'menu'}
             onClick={() => setMode(mode === 'menu' ? 'view' : 'menu')}
-            className="w-9 h-9 rounded-full inline-flex items-center justify-center text-charcoal/60 hover:bg-white focus-visible:ring-2 focus-visible:ring-bridge-orange sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
+            className="w-9 h-9 rounded-full inline-flex items-center justify-center text-muted hover:bg-surface focus-visible:ring-2 focus-visible:ring-action sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
           >
             <span aria-hidden="true">⋯</span>
           </button>
@@ -202,7 +211,7 @@ function Bubble({
         </div>
       ) : null}
       {mode === 'confirm' ? (
-        <div className="mt-1 rounded-[12px] border border-sand-border bg-white p-3 text-sm max-w-[320px]" role="alertdialog" aria-label="Unsend message">
+        <div className="mt-1 rounded-[12px] border border-line-strong bg-surface p-3 text-sm max-w-[320px]" role="alertdialog" aria-label="Unsend message">
           <p>Unsend this message? It is removed for both of you.</p>
           <span className="mt-2 flex gap-2 justify-end">
             <button type="button" className={quiet} onClick={() => setMode('view')}>
@@ -219,7 +228,7 @@ function Bubble({
           {error}
         </p>
       ) : null}
-      <span className="mt-0.5 flex gap-2 items-center text-xs text-charcoal/60">
+      <span className="mt-0.5 flex gap-2 items-center text-xs text-muted">
         {shortTime(message.createdAt)}
         {message.editedAt && !removed ? <span>Edited</span> : null}
         {mine && showState ? <StateLabel state={message.state} /> : null}
@@ -271,9 +280,9 @@ function CompanyTools({
   const assignedTitle = seats.find((s) => s.id === conv.assignedSeatId)?.title;
 
   return (
-    <div className="border-b border-sand-border bg-white px-4 py-2.5 text-sm">
+    <div className="border-b border-line-strong bg-surface px-4 py-2.5 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-charcoal/70">{conv.assignedSeatId ? `Assigned to ${assignedTitle ?? 'a seat'}` : 'Not assigned'}</span>
+        <span className="text-muted">{conv.assignedSeatId ? `Assigned to ${assignedTitle ?? 'a card'}` : 'Not assigned'}</span>
         {isAdmin && seats.length ? (
           <>
             <label htmlFor="assign-seat" className="sr-only">
@@ -284,7 +293,7 @@ function CompanyTools({
               value={conv.assignedSeatId ?? ''}
               disabled={busy}
               onChange={(e) => e.target.value && void run(() => onAssign(e.target.value))}
-              className="min-h-[40px] rounded-[10px] border border-sand-border bg-white px-2 text-sm"
+              className="min-h-[40px] rounded-[10px] border border-line-strong bg-surface px-2 text-sm"
             >
               <option value="">Assign to…</option>
               {seats.map((s) => (
@@ -313,16 +322,16 @@ function CompanyTools({
         </p>
       ) : null}
       {open ? (
-        <div className="mt-3 rounded-[12px] bg-warm-paper p-3">
-          <p className="text-xs font-semibold text-charcoal/70">Internal notes. Only your team sees these.</p>
+        <div className="mt-3 rounded-[12px] bg-page p-3">
+          <p className="text-xs font-semibold text-muted">Internal notes. Only your team sees these.</p>
           <ul className="mt-2 space-y-2">
             {(notes ?? []).map((n) => (
-              <li key={n.id} className="rounded-[10px] bg-white border border-sand-border px-3 py-2">
+              <li key={n.id} className="rounded-[10px] bg-surface border border-line-strong px-3 py-2">
                 <span className="whitespace-pre-wrap">{n.text}</span>
-                <span className="block text-xs text-charcoal/60 mt-1">{shortTime(n.createdAt)}</span>
+                <span className="block text-xs text-muted mt-1">{shortTime(n.createdAt)}</span>
               </li>
             ))}
-            {notes && !notes.length ? <li className="text-charcoal/65">No notes yet.</li> : null}
+            {notes && !notes.length ? <li className="text-muted">No notes yet.</li> : null}
           </ul>
           <form
             className="mt-2 flex gap-2"
@@ -485,7 +494,7 @@ export function Thread(props: ThreadProps) {
 
   return (
     <section className="flex flex-col h-full min-h-0" aria-label={`Conversation with ${other.name}`}>
-      <header className="flex items-center gap-3 px-4 h-16 border-b border-sand-border bg-white shrink-0">
+      <header className="flex items-center gap-3 px-4 h-16 border-b border-line-strong bg-surface shrink-0">
         <button type="button" onClick={props.onBack} className="md:hidden min-h-[44px] px-2 -ml-2 font-bold text-sm" aria-label="Back to conversations">
           ←
         </button>
@@ -500,7 +509,7 @@ export function Thread(props: ThreadProps) {
               other.name
             )}
           </h2>
-          <p className="text-xs text-charcoal/65 truncate">
+          <p className="text-xs text-muted truncate">
             {props.typing ? 'Typing…' : conv.otherOnline ? 'Online' : other.headline ?? (other.type === 'company' ? 'Company' : 'Member')}
           </p>
         </div>
@@ -511,7 +520,7 @@ export function Thread(props: ThreadProps) {
       ) : null}
 
       {incoming ? (
-        <div className="border-b border-sand-border bg-white px-4 py-3 text-sm" role="region" aria-label="Message request">
+        <div className="border-b border-line-strong bg-surface px-4 py-3 text-sm" role="region" aria-label="Message request">
           <p>
             <strong>{other.name}</strong> wants to message you. They cannot send more until you accept. They are not told if you ignore it.
           </p>
@@ -531,7 +540,7 @@ export function Thread(props: ThreadProps) {
         </div>
       ) : null}
 
-      <div className="flex-1 min-h-0 overflow-y-auto bg-warm-paper px-4 py-4">
+      <div className="flex-1 min-h-0 overflow-y-auto bg-page px-4 py-4">
         {props.hasOlder ? (
           <div className="text-center mb-3">
             <button type="button" className={quiet} onClick={props.onLoadOlder} disabled={props.loading}>
@@ -539,7 +548,7 @@ export function Thread(props: ThreadProps) {
             </button>
           </div>
         ) : null}
-        {props.loading && !messages.length ? <p className="text-sm text-charcoal/65" aria-busy="true">Loading messages…</p> : null}
+        {props.loading && !messages.length ? <p className="text-sm text-muted" aria-busy="true">Loading messages…</p> : null}
         <ul className="space-y-3">
           {messages.map((m) => (
             <Bubble
@@ -559,16 +568,16 @@ export function Thread(props: ThreadProps) {
           ))}
           {outbox.map((item) => (
             <li key={item.clientMessageId} className="flex flex-col items-end">
-              <div className="max-w-[85%] sm:max-w-[70%] rounded-[16px] px-3.5 py-2.5 text-[15px] whitespace-pre-wrap break-words bg-charcoal/80 text-warm-paper">
+              <div className="max-w-[85%] sm:max-w-[70%] rounded-[16px] px-3.5 py-2.5 text-[15px] whitespace-pre-wrap break-words bg-selected text-ink">
                 {item.text}
                 {item.attachmentIds && item.attachmentIds.length > 0 ? (
                   <span className="block mt-1 text-xs opacity-75">
-                    📎 {item.attachmentIds.length} {item.attachmentIds.length === 1 ? 'attachment' : 'attachments'}
+                    <Paperclip className="inline w-3.5 h-3.5 mr-1" aria-hidden="true" />{item.attachmentIds.length} {item.attachmentIds.length === 1 ? 'attachment' : 'attachments'}
                   </span>
                 ) : null}
               </div>
               {item.status === 'sending' ? (
-                <span className="mt-0.5 text-xs text-charcoal/60">Sending…</span>
+                <span className="mt-0.5 text-xs text-muted">Sending…</span>
               ) : (
                 <span className="mt-0.5 flex flex-wrap gap-2 items-center justify-end text-xs" role="status">
                   <span className="text-error font-semibold">{item.offline ? 'Not sent yet. It will send when you are back online.' : item.error ?? 'Not sent.'}</span>
@@ -586,13 +595,13 @@ export function Thread(props: ThreadProps) {
         <div ref={endRef} />
       </div>
 
-      <footer className="border-t border-sand-border bg-white px-4 py-3 shrink-0">
+      <footer className="border-t border-line-strong bg-surface px-4 py-3 shrink-0">
         {waiting ? (
-          <p className="text-sm text-charcoal/75" role="status">
+          <p className="text-sm text-muted" role="status">
             Request sent. You can send more messages after {other.name} accepts.
           </p>
         ) : incoming ? (
-          <p className="text-sm text-charcoal/75">Accept the request to reply, or reply below to accept it.</p>
+          <p className="text-sm text-muted">Accept the request to reply, or reply below to accept it.</p>
         ) : null}
         {!waiting ? (
           <form
@@ -603,9 +612,9 @@ export function Thread(props: ThreadProps) {
             }}
           >
             {replyTo ? (
-              <div className="flex items-center gap-2 rounded-[10px] bg-warm-paper px-3 py-2 text-sm">
+              <div className="flex items-center gap-2 rounded-[10px] bg-page px-3 py-2 text-sm">
                 <span className="truncate">
-                  Replying to: <span className="text-charcoal/70">{(replyTo.text ?? '').slice(0, 80)}</span>
+                  Replying to: <span className="text-muted">{(replyTo.text ?? '').slice(0, 80)}</span>
                 </span>
                 <button type="button" className="ml-auto underline min-h-[32px]" onClick={() => setReplyTo(null)}>
                   Cancel reply
@@ -617,12 +626,12 @@ export function Thread(props: ThreadProps) {
                 {stagedAttachments.map((att) => (
                   <div
                     key={att.tempId}
-                    className="flex items-center gap-1.5 rounded-[10px] border border-sand-border bg-warm-paper px-2.5 py-1 text-xs"
+                    className="flex items-center gap-1.5 rounded-[10px] border border-line-strong bg-page px-2.5 py-1 text-xs"
                   >
                     <span className="truncate max-w-[140px]">{att.name}</span>
-                    <span className="text-charcoal/60">({formatBytes(att.sizeBytes)})</span>
+                    <span className="text-muted">({formatBytes(att.sizeBytes)})</span>
                     {att.uploading ? (
-                      <span className="text-bridge-orange font-bold text-[11px]" aria-live="polite">Uploading…</span>
+                      <span className="text-ink font-bold text-[11px]" aria-live="polite">Uploading…</span>
                     ) : att.error ? (
                       <span className="text-error font-bold text-[11px]">{att.error}</span>
                     ) : null}
@@ -630,7 +639,7 @@ export function Thread(props: ThreadProps) {
                       type="button"
                       onClick={() => removeStagedAttachment(att.tempId)}
                       aria-label={`Remove ${att.name}`}
-                      className="min-w-[32px] min-h-[32px] flex items-center justify-center font-bold text-charcoal/60 hover:text-charcoal"
+                      className="min-w-[32px] min-h-[32px] flex items-center justify-center font-bold text-muted hover:text-ink"
                     >
                       ×
                     </button>
@@ -642,6 +651,23 @@ export function Thread(props: ThreadProps) {
               <p role="alert" className="text-xs text-error">
                 {attachError}
               </p>
+            ) : null}
+            {props.companyInbox ? (
+              <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Quick replies">
+                {QUICK_REPLIES.map((reply) => (
+                  <button
+                    key={reply}
+                    type="button"
+                    onClick={() => {
+                      setDraft((d) => (d.trim() ? `${d.trimEnd()} ${reply}` : reply));
+                      composerRef.current?.focus();
+                    }}
+                    className="shrink-0 min-h-[36px] max-w-[260px] truncate px-3 rounded-full border border-line-strong bg-surface text-xs font-semibold hover:bg-selected"
+                  >
+                    {reply}
+                  </button>
+                ))}
+              </div>
             ) : null}
             <div className="flex gap-2 items-end">
               <label htmlFor="chat-file-input" className="sr-only">
@@ -660,14 +686,12 @@ export function Thread(props: ThreadProps) {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="min-w-[44px] min-h-[44px] rounded-[12px] border border-sand-border bg-white flex items-center justify-center text-charcoal hover:bg-warm-paper disabled:opacity-50"
+                className="min-w-[44px] min-h-[44px] rounded-[12px] border border-line-strong bg-surface flex items-center justify-center text-ink hover:bg-page disabled:opacity-50"
                 aria-label="Add attachment"
                 title="Add attachment (images or PDF, max 25 MB)"
                 disabled={stagedAttachments.length >= 10}
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
-                </svg>
+                <Paperclip className="w-5 h-5" aria-hidden="true" />
               </button>
               <label htmlFor="composer" className="sr-only">
                 Message {other.name}
@@ -699,7 +723,7 @@ export function Thread(props: ThreadProps) {
                 Send
               </button>
             </div>
-            {draft.length > 3800 ? <p className="text-xs text-charcoal/65">{4000 - draft.length} characters left</p> : null}
+            {draft.length > 3800 ? <p className="text-xs text-muted">{4000 - draft.length} characters left</p> : null}
           </form>
         ) : null}
       </footer>

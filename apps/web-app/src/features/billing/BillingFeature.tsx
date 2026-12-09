@@ -83,11 +83,11 @@ export function BillingFeature({ userRole = 'owner' }: BillingFeatureProps) {
 
   if (isLoading) {
     return (
-      <div className="p-6 md:p-10 max-w-6xl mx-auto text-[#F5F5F7]">
+      <div className="p-6 md:p-10 max-w-6xl mx-auto text-ink">
         <div className="animate-pulse space-y-6">
-          <div className="h-8 w-64 bg-[#252224] rounded" />
-          <div className="h-48 bg-[#1c1917] rounded-xl border border-[#2d2a2e]" />
-          <div className="h-64 bg-[#1c1917] rounded-xl border border-[#2d2a2e]" />
+          <div className="h-8 w-64 bg-surface rounded" />
+          <div className="h-48 bg-surface rounded-xl border border-line" />
+          <div className="h-64 bg-surface rounded-xl border border-line" />
         </div>
       </div>
     );
@@ -95,14 +95,14 @@ export function BillingFeature({ userRole = 'owner' }: BillingFeatureProps) {
 
   if (error) {
     return (
-      <div className="p-6 md:p-10 max-w-6xl mx-auto text-[#F5F5F7]">
-        <div role="alert" className="p-4 rounded-lg bg-red-950/60 border border-red-800 text-red-200">
+      <div className="p-6 md:p-10 max-w-6xl mx-auto text-ink">
+        <div role="alert" className="p-4 rounded-lg bg-status-lost-bg border border-line-strong text-status-lost-text">
           <p className="font-semibold mb-1">Could not load your plan. Try again.</p>
           <p className="text-sm">{error}</p>
           <button
             type="button"
             onClick={loadData}
-            className="mt-3 min-h-[44px] px-4 py-2 rounded bg-red-800 hover:bg-red-700 text-white text-xs font-semibold"
+            className="mt-3 min-h-[44px] px-4 py-2 rounded bg-status-lost-bg hover:bg-status-lost-bg text-ink text-xs font-semibold"
           >
             Retry
           </button>
@@ -115,27 +115,27 @@ export function BillingFeature({ userRole = 'owner' }: BillingFeatureProps) {
   const pricePaise = interval === 'annual' ? currentPlanDetails?.priceAnnualPaise : currentPlanDetails?.priceMonthlyPaise;
 
   return (
-    <div className="p-6 md:p-10 max-w-6xl mx-auto text-[#F5F5F7] min-h-screen">
+    <div className="max-w-6xl text-ink">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-[#2d2a2e] pb-6 mb-8">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-line pb-6 mb-8">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-[#FFFFFF] tracking-tight">
-            Plans & Billing
+          <h1 className="text-2xl md:text-[28px] md:leading-9 font-bold text-ink tracking-tight">
+            Plan and billing
           </h1>
-          <p className="text-sm text-[#9CA3AF] mt-1">
-            Manage your subscription, seat allocation, and download official GST tax invoices
+          <p className="text-sm text-muted mt-1">
+            Your plan, how many cards you can have, and your GST invoices.
           </p>
         </div>
 
         {/* Interval toggle */}
-        <div className="flex items-center gap-2 bg-[#1c1917] border border-[#2d2a2e] rounded-lg p-1.5 self-start md:self-auto">
+        <div className="flex items-center gap-2 bg-surface border border-line rounded-lg p-1.5 self-start md:self-auto">
           <button
             type="button"
             onClick={() => setInterval('monthly')}
             className={`min-h-[44px] px-4 py-1.5 rounded-md text-xs font-semibold transition-colors ${
               interval === 'monthly'
-                ? 'bg-[#2d2a2e] text-[#FFFFFF] shadow'
-                : 'text-[#9CA3AF] hover:text-[#FFFFFF]'
+                ? 'bg-surface text-ink shadow'
+                : 'text-muted hover:text-ink'
             }`}
           >
             Monthly
@@ -145,12 +145,12 @@ export function BillingFeature({ userRole = 'owner' }: BillingFeatureProps) {
             onClick={() => setInterval('annual')}
             className={`min-h-[44px] px-4 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors ${
               interval === 'annual'
-                ? 'bg-[#2d2a2e] text-[#FFFFFF] shadow'
-                : 'text-[#9CA3AF] hover:text-[#FFFFFF]'
+                ? 'bg-surface text-ink shadow'
+                : 'text-muted hover:text-ink'
             }`}
           >
             <span>Annual</span>
-            <span className="text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-800 px-1.5 py-0.5 rounded-full font-bold">
+            <span className="text-[10px] bg-status-won-bg text-status-won-text border border-line-strong px-1.5 py-0.5 rounded-full font-bold">
               Save 20%
             </span>
           </button>
@@ -168,50 +168,50 @@ export function BillingFeature({ userRole = 'owner' }: BillingFeatureProps) {
 
       {/* Current Plan Overview Card */}
       {!subscription ? (
-        <div className="rounded-xl border border-[#2d2a2e] bg-[#1c1917] p-6 md:p-8 mb-8">
-          <h2 className="text-xl font-bold text-[#FFFFFF]">No paid plan yet</h2>
-          <p className="text-sm text-[#9CA3AF] mt-1">Choose a plan to add paid seats for your team.</p>
+        <div className="rounded-xl border border-line bg-surface p-6 md:p-8 mb-8">
+          <h2 className="text-xl font-bold text-ink">No paid plan yet</h2>
+          <p className="text-sm text-muted mt-1">Choose a plan to give more people their own card.</p>
           {userRole === 'owner' || userRole === 'admin' ? (
             <button
               type="button"
               onClick={() => setIsPlanModalOpen(true)}
-              className="mt-4 min-h-[44px] px-4 py-2 rounded-lg bg-[#f37021] hover:bg-[#ff7a29] text-[#131213] font-semibold text-xs"
+              className="mt-4 min-h-[44px] px-4 py-2 rounded-lg bg-action hover:bg-action-hover text-on-action font-semibold text-xs"
             >
               Choose a plan
             </button>
           ) : null}
         </div>
       ) : (
-        <div className="rounded-xl border border-[#2d2a2e] bg-[#1c1917] p-6 md:p-8 mb-8 shadow-xl">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-6 border-b border-[#2d2a2e]">
+        <div className="rounded-xl border border-line bg-surface p-6 md:p-8 mb-8 shadow-xl">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-6 border-b border-line">
             <div>
               <div className="flex items-center gap-3 mb-2">
-                <span className="text-xs uppercase tracking-widest text-[#9CA3AF] font-bold">
+                <span className="text-xs text-muted font-bold">
                   Current Subscription
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-950 text-emerald-400 border border-emerald-800 uppercase tracking-wider">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-status-won-bg text-status-won-text border border-line-strong">
                   {subscription.status}
                 </span>
               </div>
-              <h2 className="text-2xl font-extrabold text-[#FFFFFF] capitalize flex items-center gap-2">
+              <h2 className="text-2xl font-extrabold text-ink capitalize flex items-center gap-2">
                 {currentPlanDetails?.name ?? subscription.plan} Plan
               </h2>
-              <p className="text-sm text-[#9CA3AF] mt-1">
+              <p className="text-sm text-muted mt-1">
                 {currentPlanDetails?.description}
               </p>
             </div>
 
             <div className="text-left md:text-right">
               {pricePaise !== undefined && (
-                <div className="text-3xl font-extrabold text-[#FFFFFF] font-mono">
+                <div className="text-3xl font-extrabold text-ink font-mono">
                   ₹{Math.round(pricePaise / 100)}
-                  <span className="text-xs font-normal text-[#9CA3AF] font-sans">
-                    /seat/month
+                  <span className="text-xs font-normal text-muted font-sans">
+                    per card, per month
                   </span>
                 </div>
               )}
-              <div className="text-xs text-[#9CA3AF] mt-1">
-                Billing Interval: <span className="font-semibold text-[#FFFFFF] capitalize">{interval}</span>
+              <div className="text-xs text-muted mt-1">
+                Billing Interval: <span className="font-semibold text-ink capitalize">{interval}</span>
               </div>
             </div>
           </div>
@@ -219,15 +219,15 @@ export function BillingFeature({ userRole = 'owner' }: BillingFeatureProps) {
           {/* Seat Usage & Actions */}
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pt-6">
             <div className="space-y-1">
-              <span className="text-xs text-[#9CA3AF] uppercase font-bold tracking-wider">
-                Seat Allocation
+              <span className="text-sm text-muted font-semibold">
+                Cards in your plan
               </span>
-              <div className="text-lg font-bold text-[#FFFFFF]">
-                {subscription.seats} seats active
+              <div className="text-lg font-bold text-ink">
+                {subscription.seats} {subscription.seats === 1 ? 'card' : 'cards'} in use
               </div>
               {currentPlanDetails?.limits?.seats !== undefined && (
-                <div className="text-xs text-[#6B7280]">
-                  Up to {currentPlanDetails.limits.seats} seats on this tier
+                <div className="text-xs text-muted">
+                  Up to {currentPlanDetails.limits.seats} cards on this plan
                 </div>
               )}
             </div>
@@ -237,14 +237,14 @@ export function BillingFeature({ userRole = 'owner' }: BillingFeatureProps) {
                 <button
                   type="button"
                   onClick={() => setIsSeatModalOpen(true)}
-                  className="min-h-[44px] px-4 py-2 rounded-lg border border-[#2d2a2e] bg-[#252224] hover:bg-[#2d2a2e] text-[#D1D5DB] font-semibold text-xs transition-colors"
+                  className="min-h-[44px] px-4 py-2 rounded-lg border border-line bg-surface hover:bg-surface text-muted font-semibold text-xs transition-colors"
                 >
-                  Add / Remove Seats
+                  Change the number of cards
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsPlanModalOpen(true)}
-                  className="min-h-[44px] px-4 py-2 rounded-lg bg-[#f37021] hover:bg-[#ff7a29] text-[#131213] font-semibold text-xs transition-colors duration-150 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#f37021]"
+                  className="min-h-[44px] px-4 py-2 rounded-lg bg-action hover:bg-action-hover text-on-action font-semibold text-xs transition-colors duration-150 cursor-pointer focus:outline-none focus:ring-2 focus:ring-action"
                 >
                   Change Plan
                 </button>
@@ -258,11 +258,11 @@ export function BillingFeature({ userRole = 'owner' }: BillingFeatureProps) {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-lg font-bold text-[#FFFFFF]">
-              GST Tax Invoices & Statements
+            <h3 className="text-lg font-bold text-ink">
+              GST invoices
             </h3>
-            <p className="text-xs text-[#9CA3AF]">
-              All payments generate compliant GST invoices with CGST/SGST or IGST tax breakdowns
+            <p className="text-xs text-muted">
+              Every payment comes with a GST invoice that shows CGST and SGST, or IGST.
             </p>
           </div>
         </div>

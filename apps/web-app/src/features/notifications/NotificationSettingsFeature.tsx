@@ -30,12 +30,12 @@ type ConfigurableCategory =
 
 const CATEGORIES: Array<{ id: ConfigurableCategory; label: string; desc: string }> = [
   { id: 'lead', label: 'New leads', desc: 'When someone shares details via your digital cards' },
-  { id: 'invite', label: 'Team invitations', desc: 'Seat allocations and company invitations' },
+  { id: 'invite', label: 'Team invitations', desc: 'Cards given to you and invitations to join a company' },
   { id: 'message', label: 'Chat messages', desc: 'Direct messages and offline enquiry replies' },
   { id: 'access_request', label: 'Access requests', desc: 'Colleagues asking to join your company' },
   { id: 'follow', label: 'Followers', desc: 'When a member or company follows your profile' },
-  { id: 'assignment', label: 'Enquiry assignments', desc: 'Customer enquiries routed to your seat' },
-  { id: 'kyb', label: 'Business verification', desc: 'KYB verification status updates' },
+  { id: 'assignment', label: 'Enquiry assignments', desc: 'Customer enquiries sent to your card' },
+  { id: 'kyb', label: 'Business verification', desc: 'Updates on your business verification' },
   { id: 'milestone', label: 'Card milestones', desc: 'Card view and contact save milestones' },
   { id: 'nfc', label: 'NFC order status', desc: 'Card printing, encoding, and courier tracking' },
   { id: 'billing', label: 'Billing & invoices', desc: 'Subscription receipts, GST invoices, and renewal alerts' },
@@ -143,8 +143,8 @@ export const NotificationSettingsFeature: React.FC = () => {
   if (loading) {
     return (
       <div className="max-w-4xl mx-auto p-6 space-y-4" aria-busy="true">
-        <div className="h-8 w-60 bg-white/10 rounded animate-pulse motion-reduce:animate-none" />
-        <div className="h-40 bg-white/5 rounded-xl animate-pulse motion-reduce:animate-none" />
+        <div className="h-8 w-60 bg-selected rounded animate-pulse motion-reduce:animate-none" />
+        <div className="h-40 bg-selected rounded-xl animate-pulse motion-reduce:animate-none" />
       </div>
     );
   }
@@ -152,11 +152,11 @@ export const NotificationSettingsFeature: React.FC = () => {
   if (error && !prefs) {
     return (
       <div className="max-w-4xl mx-auto p-6 text-center space-y-4">
-        <p className="text-red-400 text-sm">{error}</p>
+        <p className="text-status-lost-text text-sm">{error}</p>
         <button
           type="button"
           onClick={fetchPrefs}
-          className="min-h-[44px] px-4 py-2 inline-flex items-center gap-2 rounded-lg bg-white/10 text-xs font-semibold text-warm-paper hover:bg-white/20"
+          className="min-h-[44px] px-4 py-2 inline-flex items-center gap-2 rounded-lg bg-selected text-xs font-semibold text-ink hover:bg-selected"
         >
           <RefreshCw className="w-4 h-4" aria-hidden="true" />
           Retry
@@ -170,12 +170,12 @@ export const NotificationSettingsFeature: React.FC = () => {
   return (
     <div className="max-w-4xl mx-auto space-y-8" data-testid="notification-settings-page">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-line">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-warm-paper">
+          <h1 className="text-2xl font-bold tracking-tight text-ink">
             Notification Preferences
           </h1>
-          <p className="text-sm text-warm-paper/60 mt-1">
+          <p className="text-sm text-muted mt-1">
             Choose where and when you receive alerts across channels and quiet hours.
           </p>
         </div>
@@ -185,7 +185,7 @@ export const NotificationSettingsFeature: React.FC = () => {
           onClick={handleSave}
           disabled={saving}
           data-testid="save-preferences-btn"
-          className="min-h-[44px] px-5 py-2.5 inline-flex items-center gap-2 rounded-xl bg-bridge-orange text-[#241A10] font-bold text-sm shadow hover:opacity-95 disabled:opacity-50 transition-all"
+          className="min-h-[44px] px-5 py-2.5 inline-flex items-center gap-2 rounded-xl bg-action text-on-action font-bold text-sm shadow hover:opacity-95 disabled:opacity-50 transition-all"
         >
           <Save className="w-4 h-4" aria-hidden="true" />
           {saving ? 'Saving...' : 'Save preferences'}
@@ -195,26 +195,26 @@ export const NotificationSettingsFeature: React.FC = () => {
       {success ? (
         <div
           role="status"
-          className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-950/20 text-emerald-300 text-sm flex items-center gap-2.5"
+          className="p-4 rounded-xl border border-line-strong bg-status-won-bg text-status-won-text text-sm flex items-center gap-2.5"
         >
-          <Check className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+          <Check className="w-4 h-4 text-status-won-text shrink-0" aria-hidden="true" />
           {success}
         </div>
       ) : null}
 
       {error ? (
-        <div role="alert" className="p-4 rounded-xl border border-red-500/30 bg-red-950/20 text-red-300 text-sm">
+        <div role="alert" className="p-4 rounded-xl border border-line-strong bg-status-lost-bg text-status-lost-text text-sm">
           {error}
         </div>
       ) : null}
 
       {/* Language Section */}
-      <section className="p-6 rounded-2xl border border-white/[0.08] bg-[#272425] space-y-4">
+      <section className="p-6 rounded-2xl border border-line bg-surface space-y-4">
         <div className="flex items-center gap-3">
-          <Globe className="w-5 h-5 text-bridge-orange shrink-0" aria-hidden="true" />
+          <Globe className="w-5 h-5 text-ink shrink-0" aria-hidden="true" />
           <div>
-            <h2 className="text-base font-bold text-warm-paper">Preferred Notification Language</h2>
-            <p className="text-xs text-warm-paper/60">
+            <h2 className="text-base font-bold text-ink">Preferred Notification Language</h2>
+            <p className="text-xs text-muted">
               Template notifications (email, SMS, in-app) will be rendered in this language.
             </p>
           </div>
@@ -227,12 +227,12 @@ export const NotificationSettingsFeature: React.FC = () => {
             data-testid="locale-en-btn"
             className={`min-h-[44px] p-3 rounded-xl border text-sm font-semibold flex items-center justify-between transition-colors ${
               prefs.locale === 'en'
-                ? 'border-bridge-orange bg-bridge-orange/10 text-warm-paper'
-                : 'border-white/10 bg-white/5 text-warm-paper/70 hover:bg-white/10'
+                ? 'border-ink bg-selected text-ink'
+                : 'border-line bg-selected text-muted hover:bg-selected'
             }`}
           >
             <span>English</span>
-            {prefs.locale === 'en' ? <Check className="w-4 h-4 text-bridge-orange" /> : null}
+            {prefs.locale === 'en' ? <Check className="w-4 h-4 text-ink" /> : null}
           </button>
 
           <button
@@ -241,24 +241,24 @@ export const NotificationSettingsFeature: React.FC = () => {
             data-testid="locale-hi-btn"
             className={`min-h-[44px] p-3 rounded-xl border text-sm font-semibold flex items-center justify-between transition-colors ${
               prefs.locale === 'hi'
-                ? 'border-bridge-orange bg-bridge-orange/10 text-warm-paper'
-                : 'border-white/10 bg-white/5 text-warm-paper/70 hover:bg-white/10'
+                ? 'border-ink bg-selected text-ink'
+                : 'border-line bg-selected text-muted hover:bg-selected'
             }`}
           >
             <span>हिन्दी (Hindi)</span>
-            {prefs.locale === 'hi' ? <Check className="w-4 h-4 text-bridge-orange" /> : null}
+            {prefs.locale === 'hi' ? <Check className="w-4 h-4 text-ink" /> : null}
           </button>
         </div>
       </section>
 
       {/* Quiet Hours Section */}
-      <section className="p-6 rounded-2xl border border-white/[0.08] bg-[#272425] space-y-4">
+      <section className="p-6 rounded-2xl border border-line bg-surface space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Clock className="w-5 h-5 text-bridge-orange shrink-0" aria-hidden="true" />
+            <Clock className="w-5 h-5 text-ink shrink-0" aria-hidden="true" />
             <div>
-              <h2 className="text-base font-bold text-warm-paper">Quiet Hours</h2>
-              <p className="text-xs text-warm-paper/60">
+              <h2 className="text-base font-bold text-ink">Quiet Hours</h2>
+              <p className="text-xs text-muted">
                 Silence SMS, WhatsApp and Push alerts overnight. Critical security alerts and legal notices always bypass quiet hours.
               </p>
             </div>
@@ -272,38 +272,38 @@ export const NotificationSettingsFeature: React.FC = () => {
               data-testid="quiet-hours-toggle"
               className="sr-only peer"
             />
-            <div className="w-11 h-6 bg-white/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[14px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-bridge-orange" />
-            <span className="ml-3 text-xs font-semibold text-warm-paper">
+            <div className="w-11 h-6 bg-line-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[14px] after:left-[2px] after:bg-surface after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-action" />
+            <span className="ml-3 text-xs font-semibold text-ink">
               {prefs.quietHours.enabled ? 'Enabled' : 'Disabled'}
             </span>
           </label>
         </div>
 
         {prefs.quietHours.enabled ? (
-          <div className="pt-3 border-t border-white/[0.08] flex flex-wrap items-center gap-4 text-sm">
+          <div className="pt-3 border-t border-line flex flex-wrap items-center gap-4 text-sm">
             <div className="flex items-center gap-2">
-              <span className="text-xs text-warm-paper/70 font-semibold">Start:</span>
+              <span className="text-xs text-muted font-semibold">Start:</span>
               <input
                 type="time"
                 value={prefs.quietHours.start}
                 onChange={(e) => handleTimeChange('start', e.target.value)}
-                data-testid="quiet-start-input"
-                className="min-h-[40px] px-3 py-1.5 rounded-lg border border-white/10 bg-white/5 text-warm-paper text-xs font-semibold focus:outline-bridge-orange"
+                aria-label="Quiet hours start" data-testid="quiet-start-input"
+                className="min-h-[40px] px-3 py-1.5 rounded-lg border border-line bg-selected text-ink text-xs font-semibold focus:outline-action"
               />
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-xs text-warm-paper/70 font-semibold">End:</span>
+              <span className="text-xs text-muted font-semibold">End:</span>
               <input
                 type="time"
                 value={prefs.quietHours.end}
                 onChange={(e) => handleTimeChange('end', e.target.value)}
-                data-testid="quiet-end-input"
-                className="min-h-[40px] px-3 py-1.5 rounded-lg border border-white/10 bg-white/5 text-warm-paper text-xs font-semibold focus:outline-bridge-orange"
+                aria-label="Quiet hours end" data-testid="quiet-end-input"
+                className="min-h-[40px] px-3 py-1.5 rounded-lg border border-line bg-selected text-ink text-xs font-semibold focus:outline-action"
               />
             </div>
 
-            <span className="text-xs text-warm-paper/40 ml-auto">
+            <span className="text-xs text-muted ml-auto">
               Timezone: Indian Standard Time (IST, UTC+5:30)
             </span>
           </div>
@@ -311,10 +311,10 @@ export const NotificationSettingsFeature: React.FC = () => {
       </section>
 
       {/* Channel Matrix Section */}
-      <section className="p-6 rounded-2xl border border-white/[0.08] bg-[#272425] space-y-6">
+      <section className="p-6 rounded-2xl border border-line bg-surface space-y-6">
         <div>
-          <h2 className="text-base font-bold text-warm-paper">Alert Channels by Category</h2>
-          <p className="text-xs text-warm-paper/60 mt-0.5">
+          <h2 className="text-base font-bold text-ink">Alert Channels by Category</h2>
+          <p className="text-xs text-muted mt-0.5">
             Select which channels receive notifications for each type of activity.
           </p>
         </div>
@@ -322,7 +322,7 @@ export const NotificationSettingsFeature: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm" role="table">
             <thead>
-              <tr className="border-b border-white/10 text-xs text-warm-paper/60">
+              <tr className="border-b border-line text-xs text-muted">
                 <th className="pb-3 font-semibold min-w-[200px]">Activity Category</th>
                 <th className="pb-3 text-center font-semibold px-3">In-App</th>
                 <th className="pb-3 text-center font-semibold px-3">Email</th>
@@ -341,10 +341,10 @@ export const NotificationSettingsFeature: React.FC = () => {
                   push: true,
                 };
                 return (
-                  <tr key={cat.id} className="hover:bg-white/[0.02] transition-colors">
+                  <tr key={cat.id} className="hover:bg-selected transition-colors">
                     <td className="py-4 pr-4">
-                      <div className="font-bold text-warm-paper text-sm">{cat.label}</div>
-                      <div className="text-xs text-warm-paper/50">{cat.desc}</div>
+                      <div className="font-bold text-ink text-sm">{cat.label}</div>
+                      <div className="text-xs text-muted">{cat.desc}</div>
                     </td>
                     {(['in_app', 'email', 'sms', 'whatsapp', 'push'] as const).map((channel) => (
                       <td key={channel} className="py-4 px-3 text-center">
@@ -355,8 +355,8 @@ export const NotificationSettingsFeature: React.FC = () => {
                           aria-label={`${cat.label} via ${channel}`}
                           className={`w-8 h-8 rounded-lg inline-flex items-center justify-center transition-colors ${
                             row[channel]
-                              ? 'bg-bridge-orange/20 text-bridge-orange hover:bg-bridge-orange/30'
-                              : 'bg-white/5 text-warm-paper/30 hover:bg-white/10'
+                              ? 'bg-selected text-ink hover:bg-selected'
+                              : 'bg-selected text-muted hover:bg-selected'
                           }`}
                         >
                           <Check

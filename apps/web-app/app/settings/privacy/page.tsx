@@ -1,10 +1,9 @@
-import { PrivacySettingsApp } from '../../../src/features/privacy/PrivacySettingsApp';
+'use client';
 
-export const metadata = {
-  title: 'Privacy & Data Rights | OneBridge Grid',
-  description: 'Manage your visibility, communications, and statutory data rights under DPDP Act 2023.',
-};
+import React from 'react';
+import { PrivacySettingsApp } from '../../../src/features/privacy/PrivacySettingsApp';
+import { CompanyOrMemberFrame } from '../../../src/shell/CompanyOrMemberFrame';
 
 export default function PrivacySettingsPage() {
-  return <PrivacySettingsApp />;
+  return <CompanyOrMemberFrame>{() => <PrivacySettingsApp />}</CompanyOrMemberFrame>;
 }

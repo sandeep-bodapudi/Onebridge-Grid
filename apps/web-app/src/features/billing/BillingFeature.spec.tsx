@@ -99,7 +99,7 @@ describe('Milestone 4: Billing Dashboard & Checkout UI', () => {
         expect(screen.getByText(/Starter Plan/i)).toBeTruthy();
       });
 
-      expect(screen.getByText(/5 seats active/i)).toBeTruthy();
+      expect(screen.getByText(/5 cards in use/i)).toBeTruthy();
       expect(screen.getAllByText(/Annual/i).length).toBeGreaterThan(0);
       expect(screen.getByText(/OB-2627-00001/i)).toBeTruthy();
     });
@@ -178,7 +178,7 @@ describe('Milestone 4: Billing Dashboard & Checkout UI', () => {
       );
 
       expect(screen.getByText('Business')).toBeTruthy();
-      expect(screen.getByText(/Up to 1000 seats/i)).toBeTruthy();
+      expect(screen.getByText(/Up to 1000 cards/i)).toBeTruthy();
       expect(screen.getByText(/Mandatory MFA/i)).toBeTruthy();
 
       const upgradeBtn = screen.getByRole('button', { name: /Upgrade to Business/i });
@@ -202,12 +202,12 @@ describe('Milestone 4: Billing Dashboard & Checkout UI', () => {
         />
       );
 
-      expect(screen.getByText(/Current Seats: 5/i)).toBeTruthy();
+      expect(screen.getByText(/Current total: 5/i)).toBeTruthy();
 
-      const incrementBtn = screen.getByRole('button', { name: /\+ Seat/i });
+      const incrementBtn = screen.getByRole('button', { name: /One more card/i });
       fireEvent.click(incrementBtn);
 
-      expect(screen.getByText(/New Seats: 6/i)).toBeTruthy();
+      expect(screen.getByText(/New total: 6/i)).toBeTruthy();
 
       const confirmBtn = screen.getByRole('button', { name: /Confirm Changes/i });
       await act(async () => {
@@ -231,10 +231,10 @@ describe('Milestone 4: Billing Dashboard & Checkout UI', () => {
         />
       );
 
-      const decrementBtn = screen.getByRole('button', { name: /- Seat/i });
+      const decrementBtn = screen.getByRole('button', { name: /One fewer card/i });
       fireEvent.click(decrementBtn);
 
-      expect(screen.getByText(/Read-Only Seat Warning/i)).toBeTruthy();
+      expect(screen.getByText(/stop being editable/i)).toBeTruthy();
     });
   });
 
@@ -273,6 +273,6 @@ describe('Billing never invents a subscription', () => {
     render(<BillingFeature />);
 
     await waitFor(() => expect(screen.getByText('No paid plan yet')).toBeDefined());
-    expect(screen.queryByText(/seats active|Current Subscription/i)).toBeNull();
+    expect(screen.queryByText(/cards in use|Current Subscription/i)).toBeNull();
   });
 });

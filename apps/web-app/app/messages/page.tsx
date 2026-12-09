@@ -2,8 +2,9 @@
 
 import React from 'react';
 import { useSearchParams } from 'next/navigation';
-import { MemberPageShell } from '../../src/features/profile';
 import { MessagesApp, type NewConversationTarget } from '../../src/features/messages';
+import { CompanyOrMemberFrame } from '../../src/shell/CompanyOrMemberFrame';
+import { useAdmin } from '../../src/shell/AdminFrame';
 
 /** ?to=member:<personId> or company:<tenantId>, with &name= and optional &card=<seatId>. */
 function parseTarget(params: URLSearchParams): NewConversationTarget | undefined {
@@ -13,19 +14,32 @@ function parseTarget(params: URLSearchParams): NewConversationTarget | undefined
   return { type, id, name: (params.get('name') ?? '').slice(0, 120) || (type === 'company' ? 'this company' : 'this member'), viaCardSeatId: params.get('card') || undefined };
 }
 
+/** Inside the company area the session comes from the company frame. */
+function CompanyMessages() {
+  const params = useSearchParams();
+  const { profile, tenantId, role } = useAdmin();
+  return (
+    <MessagesApp
+      session={{ personId: profile?.person?.id ?? '', name: profile?.person?.name, hasCompany: true, companyId: tenantId, companyRole: role }}
+      initialInbox={params.get('inbox') === 'personal' ? 'personal' : 'company'}
+      initialConversationId={params.get('c') ?? undefined}
+      target={parseTarget(params)}
+    />
+  );
+}
+
 function MessagesPageBody() {
   const params = useSearchParams();
   return (
-    <MemberPageShell light>
-      {(session) => (
-        <MessagesApp
-          session={session}
-          initialInbox={params.get('inbox') === 'company' ? 'company' : 'personal'}
-          initialConversationId={params.get('c') ?? undefined}
-          target={parseTarget(params)}
-        />
-      )}
-    </MemberPageShell>
+    <CompanyOrMemberFrame>
+      {(session) =>
+        session ? (
+          <MessagesApp session={session} initialInbox="personal" initialConversationId={params.get('c') ?? undefined} target={parseTarget(params)} />
+        ) : (
+          <CompanyMessages />
+        )
+      }
+    </CompanyOrMemberFrame>
   );
 }
 

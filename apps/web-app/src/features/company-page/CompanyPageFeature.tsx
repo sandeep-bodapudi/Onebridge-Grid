@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle2, ExternalLink, Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Eye, ExternalLink, Plus, Trash2 } from 'lucide-react';
 import { Avatar, Button, Input, PageHeader, Skeleton } from '@onebridge/ui-kit';
 import type { ActorSummary, Branch, CardSummary, CompanyProfileSettings, Organization } from '@onebridge/api-contracts';
 import { apiClient } from '../../api-client';
@@ -13,15 +13,17 @@ export interface CompanyPageFeatureProps {
   onOrganizationSaved?: (org: Organization) => void;
 }
 
-type Tab = 'profile' | 'catalogue' | 'work' | 'documents' | 'people' | 'followers' | 'search';
-const TABS: Array<{ id: Tab; label: string }> = [
-  { id: 'profile', label: 'Profile' },
-  { id: 'catalogue', label: 'Products and services' },
-  { id: 'work', label: 'Work and clients' },
-  { id: 'documents', label: 'Documents' },
-  { id: 'people', label: 'People and enquiries' },
-  { id: 'followers', label: 'Followers' },
-  { id: 'search', label: 'Search engines' },
+type Tab = 'profile' | 'catalogue' | 'work' | 'people' | 'branches' | 'documents' | 'followers' | 'search';
+/** `filled` sections count towards the checklist; the others are settings. */
+const TABS: Array<{ id: Tab; label: string; filled: boolean }> = [
+  { id: 'profile', label: 'About', filled: true },
+  { id: 'catalogue', label: 'Products and services', filled: true },
+  { id: 'work', label: 'Work and clients', filled: true },
+  { id: 'people', label: 'Team', filled: true },
+  { id: 'branches', label: 'Branches', filled: true },
+  { id: 'documents', label: 'Documents', filled: true },
+  { id: 'followers', label: 'Followers', filled: false },
+  { id: 'search', label: 'Search engines', filled: false },
 ];
 
 const SOCIAL = [
@@ -37,12 +39,12 @@ interface ProfileText {
   socialLinks: Record<string, string>;
 }
 
-const panel = 'rounded-[14px] bg-charcoal border border-white/[0.08]';
-const label = 'block text-[13px] font-semibold text-warm-paper/80 mb-1';
+const panel = 'rounded-[14px] bg-surface border border-line';
+const label = 'block text-[13px] font-semibold text-muted mb-1';
 const textarea =
-  'w-full px-3 py-2.5 font-body text-sm rounded-control bg-charcoal text-warm-paper border border-sand-border/30 placeholder:text-warm-paper/40 focus:outline-none focus:border-bridge-orange focus:ring-1 focus:ring-bridge-orange';
+  'w-full px-3 py-2.5 font-body text-sm rounded-[10px] bg-surface text-ink border border-line-strong placeholder:text-muted focus:outline-none focus:border-ink focus:ring-1 focus:ring-action';
 const select =
-  'w-full min-h-[44px] px-3 font-body text-sm rounded-control bg-charcoal text-warm-paper border border-sand-border/30 focus:outline-none focus:border-bridge-orange focus:ring-1 focus:ring-bridge-orange';
+  'w-full min-h-[44px] px-3 font-body text-sm rounded-[10px] bg-surface text-ink border border-line-strong focus:outline-none focus:border-ink focus:ring-1 focus:ring-action';
 
 let idCounter = 0;
 function newId(prefix: string): string {
@@ -73,7 +75,7 @@ const RemoveButton: React.FC<{ onClick: () => void; what: string }> = ({ onClick
     type="button"
     onClick={onClick}
     aria-label={`Remove ${what}`}
-    className="w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-[10px] text-warm-paper/60 hover:text-warm-paper hover:bg-white/10"
+    className="w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-[10px] text-muted hover:text-ink hover:bg-selected"
   >
     <Trash2 className="w-4 h-4" aria-hidden="true" />
   </button>
@@ -84,7 +86,7 @@ const AddButton: React.FC<{ onClick: () => void; children: React.ReactNode; disa
     type="button"
     onClick={onClick}
     disabled={disabled}
-    className="min-h-[44px] px-4 rounded-[10px] border border-dashed border-white/20 text-sm font-bold text-warm-paper/85 inline-flex items-center gap-2 hover:border-white/40 disabled:opacity-50 disabled:cursor-not-allowed"
+    className="min-h-[44px] px-4 rounded-[10px] border border-dashed border-line-strong text-sm font-bold text-muted inline-flex items-center gap-2 hover:border-line-strong disabled:opacity-50 disabled:cursor-not-allowed"
   >
     <Plus className="w-4 h-4" aria-hidden="true" />
     {children}
@@ -109,6 +111,8 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ kind: 'saved' | 'error'; text: string } | null>(null);
+  const [device, setDevice] = useState<'phone' | 'desktop'>('phone');
+  const [showPreview, setShowPreview] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -201,19 +205,30 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
   const isFreePlan = (organization?.plan as string | undefined) === 'free';
   const planName = isFreePlan ? 'the free profile' : 'Starter';
   const shownSeats = new Set(settings.directory.seatIds);
+  const isFilled: Record<string, boolean> = {
+    profile: Boolean(profile.about.trim()),
+    catalogue: settings.products.length + settings.services.length > 0,
+    work: settings.portfolio.length + settings.clientLogos.length > 0,
+    people: settings.directory.enabled && published.length > 0,
+    branches: branches.length > 0,
+    documents: settings.documents.length > 0,
+  };
+  const checklist = TABS.filter((t) => t.filled);
+  const filledCount = checklist.filter((t) => isFilled[t.id]).length;
+  const visibleTabs = TABS.filter((t) => t.id !== 'followers' || features?.has('network_profiles_directory'));
 
   return (
     <div data-testid="company-page-feature">
       <PageHeader
         className="mb-6"
-        title="Company page"
+        title="Company website"
         subtitle={
           publicUrl ? (
             <>
-              Your public page at <span className="font-mono text-warm-paper/80">{publicUrl.replace(/^https?:\/\//, '')}</span>. Branch standee codes open it with that branch first.
+              Your public page is at <span className="font-mono text-muted">{publicUrl.replace(/^https?:\/\//, '')}</span>. A branch’s counter QR stand opens it with that branch first.
             </>
           ) : (
-            'Your public company page.'
+            'What customers see when they open your company page.'
           )
         }
         actions={
@@ -223,7 +238,7 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
                 href={publicUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[44px] px-4 rounded-[10px] border border-white/15 text-sm font-bold inline-flex items-center gap-2 hover:bg-white/10"
+                className="min-h-[44px] px-4 rounded-[10px] border border-line text-sm font-bold inline-flex items-center gap-2 hover:bg-selected"
               >
                 <ExternalLink className="w-4 h-4" aria-hidden="true" />
                 View public page
@@ -240,7 +255,7 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
         <div
           role={status.kind === 'error' ? 'alert' : 'status'}
           className={`mb-4 px-4 py-3 rounded-[12px] text-sm flex items-center gap-2 ${
-            status.kind === 'error' ? 'bg-error/15 border border-error/40' : 'bg-white/[0.06] border border-white/10'
+            status.kind === 'error' ? 'bg-error/15 border border-error/40' : 'bg-selected border border-line'
           }`}
         >
           {status.kind === 'error' ? (
@@ -252,26 +267,44 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
         </div>
       ) : null}
 
-      <div role="tablist" aria-label="Company page sections" className="flex gap-1 overflow-x-auto mb-5 border-b border-white/10">
-        {TABS.filter((t) => t.id !== 'followers' || features?.has('network_profiles_directory')).map((t) => (
+      <div className="grid gap-5 lg:grid-cols-[190px_minmax(0,1fr)] xl:grid-cols-[190px_minmax(0,1fr)_300px] items-start">
+        <div className="lg:sticky lg:top-4 min-w-0">
+          <p className="text-sm text-muted mb-2" data-testid="company-page-checklist">
+            {filledCount} of {checklist.length} sections filled in
+          </p>
+          <div role="tablist" aria-label="Company website sections" className="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible pb-1">
+            {visibleTabs.map((t) => (
+              <button
+                key={t.id}
+                role="tab"
+                type="button"
+                id={`cp-tab-${t.id}`}
+                aria-selected={tab === t.id}
+                aria-controls={tab === t.id ? `cp-panel-${t.id}` : undefined}
+                onClick={() => setTab(t.id)}
+                className={`shrink-0 min-h-[44px] px-3 rounded-[10px] text-sm font-semibold text-left flex items-center justify-between gap-3 ${
+                  tab === t.id ? 'bg-selected text-ink shadow-[inset_3px_0_0_rgb(var(--action))]' : 'text-muted hover:bg-selected hover:text-ink'
+                }`}
+              >
+                <span>{t.label}</span>
+                {t.filled ? (
+                  <span className="text-xs font-normal">{isFilled[t.id] ? 'Done' : 'Empty'}</span>
+                ) : null}
+              </button>
+            ))}
+          </div>
           <button
-            key={t.id}
-            role="tab"
             type="button"
-            id={`cp-tab-${t.id}`}
-            aria-selected={tab === t.id}
-            aria-controls={tab === t.id ? `cp-panel-${t.id}` : undefined}
-            onClick={() => setTab(t.id)}
-            className={`shrink-0 min-h-[44px] px-3 text-sm font-bold border-b-2 -mb-px ${
-              tab === t.id ? 'border-bridge-orange text-warm-paper' : 'border-transparent text-warm-paper/60 hover:text-warm-paper'
-            }`}
+            onClick={() => setShowPreview((v) => !v)}
+            aria-expanded={showPreview}
+            className="xl:hidden mt-3 min-h-[44px] px-4 rounded-[10px] border border-line-strong text-sm font-semibold inline-flex items-center gap-2 hover:bg-selected"
           >
-            {t.label}
+            <Eye className="w-4 h-4" aria-hidden="true" />
+            {showPreview ? 'Hide preview' : 'Show preview'}
           </button>
-        ))}
-      </div>
+        </div>
 
-      <div role="tabpanel" id={`cp-panel-${tab}`} aria-labelledby={`cp-tab-${tab}`} className="space-y-4">
+      <div role="tabpanel" id={`cp-panel-${tab}`} aria-labelledby={`cp-tab-${tab}`} className="space-y-4 min-w-0">
         {tab === 'profile' ? (
           <section className={`${panel} p-5 space-y-4`}>
             <Field id="cp-about" text="About the company" hint="Shown at the top of the page and in search results. Up to 600 characters.">
@@ -300,7 +333,7 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
                 </Field>
               ))}
             </div>
-            <p className="text-xs text-warm-paper/50">Name, logo and colours come from the brand kit. Branches come from Branches and teams.</p>
+            <p className="text-xs text-muted">Name, logo and colours come from the brand kit. Branches come from Branches and teams.</p>
           </section>
         ) : null}
 
@@ -311,7 +344,7 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
                 <h2 id="cp-products-title" className="text-base font-bold">
                   Products
                 </h2>
-                <span data-testid="catalogue-limit" className={`text-xs font-bold rounded-full px-2.5 py-1 ${atLimit ? 'bg-bridge-orange text-[#241A10]' : 'bg-white/10 text-warm-paper/80'}`}>
+                <span data-testid="catalogue-limit" className={`text-xs font-bold rounded-full px-2.5 py-1 ${atLimit ? 'bg-action text-on-action' : 'bg-selected text-muted'}`}>
                   {maxProducts === null ? `${settings.products.length} items · unlimited` : `${settings.products.length} of ${maxProducts} on ${planName}`}
                 </span>
               </div>
@@ -319,7 +352,7 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
                 {settings.products.map((p, i) => {
                   const set = (patch: Partial<typeof p>) => update({ products: settings.products.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
                   return (
-                    <li key={p.id} className="rounded-xl bg-charcoal-deep border border-white/[0.08] p-4 space-y-3">
+                    <li key={p.id} className="rounded-xl bg-surface border border-line p-4 space-y-3">
                       <div className="flex gap-3 items-end">
                         <div className="flex-1 grid sm:grid-cols-[2fr_1fr] gap-3">
                           <Field id={`p-name-${p.id}`} text="Name">
@@ -342,7 +375,7 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
                           />
                         </Field>
                         <label className="min-h-[44px] inline-flex items-center gap-2 text-sm">
-                          <input type="checkbox" className="w-5 h-5 accent-bridge-orange" checked={Boolean(p.priceOnRequest)} onChange={(e) => set({ priceOnRequest: e.target.checked || undefined })} />
+                          <input type="checkbox" className="w-5 h-5 accent-action" checked={Boolean(p.priceOnRequest)} onChange={(e) => set({ priceOnRequest: e.target.checked || undefined })} />
                           Price on request
                         </label>
                       </div>
@@ -360,7 +393,7 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
                 <AddButton disabled={atLimit} onClick={() => update({ products: [...settings.products, { id: newId('p'), name: '' }] })}>
                   Add product
                 </AddButton>
-                {atLimit ? <span className="text-xs text-warm-paper/60">{isFreePlan ? `The free profile includes ${maxProducts} items. Starter allows 50.` : `Starter includes ${maxProducts} items. Business has no limit.`}</span> : null}
+                {atLimit ? <span className="text-xs text-muted">{isFreePlan ? `The free profile includes ${maxProducts} items. Starter allows 50.` : `Starter includes ${maxProducts} items. Business has no limit.`}</span> : null}
               </div>
             </section>
 
@@ -403,7 +436,7 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
                 {settings.portfolio.map((w, i) => {
                   const set = (patch: Partial<typeof w>) => update({ portfolio: settings.portfolio.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
                   return (
-                    <li key={w.id} className="rounded-xl bg-charcoal-deep border border-white/[0.08] p-4 space-y-3">
+                    <li key={w.id} className="rounded-xl bg-surface border border-line p-4 space-y-3">
                       <div className="flex gap-3 items-end">
                         <div className="flex-1 grid sm:grid-cols-2 gap-3">
                           <Field id={`w-title-${w.id}`} text="Project">
@@ -476,7 +509,7 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
             <h2 id="cp-docs-title" className="text-base font-bold mb-1">
               Documents
             </h2>
-            <p className="text-sm text-warm-paper/60 mb-4">Brochures, price lists and certificates. PDF only, up to 25 MB. Downloads are counted.</p>
+            <p className="text-sm text-muted mb-4">Brochures, price lists and certificates. PDF only, up to 25 MB. Downloads are counted.</p>
             <ul className="space-y-3">
               {settings.documents.map((d, i) => {
                 const set = (patch: Partial<typeof d>) => update({ documents: settings.documents.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
@@ -520,12 +553,12 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
                   <h2 id="cp-people-title" className="text-base font-bold">
                     People on the page
                   </h2>
-                  <p className="text-sm text-warm-paper/60 mt-0.5">Visitors can open each person’s card. Only published cards appear.</p>
+                  <p className="text-sm text-muted mt-0.5">Visitors can open each person’s card. Only published cards appear.</p>
                 </div>
                 <label className="min-h-[44px] inline-flex items-center gap-2 text-sm font-semibold shrink-0">
                   <input
                     type="checkbox"
-                    className="w-5 h-5 accent-bridge-orange"
+                    className="w-5 h-5 accent-action"
                     checked={settings.directory.enabled}
                     onChange={(e) => update({ directory: { ...settings.directory, enabled: e.target.checked } })}
                   />
@@ -534,10 +567,10 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
               </div>
               {settings.directory.enabled ? (
                 published.length === 0 ? (
-                  <p className="text-sm text-warm-paper/60 mt-4">No published cards yet. Publish a card in the card studio.</p>
+                  <p className="text-sm text-muted mt-4">No published cards yet. Publish a card in the card studio.</p>
                 ) : (
                   <fieldset className="mt-4">
-                    <legend className="text-[13px] font-semibold text-warm-paper/80 mb-2">
+                    <legend className="text-[13px] font-semibold text-muted mb-2">
                       {shownSeats.size === 0 ? 'Everyone with a published card is shown. Tick people to show only them.' : `${shownSeats.size} of ${published.length} shown`}
                     </legend>
                     <ul className="grid sm:grid-cols-2 gap-2">
@@ -545,10 +578,10 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
                         const seatId = c.seatId || c.id;
                         return (
                           <li key={c.id}>
-                            <label className="min-h-[52px] flex items-center gap-3 px-3 rounded-xl bg-charcoal-deep border border-white/[0.08] text-sm cursor-pointer">
+                            <label className="min-h-[52px] flex items-center gap-3 px-3 rounded-xl bg-surface border border-line text-sm cursor-pointer">
                               <input
                                 type="checkbox"
-                                className="w-5 h-5 accent-bridge-orange"
+                                className="w-5 h-5 accent-action"
                                 checked={shownSeats.has(seatId)}
                                 onChange={(e) => {
                                   const next = new Set(shownSeats);
@@ -559,7 +592,7 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
                               />
                               <span className="min-w-0">
                                 <span className="block font-semibold truncate">{c.name || 'Unnamed card'}</span>
-                                <span className="block text-xs text-warm-paper/55 truncate">{c.designation}</span>
+                                <span className="block text-xs text-muted truncate">{c.designation}</span>
                               </span>
                             </label>
                           </li>
@@ -576,7 +609,7 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
                 <h2 id="cp-routing-title" className="text-base font-bold">
                   Who gets enquiries
                 </h2>
-                <p className="text-sm text-warm-paper/60 mt-0.5">Enquiries become leads on this person’s card. They stay with the seat if the person moves on.</p>
+                <p className="text-sm text-muted mt-0.5">Enquiries become leads on this person’s card. They stay with the company if the person leaves.</p>
               </div>
               <Field id="cp-default-contact" text="General enquiries">
                 <select
@@ -593,7 +626,32 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
                   ))}
                 </select>
               </Field>
-              {branches.length > 0 ? (
+            </section>
+          </>
+        ) : null}
+
+        {tab === 'branches' ? (
+          <section className={`${panel} p-5 space-y-4`} aria-labelledby="cp-branches-title">
+            <div>
+              <h2 id="cp-branches-title" className="text-base font-bold">
+                Branches
+              </h2>
+              <p className="text-sm text-muted mt-0.5">
+                Your branches appear on the page. Add or change them in <a className="underline" href="/settings/structure">Branches and teams</a>.
+              </p>
+            </div>
+            {branches.length === 0 ? (
+              <p className="text-sm text-muted">No branches yet.</p>
+            ) : (
+              <>
+                <ul className="grid sm:grid-cols-2 gap-2">
+                  {branches.map((b) => (
+                    <li key={b.id} className="rounded-xl bg-surface border border-line p-3 text-sm font-semibold">
+                      {b.name}
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-sm font-semibold pt-2">Who gets enquiries from each branch</p>
                 <div className="grid sm:grid-cols-2 gap-4">
                   {branches.map((b) => (
                     <Field key={b.id} id={`cp-branch-${b.id}`} text={`${b.name} branch`}>
@@ -618,9 +676,9 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
                     </Field>
                   ))}
                 </div>
-              ) : null}
-            </section>
-          </>
+              </>
+            )}
+          </section>
         ) : null}
 
         {tab === 'followers' ? <FollowersPanel tenantId={tenantId} /> : null}
@@ -632,7 +690,7 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
                 <h2 id="cp-seo-title" className="text-base font-bold">
                   Let search engines list this page
                 </h2>
-                <p className="text-sm text-warm-paper/60 mt-0.5 max-w-[60ch]">
+                <p className="text-sm text-muted mt-0.5 max-w-[60ch]">
                   When on, Google and others can show your company page, products and branches in search results. Turn it off to share the page only by link
                   and QR code.
                 </p>
@@ -645,13 +703,115 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
                   checked={settings.seoIndexable}
                   onChange={(e) => update({ seoIndexable: e.target.checked })}
                 />
-                <span className="w-11 h-6 rounded-full bg-white/20 peer-checked:bg-bridge-orange transition-colors after:content-[''] after:absolute after:top-1/2 after:-translate-y-1/2 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5 motion-reduce:after:transition-none" />
+                <span className="w-11 h-6 rounded-full bg-line-strong peer-checked:bg-action transition-colors after:content-[''] after:absolute after:top-1/2 after:-translate-y-1/2 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-surface after:transition-transform peer-checked:after:translate-x-5 motion-reduce:after:transition-none" />
               </label>
             </div>
           </section>
         ) : null}
       </div>
+
+        <PreviewPane
+          className={showPreview ? 'block md:col-span-full xl:col-span-1' : 'hidden xl:block'}
+          organization={organization}
+          profile={profile}
+          settings={settings}
+          published={published}
+          branches={branches}
+          device={device}
+          onDevice={setDevice}
+        />
+      </div>
     </div>
+  );
+};
+
+const PREVIEW_SECTION = 'rounded-[10px] border border-line bg-surface p-3';
+
+/** A simple picture of the public page, built from what is on screen, so changes show before they are saved. */
+const PreviewPane: React.FC<{
+  className?: string;
+  organization: Organization | null;
+  profile: ProfileText;
+  settings: CompanyProfileSettings;
+  published: CardSummary[];
+  branches: Branch[];
+  device: 'phone' | 'desktop';
+  onDevice: (d: 'phone' | 'desktop') => void;
+}> = ({ className = '', organization, profile, settings, published, branches, device, onDevice }) => {
+  const shown = settings.directory.enabled
+    ? settings.directory.seatIds.length
+      ? published.filter((c) => settings.directory.seatIds.includes(c.seatId || c.id))
+      : published
+    : [];
+  const links = [profile.website, ...SOCIAL.map((x) => profile.socialLinks[x.key])].filter((v) => v && v.trim()).length;
+  const desktop = device === 'desktop';
+  return (
+    <aside aria-label="Preview of your public page" className={`rounded-[14px] border border-line bg-surface p-4 ${className}`} data-testid="company-page-preview">
+      <div className="flex items-center justify-between gap-2 mb-3">
+        <h2 className="text-sm font-bold">Preview</h2>
+        <div role="group" aria-label="Preview size" className="inline-flex rounded-[10px] border border-line p-0.5">
+          {(['phone', 'desktop'] as const).map((d) => (
+            <button
+              key={d}
+              type="button"
+              aria-pressed={device === d}
+              onClick={() => onDevice(d)}
+              className={`min-h-[36px] px-3 rounded-[8px] text-xs font-semibold ${device === d ? 'bg-selected text-ink' : 'text-muted hover:text-ink'}`}
+            >
+              {d === 'phone' ? 'Phone' : 'Desktop'}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className={`mx-auto rounded-[16px] border border-line-strong bg-page p-3 space-y-3 ${desktop ? 'w-full' : 'max-w-[260px]'}`}>
+        <div className="flex items-center gap-3">
+          <Avatar name={organization?.name || 'Company'} />
+          <div className="min-w-0">
+            <p className="font-bold truncate">{organization?.name || 'Your company'}</p>
+            <p className="text-xs text-muted">{organization?.verifiedBadge ? 'Verified business' : 'Business verification pending'}</p>
+          </div>
+        </div>
+        {profile.about.trim() ? <p className="text-sm whitespace-pre-wrap break-words">{profile.about}</p> : <p className="text-sm text-muted">Your “About” text appears here.</p>}
+        {links > 0 ? <p className="text-xs text-muted">{links} {links === 1 ? 'link' : 'links'} to your website and social pages</p> : null}
+        <div className={desktop ? 'grid grid-cols-2 gap-3' : 'space-y-3'}>
+          {settings.products.length + settings.services.length > 0 ? (
+            <div className={PREVIEW_SECTION}>
+              <p className="text-xs font-bold mb-1">Products and services</p>
+              <ul className="text-sm space-y-0.5">
+                {[...settings.products.map((p) => p.name), ...settings.services.map((x) => x.name)].filter(Boolean).slice(0, 4).map((n, i) => (
+                  <li key={`${n}-${i}`} className="truncate">{n}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {settings.portfolio.length + settings.clientLogos.length > 0 ? (
+            <div className={PREVIEW_SECTION}>
+              <p className="text-xs font-bold mb-1">Work and clients</p>
+              <p className="text-sm text-muted">{settings.portfolio.length} projects, {settings.clientLogos.length} clients</p>
+            </div>
+          ) : null}
+          {shown.length > 0 ? (
+            <div className={PREVIEW_SECTION}>
+              <p className="text-xs font-bold mb-1">Team</p>
+              <p className="text-sm text-muted truncate">{shown.slice(0, 3).map((c) => c.name || 'Unnamed card').join(', ')}{shown.length > 3 ? ` and ${shown.length - 3} more` : ''}</p>
+            </div>
+          ) : null}
+          {branches.length > 0 ? (
+            <div className={PREVIEW_SECTION}>
+              <p className="text-xs font-bold mb-1">Branches</p>
+              <p className="text-sm text-muted truncate">{branches.map((b) => b.name).join(', ')}</p>
+            </div>
+          ) : null}
+          {settings.documents.length > 0 ? (
+            <div className={PREVIEW_SECTION}>
+              <p className="text-xs font-bold mb-1">Documents</p>
+              <p className="text-sm text-muted">{settings.documents.length} to download</p>
+            </div>
+          ) : null}
+        </div>
+      </div>
+      <p className="text-xs text-muted mt-3">A simple picture of your page. Save your changes to put them on the public page.</p>
+    </aside>
   );
 };
 
@@ -686,7 +846,7 @@ const FollowersPanel: React.FC<{ tenantId: string }> = ({ tenantId }) => {
       <h2 id="cp-followers-title" className="text-base font-bold">
         {state ? `${state.total.toLocaleString('en-IN')} follower${state.total === 1 ? '' : 's'}` : 'Followers'}
       </h2>
-      <p className="text-sm text-warm-paper/60 mt-0.5">People and companies who follow your page see your updates. Their phone numbers and emails are not shared.</p>
+      <p className="text-sm text-muted mt-0.5">People and companies who follow your page see your updates. Their phone numbers and emails are not shared.</p>
       {error ? (
         <p role="alert" className="mt-3 text-sm px-3 py-2.5 rounded-[10px] bg-error/15 border border-error/40">
           {error}
@@ -698,15 +858,15 @@ const FollowersPanel: React.FC<{ tenantId: string }> = ({ tenantId }) => {
           <Skeleton className="h-14 w-full" />
         </div>
       ) : null}
-      {state && state.items.length === 0 ? <p className="mt-4 text-sm text-warm-paper/70">No followers yet. Share your company page link or QR standee to get your first.</p> : null}
+      {state && state.items.length === 0 ? <p className="mt-4 text-sm text-muted">No followers yet. Share your company page link or counter QR stand to get your first.</p> : null}
       {state && state.items.length ? (
         <ul className="mt-4 grid sm:grid-cols-2 gap-2">
           {state.items.map((a) => (
-            <li key={`${a.type}-${a.id}`} className="rounded-xl bg-charcoal-deep border border-white/[0.08] p-3 flex items-center gap-3">
+            <li key={`${a.type}-${a.id}`} className="rounded-xl bg-surface border border-line p-3 flex items-center gap-3">
               <Avatar name={a.name} />
               <a href={a.type === 'company' ? `/network/company/${a.handle}` : `/network/in/${a.handle}`} className="min-w-0">
                 <span className="block font-semibold truncate">{a.name}</span>
-                <span className="block text-xs text-warm-paper/55 truncate">
+                <span className="block text-xs text-muted truncate">
                   {a.type === 'company' ? 'Company' : 'Member'}
                   {a.headline ? ` · ${a.headline}` : ''}
                 </span>

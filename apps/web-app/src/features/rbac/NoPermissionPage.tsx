@@ -36,25 +36,25 @@ export const NoPermissionPage: React.FC<NoPermissionPageProps> = ({
 
   return (
     <div className="flex min-h-[480px] w-full items-center justify-center p-6">
-      <div className="w-full max-w-md rounded-12 border border-sand-border bg-warm-paper p-8 text-charcoal shadow-sm">
+      <div className="w-full max-w-md rounded-12 border border-line-strong bg-page p-8 text-ink shadow-sm">
         <div className="mb-4 flex items-center justify-between">
           <StatusChip status="warning">{restrictedBadgeText}</StatusChip>
           {requiredRole && (
-            <span className="text-caption text-charcoal/60">
+            <span className="text-caption text-muted">
               {rolePrefixText}{requiredRole}
             </span>
           )}
         </div>
 
-        <h1 className="mb-2 text-h2 font-bold text-charcoal">
+        <h1 className="mb-2 text-h2 font-bold text-ink">
           {title}
         </h1>
 
-        <p className="mb-6 text-body text-charcoal/80 leading-relaxed">
+        <p className="mb-6 text-body text-muted leading-relaxed">
           {description}
         </p>
 
-        <p className="mb-8 text-caption text-charcoal/60">
+        <p className="mb-8 text-caption text-muted">
           {contactAdminText}
         </p>
 
@@ -62,7 +62,7 @@ export const NoPermissionPage: React.FC<NoPermissionPageProps> = ({
           {otherCompaniesCount > 0 && onSwitchCompany && (
             <ActionButton
               variant="primary"
-              className="min-h-[44px] w-full text-charcoal"
+              className="min-h-[44px] w-full text-ink"
               onClick={onSwitchCompany}
             >
               {switchCompanyText}

@@ -19,8 +19,8 @@ export interface NewConversationTarget extends ActorRef {
 }
 
 const tab = (active: boolean) =>
-  `min-h-[40px] px-3 rounded-[10px] text-sm font-bold ${active ? 'bg-charcoal text-warm-paper' : 'text-charcoal/75 hover:bg-warm-paper'}`;
-const primary = 'min-h-[44px] px-5 rounded-[12px] bg-bridge-orange text-[#241A10] text-sm font-extrabold disabled:opacity-60';
+  `min-h-[40px] px-3 rounded-[10px] text-sm font-bold ${active ? 'bg-selected text-ink' : 'text-muted hover:bg-selected'}`;
+const primary = 'min-h-[44px] px-5 rounded-[12px] bg-action text-on-action text-sm font-extrabold disabled:opacity-60';
 
 function errorText(err: unknown): string {
   return err instanceof Error ? err.message : 'Something went wrong.';
@@ -325,14 +325,18 @@ export function MessagesApp({
   const selectedOutbox = outbox.filter((x) => x.conversationId === selectedId);
 
   return (
-    <main className="max-w-6xl mx-auto md:px-6 md:py-6 text-charcoal">
-      <div className="bg-white md:rounded-[18px] md:border border-sand-border overflow-hidden grid md:grid-cols-[340px_1fr] h-[calc(100dvh-64px)] md:h-[calc(100dvh-112px)]">
+    <main className="text-ink">
+      <div
+        className={`bg-surface rounded-[14px] border border-line overflow-hidden grid h-[calc(100dvh-170px)] md:h-[calc(100dvh-120px)] ${
+          inbox === 'company' ? 'md:grid-cols-[300px_1fr] xl:grid-cols-[300px_1fr_280px]' : 'md:grid-cols-[320px_1fr]'
+        }`}
+      >
         {/* Conversation list */}
-        <aside className={`flex flex-col min-h-0 border-r border-sand-border ${showThread ? 'hidden md:flex' : 'flex'}`} aria-label="Inbox">
-          <div className="px-4 pt-4 pb-3 border-b border-sand-border space-y-3">
+        <aside className={`flex flex-col min-h-0 border-r border-line-strong ${showThread ? 'hidden md:flex' : 'flex'}`} aria-label="Inbox">
+          <div className="px-4 pt-4 pb-3 border-b border-line-strong space-y-3">
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold tracking-tight">Messages</h1>
-              <span className="ml-auto text-xs text-charcoal/60" role="status">
+              <span className="ml-auto text-xs text-muted" role="status">
                 {status === 'online' ? 'Live' : status === 'connecting' ? 'Connecting…' : 'Offline. Reconnecting…'}
               </span>
             </div>
@@ -361,7 +365,7 @@ export function MessagesApp({
                     id="assigned-filter"
                     value={assigned}
                     onChange={(e) => setAssigned(e.target.value as Assigned)}
-                    className="ml-auto min-h-[40px] rounded-[10px] border border-sand-border bg-white px-2 text-sm"
+                    className="ml-auto min-h-[40px] rounded-[10px] border border-line-strong bg-surface px-2 text-sm"
                   >
                     <option value="">Everyone</option>
                     <option value="me">Assigned to me</option>
@@ -385,7 +389,7 @@ export function MessagesApp({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search by name"
-                className="w-full min-h-[44px] px-3 rounded-[12px] border border-sand-border bg-white text-base focus:outline-none focus:border-bridge-orange focus:ring-1 focus:ring-bridge-orange"
+                className="w-full min-h-[44px] px-3 rounded-[12px] border border-line-strong bg-surface text-base focus:outline-none focus:border-ink focus:ring-1 focus:ring-action"
               />
             </form>
           </div>
@@ -400,7 +404,7 @@ export function MessagesApp({
             ) : listState.loading && !items.length ? (
               <div className="p-4 space-y-3" aria-busy="true">
                 {[0, 1, 2].map((i) => (
-                  <div key={i} className="h-14 rounded-[12px] bg-warm-paper animate-pulse motion-reduce:animate-none" />
+                  <div key={i} className="h-14 rounded-[12px] bg-page animate-pulse motion-reduce:animate-none" />
                 ))}
               </div>
             ) : items.length ? (
@@ -418,7 +422,7 @@ export function MessagesApp({
                 ) : null}
               </>
             ) : (
-              <div className="p-6 text-sm text-charcoal/75">
+              <div className="p-6 text-sm text-muted">
                 {query ? (
                   <p>No conversations with “{query}”.</p>
                 ) : folder === 'requests' ? (
@@ -429,11 +433,11 @@ export function MessagesApp({
                   <p>{isAdmin ? 'No conversations yet. Messages to your company arrive here.' : 'No conversations assigned to you yet.'}</p>
                 ) : (
                   <>
-                    <p className="font-semibold text-charcoal">No messages yet.</p>
+                    <p className="font-semibold text-ink">No messages yet.</p>
                     {features?.has('network_profiles_directory') ? (
                       <>
                         <p className="mt-1">Find companies and people, then tap Message on their page.</p>
-                        <a href="/network/search" className="mt-3 inline-flex min-h-[44px] items-center px-4 rounded-[12px] bg-charcoal text-warm-paper font-bold">
+                        <a href="/network/search" className="mt-3 inline-flex min-h-[44px] items-center px-4 rounded-[12px] bg-surface text-ink font-bold">
                           Find companies and people
                         </a>
                       </>
@@ -515,17 +519,120 @@ export function MessagesApp({
                   </button>
                 </div>
               ) : (
-                <p className="text-charcoal/65">Loading conversation…</p>
+                <p className="text-muted">Loading conversation…</p>
               )}
             </div>
           ) : (
-            <div className="flex-1 flex items-center justify-center p-8 text-center text-sm text-charcoal/65 bg-warm-paper">
+            <div className="flex-1 flex items-center justify-center p-8 text-center text-sm text-muted bg-page">
               <p>Choose a conversation to read it here.</p>
             </div>
           )}
         </div>
+
+        {/* Customer details (company inbox, wide screens) */}
+        {inbox === 'company' ? (
+          <aside className="hidden xl:flex flex-col min-h-0 border-l border-line overflow-y-auto" aria-label="Customer details">
+            {selected && selected.id === selectedId ? (
+              <CustomerPane
+                conv={selected}
+                cardTitle={seats.find((s) => s.id === selected.viaCardSeatId)?.title}
+                canCreateLead={isAdmin || Boolean(selected.viaCardSeatId)}
+                onCreateLead={async (lead) => {
+                  await apiClient.createLead({ ...lead, idempotencyKey: `chat-${selected.id}`, cardId: selected.viaCardSeatId as string }, session.companyId);
+                }}
+              />
+            ) : (
+              <p className="p-5 text-sm text-muted">Details about the customer appear here when you open a conversation.</p>
+            )}
+          </aside>
+        ) : null}
       </div>
     </main>
+  );
+}
+
+/** Who the customer is, and a way to turn the chat into a lead when it started from an employee's card. */
+export function CustomerPane({
+  conv,
+  cardTitle,
+  canCreateLead,
+  onCreateLead,
+}: {
+  conv: Conversation;
+  cardTitle?: string;
+  canCreateLead: boolean;
+  onCreateLead: (lead: { name: string; phone: string; note?: string }) => Promise<void>;
+}) {
+  const customer = conv.participants.find((p) => !(conv.viewer && p.type === conv.viewer.type && p.id === conv.viewer.id)) ?? conv.participants[0];
+  const [open, setOpen] = useState(false);
+  const [phone, setPhone] = useState('');
+  const [note, setNote] = useState('');
+  const [state, setState] = useState<{ kind: 'idle' | 'saving' | 'done' | 'error'; text?: string }>({ kind: 'idle' });
+
+  useEffect(() => {
+    setOpen(false);
+    setPhone('');
+    setNote('');
+    setState({ kind: 'idle' });
+  }, [conv.id]);
+
+  const phoneOk = /^(\+91)?[6-9]\d{9}$/.test(phone.replace(/[\s-]/g, ''));
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!phoneOk || !customer) return;
+    setState({ kind: 'saving' });
+    try {
+      await onCreateLead({ name: customer.name, phone: phone.replace(/[\s-]/g, '').replace(/^(\d{10})$/, '+91$1'), note: note.trim() || undefined });
+      setState({ kind: 'done', text: 'Lead created. You will find it in Leads.' });
+      setOpen(false);
+    } catch (err) {
+      setState({ kind: 'error', text: errorText(err) });
+    }
+  };
+
+  return (
+    <div className="p-5 space-y-4" data-testid="customer-pane">
+      <div>
+        <h2 className="text-base font-bold">{customer?.name ?? 'Customer'}</h2>
+        {customer?.headline ? <p className="text-sm text-muted">{customer.headline}</p> : null}
+        <p className="text-sm text-muted mt-1">{customer?.type === 'company' ? 'Company' : 'Member'}{customer?.verified ? ', verified' : ''}</p>
+      </div>
+      <dl className="text-sm space-y-2">
+        <div>
+          <dt className="text-muted">Started from</dt>
+          <dd className="font-semibold">{conv.viaCardSeatId ? `${cardTitle ?? 'An employee'}’s card` : 'Your company page'}</dd>
+        </div>
+        <div>
+          <dt className="text-muted">Status</dt>
+          <dd className="font-semibold">{conv.status === 'done' ? 'Done' : 'Open'}</dd>
+        </div>
+      </dl>
+      {conv.viaCardSeatId && canCreateLead ? (
+        state.kind === 'done' ? (
+          <p role="status" className="text-sm font-semibold">{state.text}</p>
+        ) : open ? (
+          <form onSubmit={submit} className="space-y-3" noValidate>
+            <p className="text-xs text-muted">Phone numbers are not shared in chat, so add the one the customer gave you.</p>
+            <div>
+              <label htmlFor="lead-phone" className="block text-sm font-semibold mb-1">Mobile number</label>
+              <input id="lead-phone" type="tel" inputMode="tel" autoComplete="off" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full min-h-[44px] px-3 rounded-[10px] border border-line-strong bg-page text-sm" placeholder="98220 12345" aria-invalid={phone !== '' && !phoneOk} />
+              {phone !== '' && !phoneOk ? <p className="text-xs text-status-lost-text mt-1">Enter a 10-digit Indian mobile number.</p> : null}
+            </div>
+            <div>
+              <label htmlFor="lead-note" className="block text-sm font-semibold mb-1">Note <span className="font-normal text-muted">(optional)</span></label>
+              <textarea id="lead-note" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} className="w-full px-3 py-2 rounded-[10px] border border-line-strong bg-page text-sm" />
+            </div>
+            {state.kind === 'error' ? <p role="alert" className="text-sm text-status-lost-text">{state.text}</p> : null}
+            <div className="flex gap-2">
+              <button type="submit" disabled={!phoneOk || state.kind === 'saving'} className={primary}>{state.kind === 'saving' ? 'Creating…' : 'Create lead'}</button>
+              <button type="button" onClick={() => setOpen(false)} className="min-h-[44px] px-4 rounded-[12px] border border-line-strong text-sm font-semibold hover:bg-selected">Cancel</button>
+            </div>
+          </form>
+        ) : (
+          <button type="button" onClick={() => setOpen(true)} className={primary}>Create lead</button>
+        )
+      ) : null}
+    </div>
   );
 }
 
@@ -533,13 +640,13 @@ function NewConversation({ target, busy, error, onSend, onBack }: { target: NewC
   const [text, setText] = useState('');
   return (
     <section className="flex flex-col h-full min-h-0" aria-label={`New message to ${target.name}`}>
-      <header className="flex items-center gap-3 px-4 h-16 border-b border-sand-border bg-white shrink-0">
+      <header className="flex items-center gap-3 px-4 h-16 border-b border-line-strong bg-surface shrink-0">
         <button type="button" onClick={onBack} className="md:hidden min-h-[44px] px-2 -ml-2 font-bold text-sm" aria-label="Back to conversations">
           ←
         </button>
         <h2 className="font-bold truncate">New message to {target.name}</h2>
       </header>
-      <div className="flex-1 bg-warm-paper p-6 text-sm text-charcoal/75">
+      <div className="flex-1 bg-page p-6 text-sm text-muted">
         {target.type === 'member' ? (
           <p>If {target.name} does not follow you, your first message arrives as a request. You can send one message, without links, until they accept.</p>
         ) : (
@@ -547,7 +654,7 @@ function NewConversation({ target, busy, error, onSend, onBack }: { target: NewC
         )}
       </div>
       <form
-        className="border-t border-sand-border bg-white px-4 py-3 flex flex-col gap-2"
+        className="border-t border-line-strong bg-surface px-4 py-3 flex flex-col gap-2"
         onSubmit={(e) => {
           e.preventDefault();
           if (text.trim()) onSend(text.trim());
@@ -569,7 +676,7 @@ function NewConversation({ target, busy, error, onSend, onBack }: { target: NewC
             maxLength={4000}
             onChange={(e) => setText(e.target.value)}
             placeholder={`Message ${target.name}`}
-            className="w-full rounded-[12px] border border-sand-border bg-white text-charcoal text-base px-3 py-2.5 resize-none focus:outline-none focus:border-bridge-orange focus:ring-1 focus:ring-bridge-orange"
+            className="w-full rounded-[12px] border border-line-strong bg-surface text-ink text-base px-3 py-2.5 resize-none focus:outline-none focus:border-ink focus:ring-1 focus:ring-action"
           />
           <button type="submit" className={primary} disabled={busy || !text.trim()}>
             Send

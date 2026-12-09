@@ -150,17 +150,17 @@ export function PrivacySettingsApp() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#131213] text-[#f4efe6] p-8 flex items-center justify-center">
-        <p className="text-stone-400">Loading privacy preferences...</p>
+      <div className="min-h-screen bg-surface text-ink p-8 flex items-center justify-center">
+        <p className="text-muted">Loading privacy preferences...</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#131213] text-[#f4efe6] p-6 max-w-4xl mx-auto space-y-10">
-      <header className="border-b border-stone-800 pb-5">
+    <div className="min-h-screen bg-surface text-ink p-6 max-w-4xl mx-auto space-y-10">
+      <header className="border-b border-line pb-5">
         <h1 className="text-2xl font-bold tracking-tight">Privacy & Data Rights</h1>
-        <p className="text-stone-400 text-sm mt-1">
+        <p className="text-muted text-sm mt-1">
           Control your visibility, communication preferences, and exercise DPDP Act 2023 statutory rights.
         </p>
       </header>
@@ -170,14 +170,14 @@ export function PrivacySettingsApp() {
           role="alert"
           className={`p-4 rounded-lg border text-sm flex items-center justify-between ${
             message.type === 'success'
-              ? 'bg-emerald-950/40 border-emerald-700/60 text-emerald-300'
-              : 'bg-rose-950/40 border-rose-700/60 text-rose-300'
+              ? 'bg-status-won-bg border-line-strong text-status-won-text'
+              : 'bg-status-lost-bg border-line-strong text-status-lost-text'
           }`}
         >
           <span>{message.text}</span>
           <button
             onClick={() => setMessage(null)}
-            className="text-stone-400 hover:text-stone-200 ml-4 font-mono text-xs"
+            className="text-muted hover:text-muted ml-4 font-mono text-xs"
           >
             DISMISS
           </button>
@@ -185,10 +185,10 @@ export function PrivacySettingsApp() {
       )}
 
       {/* SECTION 1: Privacy Controls */}
-      <section className="bg-stone-900/60 border border-stone-800/80 rounded-xl p-6 space-y-6">
+      <section className="bg-selected border border-line rounded-xl p-6 space-y-6">
         <div>
-          <h2 className="text-lg font-semibold text-stone-100">Visibility & Network Settings</h2>
-          <p className="text-stone-400 text-xs mt-0.5">
+          <h2 className="text-lg font-semibold text-muted">Visibility & Network Settings</h2>
+          <p className="text-muted text-xs mt-0.5">
             Configure how your profile and activity appear to other members and external crawlers.
           </p>
         </div>
@@ -196,15 +196,15 @@ export function PrivacySettingsApp() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
           {/* Profile Visibility */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-stone-300">
-              Profile Visible To
+            <label className="block text-sm font-medium text-muted">
+              Who can see your profile
             </label>
-            <select
+            <select aria-label="Who can see your profile"
               value={settings.profileVisibility}
               onChange={(e) =>
                 setSettings({ ...settings, profileVisibility: e.target.value as 'members' | 'everyone' })
               }
-              className="w-full bg-stone-950 border border-stone-700 rounded-lg px-3 py-2 text-sm text-stone-200 focus:outline-none focus:border-[#f37021]"
+              className="w-full bg-selected border border-line rounded-lg px-3 py-2 text-sm text-muted focus:outline-none focus:border-ink"
             >
               <option value="members">Signed-in members only (Default)</option>
               <option value="everyone">Everyone (Public web)</option>
@@ -213,15 +213,15 @@ export function PrivacySettingsApp() {
 
           {/* Search Indexable */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-stone-300">
-              Search Engine Indexing
+            <label className="block text-sm font-medium text-muted">
+              Search engines
             </label>
-            <select
+            <select aria-label="Search engines"
               value={settings.indexable ? 'true' : 'false'}
               onChange={(e) =>
                 setSettings({ ...settings, indexable: e.target.value === 'true' })
               }
-              className="w-full bg-stone-950 border border-stone-700 rounded-lg px-3 py-2 text-sm text-stone-200 focus:outline-none focus:border-[#f37021]"
+              className="w-full bg-selected border border-line rounded-lg px-3 py-2 text-sm text-muted focus:outline-none focus:border-ink"
             >
               <option value="false">Off — Do not index my profile</option>
               <option value="true">On — Allow Google and search engines to index</option>
@@ -230,15 +230,15 @@ export function PrivacySettingsApp() {
 
           {/* Who can message */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-stone-300">
-              Who Can Message Me
+            <label className="block text-sm font-medium text-muted">
+              Who can message you
             </label>
-            <select
+            <select aria-label="Who can message you"
               value={settings.whoCanMessage}
               onChange={(e) =>
                 setSettings({ ...settings, whoCanMessage: e.target.value as 'everyone' | 'followed_and_verified' | 'nobody' })
               }
-              className="w-full bg-stone-950 border border-stone-700 rounded-lg px-3 py-2 text-sm text-stone-200 focus:outline-none focus:border-[#f37021]"
+              className="w-full bg-selected border border-line rounded-lg px-3 py-2 text-sm text-muted focus:outline-none focus:border-ink"
             >
               <option value="everyone">Everyone (Stranger requests filterable)</option>
               <option value="followed_and_verified">People I follow and verified companies</option>
@@ -248,15 +248,15 @@ export function PrivacySettingsApp() {
 
           {/* Who can request a call */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-stone-300">
-              Who Can Request a Call
+            <label className="block text-sm font-medium text-muted">
+              Who can ask for a call
             </label>
-            <select
+            <select aria-label="Who can ask for a call"
               value={settings.whoCanRequestCall}
               onChange={(e) =>
                 setSettings({ ...settings, whoCanRequestCall: e.target.value as 'nobody' | 'followed' | 'verified_companies' })
               }
-              className="w-full bg-stone-950 border border-stone-700 rounded-lg px-3 py-2 text-sm text-stone-200 focus:outline-none focus:border-[#f37021]"
+              className="w-full bg-selected border border-line rounded-lg px-3 py-2 text-sm text-muted focus:outline-none focus:border-ink"
             >
               <option value="nobody">Nobody (Default)</option>
               <option value="followed">People I follow</option>
@@ -266,15 +266,15 @@ export function PrivacySettingsApp() {
         </div>
 
         {/* Checkbox Toggles */}
-        <div className="border-t border-stone-800 pt-5 space-y-4">
+        <div className="border-t border-line pt-5 space-y-4">
           <label className="flex items-center gap-3 cursor-pointer">
             <input
               type="checkbox"
               checked={settings.showOnline}
               onChange={(e) => setSettings({ ...settings, showOnline: e.target.checked })}
-              className="h-4 w-4 rounded border-stone-700 bg-stone-950 text-[#f37021] focus:ring-[#f37021]"
+              className="h-4 w-4 rounded border-line bg-selected text-ink focus:ring-action"
             />
-            <span className="text-sm text-stone-300">
+            <span className="text-sm text-muted">
               Show when I am online in messaging and profile (Presence)
             </span>
           </label>
@@ -284,9 +284,9 @@ export function PrivacySettingsApp() {
               type="checkbox"
               checked={settings.readReceipts}
               onChange={(e) => setSettings({ ...settings, readReceipts: e.target.checked })}
-              className="h-4 w-4 rounded border-stone-700 bg-stone-950 text-[#f37021] focus:ring-[#f37021]"
+              className="h-4 w-4 rounded border-line bg-selected text-ink focus:ring-action"
             />
-            <span className="text-sm text-stone-300">
+            <span className="text-sm text-muted">
               Send read receipts when I view messages
             </span>
           </label>
@@ -296,9 +296,9 @@ export function PrivacySettingsApp() {
               type="checkbox"
               checked={settings.showFollowLists}
               onChange={(e) => setSettings({ ...settings, showFollowLists: e.target.checked })}
-              className="h-4 w-4 rounded border-stone-700 bg-stone-950 text-[#f37021] focus:ring-[#f37021]"
+              className="h-4 w-4 rounded border-line bg-selected text-ink focus:ring-action"
             />
-            <span className="text-sm text-stone-300">
+            <span className="text-sm text-muted">
               Show my followers and following lists on my public profile
             </span>
           </label>
@@ -308,38 +308,38 @@ export function PrivacySettingsApp() {
           <button
             onClick={handleSaveSettings}
             disabled={saving}
-            className="px-5 py-2.5 rounded-lg bg-[#f37021] text-[#131213] font-semibold text-sm hover:bg-[#e06316] disabled:opacity-50 transition"
+            className="px-5 py-2.5 rounded-lg bg-action text-on-action font-semibold text-sm hover:bg-action disabled:opacity-50 transition"
           >
-            {saving ? 'Saving...' : 'Save Preferences'}
+            {saving ? 'Saving…' : 'Save changes'}
           </button>
         </div>
       </section>
 
       {/* SECTION 2: Data Export */}
-      <section className="bg-stone-900/60 border border-stone-800/80 rounded-xl p-6 space-y-5">
+      <section className="bg-selected border border-line rounded-xl p-6 space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold text-stone-100">DPDP Data Export</h2>
-            <p className="text-stone-400 text-xs mt-0.5">
+            <h2 className="text-lg font-semibold text-muted">DPDP Data Export</h2>
+            <p className="text-muted text-xs mt-0.5">
               Download a complete archive of your profile, work history, consents, and privacy preferences.
             </p>
           </div>
           <button
             onClick={handleRequestExport}
             disabled={requestingExport}
-            className="px-4 py-2 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-sm font-medium transition disabled:opacity-50"
+            className="px-4 py-2 rounded-lg bg-selected hover:bg-selected text-muted text-sm font-medium transition disabled:opacity-50"
           >
-            {requestingExport ? 'Generating Archive...' : 'Request New Export'}
+            {requestingExport ? 'Preparing your file…' : 'Download my data'}
           </button>
         </div>
 
         {exportsList.length > 0 ? (
-          <div className="divide-y divide-stone-800/80 border border-stone-800/80 rounded-lg overflow-hidden">
+          <div className="divide-y divide-stone-800/80 border border-line rounded-lg overflow-hidden">
             {exportsList.map((job) => (
-              <div key={job.id} className="p-4 flex items-center justify-between bg-stone-950/40">
+              <div key={job.id} className="p-4 flex items-center justify-between bg-selected">
                 <div>
-                  <p className="text-sm font-medium text-stone-200 font-mono">{job.id}</p>
-                  <p className="text-xs text-stone-400">
+                  <p className="text-sm font-medium text-muted font-mono">{job.id}</p>
+                  <p className="text-xs text-muted">
                     Requested on {new Date(job.requestedAt).toLocaleString()}
                   </p>
                 </div>
@@ -347,10 +347,10 @@ export function PrivacySettingsApp() {
                   <span
                     className={`text-xs px-2.5 py-1 rounded font-medium capitalize ${
                       job.status === 'ready'
-                        ? 'bg-emerald-950 text-emerald-400 border border-emerald-800/50'
+                        ? 'bg-status-won-bg text-status-won-text border border-line-strong'
                         : job.status === 'expired'
-                        ? 'bg-stone-800 text-stone-400'
-                        : 'bg-amber-950 text-amber-400 border border-amber-800/50'
+                        ? 'bg-selected text-muted'
+                        : 'bg-status-lost-bg text-status-lost-text border border-line-strong'
                     }`}
                   >
                     {job.status}
@@ -359,7 +359,7 @@ export function PrivacySettingsApp() {
                     <a
                       href={job.downloadUrl}
                       download
-                      className="text-xs px-3 py-1.5 rounded bg-[#f37021] text-[#131213] font-semibold hover:bg-[#e06316] transition"
+                      className="text-xs px-3 py-1.5 rounded bg-action text-on-action font-semibold hover:bg-action transition"
                     >
                       Download JSON
                     </a>
@@ -369,21 +369,21 @@ export function PrivacySettingsApp() {
             ))}
           </div>
         ) : (
-          <p className="text-xs text-stone-500 italic">No previous export requests.</p>
+          <p className="text-xs text-muted italic">No previous export requests.</p>
         )}
       </section>
 
       {/* SECTION 3: Account Deletion */}
-      <section className="bg-stone-900/60 border border-rose-900/40 rounded-xl p-6 space-y-4">
+      <section className="bg-selected border border-line-strong rounded-xl p-6 space-y-4">
         <div>
-          <h2 className="text-lg font-semibold text-rose-300">Account Deletion</h2>
-          <p className="text-stone-400 text-xs mt-0.5">
+          <h2 className="text-lg font-semibold text-status-lost-text">Delete my account</h2>
+          <p className="text-muted text-xs mt-0.5">
             Permanently delete your profile, media, and private records. A statutory 14-day grace period is provided.
           </p>
         </div>
 
         {deletionStatus?.status === 'scheduled' ? (
-          <div className="p-4 rounded-lg bg-rose-950/40 border border-rose-800/60 text-sm text-rose-200 space-y-3">
+          <div className="p-4 rounded-lg bg-status-lost-bg border border-line-strong text-sm text-status-lost-text space-y-3">
             <p>
               Your account deletion is currently <strong>scheduled</strong> for execution on{' '}
               {new Date(deletionStatus.scheduledFor!).toLocaleDateString()}.
@@ -391,7 +391,7 @@ export function PrivacySettingsApp() {
             <button
               onClick={handleCancelDeletion}
               disabled={deleting}
-              className="px-4 py-2 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold"
+              className="px-4 py-2 rounded-lg bg-selected hover:bg-selected text-muted text-xs font-semibold"
             >
               Cancel Deletion Request
             </button>
@@ -400,7 +400,7 @@ export function PrivacySettingsApp() {
           <div>
             <button
               onClick={() => setShowDeleteModal(true)}
-              className="px-4 py-2 rounded-lg bg-rose-900/80 hover:bg-rose-800 text-rose-100 text-sm font-medium transition"
+              className="px-4 py-2 rounded-lg bg-status-lost-bg hover:bg-status-lost-bg text-status-lost-text text-sm font-medium transition"
             >
               Schedule Account Deletion
             </button>
@@ -408,10 +408,10 @@ export function PrivacySettingsApp() {
         )}
 
         {showDeleteModal && (
-          <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-            <div className="bg-stone-900 border border-stone-800 rounded-xl max-w-md w-full p-6 space-y-4">
-              <h3 className="text-lg font-bold text-stone-100">Confirm Account Deletion</h3>
-              <p className="text-stone-300 text-xs leading-relaxed">
+          <div className="fixed inset-0 bg-ink/50 flex items-center justify-center p-4 z-50">
+            <div className="bg-selected border border-line rounded-xl max-w-md w-full p-6 space-y-4">
+              <h3 className="text-lg font-bold text-muted">Delete your account?</h3>
+              <p className="text-muted text-xs leading-relaxed">
                 To confirm, enter the 6-digit confirmation code. Your account will enter a 14-day statutory grace period during which you may cancel at any time.
               </p>
               <input
@@ -420,21 +420,21 @@ export function PrivacySettingsApp() {
                 placeholder="123456"
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value)}
-                className="w-full bg-stone-950 border border-stone-700 rounded-lg px-4 py-2.5 text-center font-mono text-lg tracking-widest text-stone-100 focus:outline-none focus:border-rose-500"
+                className="w-full bg-selected border border-line rounded-lg px-4 py-2.5 text-center font-mono text-lg tracking-widest text-muted focus:outline-none focus:border-line-strong"
               />
               <div className="flex gap-3 justify-end pt-2">
                 <button
                   onClick={() => setShowDeleteModal(false)}
-                  className="px-4 py-2 rounded-lg bg-stone-800 text-stone-300 text-xs font-medium hover:bg-stone-700"
+                  className="px-4 py-2 rounded-lg bg-selected text-muted text-xs font-medium hover:bg-selected"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleScheduleDeletion}
                   disabled={deleting}
-                  className="px-4 py-2 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold transition disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-status-lost-bg hover:bg-status-lost-bg text-ink text-xs font-bold transition disabled:opacity-50"
                 >
-                  {deleting ? 'Scheduling...' : 'Confirm Schedule'}
+                  {deleting ? 'Scheduling…' : 'Delete my account'}
                 </button>
               </div>
             </div>
@@ -443,17 +443,17 @@ export function PrivacySettingsApp() {
       </section>
 
       {/* SECTION 4: DPDP Statutory Grievance Redressal */}
-      <section className="bg-stone-900/60 border border-stone-800/80 rounded-xl p-6 space-y-4">
+      <section className="bg-selected border border-line rounded-xl p-6 space-y-4">
         <div>
-          <h2 className="text-lg font-semibold text-stone-100">DPDP Grievance Redressal</h2>
-          <p className="text-stone-400 text-xs mt-0.5">
+          <h2 className="text-lg font-semibold text-muted">DPDP Grievance Redressal</h2>
+          <p className="text-muted text-xs mt-0.5">
             Lodge a formal grievance with the Data Protection Officer under DPDP Act 2023 and IT Rules 2021.
           </p>
         </div>
 
         {grievanceAck && (
-          <div className="p-4 rounded-lg bg-emerald-950/40 border border-emerald-800/60 text-xs text-emerald-200 space-y-1">
-            <p className="font-semibold">Statutory Acknowledgment Recorded</p>
+          <div className="p-4 rounded-lg bg-status-won-bg border border-line-strong text-xs text-status-won-text space-y-1">
+            <p className="font-semibold">We have recorded your request</p>
             <p>Ticket Reference: <span className="font-mono">{grievanceAck.id}</span></p>
             <p>Acknowledgment Deadline: {new Date(grievanceAck.acknowledgedBy).toLocaleString()}</p>
           </div>
@@ -461,40 +461,40 @@ export function PrivacySettingsApp() {
 
         <div className="space-y-4">
           <div className="space-y-1">
-            <label className="text-xs font-medium text-stone-300">Category</label>
-            <select
+            <label className="text-xs font-medium text-muted">Category</label>
+            <select aria-label="Category"
               value={grievanceCategory}
               onChange={(e) => setGrievanceCategory(e.target.value as 'privacy' | 'data_correction' | 'content' | 'account' | 'other')}
-              className="w-full bg-stone-950 border border-stone-700 rounded-lg px-3 py-2 text-sm text-stone-200 focus:outline-none focus:border-[#f37021]"
+              className="w-full bg-selected border border-line rounded-lg px-3 py-2 text-sm text-muted focus:outline-none focus:border-ink"
             >
               <option value="privacy">Privacy & Unauthorized Processing</option>
               <option value="data_correction">Data Correction / Rectification</option>
               <option value="content">Content Moderation & Harmful Content</option>
               <option value="account">Account Access / Suspension</option>
-              <option value="other">Other Statutory Concern</option>
+              <option value="other">Something else</option>
             </select>
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-medium text-stone-300">Details of Grievance</label>
-            <textarea
+            <label className="text-xs font-medium text-muted">What happened</label>
+            <textarea aria-label="What happened"
               rows={4}
               maxLength={3000}
-              placeholder="Describe the nature of your grievance, relevant identifiers, and requested redressal..."
+              placeholder="Tell us what happened and what you would like us to do."
               value={grievanceText}
               onChange={(e) => setGrievanceText(e.target.value)}
-              className="w-full bg-stone-950 border border-stone-700 rounded-lg p-3 text-sm text-stone-200 placeholder-stone-600 focus:outline-none focus:border-[#f37021]"
+              className="w-full bg-selected border border-line rounded-lg p-3 text-sm text-muted placeholder-stone-600 focus:outline-none focus:border-ink"
             />
-            <p className="text-right text-xs text-stone-500">{grievanceText.length} / 3000</p>
+            <p className="text-right text-xs text-muted">{grievanceText.length} / 3000</p>
           </div>
 
           <div className="flex justify-end">
             <button
               onClick={handleSubmitGrievance}
               disabled={submittingGrievance}
-              className="px-4 py-2 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-sm font-medium transition disabled:opacity-50"
+              className="px-4 py-2 rounded-lg bg-selected hover:bg-selected text-muted text-sm font-medium transition disabled:opacity-50"
             >
-              {submittingGrievance ? 'Submitting...' : 'Submit Grievance'}
+              {submittingGrievance ? 'Sending…' : 'Send my complaint'}
             </button>
           </div>
         </div>

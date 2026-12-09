@@ -51,7 +51,7 @@ describe('N10 PrivacySettingsApp', () => {
     const presenceCheckbox = screen.getByLabelText(/Show when I am online/);
     fireEvent.click(presenceCheckbox);
 
-    const saveBtn = screen.getByText('Save Preferences');
+    const saveBtn = screen.getByText('Save changes');
     fireEvent.click(saveBtn);
 
     await waitFor(() => {
@@ -78,12 +78,12 @@ describe('N10 PrivacySettingsApp', () => {
       expect(screen.getByText('DPDP Grievance Redressal')).toBeDefined();
     });
 
-    const textarea = screen.getByPlaceholderText(/Describe the nature of your grievance/);
+    const textarea = screen.getByPlaceholderText(/Tell us what happened/);
     fireEvent.change(textarea, {
       target: { value: 'Requesting erasure of obsolete test records.' },
     });
 
-    const submitBtn = screen.getByText('Submit Grievance');
+    const submitBtn = screen.getByText('Send my complaint');
     fireEvent.click(submitBtn);
 
     await waitFor(() => {
@@ -91,7 +91,7 @@ describe('N10 PrivacySettingsApp', () => {
         'privacy',
         'Requesting erasure of obsolete test records.'
       );
-      expect(screen.getByText('Statutory Acknowledgment Recorded')).toBeDefined();
+      expect(screen.getByText('We have recorded your request')).toBeDefined();
       expect(screen.getByText('GRV-2026-ABC123')).toBeDefined();
     });
   });

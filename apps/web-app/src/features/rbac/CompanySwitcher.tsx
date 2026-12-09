@@ -35,7 +35,7 @@ export const CompanySwitcher: React.FC<CompanySwitcherProps> = ({
     return (
       <div
         data-testid="company-switcher-loading"
-        className="flex min-h-[44px] w-56 animate-pulse items-center gap-2 rounded-12 border border-sand-border bg-sand/30 px-3 py-2"
+        className="flex min-h-[44px] w-56 animate-pulse items-center gap-2 rounded-[12px] border border-line-strong bg-sand/30 px-3 py-2"
       >
         <div className="h-4 w-4 rounded-full bg-sand" />
         <div className="h-4 flex-1 rounded bg-sand" />
@@ -63,7 +63,7 @@ export const CompanySwitcher: React.FC<CompanySwitcherProps> = ({
   // Single membership: display non-interactive badge
   if (memberships.length === 1) {
     return (
-      <div className="inline-flex min-h-[44px] items-center gap-2 rounded-12 border border-sand-border bg-warm-paper px-3 py-1.5 text-charcoal">
+      <div className="inline-flex min-h-[44px] items-center gap-2 rounded-[12px] border border-line-strong bg-page px-3 py-1.5 text-ink">
         <span className="text-body font-medium">
           {activeMembership.orgName || activeMembership.orgId}
         </span>
@@ -81,7 +81,7 @@ export const CompanySwitcher: React.FC<CompanySwitcherProps> = ({
         aria-expanded={isOpen}
         aria-label={`${selectPrefix}${activeMembership.orgName || activeMembership.orgId}`}
         onClick={() => setIsOpen(prev => !prev)}
-        className="inline-flex min-h-[44px] items-center gap-2 rounded-12 border border-sand-border bg-warm-paper px-4 py-2 text-charcoal transition-colors hover:bg-sand/30 focus:outline-none focus:ring-2 focus:ring-charcoal"
+        className="inline-flex min-h-[44px] items-center gap-2 rounded-[12px] border border-line-strong bg-page px-4 py-2 text-ink transition-colors hover:bg-sand/30 focus:outline-none focus:ring-2 focus:ring-charcoal"
       >
         <span className="text-body font-semibold">
           {activeMembership.orgName || activeMembership.orgId}
@@ -100,7 +100,7 @@ export const CompanySwitcher: React.FC<CompanySwitcherProps> = ({
       {isOpen && (
         <div
           role="listbox"
-          className="absolute left-0 z-50 mt-2 w-72 origin-top-left rounded-12 border border-sand-border bg-warm-paper p-1.5 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
+          className="absolute left-0 z-50 mt-2 w-72 origin-top-left rounded-[12px] border border-line-strong bg-page p-1.5 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
         >
           {memberships.map(mem => {
             const isSelected = mem.orgId === activeMembership.orgId;
@@ -119,16 +119,16 @@ export const CompanySwitcher: React.FC<CompanySwitcherProps> = ({
                 }`}
               >
                 <div className="flex flex-col">
-                  <span className="text-charcoal font-medium">
+                  <span className="text-ink font-medium">
                     {mem.orgName || mem.orgId}
                   </span>
-                  <span className="text-caption text-charcoal/60">
+                  <span className="text-caption text-muted">
                     {mem.role}
                   </span>
                 </div>
                 {isSelected && (
                   <span className="text-caption font-semibold text-deep-orange">
-                    {labels.current || '✓'}
+                    {labels.current || 'Current'}
                   </span>
                 )}
               </button>

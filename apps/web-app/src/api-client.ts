@@ -1784,6 +1784,19 @@ export const apiClient = {
     return data.items || [];
   },
 
+  /** Adds a lead by hand, for example from a chat that started on an employee's card. The key makes a repeat harmless. */
+  async createLead(
+    lead: { idempotencyKey: string; cardId: string; name: string; phone: string; company?: string; note?: string },
+    tenantId?: string
+  ): Promise<void> {
+    await this.cardsRequest<unknown>(
+      '/leads:sync',
+      { method: 'POST', body: JSON.stringify({ items: [{ ...lead, capturedAt: new Date().toISOString() }] }) },
+      tenantId,
+      'Could not create the lead'
+    );
+  },
+
   /** F26: public company page settings (catalogue, portfolio, documents, people, routing, SEO). */
   async getCompanyProfile(tenantId?: string): Promise<CompanyProfileSettings> {
     return this.cardsRequest<CompanyProfileSettings>('/company-profile', { method: 'GET' }, tenantId, 'Could not load the company page');
