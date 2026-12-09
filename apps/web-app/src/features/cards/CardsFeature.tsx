@@ -219,12 +219,12 @@ export const CardsFeature: React.FC<CardsFeatureProps> = ({
   const renderPreview = (d: { templateId: string; sections: CardEditorSection[] }) =>
     card && company ? (
       <div
-        className="w-[300px] max-w-full h-[612px] rounded-[40px] bg-[#0C0B0B] p-2.5 shrink-0 shadow-[0_30px_80px_rgba(0,0,0,0.55),0_0_0_1px_rgba(250,247,242,0.08)]"
+        className="w-[300px] max-w-full h-[612px] rounded-[40px] bg-page p-2.5 shrink-0 shadow-[0_30px_80px_rgba(0,0,0,0.55),0_0_0_1px_rgba(250,247,242,0.08)]"
         role="region"
         aria-label="Live preview of the visitor card"
       >
         <div
-          className="w-full h-full rounded-[31px] overflow-hidden overflow-y-auto pointer-events-auto bg-warm-paper [scrollbar-width:none]"
+          className="w-full h-full rounded-[31px] overflow-hidden overflow-y-auto pointer-events-auto bg-page [scrollbar-width:none]"
           // A transform keeps the card's fixed action bar inside the phone instead of the window.
           style={{ transform: 'translateZ(0)' }}
         >
@@ -242,14 +242,14 @@ export const CardsFeature: React.FC<CardsFeatureProps> = ({
 
   const peopleList = (
     <div className="space-y-2.5">
-      <div className="text-xs font-bold uppercase tracking-[0.06em] text-charcoal/50 dark:text-warm-paper/45">People</div>
+      <div className="text-xs font-bold uppercase tracking-[0.06em] text-muted dark:text-muted">People</div>
       {seats.length > 6 ? (
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 opacity-50" aria-hidden="true" />
           <label htmlFor="cards-search" className="sr-only">
             Search cards
           </label>
-          <Input id="cards-search" type="search" placeholder="Search people" value={query} onChange={(e) => setQuery(e.target.value)} className="pl-9 rounded-[10px] dark:bg-charcoal-deep" />
+          <Input id="cards-search" type="search" placeholder="Search people" value={query} onChange={(e) => setQuery(e.target.value)} className="pl-9 rounded-[10px] dark:bg-surface" />
         </div>
       ) : null}
       <nav aria-label="People">
@@ -266,7 +266,7 @@ export const CardsFeature: React.FC<CardsFeatureProps> = ({
                   aria-current={selected ? 'true' : undefined}
                   className={cn(
                     'w-full flex items-center gap-2.5 min-h-[48px] px-2 rounded-[10px] text-left transition-colors',
-                    selected ? 'bg-sand dark:bg-[#393536]' : 'hover:bg-sand/50 dark:hover:bg-white/5'
+                    selected ? 'bg-selected dark:bg-selected' : 'hover:bg-selected dark:hover:bg-selected'
                   )}
                   data-testid={`cards-seat-${seat.id}`}
                 >
@@ -301,7 +301,7 @@ export const CardsFeature: React.FC<CardsFeatureProps> = ({
               href={apiClient.publicCardUrl(card.slug)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-[10px] border border-white/15 bg-charcoal text-sm font-bold hover:bg-[#393536]"
+              className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-[10px] border border-line bg-surface text-sm font-bold hover:bg-selected"
             >
               <ExternalLink className="w-4 h-4" aria-hidden="true" />
               Open live card
@@ -311,7 +311,7 @@ export const CardsFeature: React.FC<CardsFeatureProps> = ({
       />
 
       {notice ? (
-        <p role="status" className="px-4 py-3 rounded-[10px] border border-success/40 bg-success/10 text-sm">
+        <p role="status" className="px-4 py-3 rounded-[10px] border border-line-strong bg-status-won-bg text-sm">
           {notice}
         </p>
       ) : null}
@@ -322,7 +322,7 @@ export const CardsFeature: React.FC<CardsFeatureProps> = ({
           <Skeleton height={620} />
         </div>
       ) : seats.length === 0 ? (
-        <p className="px-5 py-10 rounded-[14px] border border-dashed border-white/15 text-sm text-center opacity-80" data-testid="cards-empty">
+        <p className="px-5 py-10 rounded-[14px] border border-dashed border-line text-sm text-center opacity-80" data-testid="cards-empty">
           No cards yet. Add a person under People and their card appears here.
         </p>
       ) : (
@@ -346,7 +346,7 @@ export const CardsFeature: React.FC<CardsFeatureProps> = ({
       )}
 
       {card && renderCardExtras ? (
-        <section className="rounded-[14px] border border-white/[0.08] bg-charcoal p-5 md:p-6">
+        <section className="rounded-[14px] border border-line bg-surface p-5 md:p-6">
           {renderCardExtras({ id: card.id, name: cardPersonName || 'this card', status: card.status })}
         </section>
       ) : null}

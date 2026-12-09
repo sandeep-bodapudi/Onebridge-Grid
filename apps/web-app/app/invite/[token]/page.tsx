@@ -16,7 +16,7 @@ const CLOSED_COPY: Record<string, { icon: React.ReactNode; title: string; body: 
   expired: { icon: <Clock className="w-6 h-6" aria-hidden="true" />, title: 'This invite has expired', body: 'Invites work for 7 days. Ask your admin to send it again.' },
 };
 
-const panel = 'rounded-[18px] bg-charcoal border border-white/[0.08] p-6 sm:p-7';
+const panel = 'rounded-[18px] bg-surface border border-line p-6 sm:p-7';
 
 /** F14: the invitee confirms their number or email, accepts the privacy notice and claims the seat. */
 export default function InvitePage({ params }: { params: Promise<{ token: string }> }) {
@@ -153,7 +153,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
   const notice = invite?.notice?.[lang];
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-4 py-10 bg-charcoal-deep text-warm-paper">
+    <main className="min-h-screen flex items-center justify-center px-4 py-10 bg-surface text-ink">
       <div className="w-full max-w-md space-y-5">
         <div className="flex items-center gap-2.5 font-bold">
           <SpanMark />
@@ -162,16 +162,16 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
 
         {step === 'loading' ? (
           <div className={`${panel} space-y-3`} aria-busy="true">
-            <div className="h-6 w-2/3 rounded bg-white/10 animate-pulse motion-reduce:animate-none" />
-            <div className="h-4 w-full rounded bg-white/10 animate-pulse motion-reduce:animate-none" />
+            <div className="h-6 w-2/3 rounded bg-selected animate-pulse motion-reduce:animate-none" />
+            <div className="h-4 w-full rounded bg-selected animate-pulse motion-reduce:animate-none" />
           </div>
         ) : null}
 
         {step === 'closed' ? (
           <div className={`${panel} space-y-3`} data-testid={`invite-${closedStatus}`}>
-            <span className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center">{CLOSED_COPY[closedStatus]?.icon}</span>
+            <span className="w-12 h-12 rounded-xl bg-selected flex items-center justify-center">{CLOSED_COPY[closedStatus]?.icon}</span>
             <h1 className="text-xl font-bold">{CLOSED_COPY[closedStatus]?.title}</h1>
-            <p className="text-sm text-warm-paper/70">{CLOSED_COPY[closedStatus]?.body}</p>
+            <p className="text-sm text-muted">{CLOSED_COPY[closedStatus]?.body}</p>
             {closedStatus === 'claimed' ? (
               <a href="/login" className="inline-flex min-h-[44px] items-center font-bold underline underline-offset-4">
                 Sign in
@@ -183,13 +183,13 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
         {step === 'welcome' && invite ? (
           <div className={`${panel} space-y-5`}>
             <div>
-              <p className="text-sm text-warm-paper/60">You are invited to</p>
+              <p className="text-sm text-muted">You are invited to</p>
               <h1 className="text-2xl font-bold tracking-tight mt-1">{invite.companyName}</h1>
-              <p className="text-warm-paper/80 mt-1">{invite.seatTitle}</p>
+              <p className="text-muted mt-1">{invite.seatTitle}</p>
             </div>
-            <p className="text-sm text-warm-paper/70">
+            <p className="text-sm text-muted">
               Your digital business card is waiting. Confirm it is you with the {isEmail ? 'email' : 'mobile number'} this invite was sent to:{' '}
-              <span className="font-semibold text-warm-paper">{invite.contactMasked}</span>.
+              <span className="font-semibold text-ink">{invite.contactMasked}</span>.
             </p>
             <Button variant="primary" isFullWidth onClick={startVerify}>
               Continue
@@ -202,14 +202,14 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
             <h1 className="text-xl font-bold">Confirm it is you</h1>
             {isEmail ? (
               <>
-                <p className="text-sm text-warm-paper/70">
+                <p className="text-sm text-muted">
                   Sign in, or create your OneBridge account, with the email this invite was sent to ({invite.contactMasked}). You&apos;ll come straight back here to claim
                   your card.
                 </p>
                 {errorBox}
                 <a
                   href={withNext('/login', `/invite/${token}`)}
-                  className="flex min-h-[44px] w-full items-center justify-center rounded-control bg-warm-paper text-charcoal text-sm font-bold"
+                  className="flex min-h-[44px] w-full items-center justify-center rounded-[10px] bg-page text-ink text-sm font-bold"
                 >
                   Sign in
                 </a>
@@ -221,7 +221,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
                 </a>
               </>
             ) : (
-              <p className="text-sm text-warm-paper/70">This invite was sent to a mobile number. Ask your admin to send it again to your email address.</p>
+              <p className="text-sm text-muted">This invite was sent to a mobile number. Ask your admin to send it again to your email address.</p>
             )}
           </div>
         ) : null}
@@ -236,11 +236,11 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
             }}
           >
             <h1 className="text-xl font-bold">Confirm it is you</h1>
-            <p className="text-sm text-warm-paper/70">
+            <p className="text-sm text-muted">
               Use the {isEmail ? 'email' : 'number'} the invite was sent to ({invite.contactMasked}).
             </p>
             <div>
-              <label htmlFor="invite-contact" className="block text-[13px] font-semibold text-warm-paper/80 mb-1">
+              <label htmlFor="invite-contact" className="block text-[13px] font-semibold text-muted mb-1">
                 {isEmail ? 'Email address' : 'Mobile number'}
               </label>
               <Input
@@ -256,7 +256,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
             </div>
             {codeSent ? (
               <div>
-                <label htmlFor="invite-code" className="block text-[13px] font-semibold text-warm-paper/80 mb-1">
+                <label htmlFor="invite-code" className="block text-[13px] font-semibold text-muted mb-1">
                   6-digit code
                 </label>
                 <Input
@@ -267,7 +267,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
                   value={code}
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
                 />
-                {process.env.NODE_ENV !== 'production' ? <p className="text-xs text-warm-paper/55 mt-1">In development the code is 123456.</p> : null}
+                {process.env.NODE_ENV !== 'production' ? <p className="text-xs text-muted mt-1">In development the code is 123456.</p> : null}
               </div>
             ) : null}
             {errorBox}
@@ -294,24 +294,24 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
           <div className={`${panel} space-y-5`} lang={lang}>
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="w-11 h-11 rounded-xl bg-bridge-orange flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-5 h-5 text-[#241A10]" aria-hidden="true" />
+                <span className="w-11 h-11 rounded-xl bg-action flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-5 h-5 text-on-action" aria-hidden="true" />
                 </span>
                 <h1 className="text-xl font-bold">{notice.title}</h1>
               </div>
               <button
                 type="button"
                 onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}
-                className="min-h-[44px] min-w-[44px] px-3 rounded-lg bg-white/10 text-xs font-bold hover:bg-white/15 shrink-0"
+                className="min-h-[44px] min-w-[44px] px-3 rounded-lg bg-selected text-xs font-bold hover:bg-selected shrink-0"
                 aria-label={lang === 'en' ? 'Read in Hindi' : 'Read in English'}
               >
                 {lang === 'en' ? 'हिन्दी' : 'EN'}
               </button>
             </div>
-            <ul className="space-y-3 text-sm leading-relaxed text-warm-paper/85">
+            <ul className="space-y-3 text-sm leading-relaxed text-muted">
               {notice.points.map((point) => (
                 <li key={point} className="flex gap-3">
-                  <span aria-hidden="true" className="mt-2 w-1.5 h-1.5 rounded-full bg-bridge-orange shrink-0" />
+                  <span aria-hidden="true" className="mt-2 w-1.5 h-1.5 rounded-full bg-action shrink-0" />
                   {point}
                 </li>
               ))}
@@ -321,7 +321,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
               <Button variant="primary" isFullWidth isLoading={busy} onClick={accept} data-testid="accept-notice">
                 {notice.accept}
               </Button>
-              <Button variant="ghost" isFullWidth onClick={() => setStep('declined')} className="border border-white/15">
+              <Button variant="ghost" isFullWidth onClick={() => setStep('declined')} className="border border-line">
                 {notice.decline}
               </Button>
             </div>
@@ -331,7 +331,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
         {step === 'declined' ? (
           <div className={`${panel} space-y-3`}>
             <h1 className="text-xl font-bold">You did not claim the card</h1>
-            <p className="text-sm text-warm-paper/70">
+            <p className="text-sm text-muted">
               Nothing has changed. You can open this link again until{' '}
               {invite?.expiresAt ? new Date(invite.expiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' }) : 'it expires'} if you change your mind.
             </p>
@@ -343,11 +343,11 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
 
         {step === 'done' ? (
           <div className={`${panel} space-y-4`} data-testid="invite-done">
-            <span className="w-12 h-12 rounded-xl bg-bridge-orange flex items-center justify-center">
-              <CheckCircle2 className="w-6 h-6 text-[#241A10]" aria-hidden="true" />
+            <span className="w-12 h-12 rounded-xl bg-action flex items-center justify-center">
+              <CheckCircle2 className="w-6 h-6 text-on-action" aria-hidden="true" />
             </span>
             <h1 className="text-xl font-bold">The card is yours</h1>
-            <p className="text-sm text-warm-paper/70">
+            <p className="text-sm text-muted">
               Add your photo and details, check the preview and publish. {result?.companyName ? `${result.companyName} may need to approve it before it goes live.` : ''}
             </p>
             <Button variant="primary" isFullWidth onClick={() => window.location.assign('/people')}>

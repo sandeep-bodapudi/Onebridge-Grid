@@ -49,7 +49,7 @@ export const LeadsFeature: React.FC<LeadsFeatureProps> = ({ tenantId, className 
       <PageHeader
         className="mb-6"
         title="Leads"
-        subtitle="People who shared their details from a card. Each lead stays with the card's seat, even if the person moves on."
+        subtitle="People who shared their details from a card. Each lead stays with the card, even if the person leaves the company."
         actions={
           leads.length > 0 ? (
             <div className="relative sm:w-72">
@@ -80,19 +80,19 @@ export const LeadsFeature: React.FC<LeadsFeatureProps> = ({ tenantId, className 
           description="When a visitor taps Share your details on a card, they appear here."
         />
       ) : (
-        <ul className="rounded-[14px] border border-white/[0.08] bg-charcoal overflow-hidden">
+        <ul className="rounded-[14px] border border-line bg-surface overflow-hidden">
           {visible.map((lead, idx) => (
             <li
               key={lead.id}
-              className={`grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-4 gap-y-1 items-center px-5 py-4 ${idx > 0 ? 'border-t border-white/[0.08]' : ''}`}
+              className={`grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-4 gap-y-1 items-center px-5 py-4 ${idx > 0 ? 'border-t border-line' : ''}`}
             >
               <Avatar name={lead.name} />
               <div className="min-w-0">
                 <div className="text-sm font-bold">{lead.name}</div>
-                <div className="text-[13px] text-warm-paper/60">
+                <div className="text-[13px] text-muted">
                   {[lead.company, lead.ownerName ? `via ${lead.ownerName}` : null, lead.sourceTag ? lead.sourceTag.replace(/_/g, ' ') : null].filter(Boolean).join(' · ')}
                 </div>
-                {lead.note ? <div className="text-[13px] text-warm-paper/80 mt-1">“{lead.note}”</div> : null}
+                {lead.note ? <div className="text-[13px] text-muted mt-1">“{lead.note}”</div> : null}
                 <div className="flex flex-wrap gap-x-4 text-[13px] mt-1 sm:hidden">
                   <span className="tabular-nums">{lead.phone}</span>
                 </div>
@@ -100,7 +100,7 @@ export const LeadsFeature: React.FC<LeadsFeatureProps> = ({ tenantId, className 
               <div className="flex items-center gap-3">
                 <div className="hidden sm:block text-right">
                   <div className="text-sm font-semibold tabular-nums select-all">{lead.phone}</div>
-                  <time dateTime={lead.createdAt} className="text-xs text-warm-paper/45">
+                  <time dateTime={lead.createdAt} className="text-xs text-muted">
                     {formatRelativeTime(lead.createdAt)}
                   </time>
                 </div>
@@ -108,7 +108,7 @@ export const LeadsFeature: React.FC<LeadsFeatureProps> = ({ tenantId, className 
                   <a
                     href={`mailto:${lead.email}`}
                     aria-label={`Email ${lead.name}`}
-                    className="w-10 h-10 rounded-[10px] border border-white/15 inline-flex items-center justify-center hover:bg-white/5"
+                    className="w-10 h-10 rounded-[10px] border border-line inline-flex items-center justify-center hover:bg-selected"
                   >
                     <Mail className="w-4 h-4" aria-hidden="true" />
                   </a>
@@ -116,14 +116,14 @@ export const LeadsFeature: React.FC<LeadsFeatureProps> = ({ tenantId, className 
                 <a
                   href={`tel:${lead.phone}`}
                   aria-label={`Call ${lead.name}`}
-                  className="w-10 h-10 rounded-[10px] bg-bridge-orange text-[#241A10] inline-flex items-center justify-center hover:brightness-105"
+                  className="w-10 h-10 rounded-[10px] bg-action text-on-action inline-flex items-center justify-center hover:brightness-105"
                 >
                   <Phone className="w-4 h-4" aria-hidden="true" />
                 </a>
               </div>
             </li>
           ))}
-          {visible.length === 0 ? <li className="px-5 py-8 text-sm text-center text-warm-paper/60">No leads match this search.</li> : null}
+          {visible.length === 0 ? <li className="px-5 py-8 text-sm text-center text-muted">No leads match this search.</li> : null}
         </ul>
       )}
     </div>

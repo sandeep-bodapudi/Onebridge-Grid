@@ -85,22 +85,22 @@ export const PostRequirementModal: React.FC<PostRequirementModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-[#1A1A1A] border border-[#2D2D2D] rounded-2xl p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl text-white">
-        <h2 className="text-base font-bold text-white mb-1">Post a Buyer Requirement (RFQ)</h2>
-        <p className="text-xs text-gray-400 mb-4">
+    <div className="fixed inset-0 bg-ink/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div className="bg-surface border border-line rounded-2xl p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl text-ink">
+        <h2 className="text-base font-bold text-ink mb-1">Post a Buyer Requirement (RFQ)</h2>
+        <p className="text-xs text-muted mb-4">
           Matched verified suppliers across India will receive your requirement and submit quotes.
         </p>
 
         {error && (
-          <div className="p-3 mb-4 bg-red-950/60 border border-red-800 text-red-300 rounded-lg text-xs">
+          <div className="p-3 mb-4 bg-status-lost-bg border border-line-strong text-status-lost-text rounded-lg text-xs">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
-            <label className="block text-gray-300 mb-1 font-semibold">Requirement Title *</label>
+            <label className="block text-muted mb-1 font-semibold">Requirement Title *</label>
             <input
               type="text"
               required
@@ -108,17 +108,17 @@ export const PostRequirementModal: React.FC<PostRequirementModalProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. 500 MT of TMT 550D Steel Rebars"
-              className="w-full bg-[#121212] border border-[#333333] rounded-lg p-2.5 text-xs text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#F37021]"
+              className="w-full bg-surface border border-line rounded-lg p-2.5 text-xs text-muted placeholder:text-muted focus:outline-none focus:border-line"
             />
           </div>
 
           <div>
-            <label className="block text-gray-300 mb-1 font-semibold">Industry Category *</label>
+            <label className="block text-muted mb-1 font-semibold">Industry Category *</label>
             <select
               aria-label="Industry Category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full bg-[#121212] border border-[#333333] rounded-lg p-2.5 text-xs text-gray-100 focus:outline-none focus:border-[#F37021]"
+              className="w-full bg-surface border border-line rounded-lg p-2.5 text-xs text-muted focus:outline-none focus:border-line"
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -129,7 +129,7 @@ export const PostRequirementModal: React.FC<PostRequirementModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-gray-300 mb-1 font-semibold">Delivery City & State *</label>
+            <label className="block text-muted mb-1 font-semibold">Delivery City & State *</label>
             <input
               type="text"
               required
@@ -137,12 +137,12 @@ export const PostRequirementModal: React.FC<PostRequirementModalProps> = ({
               value={deliveryCity}
               onChange={(e) => setDeliveryCity(e.target.value)}
               placeholder="e.g. Hyderabad, Telangana"
-              className="w-full bg-[#121212] border border-[#333333] rounded-lg p-2.5 text-xs text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#F37021]"
+              className="w-full bg-surface border border-line rounded-lg p-2.5 text-xs text-muted placeholder:text-muted focus:outline-none focus:border-line"
             />
           </div>
 
           <div>
-            <label className="block text-gray-300 mb-1 font-semibold">Detailed Specifications *</label>
+            <label className="block text-muted mb-1 font-semibold">Detailed Specifications *</label>
             <textarea
               required
               rows={4}
@@ -150,10 +150,10 @@ export const PostRequirementModal: React.FC<PostRequirementModalProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Specify technical grades, delivery timeline, payment terms... (Direct phone or email barred)"
-              className="w-full bg-[#121212] border border-[#333333] rounded-lg p-2.5 text-xs text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#F37021]"
+              className="w-full bg-surface border border-line rounded-lg p-2.5 text-xs text-muted placeholder:text-muted focus:outline-none focus:border-line"
             />
             {hasContactInfo && (
-              <p role="alert" className="text-[11px] text-[#F37021] mt-1 font-semibold">
+              <p role="alert" className="text-[11px] text-ink mt-1 font-semibold">
                 Direct contact info detected. Use chat or request a call instead.
               </p>
             )}
@@ -161,17 +161,17 @@ export const PostRequirementModal: React.FC<PostRequirementModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-gray-300 mb-1 font-semibold">Target Delivery Date</label>
+              <label className="block text-muted mb-1 font-semibold">Target Delivery Date</label>
               <input
                 type="date"
                 aria-label="Target Delivery Date"
                 value={neededByDate}
                 onChange={(e) => setNeededByDate(e.target.value)}
-                className="w-full bg-[#121212] border border-[#333333] rounded-lg p-2.5 text-xs text-gray-100 focus:outline-none focus:border-[#F37021]"
+                className="w-full bg-surface border border-line rounded-lg p-2.5 text-xs text-muted focus:outline-none focus:border-line"
               />
             </div>
             <div>
-              <label className="block text-gray-300 mb-1 font-semibold">Est. Budget Range (₹)</label>
+              <label className="block text-muted mb-1 font-semibold">Est. Budget Range (₹)</label>
               <div className="flex gap-2">
                 <input
                   type="number"
@@ -179,7 +179,7 @@ export const PostRequirementModal: React.FC<PostRequirementModalProps> = ({
                   placeholder="Min ₹"
                   value={budgetMin || ''}
                   onChange={(e) => setBudgetMin(Number(e.target.value) || undefined)}
-                  className="w-1/2 bg-[#121212] border border-[#333333] rounded-lg p-2.5 text-xs text-gray-100 placeholder-gray-600"
+                  className="w-1/2 bg-surface border border-line rounded-lg p-2.5 text-xs text-muted placeholder:text-muted"
                 />
                 <input
                   type="number"
@@ -187,7 +187,7 @@ export const PostRequirementModal: React.FC<PostRequirementModalProps> = ({
                   placeholder="Max ₹"
                   value={budgetMax || ''}
                   onChange={(e) => setBudgetMax(Number(e.target.value) || undefined)}
-                  className="w-1/2 bg-[#121212] border border-[#333333] rounded-lg p-2.5 text-xs text-gray-100 placeholder-gray-600"
+                  className="w-1/2 bg-surface border border-line rounded-lg p-2.5 text-xs text-muted placeholder:text-muted"
                 />
               </div>
             </div>
@@ -200,26 +200,26 @@ export const PostRequirementModal: React.FC<PostRequirementModalProps> = ({
                 aria-label="Hide budget from suppliers"
                 checked={hideFromSuppliers}
                 onChange={(e) => setHideFromSuppliers(e.target.checked)}
-                className="rounded accent-[#F37021]"
+                className="rounded accent-action"
               />
-              <span className="text-gray-300 text-xs">
+              <span className="text-muted text-xs">
                 Hide budget range from suppliers (encourage competitive bidding)
               </span>
             </label>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#2D2D2D]">
+          <div className="flex justify-end gap-2 pt-3 border-t border-line">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg bg-[#262626] text-gray-300 hover:bg-[#333333] font-medium text-xs min-h-[44px]"
+              className="px-4 py-2 rounded-lg bg-selected text-muted hover:bg-selected font-medium text-xs min-h-[44px]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting || !title.trim() || !description.trim() || hasContactInfo}
-              className="px-5 py-2 rounded-lg bg-[#F37021] text-[#1B2A4A] font-bold text-xs hover:brightness-105 disabled:opacity-50 min-h-[44px]"
+              className="px-5 py-2 rounded-lg bg-action text-ink font-bold text-xs hover:brightness-105 disabled:opacity-50 min-h-[44px]"
             >
               {isSubmitting ? 'Publishing...' : 'Publish Requirement'}
             </button>

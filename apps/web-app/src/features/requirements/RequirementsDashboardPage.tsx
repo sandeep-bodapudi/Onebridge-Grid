@@ -37,8 +37,8 @@ export const RequirementsDashboardPage: React.FC<RequirementsDashboardPageProps>
     <div className="max-w-4xl mx-auto py-6 px-4">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-xl font-bold text-white mb-1">Buyer Requirements & RFQ Exchange</h1>
-          <p className="text-xs text-gray-400">
+          <h1 className="text-xl font-bold text-ink mb-1">Buyer Requirements & RFQ Exchange</h1>
+          <p className="text-xs text-muted">
             Post RFQs to find verified Indian suppliers or respond to inbound commercial opportunities.
           </p>
         </div>
@@ -46,21 +46,21 @@ export const RequirementsDashboardPage: React.FC<RequirementsDashboardPageProps>
         <button
           type="button"
           onClick={() => setIsPostModalOpen(true)}
-          className="px-4 py-2.5 rounded-lg bg-[#F37021] text-[#1B2A4A] font-bold text-xs hover:brightness-105 transition-all shadow-sm self-start md:self-auto min-h-[44px]"
+          className="px-4 py-2.5 rounded-lg bg-action text-ink font-bold text-xs hover:brightness-105 transition-all shadow-sm self-start md:self-auto min-h-[44px]"
         >
           + Post Requirement
         </button>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-[#2D2D2D] mb-6 text-xs">
+      <div className="flex gap-2 border-b border-line mb-6 text-xs">
         <button
           type="button"
           onClick={() => setTab('my')}
           className={`pb-3 px-3 font-semibold transition-all border-b-2 min-h-[44px] ${
             tab === 'my'
-              ? 'border-[#F37021] text-[#F37021]'
-              : 'border-transparent text-gray-400 hover:text-gray-200'
+              ? 'border-line text-ink'
+              : 'border-transparent text-muted hover:text-muted'
           }`}
         >
           My Posted Requirements ({myRequirements.length})
@@ -70,8 +70,8 @@ export const RequirementsDashboardPage: React.FC<RequirementsDashboardPageProps>
           onClick={() => setTab('opportunities')}
           className={`pb-3 px-3 font-semibold transition-all border-b-2 min-h-[44px] ${
             tab === 'opportunities'
-              ? 'border-[#F37021] text-[#F37021]'
-              : 'border-transparent text-gray-400 hover:text-gray-200'
+              ? 'border-line text-ink'
+              : 'border-transparent text-muted hover:text-muted'
           }`}
         >
           Matched Opportunities (Supplier)
@@ -80,10 +80,10 @@ export const RequirementsDashboardPage: React.FC<RequirementsDashboardPageProps>
 
       {tab === 'my' ? (
         loading ? (
-          <div className="p-8 text-center text-xs text-gray-400">Loading requirements...</div>
+          <div className="p-8 text-center text-xs text-muted">Loading requirements...</div>
         ) : myRequirements.length === 0 ? (
-          <div className="p-8 text-center bg-[#1A1A1A] border border-[#2D2D2D] rounded-xl text-gray-400">
-            <p className="text-sm font-semibold text-gray-300 mb-1">No posted requirements</p>
+          <div className="p-8 text-center bg-surface border border-line rounded-xl text-muted">
+            <p className="text-sm font-semibold text-muted mb-1">No posted requirements</p>
             <p className="text-xs">
               Post your first RFQ to receive competitive quotes from verified suppliers in our network.
             </p>
@@ -93,27 +93,27 @@ export const RequirementsDashboardPage: React.FC<RequirementsDashboardPageProps>
             {myRequirements.map((req) => (
               <div
                 key={req.id}
-                className="p-5 rounded-xl bg-[#1A1A1A] border border-[#2D2D2D] flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="p-5 rounded-xl bg-surface border border-line flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-bold text-sm text-gray-100">{req.title}</h3>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#262626] text-gray-300 uppercase">
+                    <h3 className="font-bold text-sm text-muted">{req.title}</h3>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-selected text-muted uppercase">
                       {req.industry}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-400 mb-2">
-                    Delivery in <span className="text-gray-200">{req.deliveryCity}</span> • Posted on{' '}
-                    {new Date(req.createdAt).toLocaleDateString()}
+                  <p className="text-xs text-muted mb-2">
+                    Delivery in <span className="text-muted">{req.deliveryCity}</span> • Posted on{' '}
+                    {new Date(req.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
-                  <p className="text-xs text-gray-300 line-clamp-2">{req.description}</p>
+                  <p className="text-xs text-muted line-clamp-2">{req.description}</p>
                 </div>
 
                 <div className="flex items-center gap-3 shrink-0">
                   <button
                     type="button"
                     onClick={() => setComparingRfq(req)}
-                    className="px-4 py-2 rounded-lg bg-[#F37021] text-[#1B2A4A] font-bold text-xs hover:brightness-105 min-h-[44px]"
+                    className="px-4 py-2 rounded-lg bg-action text-ink font-bold text-xs hover:brightness-105 min-h-[44px]"
                   >
                     Compare Quotes ({req.quoteCount || 0})
                   </button>

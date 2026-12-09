@@ -55,9 +55,9 @@ export default async function DirectoryPageView({ params: paramsPromise, searchP
   }).replace(/</g, '\\u003c');
 
   return (
-    <main className="w-full min-h-screen bg-warm-paper text-charcoal">
+    <main className="w-full min-h-screen bg-page text-ink">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld }} />
-      <div className="bg-charcoal text-warm-paper">
+      <div className="bg-surface text-ink">
         <div className="max-w-[860px] mx-auto px-4 sm:px-5 pt-6 pb-8">
           <nav aria-label="Breadcrumb" className="text-sm opacity-80">
             <ol className="flex flex-wrap gap-1.5">
@@ -84,7 +84,7 @@ export default async function DirectoryPageView({ params: paramsPromise, searchP
                   <a
                     href={`/directory/${params.city}/${params.industry}?sub=${s.id}`}
                     aria-current={s.id === sub?.id ? 'page' : undefined}
-                    className={`inline-flex min-h-[40px] items-center px-4 rounded-full text-sm font-bold border ${s.id === sub?.id ? 'bg-bridge-orange text-[#241A10] border-bridge-orange' : 'border-white/25 hover:bg-white/10'}`}
+                    className={`inline-flex min-h-[40px] items-center px-4 rounded-full text-sm font-bold border ${s.id === sub?.id ? 'bg-action text-on-action border-ink' : 'border-line-strong hover:bg-selected'}`}
                   >
                     {s.name}
                   </a>
@@ -93,7 +93,7 @@ export default async function DirectoryPageView({ params: paramsPromise, searchP
             </ul>
           ) : null}
         </div>
-        <span aria-hidden="true" className="block h-[5px] bg-bridge-orange" />
+        <span aria-hidden="true" className="block h-[5px] bg-action" />
       </div>
       <div className="max-w-[860px] mx-auto px-4 sm:px-5 py-6">
         <SearchResultsClient

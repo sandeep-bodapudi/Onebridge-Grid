@@ -40,6 +40,13 @@ const DESIGN_BASELINE = JSON.parse(
   readFileSync(new URL('./docs/roadmap/plan-1/design-lint-baseline.json', import.meta.url), 'utf8'),
 ).files.map((file) => file.replace(/[[\]]/g, '\\$&')); // [id] folders are glob characters
 
+// Phase 5, task 10: new text on a screen goes through the copy objects (English and Hindi), not into the markup.
+// Screens that still have text written in their markup are listed in docs/roadmap/plan-1/i18n-lint-baseline.json.
+const I18N_BASELINE = JSON.parse(
+  readFileSync(new URL('./docs/roadmap/plan-1/i18n-lint-baseline.json', import.meta.url), 'utf8'),
+).files.map((file) => file.replace(/[[\]]/g, '\\$&')); // [id] folders are glob characters
+const NO_LITERAL_TEXT = ['error', { mode: 'jsx-text-only' }];
+
 export default tseslint.config(
   {
     ignores: [
@@ -213,5 +220,11 @@ export default tseslint.config(
     // Screens still to be moved to the new look (Phase 5 empties this list).
     files: DESIGN_BASELINE.length ? DESIGN_BASELINE : ['nothing-is-listed-yet/**'],
     rules: { 'no-restricted-syntax': ['error', NO_AS_NEVER, NO_JS_EXTENSION, ...NO_PLACEHOLDERS] },
+  },
+  {
+    // Screen text lives in copy objects so it can be shown in Hindi too.
+    files: ['apps/web-app/{src,app}/**/*.tsx', 'apps/web-public/{src,app}/**/*.tsx', 'apps/admin-console/{src,app}/**/*.tsx', 'packages/ui-kit/src/components/**/*.tsx'],
+    ignores: ['**/*.{spec,test,stories}.tsx', 'apps/web-app/app/dev/**', ...I18N_BASELINE],
+    rules: { 'i18next/no-literal-string': NO_LITERAL_TEXT },
   },
 );

@@ -28,9 +28,9 @@ function TenantsDirectoryBody() {
       <LoadError message={error} onRetry={reload} />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight">Tenant Directory</h1>
+          <h1 className="text-xl font-bold tracking-tight">Companies</h1>
           <p className="text-xs text-muted mt-1">
-            Inspect companies, business IDs, KYB verification status, and seat allotments.
+            Look up a company: business ID, verification, plan and number of cards.
           </p>
         </div>
 
@@ -63,8 +63,8 @@ function TenantsDirectoryBody() {
                 <th className="px-5 py-3.5">Company / Business ID</th>
                 <th className="px-5 py-3.5">Slug</th>
                 <th className="px-5 py-3.5">Plan</th>
-                <th className="px-5 py-3.5">KYB Status</th>
-                <th className="px-5 py-3.5">Seats / Cards</th>
+                <th className="px-5 py-3.5">Verification</th>
+                <th className="px-5 py-3.5">Cards</th>
                 <th className="px-5 py-3.5">Status</th>
                 <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
@@ -73,7 +73,7 @@ function TenantsDirectoryBody() {
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-5 py-8 text-center text-muted">
-                    {error ? null : 'No tenants match the search filter.'}
+                    {error ? null : 'No company matches your search.'}
                   </td>
                 </tr>
               ) : (
@@ -105,7 +105,7 @@ function TenantsDirectoryBody() {
                       </span>
                     </td>
                     <td className="px-5 py-3.5 font-mono text-xs">
-                      {tenant.seatsCount} seats / {tenant.cardsCount} cards
+                      {tenant.cardsCount} cards
                     </td>
                     <td className="px-5 py-3.5">
                       <span
@@ -137,7 +137,7 @@ function TenantsDirectoryBody() {
         </div>
       </div>
 
-      {/* Inspect Tenant Modal */}
+      {/* Company details */}
       {selectedTenant && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 backdrop-blur-sm p-4">
           <div className="bg-surface border border-line-strong rounded-2xl p-6 w-full max-w-lg shadow-2xl space-y-4">
@@ -155,7 +155,7 @@ function TenantsDirectoryBody() {
 
             <div className="grid grid-cols-2 gap-3 text-xs bg-surface p-3.5 rounded-xl border border-line">
               <div>
-                <span className="text-muted block">Tenant ID:</span>
+                <span className="text-muted block">Company ID:</span>
                 <span className="font-mono text-ink">{selectedTenant.id}</span>
               </div>
               <div>
@@ -163,11 +163,11 @@ function TenantsDirectoryBody() {
                 <span className="font-semibold text-ink">{selectedTenant.plan}</span>
               </div>
               <div>
-                <span className="text-muted block">KYB Status:</span>
+                <span className="text-muted block">Verification:</span>
                 <span className="font-semibold text-ink capitalize">{selectedTenant.kybStatus}</span>
               </div>
               <div>
-                <span className="text-muted block">Seats Allocated:</span>
+                <span className="text-muted block">Cards allowed:</span>
                 <span className="font-semibold text-ink">{selectedTenant.seatsCount}</span>
               </div>
             </div>
@@ -175,7 +175,7 @@ function TenantsDirectoryBody() {
             <div className="p-3 bg-selected rounded-xl border border-line text-xs text-muted space-y-1">
               <span className="font-semibold text-ink block">Ops Safety Notice:</span>
               <p>
-                All tenant inspections are logged with your reviewer ID and timestamp. Direct database mutations are strictly prohibited without a recorded support ticket reference.
+                Every look-up is recorded with your name and the time. Do not change company data here without a support ticket.
               </p>
             </div>
 

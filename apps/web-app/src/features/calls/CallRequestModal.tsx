@@ -134,25 +134,25 @@ export const CallRequestModal: React.FC<CallRequestModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 backdrop-blur-sm p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="call-request-modal-title"
     >
-      <div className="bg-[#1f1d1f] text-[#f2efe9] border border-[#333133] rounded-2xl p-6 w-full max-w-lg shadow-2xl space-y-5 my-8">
-        <div className="flex items-center justify-between border-b border-[#333133] pb-3">
+      <div className="bg-surface text-ink border border-line rounded-2xl p-6 w-full max-w-lg shadow-2xl space-y-5 my-8">
+        <div className="flex items-center justify-between border-b border-line pb-3">
           <div>
             <h2 id="call-request-modal-title" className="text-xl font-bold tracking-tight">
               Request a Call
             </h2>
-            <p className="text-xs text-[#a39fa2] mt-0.5">
+            <p className="text-xs text-muted mt-0.5">
               Schedule a direct callback with {target.name}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-[#a39fa2] hover:text-[#f2efe9] p-1.5 rounded-lg hover:bg-[#2b292b] transition-colors"
+            className="text-muted hover:text-ink p-1.5 rounded-lg hover:bg-selected transition-colors"
             aria-label="Close"
           >
             ✕
@@ -160,21 +160,21 @@ export const CallRequestModal: React.FC<CallRequestModalProps> = ({
         </div>
 
         {error && (
-          <div className="p-3 bg-red-950/50 border border-red-800 text-red-200 text-sm rounded-xl" role="alert">
+          <div className="p-3 bg-status-lost-bg border border-line-strong text-status-lost-text text-sm rounded-xl" role="alert">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4 text-sm">
           <div>
-            <label htmlFor="call-topic-select" className="block text-xs font-semibold uppercase tracking-wider text-[#a39fa2] mb-1.5">
+            <label htmlFor="call-topic-select" className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
               Topic
             </label>
             <select
               id="call-topic-select"
               value={topic}
               onChange={(e) => setTopic(e.target.value as CallTopic)}
-              className="w-full bg-[#131213] border border-[#3e3c3e] rounded-xl px-3 py-2.5 text-[#f2efe9] focus:outline-none focus:border-[#f37021]"
+              className="w-full bg-surface border border-line rounded-xl px-3 py-2.5 text-ink focus:outline-none focus:border-ink"
             >
               {TOPICS.map((t) => (
                 <option key={t.value} value={t.value}>
@@ -185,7 +185,7 @@ export const CallRequestModal: React.FC<CallRequestModalProps> = ({
           </div>
 
           <div>
-            <label htmlFor="call-phone-input" className="block text-xs font-semibold uppercase tracking-wider text-[#a39fa2] mb-1.5">
+            <label htmlFor="call-phone-input" className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
               Your Phone Number (Confidential)
             </label>
             <input
@@ -195,23 +195,23 @@ export const CallRequestModal: React.FC<CallRequestModalProps> = ({
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
-              className="w-full bg-[#131213] border border-[#3e3c3e] rounded-xl px-3 py-2.5 text-[#f2efe9] placeholder-[#6b676a] focus:outline-none focus:border-[#f37021]"
+              className="w-full bg-surface border border-line rounded-xl px-3 py-2.5 text-ink placeholder:text-muted focus:outline-none focus:border-ink"
             />
-            <p className="text-[11px] text-[#858084] mt-1">
+            <p className="text-[11px] text-muted mt-1">
               Encrypted at rest with AES-256-GCM. Never shared publicly or logged.
             </p>
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#a39fa2]">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted">
                 Preferred Time Slots (Up to 3)
               </label>
               {slots.length < 3 && (
                 <button
                   type="button"
                   onClick={handleAddSlot}
-                  className="text-xs text-[#f37021] hover:underline font-medium"
+                  className="text-xs text-ink hover:underline font-medium"
                 >
                   + Add another slot
                 </button>
@@ -219,31 +219,31 @@ export const CallRequestModal: React.FC<CallRequestModalProps> = ({
             </div>
             <div className="space-y-2">
               {slots.map((slot, idx) => (
-                <div key={idx} className="flex items-center gap-2 bg-[#171617] p-2.5 rounded-xl border border-[#2e2c2e]">
+                <div key={idx} className="flex items-center gap-2 bg-surface p-2.5 rounded-xl border border-line">
                   <input
                     type="date"
                     value={slot.date}
                     onChange={(e) => handleSlotChange(idx, 'date', e.target.value)}
-                    className="bg-[#1f1d1f] border border-[#3e3c3e] rounded-lg px-2 py-1.5 text-xs text-[#f2efe9] focus:outline-none focus:border-[#f37021]"
+                    className="bg-surface border border-line rounded-lg px-2 py-1.5 text-xs text-ink focus:outline-none focus:border-ink"
                   />
                   <input
                     type="time"
                     value={slot.startTime}
                     onChange={(e) => handleSlotChange(idx, 'startTime', e.target.value)}
-                    className="bg-[#1f1d1f] border border-[#3e3c3e] rounded-lg px-2 py-1.5 text-xs text-[#f2efe9] focus:outline-none focus:border-[#f37021]"
+                    className="bg-surface border border-line rounded-lg px-2 py-1.5 text-xs text-ink focus:outline-none focus:border-ink"
                   />
-                  <span className="text-[#a39fa2] text-xs">to</span>
+                  <span className="text-muted text-xs">to</span>
                   <input
                     type="time"
                     value={slot.endTime}
                     onChange={(e) => handleSlotChange(idx, 'endTime', e.target.value)}
-                    className="bg-[#1f1d1f] border border-[#3e3c3e] rounded-lg px-2 py-1.5 text-xs text-[#f2efe9] focus:outline-none focus:border-[#f37021]"
+                    className="bg-surface border border-line rounded-lg px-2 py-1.5 text-xs text-ink focus:outline-none focus:border-ink"
                   />
                   {slots.length > 1 && (
                     <button
                       type="button"
                       onClick={() => handleRemoveSlot(idx)}
-                      className="text-[#a39fa2] hover:text-red-400 text-xs px-1.5 py-1 rounded"
+                      className="text-muted hover:text-status-lost-text text-xs px-1.5 py-1 rounded"
                       aria-label="Remove slot"
                     >
                       ✕
@@ -255,14 +255,14 @@ export const CallRequestModal: React.FC<CallRequestModalProps> = ({
           </div>
 
           <div>
-            <label htmlFor="call-language-select" className="block text-xs font-semibold uppercase tracking-wider text-[#a39fa2] mb-1.5">
+            <label htmlFor="call-language-select" className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
               Preferred Language
             </label>
             <select
               id="call-language-select"
               value={language}
               onChange={(e) => setLanguage(e.target.value as 'en' | 'hi')}
-              className="w-full bg-[#131213] border border-[#3e3c3e] rounded-xl px-3 py-2.5 text-[#f2efe9] focus:outline-none focus:border-[#f37021]"
+              className="w-full bg-surface border border-line rounded-xl px-3 py-2.5 text-ink focus:outline-none focus:border-ink"
             >
               {LANGUAGES.map((l) => (
                 <option key={l.value} value={l.value}>
@@ -273,7 +273,7 @@ export const CallRequestModal: React.FC<CallRequestModalProps> = ({
           </div>
 
           <div>
-            <label htmlFor="call-notes-textarea" className="block text-xs font-semibold uppercase tracking-wider text-[#a39fa2] mb-1.5">
+            <label htmlFor="call-notes-textarea" className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
               Note (Optional, max 500 characters)
             </label>
             <textarea
@@ -283,7 +283,7 @@ export const CallRequestModal: React.FC<CallRequestModalProps> = ({
               placeholder="What would you like to discuss?"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="w-full bg-[#131213] border border-[#3e3c3e] rounded-xl px-3 py-2 text-[#f2efe9] placeholder-[#6b676a] focus:outline-none focus:border-[#f37021] resize-none"
+              className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink placeholder:text-muted focus:outline-none focus:border-ink resize-none"
             />
           </div>
 
@@ -293,27 +293,27 @@ export const CallRequestModal: React.FC<CallRequestModalProps> = ({
               id="call-consent-checkbox"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
-              className="mt-1 h-4 w-4 rounded border-[#3e3c3e] bg-[#131213] text-[#f37021] focus:ring-[#f37021] focus:ring-offset-0"
+              className="mt-1 h-4 w-4 rounded border-line bg-surface text-ink focus:ring-action focus:ring-offset-0"
               required
             />
-            <label htmlFor="call-consent-checkbox" className="text-xs text-[#a39fa2] leading-tight">
+            <label htmlFor="call-consent-checkbox" className="text-xs text-muted leading-tight">
               I consent to sharing my phone number with {target.name} exclusively for the purpose of scheduling and conducting this callback request.
             </label>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#333133]">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-line">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-4 py-2.5 rounded-xl border border-[#3e3c3e] text-sm text-[#f2efe9] hover:bg-[#2b292b] transition-colors font-medium"
+              className="px-4 py-2.5 rounded-xl border border-line text-sm text-ink hover:bg-selected transition-colors font-medium"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading || !consent || !phone}
-              className="px-5 py-2.5 rounded-xl bg-[#f37021] text-[#131213] hover:bg-[#ff7d2e] transition-colors text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
+              className="px-5 py-2.5 rounded-xl bg-action text-on-action hover:bg-action-hover transition-colors text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
             >
               {loading ? 'Submitting...' : 'Request Callback'}
             </button>

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 type SP = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
 
-const field = 'w-full min-h-[48px] px-3 rounded-[12px] border border-sand-border bg-white text-charcoal text-base focus:outline-none focus:border-bridge-orange focus:ring-1 focus:ring-bridge-orange';
+const field = 'w-full min-h-[48px] px-3 rounded-[12px] border border-sand-border bg-surface text-ink text-base focus:outline-none focus:border-ink focus:ring-1 focus:ring-action';
 
 /** N03: public search. Works without JavaScript (a plain GET form). */
 export default async function SearchPage({ searchParams: searchParamsPromise }: { searchParams: Promise<SP> }) {
@@ -44,8 +44,8 @@ export default async function SearchPage({ searchParams: searchParamsPromise }: 
   if (outcome.kind === 'ok' && outcome.results.nextCursor) nextParams.set('cursor', outcome.results.nextCursor);
 
   return (
-    <main className="w-full min-h-screen flex flex-col bg-warm-paper text-charcoal">
-      <div className="bg-charcoal text-warm-paper">
+    <main className="w-full min-h-screen flex flex-col bg-page text-ink">
+      <div className="bg-surface text-ink">
         <div className="max-w-[860px] mx-auto px-4 sm:px-5 pt-6 pb-8">
           <a href="/" className="text-sm font-bold opacity-80">
             OneBridge Grid
@@ -57,7 +57,7 @@ export default async function SearchPage({ searchParams: searchParamsPromise }: 
               Search
             </label>
             <input id="q" name="q" defaultValue={q} placeholder="For example: CNC machining, TMT bars, procurement" className={field} />
-            <button type="submit" className="min-h-[48px] px-6 rounded-[12px] bg-bridge-orange text-[#241A10] font-extrabold">
+            <button type="submit" className="min-h-[48px] px-6 rounded-[12px] bg-action text-on-action font-extrabold">
               Search
             </button>
             <div className="sm:col-span-2 grid gap-3 sm:grid-cols-4">
@@ -91,22 +91,22 @@ export default async function SearchPage({ searchParams: searchParamsPromise }: 
                 <input id="city" name="city" defaultValue={city} placeholder="Hyderabad" className={field} />
               </div>
               <label className="flex items-center gap-2 text-sm min-h-[48px] sm:mt-5">
-                <input type="checkbox" name="verified" value="true" defaultChecked={verified} className="w-5 h-5 accent-bridge-orange" />
+                <input type="checkbox" name="verified" value="true" defaultChecked={verified} className="w-5 h-5 accent-action" />
                 Verified only
               </label>
             </div>
           </form>
         </div>
-        <span aria-hidden="true" className="block h-[5px] bg-bridge-orange" />
+        <span aria-hidden="true" className="block h-[5px] bg-action" />
       </div>
 
       <div className="w-full max-w-[860px] mx-auto px-4 sm:px-5 py-6 flex-1">
         {outcome.kind === 'rate_limited' ? (
-          <p role="alert" className="rounded-2xl bg-white border border-sand-border p-5 text-sm">
+          <p role="alert" className="rounded-2xl bg-surface border border-sand-border p-5 text-sm">
             Too many searches from your network. Wait a minute and try again, or sign in.
           </p>
         ) : outcome.kind === 'error' ? (
-          <p role="alert" className="rounded-2xl bg-white border border-sand-border p-5 text-sm">
+          <p role="alert" className="rounded-2xl bg-surface border border-sand-border p-5 text-sm">
             Search is not available right now. Try again in a moment.
           </p>
         ) : (
@@ -118,7 +118,7 @@ export default async function SearchPage({ searchParams: searchParamsPromise }: 
             />
             {outcome.results.nextCursor ? (
               <div className="mt-4 text-center">
-                <a href={`/search?${nextParams.toString()}`} className="inline-flex min-h-[48px] items-center px-5 rounded-[12px] bg-white border border-sand-border font-bold text-sm">
+                <a href={`/search?${nextParams.toString()}`} className="inline-flex min-h-[48px] items-center px-5 rounded-[12px] bg-surface border border-sand-border font-bold text-sm">
                   More results
                 </a>
               </div>

@@ -114,7 +114,7 @@ function FeatureFlagsBody() {
           <div>
             <h1 className="text-2xl font-bold text-ink tracking-tight">Runtime Feature Flags</h1>
             <p className="text-xs text-muted mt-1">
-              Toggle production capabilities, control tenant allowlists, and adjust canary percentage rollouts.
+              Switch features on or off, choose which companies get them, and roll out to a share of companies first.
             </p>
           </div>
           <button
@@ -147,7 +147,7 @@ function FeatureFlagsBody() {
                   <th className="py-3 px-4">Description</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4">Rollout</th>
-                  <th className="py-3 px-4">Tenants Allowlists</th>
+                  <th className="py-3 px-4">Companies</th>
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
@@ -184,7 +184,7 @@ function FeatureFlagsBody() {
                           ))}
                         </div>
                       ) : (
-                        <span className="text-muted italic">All tenants</span>
+                        <span className="text-muted italic">All companies</span>
                       )}
                     </td>
                     <td className="py-3 px-4 text-right">
@@ -245,7 +245,7 @@ function FeatureFlagsBody() {
                 </div>
                 <div>
                   <label className="block text-muted mb-1 font-semibold">
-                    Allowed Tenants (comma-separated, empty for all)
+                    Companies that get it (comma-separated, leave empty for all)
                   </label>
                   <input
                     type="text"

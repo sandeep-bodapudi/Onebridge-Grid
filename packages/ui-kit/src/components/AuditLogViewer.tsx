@@ -81,7 +81,7 @@ export const defaultAuditLogLabelsEn: AuditLogViewerLabels = {
   applyFilters: 'Apply filters',
   clearFilters: 'Clear',
   emptyTitle: 'No audit records yet',
-  emptyDesc: 'Changes made by admins, such as adding a branch or creating a seat, appear here.',
+  emptyDesc: 'Changes made by admins, such as adding a branch or adding a card, appear here.',
   noResultsTitle: 'No matching changes',
   noResultsDesc: 'Nothing matches these filters. Clear them to see every change.',
   offlineBanner: 'You are currently offline. Showing the last loaded changes.',

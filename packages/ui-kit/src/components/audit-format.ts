@@ -24,20 +24,20 @@ const ACTION_VERBS: Record<string, string> = {
   'team.created': 'added the team',
   'team.updated': 'updated the team',
   'team.archived': 'archived the team',
-  'seat.created': 'created the seat',
-  'seat.updated': 'updated the seat',
-  'seat.assigned': 'assigned a person to the seat',
-  'seat.archived': 'offboarded the seat',
+  'seat.created': 'added a card',
+  'seat.updated': 'updated a card',
+  'seat.assigned': 'gave a card to a person',
+  'seat.archived': 'marked a person as left the company',
   'tree.person_moved': 'moved a person in the org chart',
   'card.published': 'published the card',
   'card.updated': 'updated the card',
 };
 
 export const AUDIT_ACTION_OPTIONS: AuditActionOption[] = [
-  { value: 'seat.created', label: 'Seat created' },
-  { value: 'seat.updated', label: 'Seat updated' },
+  { value: 'seat.created', label: 'Card added' },
+  { value: 'seat.updated', label: 'Card updated' },
   { value: 'seat.assigned', label: 'Person assigned' },
-  { value: 'seat.archived', label: 'Seat offboarded' },
+  { value: 'seat.archived', label: 'Person left the company' },
   { value: 'branch.created', label: 'Branch added' },
   { value: 'branch.updated', label: 'Branch updated' },
   { value: 'branch.archived', label: 'Branch archived' },
@@ -47,7 +47,7 @@ export const AUDIT_ACTION_OPTIONS: AuditActionOption[] = [
   { value: 'org.locks_updated', label: 'Field locks changed' },
 ];
 
-/** "seat.created" → "created the seat"; unknown codes become readable words. */
+/** "seat.created" → "added a card"; unknown codes become readable words. */
 export function describeAuditAction(action: string): string {
   if (ACTION_VERBS[action]) return ACTION_VERBS[action];
   const [entity, verb] = action.split('.');
@@ -68,7 +68,7 @@ export function auditSubjectName(entry: {
   return undefined;
 }
 
-/** "Priya Kulkarni created the seat Head of Sales". */
+/** "Priya Kulkarni added a card Head of Sales". */
 export function describeAuditEntry(
   entry: { action: string; after?: Record<string, unknown> | null; before?: Record<string, unknown> | null },
   actorName: string

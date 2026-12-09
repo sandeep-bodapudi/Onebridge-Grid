@@ -82,13 +82,13 @@ export const PollCard: React.FC<PollCardProps> = ({ postId, poll, onVoted }) => 
     <div
       role="region"
       aria-label="Interactive poll"
-      className="bg-[#151515] border border-[#2E2E2E] rounded-xl p-4 my-3 text-white"
+      className="bg-surface border border-line rounded-xl p-4 my-3 text-ink"
     >
       {/* Poll Header */}
       <div className="flex items-start justify-between gap-3 mb-3">
-        <h4 className="text-sm font-semibold text-gray-100 leading-snug">{poll.question}</h4>
-        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#252525] text-gray-300 border border-[#383838] shrink-0">
-          <span>📊</span> Poll
+        <h4 className="text-sm font-semibold text-muted leading-snug">{poll.question}</h4>
+        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-selected text-muted border border-line shrink-0">
+          Poll
         </span>
       </div>
 
@@ -106,14 +106,14 @@ export const PollCard: React.FC<PollCardProps> = ({ postId, poll, onVoted }) => 
                 key={option.id}
                 className={`relative overflow-hidden rounded-lg border p-3 min-h-[44px] flex items-center justify-between text-xs transition-all ${
                   isSelected
-                    ? 'border-[#F37021] bg-[#1E1A16]'
-                    : 'border-[#2B2B2B] bg-[#1B1B1B]'
+                    ? 'border-line bg-surface'
+                    : 'border-line bg-surface'
                 }`}
               >
                 {/* Progress bar background fill */}
                 <div
                   className={`absolute inset-y-0 left-0 transition-all duration-500 rounded-l-lg ${
-                    isSelected ? 'bg-[#F37021]/25' : 'bg-[#2A2A2A]'
+                    isSelected ? 'bg-action/25' : 'bg-selected'
                   }`}
                   style={{ width: `${percentage}%` }}
                 />
@@ -122,13 +122,13 @@ export const PollCard: React.FC<PollCardProps> = ({ postId, poll, onVoted }) => 
                 <div className="relative z-10 flex items-center gap-2 max-w-[70%]">
                   <span
                     className={`font-medium ${
-                      isSelected ? 'text-[#F37021] font-bold' : 'text-gray-200'
+                      isSelected ? 'text-ink font-bold' : 'text-muted'
                     }`}
                   >
                     {option.text}
                   </span>
                   {isSelected && (
-                    <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-bold bg-[#F37021] text-[#1B2A4A]">
+                    <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-bold bg-action text-ink">
                       Your vote
                     </span>
                   )}
@@ -136,10 +136,10 @@ export const PollCard: React.FC<PollCardProps> = ({ postId, poll, onVoted }) => 
 
                 {/* Percentage & Vote Count */}
                 <div className="relative z-10 flex items-center gap-2 text-right">
-                  <span className="text-[11px] text-gray-400">({option.votes})</span>
+                  <span className="text-[11px] text-muted">({option.votes})</span>
                   <span
                     className={`font-bold text-xs ${
-                      isSelected ? 'text-[#F37021]' : 'text-gray-200'
+                      isSelected ? 'text-ink' : 'text-muted'
                     }`}
                   >
                     {percentage}%
@@ -156,32 +156,32 @@ export const PollCard: React.FC<PollCardProps> = ({ postId, poll, onVoted }) => 
               type="button"
               onClick={() => handleVote(option.id)}
               disabled={isVoting}
-              className="w-full flex items-center justify-between p-3 rounded-lg border border-[#333333] bg-[#1C1C1C] hover:border-[#F37021] hover:bg-[#242424] text-xs text-left transition-colors min-h-[44px] group"
+              className="w-full flex items-center justify-between p-3 rounded-lg border border-line bg-surface hover:border-line hover:bg-selected text-xs text-left transition-colors min-h-[44px] group"
             >
               <div className="flex items-center gap-2.5">
-                <span className="w-4 h-4 rounded-full border border-gray-500 group-hover:border-[#F37021] flex items-center justify-center shrink-0">
-                  <span className="w-2 h-2 rounded-full bg-transparent group-hover:bg-[#F37021]" />
+                <span className="w-4 h-4 rounded-full border border-line group-hover:border-line flex items-center justify-center shrink-0">
+                  <span className="w-2 h-2 rounded-full bg-transparent group-hover:bg-action-hover" />
                 </span>
-                <span className="text-gray-200 font-medium group-hover:text-white">
+                <span className="text-muted font-medium group-hover:text-ink">
                   {option.text}
                 </span>
               </div>
-              <span className="text-[11px] text-gray-500 group-hover:text-gray-300">Vote</span>
+              <span className="text-[11px] text-muted group-hover:text-muted">Vote</span>
             </button>
           );
         })}
       </div>
 
-      {error && <p className="text-xs text-red-400 mb-2">{error}</p>}
+      {error && <p className="text-xs text-status-lost-text mb-2">{error}</p>}
 
       {/* Poll Metadata Footer */}
-      <div className="flex items-center justify-between text-[11px] text-gray-400 pt-2 border-t border-[#262626]">
+      <div className="flex items-center justify-between text-[11px] text-muted pt-2 border-t border-line">
         <div className="flex items-center gap-2">
           <span>{totalVotes} total {totalVotes === 1 ? 'vote' : 'votes'}</span>
           <span>•</span>
           <span>{durationText}</span>
         </div>
-        {hasVoted && <span className="text-[#F37021] font-semibold">Vote recorded</span>}
+        {hasVoted && <span className="text-ink font-semibold">Vote recorded</span>}
       </div>
     </div>
   );

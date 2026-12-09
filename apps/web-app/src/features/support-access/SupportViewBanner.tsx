@@ -28,14 +28,14 @@ export function SupportViewBanner() {
   if (!view) return null;
 
   return (
-    <div role="status" className="sticky top-0 z-[100] flex flex-wrap items-center justify-between gap-3 bg-[#f37021] px-4 py-2 text-sm font-semibold text-[#131213]">
+    <div role="status" className="sticky top-0 z-[100] flex flex-wrap items-center justify-between gap-3 bg-action px-4 py-2 text-sm font-semibold text-on-action">
       <span>
         OneBridge support is viewing this account as {view.name}. Ends at{' '}
         {new Date(view.expiresAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}. Nothing can be changed.
       </span>
       <button
         type="button"
-        className="inline-flex min-h-[44px] items-center rounded-lg bg-[#131213] px-4 text-[#f2efe9]"
+        className="inline-flex min-h-[44px] items-center rounded-lg bg-surface px-4 text-ink"
         onClick={() => {
           apiClient.clear();
           window.location.assign('/login');

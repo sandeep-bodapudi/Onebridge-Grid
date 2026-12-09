@@ -107,7 +107,7 @@ export const SeatsFeature: React.FC<SeatsFeatureProps> = ({
         setTeams(fetchedTeams.map((t) => ({ id: t.id, name: t.name })));
         setIsOffline(!navigator.onLine);
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : 'Failed to load seats';
+        const msg = err instanceof Error ? err.message : 'Could not load your people. Try again.';
         setError(msg);
       } finally {
         setIsLoading(false);

@@ -38,7 +38,7 @@ export interface AnalyticsFeatureProps {
 
 type PeriodDays = 7 | 30 | 90;
 
-const panel = 'rounded-[14px] bg-charcoal border border-white/[0.08] p-5';
+const panel = 'rounded-[14px] bg-surface border border-line p-5';
 
 export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
   tenantId,
@@ -144,7 +144,7 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
           subtitle={`How many people opened your cards, saved the contact and sent their details in the last ${periodDays} days.`}
         />
 
-        <div className="flex items-center gap-2 bg-charcoal border border-white/10 rounded-[10px] p-1">
+        <div className="flex items-center gap-2 bg-surface border border-line rounded-[10px] p-1">
           {([7, 30, 90] as PeriodDays[]).map((d) => (
             <button
               key={d}
@@ -153,8 +153,8 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
               className={cn(
                 'min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors',
                 periodDays === d
-                  ? 'bg-bridge-orange text-charcoal shadow-sm'
-                  : 'text-warm-paper/70 hover:text-warm-paper hover:bg-white/5'
+                  ? 'bg-action text-ink shadow-sm'
+                  : 'text-muted hover:text-ink hover:bg-selected'
               )}
             >
               {d} Days
@@ -164,7 +164,7 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
             type="button"
             onClick={fetchData}
             aria-label="Refresh analytics data"
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-warm-paper/60 hover:text-warm-paper"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-muted hover:text-ink"
           >
             <RefreshCw className={cn('w-4 h-4', loading && 'animate-spin')} aria-hidden="true" />
           </button>
@@ -173,7 +173,7 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
 
       {error ? (
         // No tiles under a failed load: zeros would read as real numbers.
-        <div role="alert" className="p-4 rounded-[12px] bg-error/15 border border-error/30 text-error flex items-center justify-between gap-3">
+        <div role="alert" className="p-4 rounded-[12px] bg-status-lost-bg border border-line-strong text-status-lost-text flex items-center justify-between gap-3">
           <span>Could not load. Try again.</span>
           <Button variant="secondary" onClick={fetchData}>
             Retry
@@ -181,8 +181,8 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
         </div>
       ) : nothingYet ? (
         <div className={cn(panel, 'text-center py-10')}>
-          <p className="text-sm font-bold text-warm-paper">No data for this period yet</p>
-          <p className="text-xs text-warm-paper/60 mt-1">Numbers appear here after someone opens a card.</p>
+          <p className="text-sm font-bold text-ink">No data for this period yet</p>
+          <p className="text-xs text-muted mt-1">Numbers appear here after someone opens a card.</p>
         </div>
       ) : (
         <>
@@ -191,74 +191,74 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
       <div className={cn('grid grid-cols-1 sm:grid-cols-3 gap-4', advanced && 'lg:grid-cols-5')}>
         {/* Card Views */}
         <div className={panel}>
-          <div className="flex items-center justify-between text-warm-paper/60 mb-2">
+          <div className="flex items-center justify-between text-muted mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider">Card Views</span>
-            <Eye className="w-4 h-4 text-brand-orange" aria-hidden="true" />
+            <Eye className="w-4 h-4 text-ink" aria-hidden="true" />
           </div>
           {loading ? (
             <Skeleton width="60%" height={32} />
           ) : (
-            <div className="text-2xl font-bold text-warm-paper">{totalViews.toLocaleString('en-IN')}</div>
+            <div className="text-2xl font-bold text-ink">{totalViews.toLocaleString('en-IN')}</div>
           )}
-          <p className="text-xs text-warm-paper/50 mt-1">Total public card visits</p>
+          <p className="text-xs text-muted mt-1">Total public card visits</p>
         </div>
 
         {/* Contact Saves */}
         <div className={panel}>
-          <div className="flex items-center justify-between text-warm-paper/60 mb-2">
+          <div className="flex items-center justify-between text-muted mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider">vCard Saves</span>
-            <Download className="w-4 h-4 text-[#8FD7AE]" aria-hidden="true" />
+            <Download className="w-4 h-4 text-muted" aria-hidden="true" />
           </div>
           {loading ? (
             <Skeleton width="60%" height={32} />
           ) : (
-            <div className="text-2xl font-bold text-warm-paper">{totalSaves.toLocaleString('en-IN')}</div>
+            <div className="text-2xl font-bold text-ink">{totalSaves.toLocaleString('en-IN')}</div>
           )}
-          <p className="text-xs text-warm-paper/50 mt-1">Saved to visitor contacts</p>
+          <p className="text-xs text-muted mt-1">Saved to visitor contacts</p>
         </div>
 
         {/* Leads Captured */}
         <div className={panel}>
-          <div className="flex items-center justify-between text-warm-paper/60 mb-2">
+          <div className="flex items-center justify-between text-muted mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider">Leads Captured</span>
-            <Share2 className="w-4 h-4 text-sky-400" aria-hidden="true" />
+            <Share2 className="w-4 h-4 text-muted" aria-hidden="true" />
           </div>
           {loading ? (
             <Skeleton width="60%" height={32} />
           ) : (
-            <div className="text-2xl font-bold text-warm-paper">{totalLeads.toLocaleString('en-IN')}</div>
+            <div className="text-2xl font-bold text-ink">{totalLeads.toLocaleString('en-IN')}</div>
           )}
-          <p className="text-xs text-warm-paper/50 mt-1">Share-back forms submitted</p>
+          <p className="text-xs text-muted mt-1">Contact forms from visitors</p>
         </div>
 
         {advanced && (
           <>
         {/* Save Rate */}
         <div className={panel}>
-          <div className="flex items-center justify-between text-warm-paper/60 mb-2">
+          <div className="flex items-center justify-between text-muted mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider">Save Rate</span>
-            <TrendingUp className="w-4 h-4 text-brand-orange" aria-hidden="true" />
+            <TrendingUp className="w-4 h-4 text-ink" aria-hidden="true" />
           </div>
           {loading ? (
             <Skeleton width="60%" height={32} />
           ) : (
-            <div className="text-2xl font-bold text-warm-paper">{saveRate}%</div>
+            <div className="text-2xl font-bold text-ink">{saveRate}%</div>
           )}
-          <p className="text-xs text-warm-paper/50 mt-1">Saves per 100 views</p>
+          <p className="text-xs text-muted mt-1">Saves per 100 views</p>
         </div>
 
         {/* Lead Conversion Rate */}
         <div className={panel}>
-          <div className="flex items-center justify-between text-warm-paper/60 mb-2">
+          <div className="flex items-center justify-between text-muted mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider">Lead Conv.</span>
-            <Award className="w-4 h-4 text-amber-400" aria-hidden="true" />
+            <Award className="w-4 h-4 text-status-lost-text" aria-hidden="true" />
           </div>
           {loading ? (
             <Skeleton width="60%" height={32} />
           ) : (
-            <div className="text-2xl font-bold text-warm-paper">{leadRate}%</div>
+            <div className="text-2xl font-bold text-ink">{leadRate}%</div>
           )}
-          <p className="text-xs text-warm-paper/50 mt-1">Leads per 100 views</p>
+          <p className="text-xs text-muted mt-1">Leads per 100 views</p>
         </div>
           </>
         )}
@@ -271,8 +271,8 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
         <div className={cn(panel, 'lg:col-span-2')}>
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-sm font-bold text-warm-paper">Daily Engagement Trend</h2>
-              <p className="text-xs text-warm-paper/60">
+              <h2 className="text-sm font-bold text-ink">Daily Engagement Trend</h2>
+              <p className="text-xs text-muted">
                 Orange bars represent card views; sand ticks represent contact saves.
               </p>
             </div>
@@ -290,7 +290,7 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
               title={`Card views and saves per day over the last ${periodDays} days`}
             />
           ) : (
-            <div className="h-44 flex items-center justify-center text-xs text-warm-paper/40">
+            <div className="h-44 flex items-center justify-center text-xs text-muted">
               No engagement recorded during this period.
             </div>
           )}
@@ -298,24 +298,24 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
 
         {/* Traffic Sources & Channel Distribution */}
         <div className={panel}>
-          <h2 className="text-sm font-bold text-warm-paper mb-1">Traffic Channels</h2>
-          <p className="text-xs text-warm-paper/60 mb-4">How visitors accessed your cards.</p>
+          <h2 className="text-sm font-bold text-ink mb-1">Traffic Channels</h2>
+          <p className="text-xs text-muted mb-4">How visitors accessed your cards.</p>
 
           <div className="space-y-3">
             {/* QR Scan */}
             <div>
               <div className="flex items-center justify-between text-xs mb-1">
-                <span className="flex items-center gap-1.5 text-warm-paper/80">
-                  <QrCode className="w-3.5 h-3.5 text-brand-orange" aria-hidden="true" />
+                <span className="flex items-center gap-1.5 text-muted">
+                  <QrCode className="w-3.5 h-3.5 text-ink" aria-hidden="true" />
                   QR Code Scans
                 </span>
-                <span className="font-semibold text-warm-paper">
+                <span className="font-semibold text-ink">
                   {sources.qr} ({Math.round((sources.qr / totalSourceEvents) * 100)}%)
                 </span>
               </div>
-              <div className="h-2 w-full bg-white/10 rounded-full overflow-hidden">
+              <div className="h-2 w-full bg-selected rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-bridge-orange rounded-full transition-all duration-300"
+                  className="h-full bg-action rounded-full transition-all duration-300"
                   style={{ width: `${(sources.qr / totalSourceEvents) * 100}%` }}
                 />
               </div>
@@ -324,17 +324,17 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
             {/* NFC Tap */}
             <div>
               <div className="flex items-center justify-between text-xs mb-1">
-                <span className="flex items-center gap-1.5 text-warm-paper/80">
-                  <Radio className="w-3.5 h-3.5 text-sky-400" aria-hidden="true" />
+                <span className="flex items-center gap-1.5 text-muted">
+                  <Radio className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
                   NFC Card Taps
                 </span>
-                <span className="font-semibold text-warm-paper">
+                <span className="font-semibold text-ink">
                   {sources.nfc} ({Math.round((sources.nfc / totalSourceEvents) * 100)}%)
                 </span>
               </div>
-              <div className="h-2 w-full bg-white/10 rounded-full overflow-hidden">
+              <div className="h-2 w-full bg-selected rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-sky-400 rounded-full transition-all duration-300"
+                  className="h-full bg-selected rounded-full transition-all duration-300"
                   style={{ width: `${(sources.nfc / totalSourceEvents) * 100}%` }}
                 />
               </div>
@@ -343,17 +343,17 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
             {/* Social / WhatsApp */}
             <div>
               <div className="flex items-center justify-between text-xs mb-1">
-                <span className="flex items-center gap-1.5 text-warm-paper/80">
-                  <MessageCircle className="w-3.5 h-3.5 text-[#8FD7AE]" aria-hidden="true" />
+                <span className="flex items-center gap-1.5 text-muted">
+                  <MessageCircle className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
                   WhatsApp / Social Sharing
                 </span>
-                <span className="font-semibold text-warm-paper">
+                <span className="font-semibold text-ink">
                   {sources.social} ({Math.round((sources.social / totalSourceEvents) * 100)}%)
                 </span>
               </div>
-              <div className="h-2 w-full bg-white/10 rounded-full overflow-hidden">
+              <div className="h-2 w-full bg-selected rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#8FD7AE] rounded-full transition-all duration-300"
+                  className="h-full bg-selected rounded-full transition-all duration-300"
                   style={{ width: `${(sources.social / totalSourceEvents) * 100}%` }}
                 />
               </div>
@@ -362,17 +362,17 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
             {/* Direct / Shortlinks */}
             <div>
               <div className="flex items-center justify-between text-xs mb-1">
-                <span className="flex items-center gap-1.5 text-warm-paper/80">
-                  <Globe className="w-3.5 h-3.5 text-sand" aria-hidden="true" />
+                <span className="flex items-center gap-1.5 text-muted">
+                  <Globe className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
                   Direct / Shortlinks
                 </span>
-                <span className="font-semibold text-warm-paper">
+                <span className="font-semibold text-ink">
                   {sources.direct} ({Math.round((sources.direct / totalSourceEvents) * 100)}%)
                 </span>
               </div>
-              <div className="h-2 w-full bg-white/10 rounded-full overflow-hidden">
+              <div className="h-2 w-full bg-selected rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-sand rounded-full transition-all duration-300"
+                  className="h-full bg-selected rounded-full transition-all duration-300"
                   style={{
                     width: `${(sources.direct / totalSourceEvents) * 100}%`,
                   }}
@@ -389,11 +389,11 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
         <div className={panel}>
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-sm font-bold text-warm-paper flex items-center gap-2">
-                <Award className="w-4 h-4 text-brand-orange" aria-hidden="true" />
+              <h2 className="text-sm font-bold text-ink flex items-center gap-2">
+                <Award className="w-4 h-4 text-ink" aria-hidden="true" />
                 {advanced ? 'Team Card Performance Leaderboard' : 'Results by person'}
               </h2>
-              <p className="text-xs text-warm-paper/60">
+              <p className="text-xs text-muted">
                 {advanced ? 'Top performing employees ranked by card engagement and lead capture.' : 'Views, saves and leads for each card.'}
               </p>
             </div>
@@ -406,12 +406,12 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
               <Skeleton width="100%" height={36} />
             </div>
           ) : !leaderboard?.entries ? (
-            <div className="text-center py-8 text-xs text-warm-paper/60">Could not load. Try again.</div>
+            <div className="text-center py-8 text-xs text-muted">Could not load. Try again.</div>
           ) : leaderboard.entries.length > 0 ? (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-warm-paper/80">
+              <table className="w-full text-left text-xs text-muted">
                 <thead>
-                  <tr className="border-b border-white/10 text-warm-paper/50 uppercase tracking-wider">
+                  <tr className="border-b border-line text-muted uppercase tracking-wider">
                     {advanced && <th scope="col" className="py-2.5 px-3">Rank</th>}
                     <th scope="col" className="py-2.5 px-3">Card Name</th>
                     <th scope="col" className="py-2.5 px-3">Branch</th>
@@ -426,17 +426,17 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
                     const rowSaveRate =
                       entry.views > 0 ? ((entry.saves / entry.views) * 100).toFixed(1) + '%' : '0.0%';
                     return (
-                      <tr key={entry.cardId} className="hover:bg-white/[0.03] transition-colors">
+                      <tr key={entry.cardId} className="hover:bg-selected transition-colors">
                         {advanced && (
-                          <td className="py-3 px-3 font-semibold text-warm-paper">
+                          <td className="py-3 px-3 font-semibold text-ink">
                             {idx === 0 ? '🥇 #1' : idx === 1 ? '🥈 #2' : idx === 2 ? '🥉 #3' : `#${idx + 1}`}
                           </td>
                         )}
-                        <td className="py-3 px-3 font-bold text-warm-paper">{entry.personName}</td>
-                        <td className="py-3 px-3 text-warm-paper/60">{entry.branchName || '—'}</td>
+                        <td className="py-3 px-3 font-bold text-ink">{entry.personName}</td>
+                        <td className="py-3 px-3 text-muted">{entry.branchName || '—'}</td>
                         <td className="py-3 px-3 text-right font-medium">{entry.views.toLocaleString('en-IN')}</td>
                         <td className="py-3 px-3 text-right font-medium">{entry.saves.toLocaleString('en-IN')}</td>
-                        <td className="py-3 px-3 text-right font-medium text-[#8FD7AE]">
+                        <td className="py-3 px-3 text-right font-medium text-muted">
                           {entry.leads.toLocaleString('en-IN')}
                         </td>
                         {advanced && <td className="py-3 px-3 text-right font-bold">{rowSaveRate}</td>}
@@ -447,7 +447,7 @@ export const AnalyticsFeature: React.FC<AnalyticsFeatureProps> = ({
               </table>
             </div>
           ) : (
-            <div className="text-center py-8 text-xs text-warm-paper/40">
+            <div className="text-center py-8 text-xs text-muted">
               No team cards have recorded visits in this date range yet.
             </div>
           )}

@@ -15,10 +15,10 @@ interface FeedPageProps {
 type FeedTabKey = 'for_you' | 'following' | 'opportunities' | 'hubs';
 
 const FEED_TABS: Array<{ key: FeedTabKey; label: string; icon: string }> = [
-  { key: 'for_you', label: 'For You', icon: '✨' },
-  { key: 'following', label: 'Following', icon: '👥' },
-  { key: 'opportunities', label: 'Opportunities & RFQs', icon: '💼' },
-  { key: 'hubs', label: 'Local Hub', icon: '📍' },
+  { key: 'for_you', label: 'For You', icon: '' },
+  { key: 'following', label: 'Following', icon: '' },
+  { key: 'opportunities', label: 'Opportunities & RFQs', icon: '' },
+  { key: 'hubs', label: 'Local Hub', icon: '' },
 ];
 
 export const FeedPage: React.FC<FeedPageProps> = ({ companyId }) => {
@@ -71,13 +71,13 @@ export const FeedPage: React.FC<FeedPageProps> = ({ companyId }) => {
       {/* Page Title & Breadcrumb */}
       <div className="mb-6 flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
+          <h1 className="text-2xl font-black text-ink tracking-tight flex items-center gap-2">
             <span>OneBridge Grid</span>
-            <span className="text-xs px-2 py-0.5 rounded font-bold uppercase tracking-wider bg-[#F37021] text-[#1B2A4A]">
+            <span className="text-xs px-2 py-0.5 rounded font-bold uppercase tracking-wider bg-action text-ink">
               B2B Social Network
             </span>
           </h1>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-xs text-muted mt-1">
             Verified Indian business network • Physical smart card digital trust • Zero spam
           </p>
         </div>
@@ -109,11 +109,11 @@ export const FeedPage: React.FC<FeedPageProps> = ({ companyId }) => {
           />
 
           {/* Sticky Feed Tabs Bar */}
-          <div className="sticky top-0 z-20 bg-[#121212]/95 backdrop-blur-md pt-2 pb-3">
+          <div className="sticky top-0 z-20 bg-surface/95 backdrop-blur-md pt-2 pb-3">
             <div
               role="tablist"
               aria-label="Feed sections"
-              className="flex bg-[#1A1A1A] border border-[#2D2D2D] rounded-xl p-1 gap-1"
+              className="flex bg-surface border border-line rounded-xl p-1 gap-1"
             >
               {FEED_TABS.map((tab) => {
                 const isActive = activeTab === tab.key;
@@ -128,8 +128,8 @@ export const FeedPage: React.FC<FeedPageProps> = ({ companyId }) => {
                     onClick={() => handleSelectTab(tab.key)}
                     className={`flex-1 min-w-0 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-lg text-xs font-bold transition-all min-h-[44px] ${
                       isActive
-                        ? 'bg-[#F37021] text-[#1B2A4A] shadow-md'
-                        : 'text-gray-400 hover:text-gray-200 hover:bg-[#252525]'
+                        ? 'bg-action text-ink shadow-md'
+                        : 'text-muted hover:text-muted hover:bg-selected'
                     }`}
                   >
                     <span>{tab.icon}</span>
@@ -152,29 +152,29 @@ export const FeedPage: React.FC<FeedPageProps> = ({ companyId }) => {
                 {[1, 2, 3].map((i) => (
                   <div
                     key={i}
-                    className="bg-[#1A1A1A] border border-[#2D2D2D] rounded-xl p-6 animate-pulse"
+                    className="bg-surface border border-line rounded-xl p-6 animate-pulse"
                   >
                     <div className="flex gap-3 mb-4">
-                      <div className="w-10 h-10 rounded-full bg-[#2A2A2A]" />
+                      <div className="w-10 h-10 rounded-full bg-selected" />
                       <div className="space-y-2 flex-1">
-                        <div className="h-4 bg-[#2A2A2A] rounded w-1/3" />
-                        <div className="h-3 bg-[#2A2A2A] rounded w-1/4" />
+                        <div className="h-4 bg-selected rounded w-1/3" />
+                        <div className="h-3 bg-selected rounded w-1/4" />
                       </div>
                     </div>
                     <div className="space-y-2 mb-4">
-                      <div className="h-4 bg-[#2A2A2A] rounded w-full" />
-                      <div className="h-4 bg-[#2A2A2A] rounded w-3/4" />
+                      <div className="h-4 bg-selected rounded w-full" />
+                      <div className="h-4 bg-selected rounded w-3/4" />
                     </div>
                   </div>
                 ))}
               </div>
             ) : posts.length === 0 ? (
-              <div className="bg-[#1A1A1A] border border-[#2D2D2D] rounded-xl p-10 text-center text-gray-400">
-                <span className="text-3xl block mb-2">🤝</span>
-                <p className="text-base font-bold text-gray-200 mb-1">
+              <div className="bg-surface border border-line rounded-xl p-10 text-center text-muted">
+                
+                <p className="text-base font-bold text-muted mb-1">
                   No updates in this stream yet
                 </p>
-                <p className="text-xs mb-4 text-gray-400">
+                <p className="text-xs mb-4 text-muted">
                   Follow leading manufacturers, suppliers, and procurement teams to populate your verified feed.
                 </p>
               </div>
@@ -202,7 +202,7 @@ export const FeedPage: React.FC<FeedPageProps> = ({ companyId }) => {
                         fetchFeed(activeTab, cursor);
                       }}
                       disabled={loadingMore}
-                      className="px-6 py-2.5 rounded-lg bg-[#262626] text-gray-200 text-xs font-bold hover:bg-[#333333] transition-colors min-h-[44px]"
+                      className="px-6 py-2.5 rounded-lg bg-selected text-muted text-xs font-bold hover:bg-selected transition-colors min-h-[44px]"
                     >
                       {loadingMore ? 'Loading updates...' : 'Load more updates'}
                     </button>

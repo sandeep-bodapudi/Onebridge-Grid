@@ -9,7 +9,7 @@ export interface ConfirmDialogProps {
   title: string;
   itemName: string;
   explanation?: string;
-  confirmLabel: string; // Must be an active verb, e.g. "Offboard employee", "Disable QR"
+  confirmLabel: string; // Must be an active verb, e.g. "Remove this person", "Disable QR"
   isDestructive?: boolean;
   isLoading?: boolean;
   className?: string;

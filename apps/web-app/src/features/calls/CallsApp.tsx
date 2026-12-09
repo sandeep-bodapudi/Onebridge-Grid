@@ -149,18 +149,18 @@ export const CallsApp: React.FC<CallsAppProps> = ({
 
   const renderStatusBadge = (status: CallRequestStatus) => {
     const badgeColors: Record<CallRequestStatus, string> = {
-      requested: 'bg-amber-900/40 text-amber-300 border-amber-700/60',
-      scheduled: 'bg-emerald-900/40 text-emerald-300 border-emerald-700/60',
-      rescheduling: 'bg-blue-900/40 text-blue-300 border-blue-700/60',
-      completed: 'bg-zinc-800 text-zinc-300 border-zinc-700',
-      declined: 'bg-red-950/40 text-red-300 border-red-800/60',
-      cancelled: 'bg-zinc-900 text-zinc-400 border-zinc-800',
-      expired: 'bg-zinc-900 text-zinc-400 border-zinc-800',
-      missed: 'bg-orange-950/40 text-orange-300 border-orange-800/60',
+      requested: 'bg-status-lost-bg text-status-lost-text border-line-strong',
+      scheduled: 'bg-status-won-bg text-status-won-text border-line-strong',
+      rescheduling: 'bg-selected text-muted border-line',
+      completed: 'bg-selected text-muted border-line',
+      declined: 'bg-status-lost-bg text-status-lost-text border-line-strong',
+      cancelled: 'bg-selected text-muted border-line',
+      expired: 'bg-selected text-muted border-line',
+      missed: 'bg-status-lost-bg text-status-lost-text border-line-strong',
     };
 
     return (
-      <span className={`text-xs px-2.5 py-1 rounded-full font-medium border uppercase tracking-wider ${badgeColors[status] || 'bg-zinc-800 text-zinc-300'}`}>
+      <span className={`text-xs px-2.5 py-1 rounded-full font-medium border uppercase tracking-wider ${badgeColors[status] || 'bg-selected text-muted'}`}>
         {status}
       </span>
     );
@@ -168,25 +168,25 @@ export const CallsApp: React.FC<CallsAppProps> = ({
 
   return (
     <div className="max-w-5xl mx-auto p-4 sm:p-6 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#2b292b]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-line">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#f2efe9]">
+          <h1 className="text-2xl font-bold tracking-tight text-ink">
             Calls & Callback Requests
           </h1>
-          <p className="text-sm text-[#a39fa2] mt-1">
+          <p className="text-sm text-muted mt-1">
             Privacy-safe callback scheduling for Indian business identities (N11).
           </p>
         </div>
 
         {isOrgMember && companyId && (
-          <div className="flex bg-[#1f1d1f] p-1 rounded-xl border border-[#333133]">
+          <div className="flex bg-surface p-1 rounded-xl border border-line">
             <button
               type="button"
               onClick={() => setTab('my')}
               className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 tab === 'my'
-                  ? 'bg-[#f37021] text-[#131213]'
-                  : 'text-[#a39fa2] hover:text-[#f2efe9]'
+                  ? 'bg-action text-on-action'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               My Calls
@@ -196,8 +196,8 @@ export const CallsApp: React.FC<CallsAppProps> = ({
               onClick={() => setTab('org')}
               className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 tab === 'org'
-                  ? 'bg-[#f37021] text-[#131213]'
-                  : 'text-[#a39fa2] hover:text-[#f2efe9]'
+                  ? 'bg-action text-on-action'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               Company Queue
@@ -214,8 +214,8 @@ export const CallsApp: React.FC<CallsAppProps> = ({
             onClick={() => setStatusFilter(st)}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors capitalize shrink-0 ${
               statusFilter === st
-                ? 'bg-[#2b292b] text-[#f37021] border-[#f37021]'
-                : 'bg-[#171617] text-[#a39fa2] border-[#2e2c2e] hover:text-[#f2efe9]'
+                ? 'bg-selected text-ink border-ink'
+                : 'bg-surface text-muted border-line hover:text-ink'
             }`}
           >
             {st}
@@ -224,7 +224,7 @@ export const CallsApp: React.FC<CallsAppProps> = ({
       </div>
 
       {error && (
-        <div className="p-4 bg-red-950/50 border border-red-800 text-red-200 text-sm rounded-xl">
+        <div className="p-4 bg-status-lost-bg border border-line-strong text-status-lost-text text-sm rounded-xl">
           {error}
         </div>
       )}
@@ -232,13 +232,13 @@ export const CallsApp: React.FC<CallsAppProps> = ({
       {loading ? (
         <div className="space-y-4">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-32 bg-[#1b1a1b] rounded-2xl animate-pulse border border-[#2b292b]" />
+            <div key={i} className="h-32 bg-surface rounded-2xl animate-pulse border border-line" />
           ))}
         </div>
       ) : items.length === 0 ? (
-        <div className="text-center py-16 bg-[#171617] rounded-2xl border border-[#2e2c2e] p-8 space-y-2">
-          <p className="text-base font-medium text-[#f2efe9]">No call requests found</p>
-          <p className="text-xs text-[#a39fa2]">
+        <div className="text-center py-16 bg-surface rounded-2xl border border-line p-8 space-y-2">
+          <p className="text-base font-medium text-ink">No call requests found</p>
+          <p className="text-xs text-muted">
             {tab === 'org'
               ? 'No incoming callback requests for the organization.'
               : 'You have no pending or scheduled calls.'}
@@ -249,18 +249,18 @@ export const CallsApp: React.FC<CallsAppProps> = ({
           {items.map((call) => (
             <div
               key={call.id}
-              className="bg-[#1b1a1b] border border-[#2e2c2e] rounded-2xl p-5 text-[#f2efe9] space-y-4 hover:border-[#3e3c3e] transition-all"
+              className="bg-surface border border-line rounded-2xl p-5 text-ink space-y-4 hover:border-line transition-all"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#2b292b] pb-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line pb-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-[#252425] text-[#f37021] border border-[#3e3c3e] uppercase">
+                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-selected text-ink border border-line uppercase">
                     {call.topic}
                   </span>
-                  <span className="text-xs text-[#a39fa2]">
+                  <span className="text-xs text-muted">
                     Requested on {new Date(call.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </span>
                   {call.language && (
-                    <span className="text-[11px] bg-[#252425] text-[#a39fa2] px-2 py-0.5 rounded border border-[#333133]">
+                    <span className="text-[11px] bg-selected text-muted px-2 py-0.5 rounded border border-line">
                       Language: {call.language}
                     </span>
                   )}
@@ -270,24 +270,24 @@ export const CallsApp: React.FC<CallsAppProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
-                  <span className="text-[#a39fa2] uppercase tracking-wider text-[11px] font-semibold block mb-1">
+                  <span className="text-muted uppercase tracking-wider text-[11px] font-semibold block mb-1">
                     Scheduled / Requested Slot
                   </span>
                   {call.scheduledAt ? (
-                    <div className="text-sm font-semibold text-emerald-400 bg-emerald-950/20 p-2 rounded-lg border border-emerald-800/40">
+                    <div className="text-sm font-semibold text-status-won-text bg-status-won-bg p-2 rounded-lg border border-line-strong">
                       Confirmed: {new Date(call.scheduledAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
                     </div>
                   ) : call.slots && call.slots.length > 0 ? (
                     <div className="space-y-1">
                       {call.slots.map((s, idx) => (
-                        <div key={idx} className="flex items-center justify-between bg-[#131213] p-1.5 px-2.5 rounded-lg border border-[#2b292b]">
+                        <div key={idx} className="flex items-center justify-between bg-surface p-1.5 px-2.5 rounded-lg border border-line">
                           <span>{formatSlotTime(s)}</span>
                           {call.status === 'requested' && s.start && s.end && (
                             <button
                               type="button"
                               onClick={() => handleAcceptSlot(call.id, { start: s.start!, end: s.end! })}
                               disabled={actionLoadingId === call.id}
-                              className="text-[11px] font-semibold text-[#f37021] hover:underline"
+                              className="text-[11px] font-semibold text-ink hover:underline"
                             >
                               Choose this slot
                             </button>
@@ -296,27 +296,27 @@ export const CallsApp: React.FC<CallsAppProps> = ({
                       ))}
                     </div>
                   ) : (
-                    <span className="text-[#858084]">No slots provided</span>
+                    <span className="text-muted">No slots provided</span>
                   )}
                 </div>
 
                 <div>
-                  <span className="text-[#a39fa2] uppercase tracking-wider text-[11px] font-semibold block mb-1">
+                  <span className="text-muted uppercase tracking-wider text-[11px] font-semibold block mb-1">
                     Requester Contact
                   </span>
                   {call.requesterPhone ? (
-                    <div className="bg-[#131213] p-2 rounded-lg border border-[#2b292b] text-sm font-mono text-[#f37021]">
+                    <div className="bg-surface p-2 rounded-lg border border-line text-sm font-mono text-ink">
                       {call.requesterPhone}
                     </div>
                   ) : (
-                    <div className="bg-[#131213] p-2 rounded-lg border border-[#2b292b] text-[#858084] italic">
+                    <div className="bg-surface p-2 rounded-lg border border-line text-muted italic">
                       Confidential (Visible when scheduled)
                     </div>
                   )}
 
                   {call.note && (
-                    <div className="mt-2 text-[#d1ced0] bg-[#171617] p-2 rounded-lg border border-[#262526]">
-                      <span className="text-[#858084] font-medium block text-[10px] uppercase">Notes:</span>
+                    <div className="mt-2 text-ink bg-surface p-2 rounded-lg border border-line">
+                      <span className="text-muted font-medium block text-[10px] uppercase">Notes:</span>
                       {call.note}
                     </div>
                   )}
@@ -324,10 +324,10 @@ export const CallsApp: React.FC<CallsAppProps> = ({
               </div>
 
               {call.proposedAt && call.status === 'rescheduling' && (
-                <div className="bg-blue-950/30 border border-blue-800/50 p-3 rounded-xl text-xs space-y-2">
-                  <span className="font-semibold text-blue-300 block">Proposed Alternate Slot:</span>
+                <div className="bg-selected border border-line p-3 rounded-xl text-xs space-y-2">
+                  <span className="font-semibold text-muted block">Proposed Alternate Slot:</span>
                   <div className="space-y-1">
-                    <div className="font-medium text-[#f2efe9]">
+                    <div className="font-medium text-ink">
                       {new Date(call.proposedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
                     </div>
                   </div>
@@ -336,7 +336,7 @@ export const CallsApp: React.FC<CallsAppProps> = ({
                       type="button"
                       onClick={() => handleRespondProposal(call.id, 'accept')}
                       disabled={actionLoadingId === call.id}
-                      className="px-3 py-1 rounded-lg bg-emerald-700 text-white font-medium hover:bg-emerald-600 transition-colors"
+                      className="px-3 py-1 rounded-lg bg-status-won-bg text-ink font-medium hover:bg-status-won-bg transition-colors"
                     >
                       Accept Proposal
                     </button>
@@ -344,7 +344,7 @@ export const CallsApp: React.FC<CallsAppProps> = ({
                       type="button"
                       onClick={() => handleRespondProposal(call.id, 'decline')}
                       disabled={actionLoadingId === call.id}
-                      className="px-3 py-1 rounded-lg bg-red-900/60 text-red-200 font-medium hover:bg-red-800 transition-colors"
+                      className="px-3 py-1 rounded-lg bg-status-lost-bg text-status-lost-text font-medium hover:bg-status-lost-bg transition-colors"
                     >
                       Decline Proposal
                     </button>
@@ -353,7 +353,7 @@ export const CallsApp: React.FC<CallsAppProps> = ({
               )}
 
               {/* Action buttons footer */}
-              <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#262526]">
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-line">
                 {call.status === 'requested' && (
                   <>
                     <button
@@ -363,7 +363,7 @@ export const CallsApp: React.FC<CallsAppProps> = ({
                         setProposeDate(call.slots?.[0]?.start?.split('T')[0] || '');
                       }}
                       disabled={actionLoadingId === call.id}
-                      className="px-3 py-1.5 rounded-lg border border-[#3e3c3e] text-xs font-medium hover:bg-[#282728] transition-colors"
+                      className="px-3 py-1.5 rounded-lg border border-line text-xs font-medium hover:bg-selected transition-colors"
                     >
                       Propose Alternate Slot
                     </button>
@@ -371,7 +371,7 @@ export const CallsApp: React.FC<CallsAppProps> = ({
                       type="button"
                       onClick={() => handleDecline(call.id)}
                       disabled={actionLoadingId === call.id}
-                      className="px-3 py-1.5 rounded-lg bg-red-950/40 border border-red-800/50 text-red-300 text-xs font-medium hover:bg-red-900/50 transition-colors"
+                      className="px-3 py-1.5 rounded-lg bg-status-lost-bg border border-line-strong text-status-lost-text text-xs font-medium hover:bg-status-lost-bg transition-colors"
                     >
                       Decline
                     </button>
@@ -386,7 +386,7 @@ export const CallsApp: React.FC<CallsAppProps> = ({
                       setOutcomeNotes('');
                     }}
                     disabled={actionLoadingId === call.id}
-                    className="px-3 py-1.5 rounded-lg bg-[#f37021] text-[#131213] text-xs font-semibold hover:bg-[#ff7d2e] transition-colors shadow-sm"
+                    className="px-3 py-1.5 rounded-lg bg-action text-on-action text-xs font-semibold hover:bg-action-hover transition-colors shadow-sm"
                   >
                     Record Outcome
                   </button>
@@ -397,7 +397,7 @@ export const CallsApp: React.FC<CallsAppProps> = ({
                     type="button"
                     onClick={() => handleCancel(call.id)}
                     disabled={actionLoadingId === call.id}
-                    className="px-3 py-1.5 rounded-lg border border-[#3e3c3e] text-[#a39fa2] hover:text-[#f2efe9] text-xs font-medium hover:bg-[#282728] transition-colors"
+                    className="px-3 py-1.5 rounded-lg border border-line text-muted hover:text-ink text-xs font-medium hover:bg-selected transition-colors"
                   >
                     Cancel Call
                   </button>
@@ -410,39 +410,39 @@ export const CallsApp: React.FC<CallsAppProps> = ({
 
       {/* Propose Alternate Slot Modal */}
       {proposingCall && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-[#1f1d1f] border border-[#333133] rounded-2xl p-6 w-full max-w-md shadow-2xl space-y-4">
-            <h3 className="text-lg font-bold text-[#f2efe9]">Propose Alternate Time</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 backdrop-blur-sm p-4">
+          <div className="bg-surface border border-line rounded-2xl p-6 w-full max-w-md shadow-2xl space-y-4">
+            <h3 className="text-lg font-bold text-ink">Propose Alternate Time</h3>
             <form onSubmit={handleProposeSubmit} className="space-y-3 text-sm">
               <div>
-                <label className="block text-xs font-semibold text-[#a39fa2] mb-1">Date</label>
+                <label className="block text-xs font-semibold text-muted mb-1">Date</label>
                 <input
                   type="date"
                   required
                   value={proposeDate}
                   onChange={(e) => setProposeDate(e.target.value)}
-                  className="w-full bg-[#131213] border border-[#3e3c3e] rounded-xl px-3 py-2 text-[#f2efe9]"
+                  className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-semibold text-[#a39fa2] mb-1">Start Time</label>
+                  <label className="block text-xs font-semibold text-muted mb-1">Start Time</label>
                   <input
                     type="time"
                     required
                     value={proposeStartTime}
                     onChange={(e) => setProposeStartTime(e.target.value)}
-                    className="w-full bg-[#131213] border border-[#3e3c3e] rounded-xl px-3 py-2 text-[#f2efe9]"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#a39fa2] mb-1">End Time</label>
+                  <label className="block text-xs font-semibold text-muted mb-1">End Time</label>
                   <input
                     type="time"
                     required
                     value={proposeEndTime}
                     onChange={(e) => setProposeEndTime(e.target.value)}
-                    className="w-full bg-[#131213] border border-[#3e3c3e] rounded-xl px-3 py-2 text-[#f2efe9]"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink"
                   />
                 </div>
               </div>
@@ -450,13 +450,13 @@ export const CallsApp: React.FC<CallsAppProps> = ({
                 <button
                   type="button"
                   onClick={() => setProposingCall(null)}
-                  className="px-4 py-2 rounded-xl border border-[#3e3c3e] text-xs font-medium hover:bg-[#2b292b]"
+                  className="px-4 py-2 rounded-xl border border-line text-xs font-medium hover:bg-selected"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#f37021] text-[#131213] text-xs font-semibold hover:bg-[#ff7d2e]"
+                  className="px-4 py-2 rounded-xl bg-action text-on-action text-xs font-semibold hover:bg-action-hover"
                 >
                   Send Proposal
                 </button>
@@ -468,16 +468,16 @@ export const CallsApp: React.FC<CallsAppProps> = ({
 
       {/* Record Outcome Modal */}
       {outcomeCall && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-[#1f1d1f] border border-[#333133] rounded-2xl p-6 w-full max-w-md shadow-2xl space-y-4">
-            <h3 className="text-lg font-bold text-[#f2efe9]">Record Call Outcome</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 backdrop-blur-sm p-4">
+          <div className="bg-surface border border-line rounded-2xl p-6 w-full max-w-md shadow-2xl space-y-4">
+            <h3 className="text-lg font-bold text-ink">Record Call Outcome</h3>
             <form onSubmit={handleOutcomeSubmit} className="space-y-3 text-sm">
               <div>
-                <label className="block text-xs font-semibold text-[#a39fa2] mb-1">Call Result</label>
+                <label className="block text-xs font-semibold text-muted mb-1">Call Result</label>
                 <select
                   value={outcomeStatus}
                   onChange={(e) => setOutcomeStatus(e.target.value as 'connected' | 'unreachable' | 'rescheduled')}
-                  className="w-full bg-[#131213] border border-[#3e3c3e] rounded-xl px-3 py-2 text-[#f2efe9]"
+                  className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink"
                 >
                   <option value="connected">Connected / Successful</option>
                   <option value="unreachable">Unreachable / No Answer</option>
@@ -485,26 +485,26 @@ export const CallsApp: React.FC<CallsAppProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#a39fa2] mb-1">Notes</label>
+                <label className="block text-xs font-semibold text-muted mb-1">Notes</label>
                 <textarea
                   rows={3}
                   value={outcomeNotes}
                   onChange={(e) => setOutcomeNotes(e.target.value)}
                   placeholder="Summary of the conversation..."
-                  className="w-full bg-[#131213] border border-[#3e3c3e] rounded-xl px-3 py-2 text-[#f2efe9] resize-none"
+                  className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink resize-none"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setOutcomeCall(null)}
-                  className="px-4 py-2 rounded-xl border border-[#3e3c3e] text-xs font-medium hover:bg-[#2b292b]"
+                  className="px-4 py-2 rounded-xl border border-line text-xs font-medium hover:bg-selected"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#f37021] text-[#131213] text-xs font-semibold hover:bg-[#ff7d2e]"
+                  className="px-4 py-2 rounded-xl bg-action text-on-action text-xs font-semibold hover:bg-action-hover"
                 >
                   Save Outcome
                 </button>

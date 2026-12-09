@@ -8,35 +8,35 @@ export default function CommunityRulesPage() {
   const [lang, setLang] = useState<'en' | 'hi'>('en');
 
   return (
-    <div className="w-full min-h-screen flex flex-col bg-warm-paper text-charcoal dark:bg-charcoal-deep dark:text-warm-paper">
+    <div className="w-full min-h-screen flex flex-col bg-page text-ink dark:bg-surface dark:text-ink">
       <PublicHeader />
 
       <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
-        <header className="mb-10 pb-8 border-b border-sand-border dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <header className="mb-10 pb-8 border-b border-sand-border dark:border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sand/60 dark:bg-white/10 text-xs font-semibold text-charcoal/80 dark:text-warm-paper/80 mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sand/60 dark:bg-selected text-xs font-semibold text-muted dark:text-muted mb-3">
               <span>Safety & Trust Standard</span>
               <span aria-hidden="true">•</span>
               <span>DPDP Compliant</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-charcoal dark:text-warm-paper">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink dark:text-ink">
               {lang === 'en' ? 'Community & Safety Rules' : 'समुदाय और सुरक्षा नियम'}
             </h1>
-            <p className="mt-2 text-sm sm:text-base text-charcoal/70 dark:text-warm-paper/70 max-w-2xl">
+            <p className="mt-2 text-sm sm:text-base text-muted dark:text-muted max-w-2xl">
               {lang === 'en'
                 ? 'Standards for verified business identities, safe communication, and transparent commerce across OneBridge Grid.'
                 : 'वनब्रिज ग्रिड पर सत्यापित व्यावसायिक पहचान, सुरक्षित संचार और पारदर्शी व्यापार के नियम।'}
             </p>
           </div>
 
-          <div className="flex bg-sand/60 dark:bg-white/10 p-1 rounded-xl self-start sm:self-center">
+          <div className="flex bg-sand/60 dark:bg-selected p-1 rounded-xl self-start sm:self-center">
             <button
               type="button"
               onClick={() => setLang('en')}
               className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
                 lang === 'en'
-                  ? 'bg-[#f37021] text-[#131213] shadow-sm'
-                  : 'text-charcoal/70 dark:text-warm-paper/70'
+                  ? 'bg-action text-on-action shadow-sm'
+                  : 'text-muted dark:text-muted'
               }`}
             >
               English
@@ -46,8 +46,8 @@ export default function CommunityRulesPage() {
               onClick={() => setLang('hi')}
               className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
                 lang === 'hi'
-                  ? 'bg-[#f37021] text-[#131213] shadow-sm'
-                  : 'text-charcoal/70 dark:text-warm-paper/70'
+                  ? 'bg-action text-on-action shadow-sm'
+                  : 'text-muted dark:text-muted'
               }`}
             >
               हिंदी
@@ -56,18 +56,18 @@ export default function CommunityRulesPage() {
         </header>
 
         {lang === 'en' ? (
-          <article className="space-y-10 text-sm sm:text-base leading-relaxed text-charcoal/90 dark:text-warm-paper/90">
+          <article className="space-y-10 text-sm sm:text-base leading-relaxed text-muted dark:text-muted">
             <section className="space-y-3">
-              <h2 className="text-xl font-bold tracking-tight text-charcoal dark:text-warm-paper flex items-center gap-2">
+              <h2 className="text-xl font-bold tracking-tight text-ink dark:text-ink flex items-center gap-2">
                 <span>1.</span> Authentic Business Identity & Representation
               </h2>
               <p>
-                OneBridge Grid identities belong to verified Indian commercial entities. Employees act as custodians of designated seats. You must never impersonate another business, forge government registration credentials (GSTIN, PAN, CIN, UDYAM), or misrepresent your official role.
+                OneBridge Grid identities belong to verified Indian commercial entities. Employees act as custodians of the cards assigned to them. You must never impersonate another business, forge government registration credentials (GSTIN, PAN, CIN, UDYAM), or misrepresent your official role.
               </p>
             </section>
 
             <section className="space-y-3">
-              <h2 className="text-xl font-bold tracking-tight text-charcoal dark:text-warm-paper flex items-center gap-2">
+              <h2 className="text-xl font-bold tracking-tight text-ink dark:text-ink flex items-center gap-2">
                 <span>2.</span> Zero Tolerance for Fraud & Financial Deception
               </h2>
               <p>
@@ -76,7 +76,7 @@ export default function CommunityRulesPage() {
             </section>
 
             <section className="space-y-3">
-              <h2 className="text-xl font-bold tracking-tight text-charcoal dark:text-warm-paper flex items-center gap-2">
+              <h2 className="text-xl font-bold tracking-tight text-ink dark:text-ink flex items-center gap-2">
                 <span>3.</span> Contact Privacy & Anti-Harassment (D-CONTACT)
               </h2>
               <p>
@@ -88,7 +88,7 @@ export default function CommunityRulesPage() {
             </section>
 
             <section className="space-y-3">
-              <h2 className="text-xl font-bold tracking-tight text-charcoal dark:text-warm-paper flex items-center gap-2">
+              <h2 className="text-xl font-bold tracking-tight text-ink dark:text-ink flex items-center gap-2">
                 <span>4.</span> Anonymous Reporting & Fair Appeals
               </h2>
               <p>
@@ -100,9 +100,9 @@ export default function CommunityRulesPage() {
             </section>
           </article>
         ) : (
-          <article className="space-y-10 text-sm sm:text-base leading-relaxed text-charcoal/90 dark:text-warm-paper/90">
+          <article className="space-y-10 text-sm sm:text-base leading-relaxed text-muted dark:text-muted">
             <section className="space-y-3">
-              <h2 className="text-xl font-bold tracking-tight text-charcoal dark:text-warm-paper flex items-center gap-2">
+              <h2 className="text-xl font-bold tracking-tight text-ink dark:text-ink flex items-center gap-2">
                 <span>1.</span> प्रामाणिक व्यावसायिक पहचान और प्रतिनिधित्व
               </h2>
               <p>
@@ -111,7 +111,7 @@ export default function CommunityRulesPage() {
             </section>
 
             <section className="space-y-3">
-              <h2 className="text-xl font-bold tracking-tight text-charcoal dark:text-warm-paper flex items-center gap-2">
+              <h2 className="text-xl font-bold tracking-tight text-ink dark:text-ink flex items-center gap-2">
                 <span>2.</span> धोखाधड़ी और वित्तीय छल के प्रति शून्य सहनशीलता
               </h2>
               <p>
@@ -120,7 +120,7 @@ export default function CommunityRulesPage() {
             </section>
 
             <section className="space-y-3">
-              <h2 className="text-xl font-bold tracking-tight text-charcoal dark:text-warm-paper flex items-center gap-2">
+              <h2 className="text-xl font-bold tracking-tight text-ink dark:text-ink flex items-center gap-2">
                 <span>3.</span> संपर्क गोपनीयता और उत्पीड़न रोकथाम (D-CONTACT)
               </h2>
               <p>
@@ -132,7 +132,7 @@ export default function CommunityRulesPage() {
             </section>
 
             <section className="space-y-3">
-              <h2 className="text-xl font-bold tracking-tight text-charcoal dark:text-warm-paper flex items-center gap-2">
+              <h2 className="text-xl font-bold tracking-tight text-ink dark:text-ink flex items-center gap-2">
                 <span>4.</span> अनाम रिपोर्टिंग और निष्पक्ष अपील
               </h2>
               <p>

@@ -164,12 +164,12 @@ export const PostComposer: React.FC<PostComposerProps> = ({
   };
 
   return (
-    <div className="bg-[#1A1A1A] border border-[#2D2D2D] rounded-xl p-5 mb-6 shadow-md text-white">
+    <div className="bg-surface border border-line rounded-xl p-5 mb-6 shadow-md text-ink">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-base font-bold text-gray-100 flex items-center gap-2">
-          <span>✍️</span> Share a business update
+        <h2 className="text-base font-bold text-muted flex items-center gap-2">
+          Share a business update
         </h2>
-        <span className="text-[11px] text-gray-400">Physical-Digital Trust</span>
+        <span className="text-[11px] text-muted">Physical-Digital Trust</span>
       </div>
 
       {/* Post Type Chips */}
@@ -181,8 +181,8 @@ export const PostComposer: React.FC<PostComposerProps> = ({
             onClick={() => setType(t.type)}
             className={`px-3 py-1.5 text-xs font-semibold rounded-full transition-colors min-h-[36px] ${
               type === t.type
-                ? 'bg-[#F37021] text-[#1B2A4A]'
-                : 'bg-[#262626] text-gray-300 hover:bg-[#333333]'
+                ? 'bg-action text-ink'
+                : 'bg-selected text-muted hover:bg-selected'
             }`}
           >
             {t.label}
@@ -199,7 +199,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
             onChange={(e) => setText(e.target.value)}
             placeholder="Share verified products, industrial capacity, milestone achievements, or hiring news... (Direct phone or email not permitted)"
             rows={4}
-            className="w-full bg-[#121212] border border-[#333333] rounded-lg p-3 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#F37021]"
+            className="w-full bg-surface border border-line rounded-lg p-3 text-sm text-muted placeholder:text-muted focus:outline-none focus:border-line"
           />
         </div>
 
@@ -207,7 +207,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
         {hasContactInfo && (
           <div
             role="alert"
-            className="p-3 bg-[#421D0F] border border-[#A04E08] text-[#F37021] rounded-lg text-xs font-medium flex items-center gap-2"
+            className="p-3 bg-selected border border-line text-ink rounded-lg text-xs font-medium flex items-center gap-2"
           >
             <span className="font-bold">Notice:</span>
             Direct contact info detected. Use chat or request a call instead.
@@ -215,7 +215,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
         )}
 
         {error && (
-          <div className="p-3 bg-red-950/60 border border-red-800 text-red-300 rounded-lg text-xs">
+          <div className="p-3 bg-status-lost-bg border border-line-strong text-status-lost-text rounded-lg text-xs">
             {error}
           </div>
         )}
@@ -227,11 +227,11 @@ export const PostComposer: React.FC<PostComposerProps> = ({
             onClick={() => setShowPollCreator((p) => !p)}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors min-h-[36px] ${
               showPollCreator
-                ? 'bg-[#F37021]/20 text-[#F37021] border border-[#F37021]/50'
-                : 'bg-[#242424] text-gray-300 hover:bg-[#2F2F2F]'
+                ? 'bg-action/20 text-ink border border-line/50'
+                : 'bg-selected text-muted hover:bg-selected'
             }`}
           >
-            <span>📊</span>
+            
             <span>{showPollCreator ? 'Remove Poll' : '+ Poll'}</span>
           </button>
 
@@ -240,11 +240,11 @@ export const PostComposer: React.FC<PostComposerProps> = ({
             onClick={() => setShowCtaCreator((c) => !c)}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors min-h-[36px] ${
               showCtaCreator
-                ? 'bg-[#F37021]/20 text-[#F37021] border border-[#F37021]/50'
-                : 'bg-[#242424] text-gray-300 hover:bg-[#2F2F2F]'
+                ? 'bg-action/20 text-ink border border-line/50'
+                : 'bg-selected text-muted hover:bg-selected'
             }`}
           >
-            <span>🎯</span>
+            
             <span>{showCtaCreator ? 'Remove CTA' : '+ Action CTA'}</span>
           </button>
 
@@ -253,11 +253,11 @@ export const PostComposer: React.FC<PostComposerProps> = ({
             onClick={() => setShowDocumentInput((d) => !d)}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors min-h-[36px] ${
               showDocumentInput
-                ? 'bg-[#F37021]/20 text-[#F37021] border border-[#F37021]/50'
-                : 'bg-[#242424] text-gray-300 hover:bg-[#2F2F2F]'
+                ? 'bg-action/20 text-ink border border-line/50'
+                : 'bg-selected text-muted hover:bg-selected'
             }`}
           >
-            <span>📄</span>
+            
             <span>{showDocumentInput ? 'Remove Document' : '+ Document'}</span>
           </button>
 
@@ -266,27 +266,27 @@ export const PostComposer: React.FC<PostComposerProps> = ({
             onClick={() => setShowMediaInput((m) => !m)}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors min-h-[36px] ${
               showMediaInput
-                ? 'bg-[#F37021]/20 text-[#F37021] border border-[#F37021]/50'
-                : 'bg-[#242424] text-gray-300 hover:bg-[#2F2F2F]'
+                ? 'bg-action/20 text-ink border border-line/50'
+                : 'bg-selected text-muted hover:bg-selected'
             }`}
           >
-            <span>🖼️</span>
+            
             <span>{showMediaInput ? 'Hide Media' : '+ Photos & Video'}</span>
           </button>
         </div>
 
         {/* Embedded Poll Creator Drawer */}
         {showPollCreator && (
-          <div className="p-4 rounded-xl bg-[#141414] border border-[#333333] space-y-3">
+          <div className="p-4 rounded-xl bg-surface border border-line space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-gray-200 uppercase tracking-wider flex items-center gap-1.5">
-                <span>📊</span> Create Interactive Poll
+              <h4 className="text-xs font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
+                Create Interactive Poll
               </h4>
               <select
                 aria-label="Poll duration"
                 value={pollDurationDays}
                 onChange={(e) => setPollDurationDays(Number(e.target.value))}
-                className="bg-[#242424] border border-[#3A3A3A] rounded px-2 py-1 text-xs text-gray-200"
+                className="bg-selected border border-line rounded px-2 py-1 text-xs text-muted"
               >
                 <option value={1}>1 Day</option>
                 <option value={3}>3 Days</option>
@@ -301,7 +301,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
               placeholder="Ask a question for industry buyers & suppliers..."
               value={pollQuestion}
               onChange={(e) => setPollQuestion(e.target.value)}
-              className="w-full bg-[#1C1C1C] border border-[#383838] rounded-lg px-3 py-2 text-xs text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#F37021]"
+              className="w-full bg-surface border border-line rounded-lg px-3 py-2 text-xs text-muted placeholder:text-muted focus:outline-none focus:border-line"
             />
 
             <div className="space-y-2">
@@ -313,16 +313,16 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                     placeholder={`Option ${idx + 1}`}
                     value={opt}
                     onChange={(e) => handlePollOptionChange(idx, e.target.value)}
-                    className="flex-1 bg-[#1C1C1C] border border-[#383838] rounded-lg px-3 py-1.5 text-xs text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#F37021]"
+                    className="flex-1 bg-surface border border-line rounded-lg px-3 py-1.5 text-xs text-muted placeholder:text-muted focus:outline-none focus:border-line"
                   />
                   {pollOptions.length > 2 && (
                     <button
                       type="button"
                       onClick={() => removePollOption(idx)}
                       aria-label={`Remove option ${idx + 1}`}
-                      className="w-7 h-7 rounded text-gray-400 hover:text-red-400 hover:bg-[#2A2A2A] text-xs flex items-center justify-center"
+                      className="w-7 h-7 rounded text-muted hover:text-status-lost-text hover:bg-selected text-xs flex items-center justify-center"
                     >
-                      ✕
+                      
                     </button>
                   )}
                 </div>
@@ -333,7 +333,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
               <button
                 type="button"
                 onClick={addPollOption}
-                className="text-xs font-semibold text-[#F37021] hover:underline flex items-center gap-1"
+                className="text-xs font-semibold text-ink hover:underline flex items-center gap-1"
               >
                 + Add another option (up to 4)
               </button>
@@ -343,13 +343,13 @@ export const PostComposer: React.FC<PostComposerProps> = ({
 
         {/* Embedded Action CTA Creator Drawer */}
         {showCtaCreator && (
-          <div className="p-4 rounded-xl bg-[#141414] border border-[#333333] space-y-3">
-            <h4 className="text-xs font-bold text-gray-200 uppercase tracking-wider flex items-center gap-1.5">
-              <span>🎯</span> Add Action Button
+          <div className="p-4 rounded-xl bg-surface border border-line space-y-3">
+            <h4 className="text-xs font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
+              Add Action Button
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] text-gray-400 mb-1">Action Type</label>
+                <label className="block text-[11px] text-muted mb-1">Action Type</label>
                 <select
                   aria-label="CTA action type"
                   value={ctaType}
@@ -359,7 +359,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                     const found = CTA_TYPES.find((c) => c.type === newType);
                     if (found) setCtaLabel(found.defaultText);
                   }}
-                  className="w-full bg-[#1C1C1C] border border-[#383838] rounded-lg px-3 py-2 text-xs text-gray-100"
+                  className="w-full bg-surface border border-line rounded-lg px-3 py-2 text-xs text-muted"
                 >
                   {CTA_TYPES.map((c) => (
                     <option key={c.type} value={c.type}>
@@ -370,20 +370,20 @@ export const PostComposer: React.FC<PostComposerProps> = ({
               </div>
 
               <div>
-                <label className="block text-[11px] text-gray-400 mb-1">Button Label</label>
+                <label className="block text-[11px] text-muted mb-1">Button Label</label>
                 <input
                   type="text"
                   aria-label="CTA button label"
                   value={ctaLabel}
                   onChange={(e) => setCtaLabel(e.target.value)}
                   placeholder="e.g. Request Quote"
-                  className="w-full bg-[#1C1C1C] border border-[#383838] rounded-lg px-3 py-2 text-xs text-gray-100 focus:outline-none focus:border-[#F37021]"
+                  className="w-full bg-surface border border-line rounded-lg px-3 py-2 text-xs text-muted focus:outline-none focus:border-line"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] text-gray-400 mb-1">
+              <label className="block text-[11px] text-muted mb-1">
                 Target URL or Direct RFQ Link (Optional)
               </label>
               <input
@@ -392,7 +392,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                 value={ctaTargetUrl}
                 onChange={(e) => setCtaTargetUrl(e.target.value)}
                 placeholder="https://... or /network/requirements"
-                className="w-full bg-[#1C1C1C] border border-[#383838] rounded-lg px-3 py-2 text-xs text-gray-100 focus:outline-none focus:border-[#F37021]"
+                className="w-full bg-surface border border-line rounded-lg px-3 py-2 text-xs text-muted focus:outline-none focus:border-line"
               />
             </div>
           </div>
@@ -400,8 +400,8 @@ export const PostComposer: React.FC<PostComposerProps> = ({
 
         {/* Embedded Document Attachment Input */}
         {showDocumentInput && (
-          <div className="p-3 rounded-xl bg-[#141414] border border-[#333333]">
-            <label className="block text-[11px] text-gray-400 mb-1">
+          <div className="p-3 rounded-xl bg-surface border border-line">
+            <label className="block text-[11px] text-muted mb-1">
               Document Deck / PDF Brochure URL
             </label>
             <input
@@ -410,21 +410,21 @@ export const PostComposer: React.FC<PostComposerProps> = ({
               value={documentUrl}
               onChange={(e) => setDocumentUrl(e.target.value)}
               placeholder="https://.../product-brochure.pdf"
-              className="w-full bg-[#1C1C1C] border border-[#383838] rounded-lg px-3 py-2 text-xs text-gray-100 focus:outline-none focus:border-[#F37021]"
+              className="w-full bg-surface border border-line rounded-lg px-3 py-2 text-xs text-muted focus:outline-none focus:border-line"
             />
           </div>
         )}
 
         {/* Embedded Media & Video Inputs */}
         {showMediaInput && (
-          <div className="p-3 rounded-xl bg-[#141414] border border-[#333333] space-y-2">
+          <div className="p-3 rounded-xl bg-surface border border-line space-y-2">
             <input
               type="text"
               aria-label="Image URLs"
               value={mediaUrlsInput}
               onChange={(e) => setMediaUrlsInput(e.target.value)}
               placeholder="Image URL (optional)"
-              className="w-full bg-[#1C1C1C] border border-[#383838] rounded-lg p-2 text-xs text-gray-200"
+              className="w-full bg-surface border border-line rounded-lg p-2 text-xs text-muted"
             />
             <input
               type="text"
@@ -432,20 +432,20 @@ export const PostComposer: React.FC<PostComposerProps> = ({
               value={videoUrl}
               onChange={(e) => setVideoUrl(e.target.value)}
               placeholder="YouTube or Video URL (optional)"
-              className="w-full bg-[#1C1C1C] border border-[#383838] rounded-lg p-2 text-xs text-gray-200"
+              className="w-full bg-surface border border-line rounded-lg p-2 text-xs text-muted"
             />
           </div>
         )}
 
         {/* Footer Bar: Visibility & Publish Button */}
-        <div className="flex items-center justify-between pt-3 border-t border-[#2D2D2D]">
-          <div className="flex items-center gap-2 text-xs text-gray-400">
+        <div className="flex items-center justify-between pt-3 border-t border-line">
+          <div className="flex items-center gap-2 text-xs text-muted">
             <span>Visibility:</span>
             <select
               aria-label="Post visibility"
               value={visibility}
               onChange={(e) => setVisibility(e.target.value as 'public' | 'followers')}
-              className="bg-[#262626] border border-[#3D3D3D] rounded px-2.5 py-1.5 text-xs text-gray-200"
+              className="bg-selected border border-line rounded px-2.5 py-1.5 text-xs text-muted"
             >
               <option value="public">Public Network</option>
               <option value="followers">Followers only</option>
@@ -455,7 +455,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
           <button
             type="submit"
             disabled={!text.trim() || hasContactInfo || isSubmitting}
-            className="px-6 py-2.5 rounded-lg bg-[#F37021] text-[#1B2A4A] font-bold text-sm hover:brightness-105 disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] transition-all shadow-sm"
+            className="px-6 py-2.5 rounded-lg bg-action text-ink font-bold text-sm hover:brightness-105 disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] transition-all shadow-sm"
           >
             {isSubmitting ? 'Publishing...' : 'Publish'}
           </button>

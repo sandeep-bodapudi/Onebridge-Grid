@@ -1,0 +1,535 @@
+# Hindi strings to review
+
+473 lines with Hindi.
+
+A native Hindi speaker should read these. They are a first draft written with machine help and have not been checked by a person. **Founder task before launch.** Keep the plain words: कार्ड (card), कंपनी (company), लोग (people).
+
+## `apps/web-app/app/invite/[token]/page.tsx` (1 lines)
+
+- line 308: {lang === 'en' ? 'हिन्दी' : 'EN'}
+
+## `apps/web-app/src/features/notifications/NotificationSettingsFeature.tsx` (1 lines)
+
+- line 248: <span>हिन्दी (Hindi)</span>
+
+## `apps/web-app/src/features/onboarding/i18n.ts` (75 lines)
+
+- line 86: title: 'अपनी कंपनी सेट करें',
+- line 87: stepLabel: 'चरण',
+- line 88: ofLabel: 'का',
+- line 89: stepDetailsTitle: 'अपनी कंपनी के बारे में बताएं',
+- line 90: stepDetailsWhy: 'यही आपकी कंपनी वेबसाइट का नाम और पता बनेगा।',
+- line 91: stepPlanTitle: 'प्लान चुनें',
+- line 92: stepBrandTitle: 'लोगो और रंग जोड़ें',
+- line 93: stepBrandWhy: 'ग्राहक इन्हें हर कार्ड और आपकी वेबसाइट पर देखेंगे। आप इन्हें बाद में बदल सकते हैं।',
+- line 94: stepCardTitle: 'अपना कार्ड बनाएं',
+- line 95: stepCardWhy: 'आपका QR कोड स्कैन करने वाले ग्राहक यही कार्ड देखेंगे। इसके बाद आप अपनी टीम जोड़ सकते हैं।',
+- line 96: stepCompleteTitle: 'आपका कार्ड चालू हो गया है',
+- line 97: companyNameLabel: 'कंपनी का नाम',
+- line 98: companyNamePlaceholder: 'सह्याद्री स्टील वर्क्स',
+- line 99: industryLabel: 'आप क्या करते हैं',
+- line 100: industryPlaceholder: 'स्टील और निर्माण सामग्री',
+- line 101: sizeLabel: 'लोगों की संख्या',
+- line 103: { value: '1-10', label: '1 से 10 लोग' },
+- line 104: { value: '11-50', label: '11 से 50 लोग' },
+- line 105: { value: '51-200', label: '51 से 200 लोग' },
+- line 106: { value: '201-500', label: '201 से 500 लोग' },
+- line 107: { value: '500+', label: '500 से ज़्यादा लोग' },
+- line 109: cityLabel: 'मुख्य ऑफिस का शहर',
+- line 110: cityPlaceholder: 'पुणे',
+- line 112: gstinHint: 'अभी डालें या बाद में। वेरिफ़ाइड बैज के लिए यह ज़रूरी है।',
+- line 113: optionalLabel: '(वैकल्पिक)',
+- line 115: slugPreviewLabel: 'आपकी वेबसाइट का पता',
+- line 116: freePlanTitle: 'सिर्फ़ कंपनी वेबसाइट',
+- line 117: freePlanPrice: 'मुफ़्त',
+- line 118: freePlanDescription: 'कंपनी वेबसाइट और पूछताछ। कर्मचारियों के कार्ड नहीं।',
+- line 119: starterPlanTitle: 'स्टार्टर',
+- line 120: starterPlanPrice: 'कीमतें जल्द आ रही हैं',
+- line 121: starterPlanDescription: '25 लोगों तक के कार्ड और QR कोड, लीड के साथ',
+- line 122: businessPlanTitle: 'बिज़नेस',
+- line 123: businessPlanPrice: 'कीमतें जल्द आ रही हैं',
+- line 124: businessPlanDescription: '1,000 लोगों तक के कार्ड, ज़्यादा शाखाएँ और बड़ा कैटलॉग',
+- line 125: selectedLabel: 'चुना गया',
+- line 126: selectPlanButton: 'प्लान चुनें',
+- line 127: primaryColorLabel: 'आपकी ब्रांड का रंग',
+- line 128: logoFileLabel: 'आपका लोगो',
+- line 129: logoFileHint: 'PNG, SVG या WebP, 2 MB तक।',
+- line 130: logoFileTooBig: 'यह फ़ाइल 2 MB से बड़ी है। कोई छोटी फ़ाइल चुनें।',
+- line 131: contrastCheckLabel: 'टेक्स्ट के रंग की जाँच',
+- line 132: passesAaLabel: 'आसानी से पढ़ा जा सकता है',
+- line 133: autoAdjustedLabel: 'टेक्स्ट का रंग बदला गया',
+- line 134: previewTitle: 'आपका कार्ड ऐसा दिखेगा',
+- line 135: previewCompanyNameFallback: 'आपकी कंपनी का नाम',
+- line 136: firstMemberLabel: 'आपका नाम',
+- line 137: previewCityFallback: 'आपका शहर',
+- line 138: contrastNotice: 'हम आपके रंग पर पढ़ने में आसान टेक्स्ट का रंग चुनते हैं।',
+- line 139: cardholderNameLabel: 'आपका नाम',
+- line 140: cardholderNamePlaceholder: 'मीरा अय्यर',
+- line 141: cardholderRoleLabel: 'आपका पद',
+- line 142: cardholderRolePlaceholder: 'सेल्स हेड',
+- line 143: cardholderPhoneLabel: 'मोबाइल नंबर',
+- line 144: cardholderPhoneHint: 'ग्राहक इससे आपको कॉल या WhatsApp कर सकते हैं। उदाहरण: 98765 43210',
+- line 145: cardholderEmailLabel: 'ईमेल',
+- line 146: phoneError: '10 अंकों का मोबाइल नंबर डालें, जैसे 98765 43210।',
+- line 147: emailError: 'ऐसा ईमेल पता डालें: name@company.com।',
+- line 148: nextButton: 'आगे बढ़ें',
+- line 149: backButton: 'पीछे',
+- line 150: skipButton: 'यह बाद में करूँगा',
+- line 151: launchButton: 'मेरा कार्ड चालू करें',
+- line 152: readyBadgeLabel: 'तैयार',
+- line 153: completeMessage: 'यह लिंक या QR कोड शेयर करें। इसे खोलने वाला हर व्यक्ति आपका कार्ड देखेगा।',
+- line 154: completeNoCardMessage: 'आपकी कंपनी सेट हो गई है। जब चाहें, डैशबोर्ड से अपना कार्ड जोड़ें।',
+- line 155: cardLinkLabel: 'आपके कार्ड का लिंक',
+- line 156: qrAlt: 'आपका कार्ड खोलने वाला QR कोड',
+- line 157: shareOnWhatsApp: 'WhatsApp पर शेयर करें',
+- line 158: whatsAppMessage: 'यह मेरा डिजिटल बिज़नेस कार्ड है:',
+- line 159: goToDashboard: 'मेरे डैशबोर्ड पर जाएं',
+- line 160: timeToFirstCardLabel: 'लगा समय',
+- line 161: offlineNotice: 'आप ऑफ़लाइन हैं। इंटरनेट आने पर हम आपके बदलाव सेव कर देंगे।',
+- line 162: emptyStateMessage: 'अभी सेट करने के लिए कुछ नहीं है।',
+- line 163: gstinError: '15 अक्षरों का GSTIN डालें, जैसे 27ABCDE1234F1Z5।',
+- line 164: requiredFieldsError: 'यह जानकारी ज़रूरी है।',
+
+## `apps/web-app/src/landing/copy.ts` (31 lines)
+
+- line 35: switchTo: { label: 'हिन्दी में देखें', short: 'हिन्दी' },
+- line 77: skip: 'सीधे मुख्य सामग्री पर जाएँ',
+- line 79: nav: { how: 'यह कैसे काम करता है', promises: 'कंपनियाँ इसे क्यों चुनती हैं', pricing: 'कीमत' },
+- line 80: signIn: 'साइन इन करें',
+- line 81: start: 'अपनी कंपनी सेट करें',
+- line 83: badge: 'उन भारतीय कंपनियों के लिए जो ग्राहकों से आमने-सामने मिलती हैं',
+- line 84: title: 'हर कर्मचारी को एक सत्यापित कार्ड। हर लीड आपकी कंपनी के पास।',
+- line 85: lead: 'ग्राहक QR कोड स्कैन करके आपके व्यक्ति का कार्ड और आपकी कंपनी की वेबसाइट देखते हैं। जब वे अपनी जानकारी भेजते हैं, तो आपके सेल्सपर्सन को एक मिनट के भीतर WhatsApp पर मिल जाती है।',
+- line 86: seeHow: 'देखें यह कैसे काम करता है',
+- line 87: reassure: 'आपका पहला कार्ड लगभग 10 मिनट में चालू हो जाता है। ग्राहकों को कोई ऐप नहीं चाहिए।',
+- line 88: invited: 'आपकी कंपनी ने आमंत्रित किया है? अपना कार्ड पाने के लिए आमंत्रण ईमेल का लिंक खोलें।',
+- line 89: card: { company: 'सह्याद्रि स्टील वर्क्स', verified: 'सत्यापित', role: 'सेल्स हेड, पुणे', save: 'संपर्क सेव करें', call: 'कॉल', whatsapp: 'WhatsApp', directions: 'रास्ता', share: 'मीरा को अपनी जानकारी
+- line 90: leadNote: { when: 'मीरा के लिए नई लीड, 40 सेकंड पहले', who: 'रवि कुमार, हिंजेवाड़ी बिल्डर्स', need: '12 MT TMT सरिया का रेट चाहिए, डिलीवरी सहित।', sent: 'WhatsApp और ईमेल पर भेजी गई' },
+- line 92: title: 'तीन आसान चरणों में',
+- line 93: intro: 'यह आप एक बार करते हैं। इसके बाद कार्ड हर दिन आपकी टीम के लिए काम करते हैं।',
+- line 95: { title: 'अपनी कंपनी सेट करें', body: 'अपना लोगो और रंग जोड़ें। हम आपके GST नंबर से आपका व्यवसाय सत्यापित करते हैं, ताकि ग्राहकों को सत्यापित बैज दिखे।' },
+- line 96: { title: 'सबको एक कार्ड दें', body: 'अपनी टीम को एक-एक करके या स्प्रेडशीट से जोड़ें। हर व्यक्ति को एक कार्ड, QR कोड और साझा करने के लिए छोटा लिंक मिलता है।' },
+- line 97: { title: 'WhatsApp पर लीड पाएँ', body: 'जब कोई ग्राहक अपनी जानकारी भेजता है, तो सही व्यक्ति को एक मिनट के भीतर मिल जाती है, फ़ॉलो-अप की याद दिलाने के साथ।' },
+- line 101: title: 'आपकी कंपनी को क्या मिलता है',
+- line 103: { title: 'पेशेवर और भरोसेमंद दिखें', body: 'आपके ब्रांड के रंगों में सत्यापित बैज वाले कार्ड, और आपके उत्पादों, शाखाओं और टीम के साथ कंपनी की वेबसाइट।' },
+- line 104: { title: 'कोई लीड न छूटे', body: 'लीड WhatsApp और ईमेल पर आती हैं। उन्हें संपर्क किया, जीती या खोई चिह्नित करें, नोट जोड़ें और फ़ॉलो-अप की याद पाएँ।' },
+- line 105: { title: 'लोग जाएँ तो भी लीड रहें', body: 'कार्ड और लीड कंपनी के हैं। जब कोई कंपनी छोड़ता है, उसका कार्ड उसके उत्तराधिकारी को दिखाता है और हर लीड बनी रहती है।' },
+- line 109: title: 'सरल प्लान, कंपनी के हिसाब से कीमत',
+- line 110: intro: 'कीमत में GST बिल शामिल है। UPI, कार्ड या नेट बैंकिंग से भुगतान करें।',
+- line 111: soon: 'कीमतें जल्द आ रही हैं',
+- line 113: { name: 'स्टार्टर', body: 'शुरुआत करती छोटी टीमों के लिए।' },
+- line 114: { name: 'बिज़नेस', body: 'शाखाओं वाली बढ़ती सेल्स टीमों के लिए।' },
+- line 116: enterprise: 'हमसे बात करें',
+- line 118: footer: { terms: 'शर्तें', privacy: 'गोपनीयता', contact: 'संपर्क', made: 'भारत में बना' },
+- line 119: seoTitle: 'OneBridge | सत्यापित बिज़नेस कार्ड जो आपकी कंपनी के हैं',
+- line 120: seoDescription: 'हर कर्मचारी को एक सत्यापित डिजिटल कार्ड। ग्राहक QR कोड स्कैन करके जानकारी भेजते हैं, लीड WhatsApp पर आपके सेल्सपर्सन तक पहुँचती है और कंपनी के पास रहती है।',
+
+## `apps/web-public/app/community-rules/page.tsx` (13 lines)
+
+- line 23: {lang === 'en' ? 'Community & Safety Rules' : 'समुदाय और सुरक्षा नियम'}
+- line 28: : 'वनब्रिज ग्रिड पर सत्यापित व्यावसायिक पहचान, सुरक्षित संचार और पारदर्शी व्यापार के नियम।'}
+- line 53: हिंदी
+- line 106: <span>1.</span> प्रामाणिक व्यावसायिक पहचान और प्रतिनिधित्व
+- line 109: वनब्रिज ग्रिड की पहचान सत्यापित भारतीय व्यावसायिक संस्थाओं की संपत्ति है। कर्मचारी केवल आवंटित सीट के कस्टोडियन होते हैं। किसी अन्य व्यवसाय का रूप धारण करना, जाली दस्तावेज (GSTIN, PAN, CIN, UDYAM) प्र
+- line 115: <span>2.</span> धोखाधड़ी और वित्तीय छल के प्रति शून्य सहनशीलता
+- line 118: अग्रिम शुल्क धोखाधड़ी, अनधिकृत निवेश योजनाएं, या भ्रामक व्यावसायिक दावों का प्रयास करने पर खाता तत्काल निलंबित किया जाएगा और कानूनी अधिकारियों को सूचित किया जाएगा।
+- line 124: <span>3.</span> संपर्क गोपनीयता और उत्पीड़न रोकथाम (D-CONTACT)
+- line 127: डिजिटल कार्ड या कॉलबैक शेड्यूलिंग के माध्यम से साझा किए गए फोन नंबर और आगंतुक संपर्क अत्यंत गोपनीय हैं और AES-256-GCM द्वारा एन्क्रिप्टेड हैं। बल्क मार्केटिंग या स्पैम के लिए संपर्कों का दुरुपयोग करना
+- line 130: यदि कोई सदस्य किसी खाते को ब्लॉक करता है, तो कॉल, संदेश और खोज में द्विपक्षीय प्रतिबंध तुरंत लागू होता है।
+- line 136: <span>4.</span> अनाम रिपोर्टिंग और निष्पक्ष अपील
+- line 139: कोई भी सदस्य या आगंतुक संदिग्ध गतिविधियों की अनाम रूप से रिपोर्ट कर सकता है। धोखाधड़ी और उत्पीड़न से संबंधित रिपोर्टों की प्राथमिकता के आधार पर समीक्षा की जाती है।
+- line 142: निष्पक्षता सुनिश्चित करने के लिए, किसी भी प्रशासनिक कार्रवाई के खिलाफ अपील की समीक्षा एक स्वतंत्र अधिकारी द्वारा की जाती है जो प्रारंभिक निर्णय में शामिल नहीं था।
+
+## `apps/web-public/app/grievance/page.tsx` (20 lines)
+
+- line 21: setError(lang === 'en' ? 'Please provide details of your grievance.' : 'कृपया अपनी शिकायत का विवरण दें।');
+- line 67: {lang === 'en' ? 'Grievance Redressal' : 'शिकायत निवारण'}
+- line 72: : 'डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम, 2023 और आईटी नियम, 2021 के तहत भारतीय नागरिकों के लिए वैधानिक शिकायत निवारण प्रणाली।'}
+- line 97: हिंदी
+- line 105: {lang === 'en' ? 'Statutory Grievance Officer' : 'वैधानिक शिकायत अधिकारी'}
+- line 124: {lang === 'en' ? 'Lodge a Formal Grievance' : 'औपचारिक शिकायत दर्ज करें'}
+- line 130: {lang === 'en' ? 'Statutory Acknowledgment Issued' : 'वैधानिक पावती जारी की गई'}
+- line 133: {lang === 'en' ? 'Ticket Reference: ' : 'शिकायत संदर्भ संख्या: '}
+- line 139: : `पावती दर्ज की गई। प्रारंभिक उत्तर की अपेक्षित समय-सीमा: ${new Date(ack.acknowledgedBy).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' 
+- line 153: {lang === 'en' ? 'Category of Grievance' : 'शिकायत की श्रेणी'}
+- line 161: {lang === 'en' ? 'Privacy & Unauthorized Processing' : 'गोपनीयता और अनधिकृत डेटा उपयोग'}
+- line 164: {lang === 'en' ? 'Data Rectification & Erasure' : 'डेटा सुधार एवं मिटाने का अनुरोध'}
+- line 167: {lang === 'en' ? 'Objectionable or Harmful Content' : 'आपत्तिजनक या हानिकारक सामग्री'}
+- line 170: {lang === 'en' ? 'Account Access & Security' : 'खाता पहुंच और सुरक्षा'}
+- line 173: {lang === 'en' ? 'Other Statutory Grievance' : 'अन्य वैधानिक शिकायत'}
+- line 180: {lang === 'en' ? 'Your Contact Email (for updates)' : 'आपका संपर्क ईमेल (अपडेट के लिए)'}
+- line 193: {lang === 'en' ? 'Grievance Description' : 'शिकायत का विवरण'}
+- line 202: : 'तथ्य, संबंधित यूआरएल या हैंडल, तारीखें और अपेक्षित समाधान दर्ज करें...'
+- line 220: ? (lang === 'en' ? 'Submitting...' : 'दर्ज किया जा रहा है...')
+- line 221: : (lang === 'en' ? 'Submit Formal Grievance' : 'शिकायत दर्ज करें')}
+
+## `packages/shared/src/email/templates.ts` (33 lines)
+
+- line 97: hello: (name) => (name ? `नमस्ते ${name},` : 'नमस्ते,'),
+- line 98: notYou: 'अगर यह आपने नहीं किया, तो इस ईमेल को अनदेखा करें। आपका खाता सुरक्षित है।',
+- line 100: subject: `${v.code} आपका OneBridge सत्यापन कोड है`,
+- line 101: intro: 'अपना OneBridge खाता बनाना पूरा करने के लिए यह कोड डालें।',
+- line 102: note: `यह कोड ${v.minutes} मिनट तक काम करेगा।`,
+- line 105: subject: `${v.code} आपका OneBridge साइन-इन कोड है`,
+- line 106: intro: 'कोई नए डिवाइस से आपके OneBridge खाते में साइन इन कर रहा है। जारी रखने के लिए यह कोड डालें।',
+- line 107: note: `यह कोड ${v.minutes} मिनट तक काम करेगा। OneBridge यह कोड कभी फ़ोन या चैट पर नहीं माँगता।`,
+- line 110: subject: `${v.code} आपका OneBridge पासवर्ड रीसेट कोड है`,
+- line 111: intro: 'नया पासवर्ड चुनने के लिए यह कोड डालें।',
+- line 112: note: `यह कोड ${v.minutes} मिनट तक काम करेगा।`,
+- line 115: subject: `${v.code} Google को OneBridge से जोड़ने का कोड है`,
+- line 116: intro: 'अपने Google खाते को OneBridge खाते से जोड़ने के लिए यह कोड डालें।',
+- line 117: note: `यह कोड ${v.minutes} मिनट तक काम करेगा।`,
+- line 120: subject: 'आपका OneBridge खाता पहले से है',
+- line 121: intro: 'किसी ने इस ईमेल से OneBridge खाता बनाने की कोशिश की, लेकिन आपका खाता पहले से है।',
+- line 122: note: 'अपने पासवर्ड या Google से साइन इन करें। पासवर्ड भूल गए हों, तो साइन-इन पेज पर "पासवर्ड भूल गए?" चुनें।',
+- line 125: subject: 'आपके OneBridge खाते में नया साइन-इन',
+- line 126: intro: `आपके खाते में अभी एक नए डिवाइस से साइन इन हुआ${v.device ? `: ${v.device}` : ''}।`,
+- line 127: note: 'अगर यह आप थे, तो कुछ करने की ज़रूरत नहीं। अगर नहीं, तो अभी अपना पासवर्ड बदलें।',
+- line 130: subject: 'आपका OneBridge पासवर्ड बदल दिया गया',
+- line 131: intro: 'आपके OneBridge खाते का पासवर्ड अभी बदला गया, और बाकी डिवाइस से साइन आउट कर दिया गया।',
+- line 132: note: 'अगर यह आपने नहीं किया, तो साइन-इन पेज से अभी पासवर्ड रीसेट करें और सहायता से संपर्क करें।',
+- line 135: subject: 'Google अब आपके OneBridge खाते से जुड़ गया है',
+- line 136: intro: 'अब आप पासवर्ड के साथ-साथ Google से भी OneBridge में साइन इन कर सकते हैं।',
+- line 137: note: 'अगर यह आपने नहीं किया, तो अभी अपना पासवर्ड बदलें और सहायता से संपर्क करें।',
+- line 140: subject: `${v.companyName} ने आपको OneBridge कार्ड के लिए आमंत्रित किया है`,
+- line 141: intro: `${v.companyName} ने ${v.seatTitle} के रूप में आपके लिए एक डिजिटल बिज़नेस कार्ड बनाया है। इसे लेने के लिए आमंत्रण खोलें और इसी ईमेल पते से साइन इन करें।`,
+- line 142: note: `यह आमंत्रण ${v.days} दिन तक काम करेगा।`,
+- line 145: subject: 'OneBridge पर आपके लिए एक नया लीड',
+- line 146: intro: 'किसी ने आपके डिजिटल बिज़नेस कार्ड से अपनी जानकारी साझा की है।',
+- line 147: note: 'यह कौन है, देखने के लिए अपना डैशबोर्ड खोलें। उनकी निजता के लिए जानकारी सिर्फ़ डैशबोर्ड में होती है, ईमेल में नहीं।',
+- line 171: template === 'new_lead' ? (language === 'hi' ? 'डैशबोर्ड खोलें' : 'Open your dashboard') : language === 'hi' ? 'आमंत्रण खोलें' : 'Open the invite';
+
+## `packages/ui-kit/src/components/AuditLogViewer.tsx` (34 lines)
+
+- line 109: title: 'ऑडिट ट्रेल',
+- line 110: subtitle: 'प्रशासनिक कार्रवाइयों, इकाई परिवर्तनों और सुरक्षा घटनाओं का अपरिवर्तनीय रिकॉर्ड।',
+- line 111: exportCsv: 'CSV में निर्यात करें',
+- line 112: exporting: 'निर्यात हो रहा है...',
+- line 113: filterActor: 'व्यक्ति',
+- line 114: filterAction: 'कार्रवाई',
+- line 115: filterEntity: 'इकाई',
+- line 116: filterStartDate: 'प्रारंभ तिथि',
+- line 117: filterEndDate: 'समाप्ति तिथि',
+- line 118: applyFilters: 'फ़िल्टर लागू करें',
+- line 119: clearFilters: 'साफ़ करें',
+- line 120: emptyTitle: 'कोई ऑडिट रिकॉर्ड नहीं',
+- line 121: emptyDesc: 'कंपनी व्यवस्थापकों द्वारा किए गए प्रशासनिक कार्य यहाँ दिखाई देंगे।',
+- line 122: noResultsTitle: 'कोई मेल खाने वाला ऑडिट रिकॉर्ड नहीं',
+- line 123: noResultsDesc: 'आपके चयनित फ़िल्टर से कोई ऑडिट घटना मेल नहीं खाती।',
+- line 124: offlineBanner: 'आप वर्तमान में ऑफ़लाइन हैं। कैश्ड ऑडिट लॉग देख रहे हैं।',
+- line 125: errorTitle: 'ऑडिट लॉग लोड करने में विफल',
+- line 126: retry: 'पुनः प्रयास करें',
+- line 127: colTimestamp: 'समय',
+- line 128: colActor: 'कर्ता',
+- line 129: colAction: 'कार्रवाई',
+- line 130: colEntity: 'इकाई',
+- line 131: colIp: 'आईपी पता',
+- line 132: colDetails: 'विवरण',
+- line 133: viewChanges: 'विवरण',
+- line 134: drawerTitle: 'ऑडिट घटना विवरण',
+- line 135: beforeTitle: 'परिवर्तन से पहले',
+- line 136: afterTitle: 'परिवर्तन के बाद',
+- line 137: noChangesRecorded: 'इस कार्रवाई के लिए कोई स्थिति पेलोड रिकॉर्ड नहीं किया गया',
+- line 138: close: 'बंद करें',
+- line 139: redactedBadge: 'गोपनीय डेटा छुपाया गया',
+- line 140: showingResults: '{total} घटनाओं में से {count} दिखाई जा रही हैं',
+- line 141: pagePrev: 'पिछला',
+- line 142: pageNext: 'अगला',
+
+## `packages/ui-kit/src/components/BrandKitManager.tsx` (47 lines)
+
+- line 27: { key: 'title', labelEn: 'Job title', labelHi: 'पद का नाम' },
+- line 28: { key: 'departmentId', labelEn: 'Department', labelHi: 'विभाग' },
+- line 29: { key: 'branchId', labelEn: 'Branch', labelHi: 'शाखा / स्थान' },
+- line 30: { key: 'phone', labelEn: 'Work phone number', labelHi: 'कार्य फोन नंबर' },
+- line 31: { key: 'email', labelEn: 'Work email', labelHi: 'कार्य ईमेल पता' },
+- line 32: { key: 'bio', labelEn: 'About me', labelHi: 'पेशेवर विवरण' },
+- line 33: { key: 'socialLinks', labelEn: 'Social links', labelHi: 'सोशल प्रोफाइल लिंक' },
+- line 34: { key: 'logo', labelEn: 'Company logo', labelHi: 'कंपनी का लोगो' },
+- line 35: { key: 'brandColours', labelEn: 'Brand colours', labelHi: 'ब्रांड रंग पैलेट' },
+- line 121: title: 'ब्रांड किट और कार्ड लॉक',
+- line 122: subtitle: 'अपनी कंपनी के रंग, सत्यापित लोगो कॉन्फ़िगर करें और नियंत्रित करें कि कर्मचारी कौन से फ़ील्ड संपादित कर सकते हैं।',
+- line 123: logoSectionTitle: 'कंपनी लोगो',
+- line 124: logoSectionDesc: 'कर्मचारी डिजिटल कार्ड, एनएफसी चिप्स और प्रिंट सामग्री पर दिखाई देता है।',
+- line 125: uploadLogoBtn: 'लोगो अपलोड करें',
+- line 126: uploadingText: 'अपलोड और स्कैन हो रहा है...',
+- line 127: uploadFormatHint: 'पीएनजी, एसवीजी या वेबपी अधिकतम 5 एमबी।',
+- line 128: removeLogoBtn: 'लोगो हटाएं',
+- line 129: coloursSectionTitle: 'ब्रांड रंग',
+- line 130: coloursSectionDesc: 'आपके डिजिटल कार्ड पर लागू रंग। WCAG 2.1 AA पठनीयता मानकों को पूरा करना चाहिए।',
+- line 131: bandColourLabel: 'शीर्ष बैंड रंग',
+- line 132: accentColourLabel: 'एक्शन एक्सेंट रंग',
+- line 133: textColourLabel: 'बैंड टेक्स्ट रंग',
+- line 134: contrastEvaluationTitle: 'कंट्रास्ट जांच',
+- line 135: contrastPass: 'पठनीय (पास)',
+- line 136: contrastFail: 'कम कंट्रास्ट चेतावनी',
+- line 137: contrastWarningNotice: 'टेक्स्ट कंट्रास्ट 4.5:1 से कम है। आगंतुकों को पढ़ने में कठिनाई हो सकती है।',
+- line 138: autoPickRecommendation: 'सुझाया गया पठनीय टेक्स्ट रंग:',
+- line 139: applyAutoPickBtn: 'सुझाया गया टेक्स्ट रंग लागू करें',
+- line 140: coverImageLabel: 'कवर इमेज यूआरएल',
+- line 142: fieldLocksTitle: 'कर्मचारी फ़ील्ड लॉक',
+- line 143: fieldLocksDesc: 'लॉक किए गए फ़ील्ड कर्मचारियों द्वारा नहीं बदले जा सकते।',
+- line 144: lockWarningEmployee: 'कुछ फ़ील्ड व्यवस्थापक द्वारा लॉक किए गए हैं और बदले नहीं जा सकते।',
+- line 145: lockedFieldTooltip: 'संगठन नीति द्वारा लॉक किया गया। कर्मचारी इस फ़ील्ड को अपने कार्ड पर नहीं बदल सकते।',
+- line 146: lockedBadge: 'लॉक किया गया',
+- line 147: unlockedBadge: 'अनलॉक',
+- line 148: previewTitle: 'लाइव डिजिटल कार्ड पूर्वावलोकन',
+- line 149: previewCardName: 'विक्रम मल्होत्रा',
+- line 150: previewCardTitle: 'व्यवसाय विकास प्रमुख',
+- line 151: previewCardCompany: 'एपेक्स सॉल्यूशंस प्रा. लि.',
+- line 152: saveChangesBtn: 'ब्रांड किट सहेजें',
+- line 153: savingBtn: 'सहेजा जा रहा है...',
+- line 154: resetBtn: 'बदलाव रद्द करें',
+- line 155: unsavedChangesBanner: 'आपके पास बिना सहेजे बदलाव हैं।',
+- line 156: offlineBanner: 'आप ऑफ़लाइन हैं। नेटवर्क वापस आने पर बदलाव सहेजे जाएंगे।',
+- line 157: errorBanner: 'बदलाव सहेजने में विफल। कृपया पुन: प्रयास करें।',
+- line 158: emptyTitle: 'अभी तक कोई ब्रांड किट कॉन्फ़िगर नहीं की गई है।',
+- line 302: const isHindi = labels.title !== defaultBrandKitLabelsEn.title && /[ऀ-ॿ]/.test(labels.title);
+
+## `packages/ui-kit/src/components/CompanyProfilePage.tsx` (52 lines)
+
+- line 131: switchLang: 'Switch to Hindi (हिंदी)',
+- line 134: verified: 'सत्यापित',
+- line 135: verifiedLabel: 'सत्यापित व्यवसाय',
+- line 136: notVerified: 'अभी सत्यापित नहीं',
+- line 137: enquire: 'पूछताछ भेजें',
+- line 138: enquireShort: 'पूछें',
+- line 139: website: 'वेबसाइट',
+- line 140: directions: 'रास्ता',
+- line 141: about: 'परिचय',
+- line 142: products: 'उत्पाद',
+- line 143: services: 'सेवाएँ',
+- line 144: work: 'हमारा काम',
+- line 145: clients: 'ग्राहक',
+- line 146: people: 'टीम',
+- line 147: branches: 'शाखाएँ',
+- line 148: documents: 'दस्तावेज़',
+- line 149: all: 'सभी',
+- line 150: priceOnRequest: 'कीमत पूछें',
+- line 151: playVideo: 'वीडियो चलाएँ',
+- line 152: viewCard: 'कार्ड देखें',
+- line 153: download: 'डाउनलोड',
+- line 154: scannedHere: 'आपने इस शाखा का कोड स्कैन किया',
+- line 155: lapsed: 'यह पेज अभी केवल बुनियादी जानकारी दिखा रहा है।',
+- line 156: madeWith: 'वेबसाइट: OneBridge Grid',
+- line 157: contactTitle: 'हमसे बात करें',
+- line 158: contactBody: (company: string) => `${company} को बताएँ कि आपको क्या चाहिए, सही व्यक्ति आपको कॉल करेगा।`,
+- line 159: sheetTitle: 'पूछताछ भेजें',
+- line 160: sheetSubtitle: (company: string) => `${company} को आपका विवरण मिलेगा और वे आपको कॉल करेंगे।`,
+- line 161: about_item: 'विषय',
+- line 162: name: 'आपका नाम',
+- line 163: phone: 'मोबाइल नंबर',
+- line 164: email: 'ईमेल (वैकल्पिक)',
+- line 165: yourCompany: 'आपकी कंपनी (वैकल्पिक)',
+- line 166: message: 'आपको क्या चाहिए?',
+- line 167: branch: 'नज़दीकी शाखा',
+- line 168: anyBranch: 'कोई भी शाखा',
+- line 169: consent: 'मैं इस कंपनी के साथ अपना विवरण साझा करने के लिए सहमत हूँ',
+- line 170: privacy: 'गोपनीयता सूचना',
+- line 171: send: 'पूछताछ भेजें',
+- line 172: sending: 'भेजा जा रहा है…',
+- line 173: close: 'बंद करें',
+- line 174: nameRequired: 'अपना नाम लिखें।',
+- line 175: phoneRequired: 'कम से कम 8 अंकों का मोबाइल नंबर लिखें।',
+- line 176: consentRequired: 'विवरण साझा करने के लिए सहमति दें।',
+- line 177: offline: 'आप ऑफ़लाइन हैं। इंटरनेट से जुड़कर फिर कोशिश करें।',
+- line 178: failed: 'पूछताछ नहीं भेजी जा सकी। फिर कोशिश करें।',
+- line 179: successTitle: 'पूछताछ भेज दी गई',
+- line 180: successBody: (company: string) => `${company} को आपका विवरण मिल गया है।`,
+- line 181: done: 'ठीक है',
+- line 182: notFoundTitle: 'कंपनी पेज नहीं मिला',
+- line 183: notFoundBody: 'लिंक जाँचें या कोड फिर से स्कैन करें।',
+- line 464: {lang === 'en' ? 'हिन्दी' : 'EN'}
+
+## `packages/ui-kit/src/components/KeystoneBadge.tsx` (1 lines)
+
+- line 24: const label = language === 'hi' ? 'सत्यापित व्यवसाय' : 'Verified business';
+
+## `packages/ui-kit/src/components/OrgStructure.tsx` (26 lines)
+
+- line 134: title: 'संगठन संरचना',
+- line 135: subtitle: 'अपनी शाखाओं, विभागों, टीमों और पदानुक्रमित पहुंच का प्रबंधन करें।',
+- line 136: seedDefaults: 'डिफ़ॉल्ट विभाग जोड़ें',
+- line 137: addDepartment: 'विभाग जोड़ें',
+- line 138: addTeam: 'टीम जोड़ें',
+- line 139: addBranch: 'शाखा जोड़ें',
+- line 140: branchLimitReachedTitle: 'शाखा सीमा समाप्त (1/1)',
+- line 142: 'स्टार्टर प्लान में 1 शाखा शामिल है। असीमित शाखा स्थानों के लिए बिज़नेस प्लान में अपग्रेड करें।',
+- line 143: upgradePlan: 'बिज़नेस में अपग्रेड करें',
+- line 144: emptyTitle: 'अपनी पहली शाखा स्थापित करें',
+- line 146: 'आपके व्यवसाय को कार्ड, विभाग और रिपोर्टिंग व्यवस्थित करने के लिए कम से कम एक प्राथमिक कार्यालय की आवश्यकता है।',
+- line 147: createPrimaryBranch: 'प्राथमिक शाखा बनाएं',
+- line 148: tabBranches: 'शाखाएं',
+- line 149: tabDepartments: 'विभाग',
+- line 150: tabTeams: 'टीमें',
+- line 151: tabTree: 'संगठन चार्ट',
+- line 152: offlineBanner: 'आप वर्तमान में ऑफ़लाइन हैं। कैश्ड संगठन संरचना देखी जा रही है।',
+- line 153: offlineStatus: 'ऑफ़लाइन',
+- line 154: archiveConfirmTitle: 'संग्रहित करें',
+- line 156: 'संग्रहित वस्तुएं सार्वजनिक प्रश्नों से छिपी होती हैं। ऐतिहासिक कार्ड, लीड और ऑडिट लॉग सुरक्षित रखे जाते हैं।',
+- line 157: cancel: 'रद्द करें',
+- line 158: confirmArchive: 'संग्रहित करें',
+- line 159: archiveBranch: 'शाखा संग्रहीत करें',
+- line 160: archiveDepartment: 'विभाग संग्रहीत करें',
+- line 161: archiveTeam: 'टीम संग्रहीत करें',
+- line 162: starterPlan: 'स्टार्टर प्लान',
+
+## `packages/ui-kit/src/components/SeatsManagement.tsx` (24 lines)
+
+- line 115: title: 'लोग',
+- line 116: subtitle: 'ग्राहकों से मिलने वाला हर व्यक्ति और उसका कार्ड। कार्ड कंपनी के हैं, इसलिए कोई कंपनी छोड़े तो कुछ खोता नहीं।',
+- line 117: addSeat: 'व्यक्ति जोड़ें',
+- line 118: addVacantSeat: 'बिना व्यक्ति के एक कार्ड जोड़ें',
+- line 119: emptyTitle: 'अभी यहाँ कोई नहीं है',
+- line 120: emptyDesc: 'हर उस व्यक्ति को जोड़ें जिसे कार्ड चाहिए। कार्ड लिंक, क्यूआर कोड और लीड कंपनी के पास रहते हैं, चाहे लोग बदलें।',
+- line 121: overLimitWarningTitle: 'आपकी योजना की कार्ड सीमा पूरी हो गई है',
+- line 122: overLimitWarningDesc: 'अतिरिक्त कार्ड दिखते रहेंगे पर बदले नहीं जा सकते। जोड़ने या बदलने के लिए योजना अपग्रेड करें।',
+- line 123: offlineBanner: 'आप ऑफ़लाइन हैं। हमारी सहेजी हुई पिछली सूची दिख रही है।',
+- line 124: assignPerson: 'फ़ोन से आमंत्रित करें',
+- line 125: reassignPerson: 'फ़ोन से आमंत्रित करें',
+- line 126: statusVacant: 'अभी साइन इन नहीं किया',
+- line 127: statusInvited: 'आमंत्रित',
+- line 128: statusActive: 'साइन इन किया',
+- line 129: statusInactive: 'रुका हुआ',
+- line 130: statusOffboarded: 'कंपनी छोड़ दी',
+- line 131: readOnlyBadge: 'केवल देखने के लिए',
+- line 132: cardBindingTitle: 'कार्ड',
+- line 133: seatIdLabel: 'कार्ड आईडी',
+- line 134: personAssignedLabel: 'व्यक्ति',
+- line 135: noPersonAssigned: 'अभी कोई नहीं',
+- line 136: cancel: 'रद्द करें',
+- line 137: save: 'सहेजें',
+- line 138: upgradePlan: 'योजना अपग्रेड करें',
+
+## `packages/ui-kit/src/components/VisitorCard.tsx` (52 lines)
+
+- line 146: switchToHindi: 'Switch to Hindi (हिंदी)',
+- line 169: saveContact: 'संपर्क सहेजें',
+- line 170: whatsapp: 'व्हाट्सएप',
+- line 171: call: 'कॉल करें',
+- line 172: email: 'ईमेल',
+- line 173: directions: 'दिशा-निर्देश',
+- line 174: verifiedChip: 'सत्यापित व्यवसाय',
+- line 175: sharebackTitle: 'अपना विवरण साझा करें',
+- line 176: sharebackSubtitle: 'इस कार्डधारक के साथ अपना संपर्क विवरण साझा करें। किसी ऐप की आवश्यकता नहीं है।',
+- line 177: sharebackTrigger: 'अपना विवरण भेजें',
+- line 178: website: 'वेबसाइट',
+- line 179: namePlaceholder: 'आपका नाम',
+- line 180: phonePlaceholder: 'मोबाइल नंबर',
+- line 181: emailPlaceholder: 'ईमेल पता (वैकल्पिक)',
+- line 182: companyPlaceholder: 'कंपनी का नाम (वैकल्पिक)',
+- line 183: notePlaceholder: 'संक्षिप्त विवरण लिखें (वैकल्पिक)',
+- line 184: consentCheckbox: 'मैं इस कंपनी के साथ अपना विवरण साझा करने के लिए सहमत हूँ',
+- line 185: privacyNoticeLink: 'गोपनीयता सूचना',
+- line 186: sendShareback: 'विवरण भेजें',
+- line 187: sendingShareback: 'भेजा जा रहा है...',
+- line 188: sharebackSuccessTitle: 'विवरण साझा किया गया',
+- line 189: sharebackSuccessBody: (name: string) => `आपका विवरण ${name} के साथ साझा कर दिया गया है।`,
+- line 190: sendAnother: 'एक और विवरण भेजें',
+- line 191: dismiss: 'बंद करें',
+- line 192: offlineError: 'आप ऑफ़लाइन हैं। विवरण भेजने के लिए कृपया इंटरनेट से जुड़ें।',
+- line 193: sharebackError: 'विवरण भेजने में विफल। कृपया पुनः प्रयास करें।',
+- line 194: nameRequired: 'कृपया अपना नाम दर्ज करें।',
+- line 195: phoneRequired: 'कृपया मान्य मोबाइल नंबर दर्ज करें।',
+- line 196: consentRequired: 'विवरण साझा करने के लिए सहमति आवश्यक है।',
+- line 197: switchToHindi: 'हिंदी में देखें',
+- line 198: switchToEnglish: 'अंग्रेज़ी में देखें (English)',
+- line 199: slowConnection: 'धीमा इंटरनेट कनेक्शन। सहेजा गया कार्ड दिखाया जा रहा है।',
+- line 200: cardInactiveTitle: 'यह कार्ड निष्क्रिय है',
+- line 201: cardInactiveBody: (co: string) => `कृपया सीधे ${co} से संपर्क करें। कोई व्यक्तिगत विवरण नहीं दिखाया गया है।`,
+- line 202: cardUnactivatedTitle: 'यह कार्ड अभी सक्रिय नहीं है',
+- line 203: cardUnactivatedBody: 'यदि यह आपका कार्ड है, तो इसे सक्रिय करने के लिए लॉग इन करते हुए अपने फ़ोन पर टैप करें।',
+- line 204: cardNotFoundTitle: 'यह कार्ड लिंक मौजूद नहीं है',
+- line 205: cardNotFoundBody: 'लिंक जांचें या QR कोड फिर से स्कैन करें।',
+- line 206: cardPlanLapsedTitle: 'कंपनी की योजना समाप्त हो गई है',
+- line 207: cardPlanLapsedBody: 'कृपया सीधे कंपनी से संपर्क करें। कोई व्यक्तिगत विवरण नहीं दिखाया गया है।',
+- line 208: movedOnTitle: (name: string) => `${name} जा चुके हैं`,
+- line 209: movedOnBody: (successor?: string) => (successor ? `${successor} आपकी सहायता कर सकते हैं।` : 'कृपया सीधे कंपनी से संपर्क करें।'),
+- line 210: messageSuccessor: (successor: string) => `${successor} को संदेश भेजें`,
+- line 211: about: 'परिचय',
+- line 212: products: 'उत्पाद',
+- line 213: services: 'सेवाएं',
+- line 214: links: 'लिंक',
+- line 215: facility: 'शाखा व कार्यालय',
+- line 216: closeSheet: 'बंद करें',
+- line 217: madeWith: 'OneBridge Grid द्वारा निर्मित',
+- line 656: {lang === 'en' ? 'हिन्दी' : 'EN'}
+- line 679: <KeystoneTag label={lang === 'hi' ? 'सत्यापित' : 'Verified'} aria-label={t.verifiedChip} role="img" className="bg-action text-on-action text-[11px] px-2 py-0.5 [&_svg]:fill-on-action" />
+
+## `services/cards/src/domain/qr-generator.ts` (1 lines)
+
+- line 218: <!-- CTA and Instructions (Mandated: "Scan to save contact / संपर्क सहेजने के लिए स्कैन करें") -->
+
+## `services/cards/src/domain/print/print-pdf-generator.ts` (1 lines)
+
+- line 143: 'Scan to save contact / संपर्क सहेजने के लिए स्कैन करें',
+
+## `services/notifications/src/domain/templates.ts` (29 lines)
+
+- line 87: title: 'नया लीड प्राप्त हुआ',
+- line 89: ? `किसी ने कार्ड के माध्यम से संपर्क विवरण साझा किया (स्रोत: ${p.sourceTag})।`
+- line 90: : 'किसी ने आपके डिजिटल बिज़नेस कार्ड से अपना संपर्क विवरण साझा किया है।',
+- line 93: title: `${p.companyName || 'OneBridge'} निमंत्रण`,
+- line 94: body: `आपको ${p.seatTitle || 'टीम सदस्य'} के रूप में अपना डिजिटल बिज़नेस कार्ड प्राप्त करने के लिए आमंत्रित किया गया है।`,
+- line 97: title: 'एक्सेस अनुरोध',
+- line 98: body: `${p.requesterName || 'एक उपयोगकर्ता'} ने ${p.resource || 'कंपनी संसाधनों'} तक पहुंच का अनुरोध किया।`,
+- line 101: title: 'नया फॉलोअर',
+- line 102: body: `${p.followerName || 'एक सदस्य'} ने आपकी प्रोफ़ाइल को फ़ॉलो करना शुरू किया।`,
+- line 105: title: `${p.senderName || 'सदस्य'} से नया संदेश`,
+- line 106: body: 'आपको एक नया संदेश मिला है।',
+- line 109: title: 'पूछताछ सौंपी गई',
+- line 110: body: 'एक ग्राहक पूछताछ बातचीत आपको सौंपी गई है।',
+- line 113: title: 'व्यवसाय सत्यापन अपडेट',
+- line 114: body: `आपकी कंपनी सत्यापन स्थिति अब ${p.status || 'अपडेट'} है।`,
+- line 117: title: `${p.seatTitle || 'कर्मचारी'} का ऑफबोर्डिंग पूरा हुआ`,
+- line 118: body: 'एक्सेस रद्द कर दी गई है, कंपनी के लीड्स सुरक्षित हैं और विज़िटर रूटिंग अपडेट कर दी गई है।',
+- line 121: title: `${p.companyName || 'संगठन'} के साथ आपकी सीट समाप्त हो गई है`,
+- line 122: body: 'आपकी पहुंच समाप्त कर दी गई है। गोपनीयता नीति के तहत आप केवल अपने सार्वजनिक कार्ड विवरण रख सकते हैं।',
+- line 125: title: `मील का पत्थर: ${p.milestoneCount || 50} संपर्क सहेजे गए!`,
+- line 126: body: `आपके डिजिटल बिज़नेस कार्ड को ${p.milestoneCount || 50} आगंतुकों द्वारा सहेजा गया है।`,
+- line 129: title: `NFC कार्ड ऑर्डर ${p.orderNumber || ''} अपडेट`,
+- line 130: body: `आपके कार्ड ऑर्डर की स्थिति अब ${p.orderStatus || 'अपडेट'} है।`,
+- line 133: title: `चालान ${p.invoiceNumber || ''} तैयार है`,
+- line 134: body: `₹${p.amountRupees || '0'} का आपका चालान जारी कर दिया गया है।`,
+- line 137: title: 'सुरक्षा चेतावनी: नया लॉगिन',
+- line 138: body: `${p.deviceOrLocation || 'एक असामान्य उपकरण'} से नया लॉगिन दर्ज किया गया। यदि यह आप नहीं हैं, तो तुरंत पहुंच रद्द करें।`,
+- line 141: title: 'फ़ॉलो-अप रिमाइंडर: अनिर्धारित लीड',
+- line 142: body: '24 घंटे से अधिक समय पहले प्राप्त लीड पर अभी तक कोई कार्रवाई नहीं हुई है।',
+
+## `services/organization/src/domain/invite.ts` (7 lines)
+
+- line 144: title: 'यह कार्ड लेने से पहले',
+- line 146: 'यह कार्ड {company} का है। इस पद पर रहते हुए आप इसकी देखभाल करते हैं।',
+- line 147: 'लीड, सेव किए गए संपर्क और कार्ड का इतिहास {company} के हैं। आपके जाने पर ये कंपनी के पास रहते हैं।',
+- line 148: 'जाने पर आप केवल अपने सार्वजनिक कार्ड की जानकारी रखते हैं: नाम, फ़ोटो, पद और वे संपर्क विवरण जो आपने दिखाने के लिए चुने।',
+- line 149: '{company} देख सकती है कि किसने आपका कार्ड देखा और सेव किया, और विज़िटर आपके साथ कौन-सी जानकारी साझा करते हैं।',
+- line 151: accept: 'मैं समझता/समझती हूँ और स्वीकार करता/करती हूँ',
+- line 152: decline: 'अस्वीकार करें',
+
+## `services/search/src/domain/taxonomy.ts` (25 lines)
+
+- line 19: nameHi: 'विनिर्माण',
+- line 22: { id: 'steel-metals', name: 'Steel and metals', nameHi: 'इस्पात और धातु' },
+- line 23: { id: 'machining-fabrication', name: 'Machining and fabrication', nameHi: 'मशीनिंग और फ़ैब्रिकेशन' },
+- line 24: { id: 'auto-components', name: 'Auto components', nameHi: 'ऑटो कंपोनेंट' },
+- line 25: { id: 'electrical-electronics', name: 'Electrical and electronics', nameHi: 'इलेक्ट्रिकल और इलेक्ट्रॉनिक्स' },
+- line 26: { id: 'pharma-chemicals', name: 'Pharma and chemicals', nameHi: 'फ़ार्मा और रसायन' },
+- line 27: { id: 'plastics-packaging', name: 'Plastics and packaging', nameHi: 'प्लास्टिक और पैकेजिंग' },
+- line 28: { id: 'food-processing', name: 'Food processing', nameHi: 'खाद्य प्रसंस्करण' },
+- line 29: { id: 'textiles', name: 'Textiles and garments', nameHi: 'वस्त्र और परिधान' },
+- line 35: nameHi: 'व्यावसायिक सेवाएँ',
+- line 38: { id: 'it-software', name: 'IT and software', nameHi: 'आईटी और सॉफ़्टवेयर' },
+- line 39: { id: 'logistics', name: 'Logistics and transport', nameHi: 'लॉजिस्टिक्स और परिवहन' },
+- line 40: { id: 'consulting', name: 'Consulting and audit', nameHi: 'परामर्श और ऑडिट' },
+- line 41: { id: 'staffing', name: 'Staffing and HR', nameHi: 'स्टाफ़िंग और एचआर' },
+- line 42: { id: 'marketing', name: 'Marketing and design', nameHi: 'मार्केटिंग और डिज़ाइन' },
+- line 43: { id: 'facility', name: 'Facility management', nameHi: 'फ़ैसिलिटी मैनेजमेंट' },
+- line 49: nameHi: 'निर्माण और इन्फ्रास्ट्रक्चर',
+- line 52: { id: 'builders', name: 'Builders and developers', nameHi: 'बिल्डर और डेवलपर' },
+- line 53: { id: 'epc', name: 'EPC contractors', nameHi: 'ईपीसी ठेकेदार' },
+- line 54: { id: 'building-materials', name: 'Building materials', nameHi: 'निर्माण सामग्री' },
+- line 60: nameHi: 'व्यापार और वितरण',
+- line 67: nameHi: 'खुदरा',
+- line 74: nameHi: 'स्वास्थ्य सेवा',
+- line 81: nameHi: 'शिक्षा और प्रशिक्षण',
+- line 88: nameHi: 'आतिथ्य और भोजन',

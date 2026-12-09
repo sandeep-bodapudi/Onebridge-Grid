@@ -304,9 +304,9 @@ describe('UI Kit Components', () => {
         onCreateSeat={() => {}}
       />
     );
-    expect(getByText('सीटें और लोग')).toBeTruthy();
-    expect(getByText('अभी तक कोई सीट कॉन्फ़िगर नहीं की गई है')).toBeTruthy();
-    expect(getAllByText('सीट जोड़ें').length).toBeGreaterThan(0);
+    expect(getByText('लोग')).toBeTruthy();
+    expect(getByText('अभी यहाँ कोई नहीं है')).toBeTruthy();
+    expect(getAllByText('व्यक्ति जोड़ें').length).toBeGreaterThan(0);
   });
 
   it('SeatsManagement shows names, real card links and asks before offboarding', async () => {

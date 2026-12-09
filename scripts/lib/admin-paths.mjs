@@ -5,7 +5,7 @@
  */
 export const ADMIN_PATHS = [
   /^\/$/,
-  /^\/(login|signup|forgot-password|dashboard|demo-access|invite|profile|network|messages|notifications|settings|billing|feed|student|my-card|calls|support-view)(\/|$)/,
+  /^\/(login|signup|forgot-password|home|people|leads|website|help|dashboard|demo-access|invite|profile|network|messages|notifications|settings|billing|feed|student|my-card|calls|support-view)(\/|$)/,
   /^\/my-card-(sw\.js|manifest\.json)$/,
   /^\/api\/demo-access(\/|$)/,
   /^\/_next\//,

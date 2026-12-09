@@ -151,7 +151,7 @@ function DeliveryMonitor() {
           <div className="flex-1">
             <input
               type="text"
-              placeholder="Search by Tenant or Notification ID..."
+              placeholder="Search by company or message ID"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full bg-page border border-line-strong rounded-xl px-3.5 py-2 text-xs text-ink placeholder:text-muted focus:outline-none focus:border-ink"
@@ -196,7 +196,7 @@ function DeliveryMonitor() {
                 <tr>
                   <th className="px-4 py-3">Log ID</th>
                   <th className="px-4 py-3">Attempted At</th>
-                  <th className="px-4 py-3">Tenant</th>
+                  <th className="px-4 py-3">Company</th>
                   <th className="px-4 py-3">Channel</th>
                   <th className="px-4 py-3">Provider</th>
                   <th className="px-4 py-3">Status</th>

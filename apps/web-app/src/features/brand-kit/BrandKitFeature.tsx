@@ -106,7 +106,7 @@ export const BrandKitFeature: React.FC<BrandKitFeatureProps> = ({
   };
 
   const handleUploadLogo = async (file: File) => {
-    if (!tenantId) throw new Error('Tenant ID required');
+    if (!tenantId) throw new Error('Choose a company first');
     return apiClient.uploadLogo(tenantId, file);
   };
 

@@ -13,27 +13,27 @@ export default function PrivacyPage() {
   const legal = getLegalConfig();
 
   return (
-    <div className="w-full min-h-screen flex flex-col bg-warm-paper text-charcoal dark:bg-charcoal-deep dark:text-warm-paper">
+    <div className="w-full min-h-screen flex flex-col bg-page text-ink dark:bg-surface dark:text-ink">
       <PublicHeader />
 
       <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
-        <header className="mb-10 pb-8 border-b border-sand-border dark:border-white/10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sand/60 dark:bg-white/10 text-xs font-semibold text-charcoal/80 dark:text-warm-paper/80 mb-4">
+        <header className="mb-10 pb-8 border-b border-sand-border dark:border-line">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sand/60 dark:bg-selected text-xs font-semibold text-muted dark:text-muted mb-4">
             <span>Version: {PRIVACY_VERSION}</span>
             <span aria-hidden="true">•</span>
             <span>Effective: {LEGAL_EFFECTIVE_DATE}</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-charcoal dark:text-warm-paper">
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink dark:text-ink">
             Privacy Policy
           </h1>
-          <p className="mt-3 text-base text-charcoal/70 dark:text-warm-paper/70 leading-relaxed max-w-2xl">
+          <p className="mt-3 text-base text-muted dark:text-muted leading-relaxed max-w-2xl">
             This Privacy Policy explains how {legal.tradeName} collects, processes, protects, and handles personal data in accordance with the Digital Personal Data Protection Act 2023 (DPDP Act) and applicable Indian information technology regulations.
           </p>
         </header>
 
-        <article className="space-y-10 text-sm sm:text-base leading-relaxed text-charcoal/90 dark:text-warm-paper/90">
+        <article className="space-y-10 text-sm sm:text-base leading-relaxed text-muted dark:text-muted">
           <section className="space-y-3">
-            <h2 className="text-xl font-bold tracking-tight text-charcoal dark:text-warm-paper">
+            <h2 className="text-xl font-bold tracking-tight text-ink dark:text-ink">
               1. Scope & Data Fiduciary Details
             </h2>
             <p>
@@ -41,7 +41,7 @@ export default function PrivacyPage() {
             </p>
             <p>
               Please read this notice alongside our{' '}
-              <a href="/terms" className="font-semibold underline underline-offset-2 hover:text-[#A04E08] dark:hover:text-bridge-orange">
+              <a href="/terms" className="font-semibold underline underline-offset-2 hover:text-ink dark:hover:text-ink">
                 Terms of Service
               </a>
               .
@@ -49,13 +49,13 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-bold tracking-tight text-charcoal dark:text-warm-paper">
+            <h2 className="text-xl font-bold tracking-tight text-ink dark:text-ink">
               2. Categories of Personal Data Collected
             </h2>
             <p>We process only the personal data necessary to provide verified digital business cards and business identity services:</p>
             <ul className="list-disc pl-5 space-y-2">
               <li>
-                <strong>Account Holders & Seat Custodians:</strong> Name, professional email address, phone number, job title, department, company business ID, password hash, and authentication device identifiers.
+                <strong>Account holders and cardholders:</strong> Name, professional email address, phone number, job title, department, company business ID, password hash, and authentication device identifiers.
               </li>
               <li>
                 <strong>Card Visitors & Leads:</strong> When a visitor voluntarily submits details through a digital card share-back or enquiry form, we collect their name and phone number (required), along with optional email, company affiliation, and notes.
@@ -67,7 +67,7 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-bold tracking-tight text-charcoal dark:text-warm-paper">
+            <h2 className="text-xl font-bold tracking-tight text-ink dark:text-ink">
               3. Purpose of Processing & Lawful Basis
             </h2>
             <p>
@@ -82,16 +82,16 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-bold tracking-tight text-charcoal dark:text-warm-paper">
+            <h2 className="text-xl font-bold tracking-tight text-ink dark:text-ink">
               4. Notice and Consent Mechanisms
             </h2>
             <p>
-              Consent is requested explicitly prior to the processing of personal data. Every visitor share-back, employee seat claim, and account registration records the affirmative consent status, the exact timestamp, and the document version accepted. Data Principals maintain the right to withdraw consent at any time.
+              Consent is requested explicitly prior to the processing of personal data. Every contact form a visitor sends, employee card claim, and account registration records the affirmative consent status, the exact timestamp, and the document version accepted. Data Principals maintain the right to withdraw consent at any time.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-bold tracking-tight text-charcoal dark:text-warm-paper">
+            <h2 className="text-xl font-bold tracking-tight text-ink dark:text-ink">
               5. Data Security Standards & Cryptographic Protections
             </h2>
             <p>
@@ -114,11 +114,11 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-bold tracking-tight text-charcoal dark:text-warm-paper">
+            <h2 className="text-xl font-bold tracking-tight text-ink dark:text-ink">
               6. Data Retention & Employee Offboarding Continuity
             </h2>
             <p>
-              Company seats and relationships belong to the enterprise. When an employee custodian departs:
+              Company cards and relationships belong to the enterprise. When an employee custodian departs:
             </p>
             <ul className="list-disc pl-5 space-y-2">
               <li>
@@ -134,7 +134,7 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-bold tracking-tight text-charcoal dark:text-warm-paper">
+            <h2 className="text-xl font-bold tracking-tight text-ink dark:text-ink">
               7. Third-Party Sub-processors
             </h2>
             <p>
@@ -149,7 +149,7 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-bold tracking-tight text-charcoal dark:text-warm-paper">
+            <h2 className="text-xl font-bold tracking-tight text-ink dark:text-ink">
               8. Rights of Data Principals (DPDP Act 2023)
             </h2>
             <p>
@@ -164,8 +164,8 @@ export default function PrivacyPage() {
             </ul>
           </section>
 
-          <section className="space-y-3 rounded-2xl border border-sand-border dark:border-white/10 bg-sand/20 dark:bg-white/[0.03] p-5 sm:p-6">
-            <h2 className="text-lg font-bold tracking-tight text-charcoal dark:text-warm-paper">
+          <section className="space-y-3 rounded-2xl border border-sand-border dark:border-line bg-sand/20 dark:bg-selected p-5 sm:p-6">
+            <h2 className="text-lg font-bold tracking-tight text-ink dark:text-ink">
               9. Grievance Officer & Statutory Redressal Mechanism
             </h2>
             <p className="text-sm">
@@ -176,13 +176,13 @@ export default function PrivacyPage() {
               <p><strong>Physical Address:</strong> {legal.grievanceOfficer.address}</p>
               <p>
                 <strong>Email:</strong>{' '}
-                <a href={`mailto:${legal.grievanceOfficer.email}`} className="font-semibold underline underline-offset-2 hover:text-[#A04E08] dark:hover:text-bridge-orange">
+                <a href={`mailto:${legal.grievanceOfficer.email}`} className="font-semibold underline underline-offset-2 hover:text-ink dark:hover:text-ink">
                   {legal.grievanceOfficer.email}
                 </a>
               </p>
               <p>
                 <strong>Nodal Officer:</strong>{' '}
-                <a href={`mailto:${legal.nodalEmail}`} className="font-semibold underline underline-offset-2 hover:text-[#A04E08] dark:hover:text-bridge-orange">
+                <a href={`mailto:${legal.nodalEmail}`} className="font-semibold underline underline-offset-2 hover:text-ink dark:hover:text-ink">
                   {legal.nodalEmail}
                 </a>
               </p>

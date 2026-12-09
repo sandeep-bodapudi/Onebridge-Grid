@@ -56,8 +56,8 @@ export const RelationshipsPage: React.FC<RelationshipsPageProps> = ({ companyId 
     <div className="max-w-4xl mx-auto py-6 px-4">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-xl font-bold text-white mb-1">Business Relationships & Network</h1>
-          <p className="text-xs text-gray-400">
+          <h1 className="text-xl font-bold text-ink mb-1">Business Relationships & Network</h1>
+          <p className="text-xs text-muted">
             Build your verified commercial graph with authenticated suppliers, clients, and partners.
           </p>
         </div>
@@ -65,21 +65,21 @@ export const RelationshipsPage: React.FC<RelationshipsPageProps> = ({ companyId 
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
-          className="px-4 py-2.5 rounded-lg bg-[#F37021] text-[#1B2A4A] font-bold text-xs hover:brightness-105 transition-all shadow-sm self-start md:self-auto min-h-[44px]"
+          className="px-4 py-2.5 rounded-lg bg-action text-ink font-bold text-xs hover:brightness-105 transition-all shadow-sm self-start md:self-auto min-h-[44px]"
         >
           + Propose Relationship
         </button>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-[#2D2D2D] mb-6 text-xs">
+      <div className="flex gap-2 border-b border-line mb-6 text-xs">
         <button
           type="button"
           onClick={() => setTab('partners')}
           className={`pb-3 px-3 font-semibold transition-all border-b-2 min-h-[44px] ${
             tab === 'partners'
-              ? 'border-[#F37021] text-[#F37021]'
-              : 'border-transparent text-gray-400 hover:text-gray-200'
+              ? 'border-line text-ink'
+              : 'border-transparent text-muted hover:text-muted'
           }`}
         >
           Confirmed Partners ({partners.length})
@@ -89,8 +89,8 @@ export const RelationshipsPage: React.FC<RelationshipsPageProps> = ({ companyId 
           onClick={() => setTab('proposals')}
           className={`pb-3 px-3 font-semibold transition-all border-b-2 min-h-[44px] ${
             tab === 'proposals'
-              ? 'border-[#F37021] text-[#F37021]'
-              : 'border-transparent text-gray-400 hover:text-gray-200'
+              ? 'border-line text-ink'
+              : 'border-transparent text-muted hover:text-muted'
           }`}
         >
           Inbound Proposals ({proposals.length})
@@ -100,8 +100,8 @@ export const RelationshipsPage: React.FC<RelationshipsPageProps> = ({ companyId 
           onClick={() => setTab('endorsements')}
           className={`pb-3 px-3 font-semibold transition-all border-b-2 min-h-[44px] ${
             tab === 'endorsements'
-              ? 'border-[#F37021] text-[#F37021]'
-              : 'border-transparent text-gray-400 hover:text-gray-200'
+              ? 'border-line text-ink'
+              : 'border-transparent text-muted hover:text-muted'
           }`}
         >
           Endorsements ({endorsements.length})
@@ -110,7 +110,7 @@ export const RelationshipsPage: React.FC<RelationshipsPageProps> = ({ companyId 
 
       {/* Tab Panels */}
       {loading ? (
-        <div className="p-8 text-center text-xs text-gray-400">Loading relationships...</div>
+        <div className="p-8 text-center text-xs text-muted">Loading relationships...</div>
       ) : tab === 'partners' ? (
         <ConfirmedPartnersTable
           orgId={companyId}

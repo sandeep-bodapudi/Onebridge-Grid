@@ -62,16 +62,16 @@ Claude Code now does the building here (Antigravity is no longer used). The rule
 
 | # | Task | Status |
 |---|---|---|
-| 01 | [Landing page](phase-05-screens/01-landing-page.md) | To do |
-| 02 | [Visitor card page](phase-05-screens/02-visitor-card.md) | To do |
-| 03 | [Public company website](phase-05-screens/03-company-website.md) | To do |
-| 04 | [Sign-up and guided setup (J1)](phase-05-screens/04-signup-and-setup.md) | To do |
-| 05 | [Admin app shell and Home](phase-05-screens/05-shell-and-home.md) | To do |
-| 06 | [People and cards (J2, J5)](phase-05-screens/06-people-and-cards.md) | To do |
-| 07 | [Company website editor, Messages, Settings](phase-05-screens/07-editor-messages-settings.md) | To do |
-| 08 | [My card for employees](phase-05-screens/08-my-card.md) | To do |
-| 09 | [Ops console in the new design](phase-05-screens/09-ops-console.md) | To do |
-| 10 | [Plain words and Hindi pass](phase-05-screens/10-words-and-hindi.md) | To do |
+| 01 | [Landing page](phase-05-screens/01-landing-page.md) | Done |
+| 02 | [Visitor card page](phase-05-screens/02-visitor-card.md) | Done |
+| 03 | [Public company website](phase-05-screens/03-company-website.md) | Done |
+| 04 | [Sign-up and guided setup (J1)](phase-05-screens/04-signup-and-setup.md) | Done |
+| 05 | [Admin app shell and Home](phase-05-screens/05-shell-and-home.md) | Done |
+| 06 | [People and cards (J2, J5)](phase-05-screens/06-people-and-cards.md) | Done |
+| 07 | [Company website editor, Messages, Settings](phase-05-screens/07-editor-messages-settings.md) | Done |
+| 08 | [My card for employees](phase-05-screens/08-my-card.md) | Done |
+| 09 | [Ops console in the new design](phase-05-screens/09-ops-console.md) | Done |
+| 10 | [Plain words and Hindi pass](phase-05-screens/10-words-and-hindi.md) | Partly done (see handover/phase-05.md) |
 
 ## Phase 6: The lead loop (branch `launch/phase-06-leads`)
 

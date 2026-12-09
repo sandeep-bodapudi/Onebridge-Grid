@@ -88,7 +88,7 @@ test.describe('E2E NFC Card Ordering, Proof Approval Handshake & Ops Fulfilment 
     await approveProofBtn.click();
 
     // 8. Verify Proof is Approved and Locked; Pay Now button is now enabled
-    await expect(page.getByText('✓ Proof Approved')).toBeVisible();
+    await expect(page.getByText('Proof Approved')).toBeVisible();
     await expect(payNowButton).toBeEnabled();
 
     // 9. Staff can open the fulfilment queue. Checkout in this wizard does not place a real order yet

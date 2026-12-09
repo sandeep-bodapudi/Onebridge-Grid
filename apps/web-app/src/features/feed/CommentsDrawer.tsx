@@ -47,13 +47,13 @@ export const CommentsDrawer: React.FC<CommentsDrawerProps> = ({
   };
 
   return (
-    <div className="mt-4 pt-4 border-t border-[#2D2D2D]">
+    <div className="mt-4 pt-4 border-t border-line">
       <div className="flex items-center justify-between mb-3">
-        <h4 className="text-xs font-semibold text-gray-300">Comments ({comments.length})</h4>
+        <h4 className="text-xs font-semibold text-muted">Comments ({comments.length})</h4>
         <button
           type="button"
           onClick={onClose}
-          className="text-xs text-gray-500 hover:text-gray-300"
+          className="text-xs text-muted hover:text-muted"
         >
           Close
         </button>
@@ -62,19 +62,19 @@ export const CommentsDrawer: React.FC<CommentsDrawerProps> = ({
       {/* Existing comments list */}
       <div className="space-y-3 mb-4 max-h-60 overflow-y-auto">
         {comments.length === 0 ? (
-          <p className="text-xs text-gray-500 italic">No comments yet. Be the first to reply.</p>
+          <p className="text-xs text-muted italic">No comments yet. Be the first to reply.</p>
         ) : (
           comments.map((c) => (
-            <div key={c.id} className="p-2.5 rounded-lg bg-[#141414] border border-[#262626]">
+            <div key={c.id} className="p-2.5 rounded-lg bg-surface border border-line">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-semibold text-gray-200">
+                <span className="text-xs font-semibold text-muted">
                   {c.authorName || 'Business Contact'}
                 </span>
-                <span className="text-[10px] text-gray-500">
-                  {new Date(c.createdAt).toLocaleDateString()}
+                <span className="text-[10px] text-muted">
+                  {new Date(c.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </span>
               </div>
-              <p className="text-xs text-gray-300">{c.text}</p>
+              <p className="text-xs text-muted">{c.text}</p>
             </div>
           ))
         )}
@@ -88,22 +88,22 @@ export const CommentsDrawer: React.FC<CommentsDrawerProps> = ({
           value={newComment}
           onChange={(e) => setNewComment(e.target.value)}
           placeholder="Add a comment (no contact info)..."
-          className="w-full bg-[#121212] border border-[#333333] rounded-lg px-3 py-2 text-xs text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#F37021]"
+          className="w-full bg-surface border border-line rounded-lg px-3 py-2 text-xs text-muted placeholder:text-muted focus:outline-none focus:border-line"
         />
 
         {hasContactInfo && (
-          <p role="alert" className="text-[11px] text-[#F37021]">
+          <p role="alert" className="text-[11px] text-ink">
             Direct contact info detected. Use chat or request a call instead.
           </p>
         )}
 
-        {error && <p className="text-[11px] text-red-400">{error}</p>}
+        {error && <p className="text-[11px] text-status-lost-text">{error}</p>}
 
         <div className="flex justify-end">
           <button
             type="submit"
             disabled={!newComment.trim() || hasContactInfo || isSubmitting}
-            className="px-3 py-1.5 rounded-lg bg-[#F37021] text-[#1B2A4A] font-semibold text-xs hover:brightness-105 disabled:opacity-50 disabled:cursor-not-allowed min-h-[36px]"
+            className="px-3 py-1.5 rounded-lg bg-action text-ink font-semibold text-xs hover:brightness-105 disabled:opacity-50 disabled:cursor-not-allowed min-h-[36px]"
           >
             {isSubmitting ? 'Posting...' : 'Comment'}
           </button>

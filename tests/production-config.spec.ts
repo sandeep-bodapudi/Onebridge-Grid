@@ -41,10 +41,13 @@ describe('production configuration', () => {
 
   describe('routing to the web app', () => {
     const appDir = path.join(root, 'apps/web-app/app');
-    const routes = fs
-      .readdirSync(appDir, { withFileTypes: true })
-      .filter((e) => e.isDirectory() && e.name !== 'dev') // /dev is the component gallery: development only, deliberately not routed in production
-      .map((e) => (e.name === 'api' ? '/api/demo-access' : `/${e.name}`));
+    // A folder in brackets, like (admin), groups pages without adding to the address: its children are the routes.
+    const names = (dir: string): string[] =>
+      fs
+        .readdirSync(dir, { withFileTypes: true })
+        .filter((e) => e.isDirectory() && e.name !== 'dev') // /dev is the component gallery: development only, deliberately not routed in production
+        .flatMap((e) => (e.name.startsWith('(') ? names(path.join(dir, e.name)) : [e.name]));
+    const routes = names(appDir).map((name) => (name === 'api' ? '/api/demo-access' : `/${name}`));
     const files = fs
       .readdirSync(path.join(root, 'apps/web-app/public'), { withFileTypes: true })
       .map((e) => (e.isDirectory() ? `/${e.name}/file` : `/${e.name}`));

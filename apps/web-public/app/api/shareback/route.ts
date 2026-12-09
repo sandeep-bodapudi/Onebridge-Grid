@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Failed to submit share-back';
+    const message = err instanceof Error ? err.message : 'Could not send your details. Try again.';
     return NextResponse.json(
       {
         type: 'https://tools.ietf.org/html/rfc7807',

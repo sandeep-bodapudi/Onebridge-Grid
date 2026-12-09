@@ -143,7 +143,7 @@ describe('F19, F20, F21 Physical NFC & Printed Cards Web-App Feature', () => {
     fireEvent.click(modalApproveBtn);
 
     // After modal closes with approval, main Pay button must now be enabled!
-    expect(screen.getByText('✓ Proof Approved')).toBeDefined();
+    expect(screen.getByText('Proof Approved')).toBeDefined();
     expect(payBtn.hasAttribute('disabled')).toBe(false);
   });
 

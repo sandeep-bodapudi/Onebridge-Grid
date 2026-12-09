@@ -69,33 +69,33 @@ export const RepostModal: React.FC<RepostModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="repost-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 backdrop-blur-sm"
     >
-      <div className="bg-[#1A1A1A] border border-[#2D2D2D] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden text-white animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-surface border border-line rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden text-ink animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#2D2D2D]">
-          <h3 id="repost-modal-title" className="text-base font-bold text-gray-100 flex items-center gap-2">
-            <span>🔁</span> Repost to Network
+        <div className="flex items-center justify-between px-5 py-4 border-b border-line">
+          <h3 id="repost-modal-title" className="text-base font-bold text-muted flex items-center gap-2">
+            Repost to Network
           </h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-white hover:bg-[#2A2A2A] transition-colors"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-muted hover:text-ink hover:bg-selected transition-colors"
           >
-            ✕
+            
           </button>
         </div>
 
         {/* Tab Selection */}
-        <div className="flex border-b border-[#2D2D2D] bg-[#141414]">
+        <div className="flex border-b border-line bg-surface">
           <button
             type="button"
             onClick={() => setTab('instant')}
             className={`flex-1 py-3 text-xs font-semibold text-center border-b-2 transition-all min-h-[44px] ${
               tab === 'instant'
-                ? 'border-[#F37021] text-[#F37021] bg-[#1E1E1E]'
-                : 'border-transparent text-gray-400 hover:text-gray-200'
+                ? 'border-line text-ink bg-surface'
+                : 'border-transparent text-muted hover:text-muted'
             }`}
           >
             Instant Repost
@@ -105,8 +105,8 @@ export const RepostModal: React.FC<RepostModalProps> = ({
             onClick={() => setTab('quote')}
             className={`flex-1 py-3 text-xs font-semibold text-center border-b-2 transition-all min-h-[44px] ${
               tab === 'quote'
-                ? 'border-[#F37021] text-[#F37021] bg-[#1E1E1E]'
-                : 'border-transparent text-gray-400 hover:text-gray-200'
+                ? 'border-line text-ink bg-surface'
+                : 'border-transparent text-muted hover:text-muted'
             }`}
           >
             Quote Post
@@ -117,30 +117,30 @@ export const RepostModal: React.FC<RepostModalProps> = ({
         <div className="p-5 space-y-4">
           {tab === 'instant' ? (
             <div className="space-y-4">
-              <p className="text-xs text-gray-300 leading-relaxed">
+              <p className="text-xs text-muted leading-relaxed">
                 Instantly distribute this post to your business followers and verified network partners with your official endorsement.
               </p>
               {/* Preview of Original Card */}
-              <div className="p-3.5 rounded-xl bg-[#141414] border border-[#2B2B2B]">
+              <div className="p-3.5 rounded-xl bg-surface border border-line">
                 <div className="flex items-center gap-2.5 mb-2">
-                  <div className="w-8 h-8 rounded-full bg-[#262626] border border-[#3A3A3A] flex items-center justify-center font-bold text-xs text-[#F37021]">
+                  <div className="w-8 h-8 rounded-full bg-selected border border-line flex items-center justify-center font-bold text-xs text-ink">
                     {originalAuthor.charAt(0)}
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-gray-200">{originalAuthor}</p>
-                    <p className="text-[10px] text-gray-400">{originalHandle}</p>
+                    <p className="text-xs font-semibold text-muted">{originalAuthor}</p>
+                    <p className="text-[10px] text-muted">{originalHandle}</p>
                   </div>
                 </div>
-                <p className="text-xs text-gray-300 line-clamp-3 leading-relaxed">{post.text}</p>
+                <p className="text-xs text-muted line-clamp-3 leading-relaxed">{post.text}</p>
               </div>
 
-              {error && <p className="text-xs text-red-400">{error}</p>}
+              {error && <p className="text-xs text-status-lost-text">{error}</p>}
 
               <div className="flex justify-end gap-3 pt-2">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2.5 rounded-lg bg-[#262626] text-gray-300 text-xs font-medium hover:bg-[#333333] min-h-[44px]"
+                  className="px-4 py-2.5 rounded-lg bg-selected text-muted text-xs font-medium hover:bg-selected min-h-[44px]"
                 >
                   Cancel
                 </button>
@@ -148,7 +148,7 @@ export const RepostModal: React.FC<RepostModalProps> = ({
                   type="button"
                   onClick={handleInstantRepost}
                   disabled={isSubmitting}
-                  className="px-5 py-2.5 rounded-lg bg-[#F37021] text-[#1B2A4A] font-bold text-xs hover:brightness-105 disabled:opacity-50 min-h-[44px] transition-all"
+                  className="px-5 py-2.5 rounded-lg bg-action text-ink font-bold text-xs hover:brightness-105 disabled:opacity-50 min-h-[44px] transition-all"
                 >
                   {isSubmitting ? 'Reposting...' : 'Confirm Repost'}
                 </button>
@@ -157,7 +157,7 @@ export const RepostModal: React.FC<RepostModalProps> = ({
           ) : (
             <form onSubmit={handleQuoteRepost} className="space-y-3">
               <div>
-                <label htmlFor="quote-comment-input" className="block text-xs font-medium text-gray-300 mb-1.5">
+                <label htmlFor="quote-comment-input" className="block text-xs font-medium text-muted mb-1.5">
                   Your Commentary & Thoughts
                 </label>
                 <textarea
@@ -167,7 +167,7 @@ export const RepostModal: React.FC<RepostModalProps> = ({
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Add your thoughts or market perspective (no direct contact info)..."
                   rows={3}
-                  className="w-full bg-[#121212] border border-[#333333] rounded-lg p-3 text-xs text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#F37021]"
+                  className="w-full bg-surface border border-line rounded-lg p-3 text-xs text-muted placeholder:text-muted focus:outline-none focus:border-line"
                 />
               </div>
 
@@ -175,7 +175,7 @@ export const RepostModal: React.FC<RepostModalProps> = ({
               {hasContactInfo && (
                 <div
                   role="alert"
-                  className="p-3 bg-[#421D0F] border border-[#A04E08] text-[#F37021] rounded-lg text-xs font-medium flex items-center gap-2"
+                  className="p-3 bg-selected border border-line text-ink rounded-lg text-xs font-medium flex items-center gap-2"
                 >
                   <span className="font-bold">Notice:</span>
                   Direct contact info detected. Direct phone numbers or emails are not permitted.
@@ -183,28 +183,28 @@ export const RepostModal: React.FC<RepostModalProps> = ({
               )}
 
               {/* Preview of Quoted Card */}
-              <div className="p-3 rounded-xl bg-[#141414] border border-[#2B2B2B] text-xs">
+              <div className="p-3 rounded-xl bg-surface border border-line text-xs">
                 <div className="flex items-center gap-2 mb-1.5">
-                  <span className="font-semibold text-gray-300">{originalAuthor}</span>
-                  <span className="text-[10px] text-gray-500">{originalHandle}</span>
+                  <span className="font-semibold text-muted">{originalAuthor}</span>
+                  <span className="text-[10px] text-muted">{originalHandle}</span>
                 </div>
-                <p className="text-gray-400 line-clamp-2 leading-relaxed">{post.text}</p>
+                <p className="text-muted line-clamp-2 leading-relaxed">{post.text}</p>
               </div>
 
-              {error && <p className="text-xs text-red-400">{error}</p>}
+              {error && <p className="text-xs text-status-lost-text">{error}</p>}
 
               <div className="flex justify-end gap-3 pt-2">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2.5 rounded-lg bg-[#262626] text-gray-300 text-xs font-medium hover:bg-[#333333] min-h-[44px]"
+                  className="px-4 py-2.5 rounded-lg bg-selected text-muted text-xs font-medium hover:bg-selected min-h-[44px]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={!comment.trim() || hasContactInfo || isSubmitting}
-                  className="px-5 py-2.5 rounded-lg bg-[#F37021] text-[#1B2A4A] font-bold text-xs hover:brightness-105 disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] transition-all"
+                  className="px-5 py-2.5 rounded-lg bg-action text-ink font-bold text-xs hover:brightness-105 disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] transition-all"
                 >
                   {isSubmitting ? 'Posting Quote...' : 'Quote & Repost'}
                 </button>

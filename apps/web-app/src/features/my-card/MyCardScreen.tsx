@@ -331,7 +331,7 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
 
         <section aria-label="Your QR code" className="rounded-2xl bg-surface border border-line p-5 flex flex-col items-center gap-3 text-center">
           <p className="text-sm text-muted">Show this to a customer. It works without internet.</p>
-          <div className="p-3 rounded-xl bg-white border border-line flex items-center justify-center min-h-[220px]">
+          <div className="p-3 rounded-xl bg-surface border border-line flex items-center justify-center min-h-[220px]">
             {qrSvg ? (
               <div
                 dangerouslySetInnerHTML={{ __html: qrSvg }}

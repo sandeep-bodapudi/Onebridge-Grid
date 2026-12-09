@@ -100,7 +100,7 @@ export function PrivacySettingsApp() {
       setOtpCode('');
       setMessage({
         type: 'success',
-        text: `Account deletion scheduled. You have a 14-day statutory grace period until ${new Date(res.scheduledFor!).toLocaleDateString()} to cancel.`,
+        text: `Account deletion scheduled. You have a 14-day statutory grace period until ${new Date(res.scheduledFor!).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} to cancel.`,
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to schedule deletion';
@@ -138,7 +138,7 @@ export function PrivacySettingsApp() {
       setGrievanceText('');
       setMessage({
         type: 'success',
-        text: `Grievance registered under ID ${res.id}. Statutory acknowledgment issued with response by ${new Date(res.acknowledgedBy).toLocaleString()}.`,
+        text: `Grievance registered under ID ${res.id}. Statutory acknowledgment issued with response by ${new Date(res.acknowledgedBy).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}.`,
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to submit grievance';
@@ -340,7 +340,7 @@ export function PrivacySettingsApp() {
                 <div>
                   <p className="text-sm font-medium text-muted font-mono">{job.id}</p>
                   <p className="text-xs text-muted">
-                    Requested on {new Date(job.requestedAt).toLocaleString()}
+                    Requested on {new Date(job.requestedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -386,7 +386,7 @@ export function PrivacySettingsApp() {
           <div className="p-4 rounded-lg bg-status-lost-bg border border-line-strong text-sm text-status-lost-text space-y-3">
             <p>
               Your account deletion is currently <strong>scheduled</strong> for execution on{' '}
-              {new Date(deletionStatus.scheduledFor!).toLocaleDateString()}.
+              {new Date(deletionStatus.scheduledFor!).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}.
             </p>
             <button
               onClick={handleCancelDeletion}
@@ -455,7 +455,7 @@ export function PrivacySettingsApp() {
           <div className="p-4 rounded-lg bg-status-won-bg border border-line-strong text-xs text-status-won-text space-y-1">
             <p className="font-semibold">We have recorded your request</p>
             <p>Ticket Reference: <span className="font-mono">{grievanceAck.id}</span></p>
-            <p>Acknowledgment Deadline: {new Date(grievanceAck.acknowledgedBy).toLocaleString()}</p>
+            <p>Acknowledgment Deadline: {new Date(grievanceAck.acknowledgedBy).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</p>
           </div>
         )}
 

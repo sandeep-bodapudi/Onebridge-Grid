@@ -17,9 +17,9 @@ export interface PostCardProps {
 type ReactionType = ReactionInput['kind'];
 
 const REACTION_CONFIG: Array<{ type: ReactionType; icon: string; label: string }> = [
-  { type: 'like', icon: '👍', label: 'Like' },
-  { type: 'insightful', icon: '💡', label: 'Insightful' },
-  { type: 'celebrate', icon: '🎉', label: 'Celebrate' },
+  { type: 'like', icon: '', label: 'Like' },
+  { type: 'insightful', icon: '', label: 'Insightful' },
+  { type: 'celebrate', icon: '', label: 'Celebrate' },
 ];
 
 export const PostCard: React.FC<PostCardProps> = ({ post, onPostUpdated, onRepostSuccess }) => {
@@ -84,35 +84,35 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onPostUpdated, onRepos
   const getCtaIcon = (type?: string) => {
     switch (type) {
       case 'request_quote':
-        return '📋';
+        return '';
       case 'book_call':
-        return '📅';
+        return '';
       case 'view_catalogue':
-        return '🛍️';
+        return '';
       case 'enquire':
       default:
-        return '💬';
+        return '';
     }
   };
 
   return (
     <article
       data-testid={`post-card-${post.id}`}
-      className="bg-[#1A1A1A] border border-[#2D2D2D] rounded-xl p-5 mb-4 shadow-sm text-white transition-all hover:border-[#383838]"
+      className="bg-surface border border-line rounded-xl p-5 mb-4 shadow-sm text-ink transition-all hover:border-line"
     >
       {/* Repost Attribution Header */}
       {isRepost && (
-        <div className="flex items-center gap-2 pb-3 mb-3 border-b border-[#282828] text-xs text-gray-400">
-          <span className="text-[#F37021] font-bold">🔁</span>
-          <span className="font-medium text-gray-300">
-            <span className="text-gray-100 font-semibold">{authorName}</span> reposted this
+        <div className="flex items-center gap-2 pb-3 mb-3 border-b border-line text-xs text-muted">
+          
+          <span className="font-medium text-muted">
+            <span className="text-muted font-semibold">{authorName}</span> reposted this
           </span>
         </div>
       )}
 
       {/* Quote commentary if this is a quote-repost */}
       {isQuote && post.repostComment && (
-        <p className="text-sm text-gray-100 font-medium mb-3 whitespace-pre-wrap leading-relaxed">
+        <p className="text-sm text-muted font-medium mb-3 whitespace-pre-wrap leading-relaxed">
           {post.repostComment}
         </p>
       )}
@@ -124,64 +124,60 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onPostUpdated, onRepos
             <img
               src={post.authorAvatarUrl}
               alt={authorName}
-              className="w-10 h-10 rounded-full object-cover border border-[#3E3E3E] bg-[#2E2E2E]"
+              className="w-10 h-10 rounded-full object-cover border border-line bg-selected"
             />
           ) : (
-            <div className="w-10 h-10 rounded-full bg-[#2E2E2E] border border-[#3E3E3E] flex items-center justify-center font-bold text-sm text-[#F37021]">
+            <div className="w-10 h-10 rounded-full bg-selected border border-line flex items-center justify-center font-bold text-sm text-ink">
               {authorName.charAt(0)}
             </div>
           )}
           <div>
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="font-semibold text-sm text-gray-100">{authorName}</span>
+              <span className="font-semibold text-sm text-muted">{authorName}</span>
               {post.isVerifiedAuthor && (
-                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#A04E08]/30 text-[#F37021] border border-[#A04E08]/60">
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-action/30 text-ink border border-line/60">
                   Verified
                 </span>
               )}
             </div>
-            <span className="text-xs text-gray-400">
-              {authorHandle} • {new Date(post.createdAt).toLocaleDateString()}
+            <span className="text-xs text-muted">
+              {authorHandle} • {new Date(post.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
             </span>
           </div>
         </div>
 
-        <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#262626] text-gray-300 uppercase tracking-wider border border-[#333333]">
+        <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-selected text-muted uppercase tracking-wider border border-line">
           {post.type}
         </span>
       </div>
 
       {/* Primary Post Text (unless pure quote where originalPost is embedded) */}
       {(!isQuote || !post.originalPost) && (
-        <p className="text-sm text-gray-200 mb-4 whitespace-pre-wrap leading-relaxed">
+        <p className="text-sm text-muted mb-4 whitespace-pre-wrap leading-relaxed">
           {post.text}
         </p>
       )}
 
       {/* Embedded Quoted Post */}
       {post.repostOfPostId && post.originalPost && (
-        <div className="p-4 rounded-xl bg-[#141414] border border-[#333333] mb-4">
+        <div className="p-4 rounded-xl bg-surface border border-line mb-4">
           <div className="flex items-center gap-2 mb-2">
-            <div className="w-7 h-7 rounded-full bg-[#242424] border border-[#3A3A3A] flex items-center justify-center font-bold text-xs text-[#F37021]">
+            <div className="w-7 h-7 rounded-full bg-selected border border-line flex items-center justify-center font-bold text-xs text-ink">
               {(post.originalPost.authorName || 'B').charAt(0)}
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-xs font-semibold text-gray-200">
+                <span className="text-xs font-semibold text-muted">
                   {post.originalPost.authorName || 'Verified Member'}
                 </span>
-                {post.originalPost.isVerifiedAuthor && (
-                  <span className="text-[9px] px-1 py-0.2 rounded bg-[#A04E08]/30 text-[#F37021] font-bold">
-                    ✓
-                  </span>
-                )}
+                {post.originalPost.isVerifiedAuthor && <span className="text-xs font-semibold">Verified</span>}
               </div>
-              <span className="text-[10px] text-gray-400">
+              <span className="text-[10px] text-muted">
                 {post.originalPost.authorHandle ? `@${post.originalPost.authorHandle}` : ''}
               </span>
             </div>
           </div>
-          <p className="text-xs text-gray-300 whitespace-pre-wrap leading-relaxed">
+          <p className="text-xs text-muted whitespace-pre-wrap leading-relaxed">
             {post.originalPost.text}
           </p>
         </div>
@@ -212,7 +208,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onPostUpdated, onRepos
               key={idx}
               src={url}
               alt="Post attachment"
-              className="w-full h-48 object-cover rounded bg-[#111111]"
+              className="w-full h-48 object-cover rounded bg-page"
             />
           ))}
         </div>
@@ -220,7 +216,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onPostUpdated, onRepos
 
       {/* Video Embed */}
       {post.videoUrl && (
-        <div className="mb-4 aspect-video rounded-lg overflow-hidden bg-[#111111]">
+        <div className="mb-4 aspect-video rounded-lg overflow-hidden bg-page">
           {post.videoUrl.includes('youtube.com') || post.videoUrl.includes('youtu.be') ? (
             <iframe
               src={post.videoUrl.replace('watch?v=', 'embed/')}
@@ -239,7 +235,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onPostUpdated, onRepos
         <div className="my-3 pt-2">
           <a
             href={post.actionCta.targetUrl || `/network/inquiry?postId=${post.id}`}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#F37021] text-[#1B2A4A] font-bold text-xs hover:brightness-105 shadow-sm transition-all min-h-[44px] w-full sm:w-auto"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-action text-ink font-bold text-xs hover:brightness-105 shadow-sm transition-all min-h-[44px] w-full sm:w-auto"
           >
             <span>{getCtaIcon(post.actionCta.type)}</span>
             <span>{post.actionCta.label || 'Enquire Now'}</span>
@@ -248,7 +244,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onPostUpdated, onRepos
       )}
 
       {/* Reactions, Repost, and Comments Action Bar */}
-      <div className="flex items-center justify-between pt-3 border-t border-[#2D2D2D] text-xs flex-wrap gap-2">
+      <div className="flex items-center justify-between pt-3 border-t border-line text-xs flex-wrap gap-2">
         {/* Reactions List */}
         <div className="flex items-center gap-1.5 flex-wrap">
           {REACTION_CONFIG.map(({ type, icon, label }) => {
@@ -262,8 +258,8 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onPostUpdated, onRepos
                 aria-label={`${label} ${count}`}
                 className={`px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors min-h-[44px] ${
                   isSelected
-                    ? 'bg-[#F37021]/20 text-[#F37021] font-bold border border-[#F37021]/40'
-                    : 'text-gray-400 hover:bg-[#262626] hover:text-gray-200'
+                    ? 'bg-action/20 text-ink font-bold border border-line/40'
+                    : 'text-muted hover:bg-selected hover:text-muted'
                 }`}
               >
                 <span>{icon}</span>
@@ -279,9 +275,9 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onPostUpdated, onRepos
             type="button"
             onClick={() => setShowRepostModal(true)}
             aria-label={`Repost post. Currently ${repostCount} reposts`}
-            className="px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-gray-400 hover:bg-[#262626] hover:text-gray-200 transition-colors min-h-[44px]"
+            className="px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-muted hover:bg-selected hover:text-muted transition-colors min-h-[44px]"
           >
-            <span>🔁</span>
+            
             <span>{repostCount} Repost{repostCount === 1 ? '' : 's'}</span>
           </button>
 
@@ -289,9 +285,9 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onPostUpdated, onRepos
             type="button"
             onClick={() => setShowComments((prev) => !prev)}
             aria-label={`Toggle comments drawer. Currently ${post.commentCount || 0} comments`}
-            className="px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-gray-400 hover:bg-[#262626] hover:text-gray-200 transition-colors min-h-[44px]"
+            className="px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-muted hover:bg-selected hover:text-muted transition-colors min-h-[44px]"
           >
-            <span>💬</span>
+            
             <span>{post.commentCount || 0} Comments</span>
           </button>
         </div>

@@ -80,7 +80,7 @@ export const defaultBrandKitLabelsEn: BrandKitLabels = {
   title: 'Brand kit',
   subtitle: 'Your logo and colours on every card, and which card details employees may change.',
   logoSectionTitle: 'Company logo',
-  logoSectionDesc: 'Shown on every card and on printed QR standees.',
+  logoSectionDesc: 'Shown on every card and on your printed counter QR stands.',
   uploadLogoBtn: 'Upload logo',
   uploadingText: 'Uploading...',
   uploadFormatHint: 'PNG, SVG or WebP, up to 5 MB.',

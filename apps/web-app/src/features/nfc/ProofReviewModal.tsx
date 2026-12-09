@@ -37,53 +37,53 @@ export const ProofReviewModal: React.FC<ProofReviewModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="proof-modal-title"
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-ink/50 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
     >
-      <div className="bg-[#1a181a] border border-[#2d2b2d] rounded-2xl max-w-3xl w-full p-6 md:p-8 space-y-6 text-[#f2efe9] shadow-2xl my-8">
+      <div className="bg-surface border border-line rounded-2xl max-w-3xl w-full p-6 md:p-8 space-y-6 text-ink shadow-2xl my-8">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#2d2b2d] pb-4">
+        <div className="flex items-center justify-between border-b border-line pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xl">🖨️</span>
+              
               <h2 id="proof-modal-title" className="text-xl font-bold tracking-tight">
                 Physical Print Proof Inspection
               </h2>
             </div>
-            <p className="text-xs text-[#a39fa2] mt-1">
+            <p className="text-xs text-muted mt-1">
               Verify vector artwork, safe margins ($\ge 4$mm), and contrast ($\ge 4.5:1$). Print proofs are binding.
             </p>
           </div>
           <button
             onClick={onClose}
             aria-label="Close proof preview"
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[#a39fa2] hover:text-[#f2efe9] hover:bg-[#282628] transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-muted hover:text-ink hover:bg-selected transition-colors"
           >
-            ✕
+            
           </button>
         </div>
 
         {/* Card Info & Proof Hash */}
-        <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-[#201e20] border border-[#2d2b2d] text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-surface border border-line text-xs">
           <div>
-            <span className="text-[#a39fa2] block text-[11px] uppercase tracking-wider font-semibold">
+            <span className="text-muted block text-[11px] uppercase tracking-wider font-semibold">
               Cardholder & Material
             </span>
-            <span className="font-bold text-[#f2efe9] text-sm">{cardName}</span>
-            <span className="text-[#a39fa2] ml-2 font-mono uppercase">({material})</span>
+            <span className="font-bold text-ink text-sm">{cardName}</span>
+            <span className="text-muted ml-2 font-mono uppercase">({material})</span>
           </div>
           <div>
-            <span className="text-[#a39fa2] block text-[11px] uppercase tracking-wider font-semibold">
+            <span className="text-muted block text-[11px] uppercase tracking-wider font-semibold">
               SHA-256 Proof Hash
             </span>
-            <span className="font-mono text-[11px] text-[#f37021] break-all">
+            <span className="font-mono text-[11px] text-ink break-all">
               {proof.proofHash.substring(0, 24)}...
             </span>
           </div>
           <div>
-            <span className="text-[#a39fa2] block text-[11px] uppercase tracking-wider font-semibold">
+            <span className="text-muted block text-[11px] uppercase tracking-wider font-semibold">
               Dimensions & Bleed
             </span>
-            <span className="font-mono text-xs text-[#f2efe9]">
+            <span className="font-mono text-xs text-ink">
               90×54 mm (3mm bleed)
             </span>
           </div>
@@ -96,8 +96,8 @@ export const ProofReviewModal: React.FC<ProofReviewModalProps> = ({
             onClick={() => setActiveSide('front')}
             className={`min-h-[44px] px-5 py-2 rounded-xl text-xs font-bold transition-all ${
               activeSide === 'front'
-                ? 'bg-[#2b292b] text-[#f37021] border border-[#3e3c3e]'
-                : 'text-[#a39fa2] hover:text-[#f2efe9] hover:bg-[#201e20]'
+                ? 'bg-selected text-ink border border-line'
+                : 'text-muted hover:text-ink hover:bg-surface'
             }`}
           >
             Front Side (Identity & Logo)
@@ -107,8 +107,8 @@ export const ProofReviewModal: React.FC<ProofReviewModalProps> = ({
             onClick={() => setActiveSide('back')}
             className={`min-h-[44px] px-5 py-2 rounded-xl text-xs font-bold transition-all ${
               activeSide === 'back'
-                ? 'bg-[#2b292b] text-[#f37021] border border-[#3e3c3e]'
-                : 'text-[#a39fa2] hover:text-[#f2efe9] hover:bg-[#201e20]'
+                ? 'bg-selected text-ink border border-line'
+                : 'text-muted hover:text-ink hover:bg-surface'
             }`}
           >
             Back Side (QR & NFC Tap Target)
@@ -116,47 +116,47 @@ export const ProofReviewModal: React.FC<ProofReviewModalProps> = ({
         </div>
 
         {/* Artwork Stage Preview */}
-        <div className="relative rounded-2xl bg-[#111011] border border-[#3e3c3e] p-8 flex items-center justify-center min-h-[260px] overflow-hidden shadow-inner">
+        <div className="relative rounded-2xl bg-page border border-line p-8 flex items-center justify-center min-h-[260px] overflow-hidden shadow-inner">
           {/* Card Frame Simulating 90x54mm with 3mm bleed */}
           <div
-            className="w-full max-w-[420px] aspect-[90/54] rounded-xl border border-dashed border-[#555255] relative p-6 flex flex-col justify-between shadow-2xl bg-[#181618]"
+            className="w-full max-w-[420px] aspect-[90/54] rounded-xl border border-dashed border-line relative p-6 flex flex-col justify-between shadow-2xl bg-surface"
             data-testid="proof-preview-stage"
           >
             {/* Bleed indicators */}
-            <div className="absolute top-1 left-2 text-[9px] font-mono text-[#736f72]">
+            <div className="absolute top-1 left-2 text-[9px] font-mono text-muted">
               3mm Bleed Zone
             </div>
-            <div className="absolute top-1 right-2 text-[9px] font-mono text-[#736f72]">
+            <div className="absolute top-1 right-2 text-[9px] font-mono text-muted">
               90 × 54 mm Trim
             </div>
 
             {activeSide === 'front' ? (
               <div className="h-full flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <div className="w-8 h-8 rounded bg-[#f37021] text-[#131213] flex items-center justify-center font-bold text-xs">
+                  <div className="w-8 h-8 rounded bg-action text-on-action flex items-center justify-center font-bold text-xs">
                     OB
                   </div>
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#a39fa2]">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-muted">
                     OneBridge Verified
                   </span>
                 </div>
                 <div>
-                  <h4 className="text-lg font-extrabold text-[#f2efe9]">{cardName}</h4>
-                  <p className="text-xs text-[#f37021] font-semibold">Digital Business Card</p>
+                  <h4 className="text-lg font-extrabold text-ink">{cardName}</h4>
+                  <p className="text-xs text-ink font-semibold">Digital Business Card</p>
                 </div>
               </div>
             ) : (
               <div className="h-full flex items-center justify-between">
                 <div className="space-y-1">
-                  <div className="text-xs font-bold text-[#f2efe9]">Scan or Tap to Connect</div>
-                  <div className="text-[10px] text-[#a39fa2]">obg.in/:code</div>
-                  <div className="text-[9px] text-[#736f72] font-mono mt-2">
+                  <div className="text-xs font-bold text-ink">Scan or Tap to Connect</div>
+                  <div className="text-[10px] text-muted">obg.in/:code</div>
+                  <div className="text-[9px] text-muted font-mono mt-2">
                     NFC NTAG213 Contactless
                   </div>
                 </div>
                 {/* QR Code Placeholder Box */}
                 <div
-                  className="w-20 h-20 bg-white rounded-lg p-1.5 flex flex-col items-center justify-center shadow-md"
+                  className="w-20 h-20 bg-surface rounded-lg p-1.5 flex flex-col items-center justify-center shadow-md"
                   data-testid="proof-qr-box"
                 >
                   <div className="w-full h-full border border-black/40 flex items-center justify-center text-[10px] text-black font-bold font-mono">
@@ -169,7 +169,7 @@ export const ProofReviewModal: React.FC<ProofReviewModalProps> = ({
         </div>
 
         {/* Proof Approval Invariant Notice */}
-        <div className="p-4 rounded-xl bg-[#222022] border border-[#3e3c3e] space-y-3">
+        <div className="p-4 rounded-xl bg-selected border border-line space-y-3">
           <label className="flex items-start gap-3 cursor-pointer">
             <input
               type="checkbox"
@@ -177,10 +177,10 @@ export const ProofReviewModal: React.FC<ProofReviewModalProps> = ({
               data-testid="proof-approval-checkbox"
               checked={hasApprovedCheckbox}
               onChange={(e) => setHasApprovedCheckbox(e.target.checked)}
-              className="mt-1 h-5 w-5 rounded border-[#3e3c3e] bg-[#131213] text-[#f37021] focus:ring-[#f37021] focus:ring-offset-0 cursor-pointer"
+              className="mt-1 h-5 w-5 rounded border-line bg-surface text-ink focus:ring-action focus:ring-offset-0 cursor-pointer"
             />
-            <div className="text-xs text-[#d1ced0] leading-relaxed">
-              <span className="font-bold text-[#f2efe9] block">
+            <div className="text-xs text-ink leading-relaxed">
+              <span className="font-bold text-ink block">
                 Mandatory Proof Approval Handshake (F20 / D-PROOF-ORDER)
               </span>
               I confirm that I have inspected both sides of this physical card proof. All typography, names, QR position, safe margins, and brand contrast meet our corporate specifications. I understand orders cannot be paid or modified once proofs are approved.
@@ -189,11 +189,11 @@ export const ProofReviewModal: React.FC<ProofReviewModalProps> = ({
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#2d2b2d]">
+        <div className="flex items-center justify-end gap-3 pt-2 border-t border-line">
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] px-5 py-2.5 rounded-xl border border-[#3e3c3e] text-xs font-semibold text-[#f2efe9] hover:bg-[#282628] transition-colors"
+            className="min-h-[44px] px-5 py-2.5 rounded-xl border border-line text-xs font-semibold text-ink hover:bg-selected transition-colors"
           >
             Back to Configuration
           </button>
@@ -204,8 +204,8 @@ export const ProofReviewModal: React.FC<ProofReviewModalProps> = ({
             onClick={handleConfirm}
             className={`min-h-[44px] px-6 py-2.5 rounded-xl font-bold text-xs transition-all flex items-center gap-2 ${
               hasApprovedCheckbox && !isApproving
-                ? 'bg-[#f37021] text-[#131213] hover:bg-[#ff7d2e] shadow-lg cursor-pointer'
-                : 'bg-[#2a282a] text-[#736f72] border border-[#3e3c3e] cursor-not-allowed'
+                ? 'bg-action text-on-action hover:bg-action-hover shadow-lg cursor-pointer'
+                : 'bg-selected text-muted border border-line cursor-not-allowed'
             }`}
           >
             {isApproving ? 'Approving Proof...' : 'Approve Proof & Continue to Checkout'}

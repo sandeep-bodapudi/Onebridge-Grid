@@ -9,10 +9,10 @@ import { apiClient } from '../../api-client';
 /** Must match MEMBER_NOTICE_VERSION in services/profiles (N01). */
 export const MEMBER_NOTICE_VERSION = 'member-notice-2026-10';
 
-const panel = 'rounded-[14px] bg-charcoal border border-white/[0.08]';
-const labelCls = 'block text-[13px] font-semibold text-warm-paper/80 mb-1';
+const panel = 'rounded-[14px] bg-surface border border-line';
+const labelCls = 'block text-[13px] font-semibold text-muted mb-1';
 const textareaCls =
-  'w-full px-3 py-2.5 font-body text-sm rounded-control bg-charcoal text-warm-paper border border-sand-border/30 placeholder:text-warm-paper/40 focus:outline-none focus:border-bridge-orange focus:ring-1 focus:ring-bridge-orange';
+  'w-full px-3 py-2.5 font-body text-sm rounded-[10px] bg-surface text-ink border border-line-strong placeholder:text-muted focus:outline-none focus:border-ink focus:ring-1 focus:ring-action';
 
 const COMPLETENESS_LABEL: Record<string, string> = {
   photo: 'Add a photo',
@@ -60,7 +60,7 @@ const Field: React.FC<{ id: string; label: string; hint?: string; children: Reac
       {label}
     </label>
     {children}
-    {hint ? <p className="text-xs text-warm-paper/50 mt-1">{hint}</p> : null}
+    {hint ? <p className="text-xs text-muted mt-1">{hint}</p> : null}
   </div>
 );
 
@@ -166,8 +166,8 @@ const CreateProfile: React.FC<{ suggestedName?: string; onCreated: (p: MyProfile
         <Field id="p-city" label="City">
           <Input id="p-city" value={city} maxLength={60} onChange={(e) => setCity(e.target.value)} autoComplete="address-level2" />
         </Field>
-        <div className="rounded-[12px] bg-charcoal-deep border border-white/[0.08] p-4 text-sm text-warm-paper/80 space-y-2">
-          <p className="font-semibold text-warm-paper">Member privacy notice</p>
+        <div className="rounded-[12px] bg-surface border border-line p-4 text-sm text-muted space-y-2">
+          <p className="font-semibold text-ink">Member privacy notice</p>
           <ul className="list-disc pl-5 space-y-1">
             <li>Your profile belongs to you. You can download or delete it at any time.</li>
             <li>We never show your phone number or email. People reach you by chat or a call request, as your settings allow.</li>
@@ -176,11 +176,11 @@ const CreateProfile: React.FC<{ suggestedName?: string; onCreated: (p: MyProfile
           </ul>
         </div>
         <label className="flex items-start gap-3 text-sm min-h-[44px] cursor-pointer">
-          <input type="checkbox" className="mt-0.5 w-5 h-5 shrink-0 accent-bridge-orange" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
+          <input type="checkbox" className="mt-0.5 w-5 h-5 shrink-0 accent-action" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
           I am 18 or older.
         </label>
         <label className="flex items-start gap-3 text-sm min-h-[44px] cursor-pointer">
-          <input type="checkbox" className="mt-0.5 w-5 h-5 shrink-0 accent-bridge-orange" checked={notice} onChange={(e) => setNotice(e.target.checked)} />
+          <input type="checkbox" className="mt-0.5 w-5 h-5 shrink-0 accent-action" checked={notice} onChange={(e) => setNotice(e.target.checked)} />
           I accept the member privacy notice.
         </label>
         {error ? (
@@ -249,7 +249,7 @@ const EditProfile: React.FC<{ profile: MyProfile; onChange: (p: MyProfile) => vo
               href={publicUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] px-4 rounded-[10px] border border-white/15 text-sm font-bold inline-flex items-center gap-2 hover:bg-white/10"
+              className="min-h-[44px] px-4 rounded-[10px] border border-line text-sm font-bold inline-flex items-center gap-2 hover:bg-selected"
             >
               <ExternalLink className="w-4 h-4" aria-hidden="true" />
               View my profile
@@ -264,7 +264,7 @@ const EditProfile: React.FC<{ profile: MyProfile; onChange: (p: MyProfile) => vo
       {status ? (
         <p
           role={status.kind === 'error' ? 'alert' : 'status'}
-          className={`mb-4 px-4 py-3 rounded-[12px] text-sm ${status.kind === 'error' ? 'bg-error/15 border border-error/40' : 'bg-white/[0.06] border border-white/10'}`}
+          className={`mb-4 px-4 py-3 rounded-[12px] text-sm ${status.kind === 'error' ? 'bg-error/15 border border-error/40' : 'bg-selected border border-line'}`}
         >
           {status.text}
         </p>
@@ -314,7 +314,7 @@ const EditProfile: React.FC<{ profile: MyProfile; onChange: (p: MyProfile) => vo
             </h2>
             <Field id="e-handle" label="Profile address" hint="Lowercase letters, numbers and hyphens. Your old address keeps working.">
               <div className="flex items-center gap-2">
-                <span className="text-sm text-warm-paper/60 shrink-0">/in/</span>
+                <span className="text-sm text-muted shrink-0">/in/</span>
                 <Input id="e-handle" value={draft.handle} maxLength={40} onChange={(e) => set({ handle: e.target.value.toLowerCase() })} />
               </div>
             </Field>
@@ -329,18 +329,18 @@ const EditProfile: React.FC<{ profile: MyProfile; onChange: (p: MyProfile) => vo
                 ).map(([value, title, desc]) => (
                   <label
                     key={value}
-                    className={`min-h-[56px] flex items-start gap-3 p-3 rounded-xl border cursor-pointer ${draft.visibility === value ? 'border-bridge-orange bg-white/[0.04]' : 'border-white/10'}`}
+                    className={`min-h-[56px] flex items-start gap-3 p-3 rounded-xl border cursor-pointer ${draft.visibility === value ? 'border-ink bg-selected' : 'border-line'}`}
                   >
                     <input
                       type="radio"
                       name="visibility"
-                      className="mt-1 accent-bridge-orange"
+                      className="mt-1 accent-action"
                       checked={draft.visibility === value}
                       onChange={() => set({ visibility: value, indexable: value === 'everyone' ? draft.indexable : false })}
                     />
                     <span>
                       <span className="block text-sm font-semibold">{title}</span>
-                      <span className="block text-xs text-warm-paper/55">{desc}</span>
+                      <span className="block text-xs text-muted">{desc}</span>
                     </span>
                   </label>
                 ))}
@@ -349,14 +349,14 @@ const EditProfile: React.FC<{ profile: MyProfile; onChange: (p: MyProfile) => vo
             <label className={`flex items-start gap-3 text-sm min-h-[44px] ${draft.visibility === 'everyone' ? 'cursor-pointer' : 'opacity-50'}`}>
               <input
                 type="checkbox"
-                className="mt-0.5 w-5 h-5 shrink-0 accent-bridge-orange"
+                className="mt-0.5 w-5 h-5 shrink-0 accent-action"
                 disabled={draft.visibility !== 'everyone'}
                 checked={draft.visibility === 'everyone' && draft.indexable}
                 onChange={(e) => set({ indexable: e.target.checked })}
               />
               <span>
                 Let search engines list my profile
-                <span className="block text-xs text-warm-paper/55">Only when everyone can see it. Off by default.</span>
+                <span className="block text-xs text-muted">Only when everyone can see it. Off by default.</span>
               </span>
             </label>
           </section>
@@ -366,14 +366,14 @@ const EditProfile: React.FC<{ profile: MyProfile; onChange: (p: MyProfile) => vo
           <h2 id="complete-title" className="text-base font-bold">
             Profile {pct}% complete
           </h2>
-          <div className="h-2 rounded-full bg-white/10 mt-3 overflow-hidden" aria-hidden="true">
-            <div className="h-full bg-bridge-orange rounded-full" style={{ width: `${pct}%` }} />
+          <div className="h-2 rounded-full bg-selected mt-3 overflow-hidden" aria-hidden="true">
+            <div className="h-full bg-action rounded-full" style={{ width: `${pct}%` }} />
           </div>
           <ul className="mt-4 space-y-2 text-sm">
             {(['photo', 'headline', 'city', 'about', 'skill'] as const).map((key) => {
               const done = !profile.completeness.missing.includes(key);
               return (
-                <li key={key} className={`flex items-center gap-2 ${done ? 'text-warm-paper/50' : ''}`}>
+                <li key={key} className={`flex items-center gap-2 ${done ? 'text-muted' : ''}`}>
                   {done ? <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" /> : <Circle className="w-4 h-4 shrink-0" aria-hidden="true" />}
                   <span className={done ? 'line-through' : ''}>{COMPLETENESS_LABEL[key]}</span>
                   <span className="sr-only">{done ? '(done)' : '(to do)'}</span>
@@ -381,7 +381,7 @@ const EditProfile: React.FC<{ profile: MyProfile; onChange: (p: MyProfile) => vo
               );
             })}
           </ul>
-          <p className="text-xs text-warm-paper/50 mt-4">Only you see this checklist.</p>
+          <p className="text-xs text-muted mt-4">Only you see this checklist.</p>
         </aside>
       </div>
     </div>
@@ -424,7 +424,7 @@ const WorkHistory: React.FC<{ profile: MyProfile; onChange: (p: MyProfile) => vo
         e.preventDefault();
         onSubmit();
       }}
-      className="rounded-xl bg-charcoal-deep border border-white/[0.08] p-4 space-y-3"
+      className="rounded-xl bg-surface border border-line p-4 space-y-3"
     >
       <div className="grid sm:grid-cols-2 gap-3">
         <Field id="w-company" label="Company">
@@ -452,7 +452,7 @@ const WorkHistory: React.FC<{ profile: MyProfile; onChange: (p: MyProfile) => vo
             setEditing(null);
             setError(null);
           }}
-          className="border border-white/15"
+          className="border border-line"
         >
           Cancel
         </Button>
@@ -476,41 +476,41 @@ const WorkHistory: React.FC<{ profile: MyProfile; onChange: (p: MyProfile) => vo
               setEditing(null);
               setForm({ companyName: '', title: '', startDate: '', endDate: '' });
             }}
-            className="min-h-[44px] px-3 rounded-[10px] border border-dashed border-white/20 text-sm font-bold inline-flex items-center gap-1.5 hover:border-white/40"
+            className="min-h-[44px] px-3 rounded-[10px] border border-dashed border-line-strong text-sm font-bold inline-flex items-center gap-1.5 hover:border-line-strong"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             Add a past role
           </button>
         ) : null}
       </div>
-      <p className="text-xs text-warm-paper/55 mb-3">Roles at companies on OneBridge Grid are added and verified automatically when you claim your card. Roles you add yourself show as “Not verified”.</p>
+      <p className="text-xs text-muted mb-3">Roles at companies on OneBridge Grid are added and verified automatically when you claim your card. Roles you add yourself show as “Not verified”.</p>
       {error ? (
         <p role="alert" className="mb-3 text-sm px-3 py-2.5 rounded-[10px] bg-error/15 border border-error/40">
           {error}
         </p>
       ) : null}
       {adding ? <div className="mb-3">{entryForm(() => run(() => apiClient.addWorkHistory({ ...form, endDate: form.endDate || undefined })).then((ok) => ok && setAdding(false)), 'Add role')}</div> : null}
-      {entries.length === 0 && !adding ? <p className="text-sm text-warm-paper/60">No experience yet.</p> : null}
+      {entries.length === 0 && !adding ? <p className="text-sm text-muted">No experience yet.</p> : null}
       <ul className="space-y-2">
         {entries.map((w) =>
           editing === w.id ? (
             <li key={w.id}>{entryForm(() => run(() => apiClient.updateWorkHistory(w.id, { ...form, endDate: form.endDate || undefined })).then((ok) => ok && setEditing(null)), 'Save role')}</li>
           ) : (
-            <li key={w.id} className={`flex items-start gap-3 p-3 rounded-xl bg-charcoal-deep border border-white/[0.08] ${w.hidden ? 'opacity-60' : ''}`}>
+            <li key={w.id} className={`flex items-start gap-3 p-3 rounded-xl bg-surface border border-line ${w.hidden ? 'opacity-60' : ''}`}>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{w.title}</p>
-                <p className="text-sm text-warm-paper/70">{w.companyName}</p>
-                <p className="text-xs text-warm-paper/50 mt-0.5">
+                <p className="text-sm text-muted">{w.companyName}</p>
+                <p className="text-xs text-muted mt-0.5">
                   {monthYear(w.startDate)} – {w.endDate ? monthYear(w.endDate) : 'Present'}
                   {w.hidden ? ' · Hidden from your profile' : ''}
                 </p>
                 {w.verified ? (
-                  <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold rounded px-1.5 py-0.5 bg-bridge-orange text-[#241A10]">
+                  <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold rounded px-1.5 py-0.5 bg-action text-on-action">
                     <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
                     Verified
                   </span>
                 ) : (
-                  <span className="mt-1.5 inline-flex text-[11px] font-semibold rounded px-1.5 py-0.5 bg-white/10">Not verified</span>
+                  <span className="mt-1.5 inline-flex text-[11px] font-semibold rounded px-1.5 py-0.5 bg-selected">Not verified</span>
                 )}
               </div>
               <div className="flex gap-1 shrink-0">
@@ -518,20 +518,20 @@ const WorkHistory: React.FC<{ profile: MyProfile; onChange: (p: MyProfile) => vo
                   type="button"
                   onClick={() => run(() => apiClient.updateWorkHistory(w.id, { hidden: !w.hidden }))}
                   aria-label={w.hidden ? `Show ${w.title} on my profile` : `Hide ${w.title} from my profile`}
-                  className="w-11 h-11 inline-flex items-center justify-center rounded-[10px] text-warm-paper/70 hover:bg-white/10"
+                  className="w-11 h-11 inline-flex items-center justify-center rounded-[10px] text-muted hover:bg-selected"
                 >
                   {w.hidden ? <Eye className="w-4 h-4" aria-hidden="true" /> : <EyeOff className="w-4 h-4" aria-hidden="true" />}
                 </button>
                 {!w.verified ? (
                   <>
-                    <button type="button" onClick={() => startEdit(w)} aria-label={`Edit ${w.title}`} className="w-11 h-11 inline-flex items-center justify-center rounded-[10px] text-warm-paper/70 hover:bg-white/10">
+                    <button type="button" onClick={() => startEdit(w)} aria-label={`Edit ${w.title}`} className="w-11 h-11 inline-flex items-center justify-center rounded-[10px] text-muted hover:bg-selected">
                       <Pencil className="w-4 h-4" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       onClick={() => run(() => apiClient.deleteWorkHistory(w.id))}
                       aria-label={`Delete ${w.title}`}
-                      className="w-11 h-11 inline-flex items-center justify-center rounded-[10px] text-warm-paper/70 hover:bg-white/10"
+                      className="w-11 h-11 inline-flex items-center justify-center rounded-[10px] text-muted hover:bg-selected"
                     >
                       <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>

@@ -58,22 +58,22 @@ export const ProposeRelationshipModal: React.FC<ProposeRelationshipModalProps> =
   };
 
   return (
-    <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-[#1A1A1A] border border-[#2D2D2D] rounded-2xl p-6 max-w-md w-full shadow-2xl text-white">
-        <h2 className="text-base font-bold text-white mb-1">Propose Business Relationship</h2>
-        <p className="text-xs text-gray-400 mb-4">
+    <div className="fixed inset-0 bg-ink/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div className="bg-surface border border-line rounded-2xl p-6 max-w-md w-full shadow-2xl text-ink">
+        <h2 className="text-base font-bold text-ink mb-1">Propose Business Relationship</h2>
+        <p className="text-xs text-muted mb-4">
           Verified business relationships appear on both company profiles upon mutual bilateral confirmation.
         </p>
 
         {error && (
-          <div className="p-3 mb-4 bg-red-950/60 border border-red-800 text-red-300 rounded-lg text-xs">
+          <div className="p-3 mb-4 bg-status-lost-bg border border-line-strong text-status-lost-text rounded-lg text-xs">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
-            <label className="block text-gray-300 mb-1 font-semibold">
+            <label className="block text-muted mb-1 font-semibold">
               Partner Organization ID *
             </label>
             <input
@@ -83,17 +83,17 @@ export const ProposeRelationshipModal: React.FC<ProposeRelationshipModalProps> =
               value={toTenantId}
               onChange={(e) => setToTenantId(e.target.value)}
               placeholder="e.g. org_bharat_steel"
-              className="w-full bg-[#121212] border border-[#333333] rounded-lg p-2.5 text-xs text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#F37021]"
+              className="w-full bg-surface border border-line rounded-lg p-2.5 text-xs text-muted placeholder:text-muted focus:outline-none focus:border-line"
             />
           </div>
 
           <div>
-            <label className="block text-gray-300 mb-1 font-semibold">Relationship Type *</label>
+            <label className="block text-muted mb-1 font-semibold">Relationship Type *</label>
             <select
               aria-label="Relationship Type"
               value={type}
               onChange={(e) => setType(e.target.value as RelationshipInput['type'])}
-              className="w-full bg-[#121212] border border-[#333333] rounded-lg p-2.5 text-xs text-gray-100 focus:outline-none focus:border-[#F37021]"
+              className="w-full bg-surface border border-line rounded-lg p-2.5 text-xs text-muted focus:outline-none focus:border-line"
             >
               {RELATIONSHIP_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>
@@ -105,40 +105,40 @@ export const ProposeRelationshipModal: React.FC<ProposeRelationshipModalProps> =
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-gray-300 mb-1 font-semibold">Partner Since (Year)</label>
+              <label className="block text-muted mb-1 font-semibold">Partner Since (Year)</label>
               <input
                 type="number"
                 aria-label="Since Year"
                 value={sinceYear}
                 onChange={(e) => setSinceYear(Number(e.target.value))}
-                className="w-full bg-[#121212] border border-[#333333] rounded-lg p-2.5 text-xs text-gray-100 focus:outline-none focus:border-[#F37021]"
+                className="w-full bg-surface border border-line rounded-lg p-2.5 text-xs text-muted focus:outline-none focus:border-line"
               />
             </div>
             <div>
-              <label className="block text-gray-300 mb-1 font-semibold">Products / Services</label>
+              <label className="block text-muted mb-1 font-semibold">Products / Services</label>
               <input
                 type="text"
                 aria-label="Products or Services"
                 value={productsOrServices}
                 onChange={(e) => setProductsOrServices(e.target.value)}
                 placeholder="e.g. Precision CNC parts"
-                className="w-full bg-[#121212] border border-[#333333] rounded-lg p-2.5 text-xs text-gray-100 placeholder-gray-500 focus:outline-none focus:border-[#F37021]"
+                className="w-full bg-surface border border-line rounded-lg p-2.5 text-xs text-muted placeholder:text-muted focus:outline-none focus:border-line"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#2D2D2D]">
+          <div className="flex justify-end gap-2 pt-3 border-t border-line">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg bg-[#262626] text-gray-300 hover:bg-[#333333] font-medium text-xs min-h-[44px]"
+              className="px-4 py-2 rounded-lg bg-selected text-muted hover:bg-selected font-medium text-xs min-h-[44px]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting || !toTenantId.trim()}
-              className="px-5 py-2 rounded-lg bg-[#F37021] text-[#1B2A4A] font-bold text-xs hover:brightness-105 disabled:opacity-50 min-h-[44px]"
+              className="px-5 py-2 rounded-lg bg-action text-ink font-bold text-xs hover:brightness-105 disabled:opacity-50 min-h-[44px]"
             >
               {isSubmitting ? 'Sending Proposal...' : 'Send Proposal'}
             </button>
