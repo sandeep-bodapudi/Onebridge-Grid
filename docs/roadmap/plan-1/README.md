@@ -77,12 +77,12 @@ Claude Code now does the building here (Antigravity is no longer used). The rule
 
 | # | Task | Status |
 |---|---|---|
-| 01 | [Lead status, notes and follow-up dates](phase-06-leads/01-lead-status-and-notes.md) | To do |
-| 06 | [Spam protection on the share-your-details form](phase-06-leads/06-spam-protection.md) (before 02) | To do |
-| 02 | [Leads delivered on WhatsApp and email](phase-06-leads/02-whatsapp-delivery.md) | To do |
-| 03 | [Leads screen](phase-06-leads/03-leads-screen.md) | To do |
-| 04 | [Reminders and daily summary](phase-06-leads/04-reminders.md) | To do |
-| 05 | [Enquiry routing and hand-over of follow-ups (J5, J7)](phase-06-leads/05-routing-and-handover.md) | To do |
+| 01 | [Lead status, notes and follow-up dates](phase-06-leads/01-lead-status-and-notes.md) | Done |
+| 06 | [Spam protection on the share-your-details form](phase-06-leads/06-spam-protection.md) (before 02) | Done |
+| 02 | [Leads delivered on WhatsApp and email](phase-06-leads/02-whatsapp-delivery.md) | Done |
+| 03 | [Leads screen](phase-06-leads/03-leads-screen.md) | Done |
+| 04 | [Reminders and daily summary](phase-06-leads/04-reminders.md) | Done |
+| 05 | [Enquiry routing and hand-over of follow-ups (J5, J7)](phase-06-leads/05-routing-and-handover.md) | Done |
 
 ## Phase 7: Plans, pricing and billing (branch `launch/phase-07-billing`)
 
