@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, ExternalLink, Lock, MoreHorizontal, Pencil, Plus, Search, UserPlus, Users, WifiOff } from 'lucide-react';
+import { AlertTriangle, Check, Copy, ExternalLink, Lock, MoreHorizontal, Pencil, Plus, Search, UserPlus, Users, WifiOff } from 'lucide-react';
 import { Avatar } from './AppShell';
 import { cn } from './ActionButton';
 import { Button } from './Button';
@@ -9,7 +9,6 @@ import { StatusChip } from './StatusChip';
 import { EmptyState } from './EmptyState';
 import { Skeleton } from './Skeleton';
 import { SlideOverPanel } from './SlideOverPanel';
-import { ConfirmDialog } from './ConfirmDialog';
 
 export interface SeatItem {
   id: string; // e.g. OB-7KQ2MX-E0001
@@ -84,24 +83,24 @@ export interface SeatsManagementLabels {
 
 export const defaultSeatsLabelsEn: SeatsManagementLabels = {
   title: 'People',
-  subtitle: 'Each card belongs to a company seat, so its link, QR codes and leads stay when people change.',
+  subtitle: 'Everyone who meets customers, and the card each of them shares. The cards belong to the company, so nothing is lost when someone leaves.',
   addSeat: 'Add person',
-  addVacantSeat: 'Create vacant seat',
-  emptyTitle: 'No seats yet',
-  emptyDesc: 'Add a seat for each person who needs a card. The seat keeps the card, QR codes and leads even when people change.',
-  overLimitWarningTitle: 'Plan seat limit reached',
-  overLimitWarningDesc: 'Extra seats stay visible but read-only. Upgrade your plan to add or edit them.',
-  offlineBanner: 'You are currently offline. Viewing cached seats and people.',
+  addVacantSeat: 'Add a card with no person yet',
+  emptyTitle: 'No one here yet',
+  emptyDesc: 'Add each person who needs a card. The card link, QR codes and leads stay with the company even when people change.',
+  overLimitWarningTitle: 'Your plan’s card limit is reached',
+  overLimitWarningDesc: 'Extra cards stay visible but cannot be edited. Upgrade your plan to add or change them.',
+  offlineBanner: 'You are offline. You are seeing the last list we saved.',
   assignPerson: 'Invite by phone',
   reassignPerson: 'Invite by phone',
   statusVacant: 'Not signed in yet',
   statusInvited: 'Invited',
   statusActive: 'Signed in',
-  statusInactive: 'Inactive',
-  statusOffboarded: 'Offboarded',
+  statusInactive: 'Paused',
+  statusOffboarded: 'Left the company',
   readOnlyBadge: 'Read-only',
   cardBindingTitle: 'Card',
-  seatIdLabel: 'Seat ID',
+  seatIdLabel: 'Card ID',
   personAssignedLabel: 'Person',
   noPersonAssigned: 'No one yet',
   cancel: 'Cancel',
@@ -165,7 +164,7 @@ export interface SeatsManagementProps {
   className?: string;
 }
 
-type Filter = 'all' | 'live' | 'draft' | 'paused';
+type Filter = 'all' | 'live' | 'invited' | 'draft' | 'paused';
 
 
 const PHONE_PATTERN = /^(\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}$/;
@@ -191,6 +190,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
 }) => {
   const labels: SeatsManagementLabels = { ...defaultSeatsLabelsEn, ...customLabels };
   const [query, setQuery] = useState('');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [addOpen, setAddOpen] = useState(false);
   const [draft, setDraft] = useState<NewSeatInput>({ title: '' });
@@ -209,7 +209,6 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
     mq.addEventListener?.('change', update);
     return () => mq.removeEventListener?.('change', update);
   }, []);
-  const [confirmSeat, setConfirmSeat] = useState<SeatItem | null>(null);
 
   const liveSeats = seats.filter((s) => s.status !== 'offboarded');
   const hasOverLimitSeats = seats.some((s) => s.isReadOnly) || total > maxSeats;
@@ -231,18 +230,19 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
   };
 
   const filterOf = (s: SeatItem): Filter =>
-    s.status === 'inactive' || s.status === 'offboarded' ? 'paused' : s.cardStatus === 'published' ? 'live' : 'draft';
+    s.status === 'inactive' || s.status === 'offboarded' ? 'paused' : s.status === 'invited' ? 'invited' : s.cardStatus === 'published' ? 'live' : 'draft';
   const counts = useMemo(() => {
-    const c: Record<string, number> = { all: seats.length, live: 0, draft: 0, paused: 0 };
+    const c: Record<string, number> = { all: seats.length, live: 0, invited: 0, draft: 0, paused: 0 };
     for (const s of seats) c[filterOf(s)]++;
     return c;
   }, [seats]);
 
   const filterOptions: Array<{ value: Filter; label: string }> = [
-    { value: 'all', label: 'All' },
-    { value: 'live', label: 'Live' },
-    { value: 'draft', label: 'Draft' },
-    { value: 'paused', label: 'Paused' },
+    { value: 'all', label: 'Everyone' },
+    { value: 'live', label: 'Card live' },
+    { value: 'invited', label: 'Invite sent' },
+    { value: 'draft', label: 'Not live yet' },
+    { value: 'paused', label: 'Paused or left' },
   ];
 
   const visible = seats.filter((s) => {
@@ -261,7 +261,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
 
   const validateDraft = (d: NewSeatInput) => {
     const errs: Record<string, string> = {};
-    if (!d.title.trim()) errs.title = 'Enter a job title for this seat.';
+    if (!d.title.trim()) errs.title = 'Enter this person’s role, for example Head of sales.';
     if (d.phone && !PHONE_PATTERN.test(d.phone.trim())) errs.phone = 'Enter a 10-digit Indian mobile number.';
     if (d.email && !/^\S+@\S+\.\S+$/.test(d.email.trim())) errs.email = 'Enter an email address like name@company.com.';
     return errs;
@@ -366,6 +366,26 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
             </a>
           ) : null}
         </dd>
+        <dt className="text-muted">Card link</dt>
+        <dd>
+          {seat.cardPublicUrl && seat.cardStatus === 'published' ? (
+            <button
+              type="button"
+              onClick={() => {
+                void navigator.clipboard?.writeText(seat.cardPublicUrl as string).then(() => {
+                  setCopiedId(seat.id);
+                  setTimeout(() => setCopiedId((id) => (id === seat.id ? null : id)), 2000);
+                });
+              }}
+              className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold underline underline-offset-2"
+            >
+              {copiedId === seat.id ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+              {copiedId === seat.id ? 'Link copied' : 'Copy link'}
+            </button>
+          ) : (
+            <span className="text-muted">Available once the card is live</span>
+          )}
+        </dd>
         <dt className="text-muted">Sign-in</dt>
         <dd>{statusLabel[seat.status]}</dd>
         <dt className="text-muted">{labels.seatIdLabel}</dt>
@@ -374,7 +394,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
 
       {seat.isReadOnly ? (
         <p className="text-sm px-3 py-3 rounded-[10px] bg-status-new-bg border border-warning/40">
-          This seat is read-only because the company is over its plan limit. Upgrade to edit it.
+          This card cannot be edited because the company is over its plan limit. Upgrade to edit it.
         </p>
       ) : seat.status !== 'offboarded' ? (
         <div className="space-y-2">
@@ -387,7 +407,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
             <Button
               variant="secondary"
               isFullWidth
-              aria-label={`Change status for seat ${seat.id}`}
+              aria-label={`${seat.status === 'inactive' ? 'Reactivate' : 'Pause'} the card of ${seat.displayName || seat.title}`}
               onClick={async () => {
                 const status: SeatItem['status'] = seat.status === 'inactive' ? (seat.personId ? 'active' : 'vacant') : 'inactive';
                 await onUpdateStatus(seat.id, status);
@@ -410,11 +430,14 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
             <Button
               variant="ghost"
               isFullWidth
-              onClick={() => setConfirmSeat(seat)}
+              onClick={() => {
+                void onArchiveSeat(seat.id);
+                setManaged(null);
+              }}
               data-testid="offboard-seat-button"
               className="text-status-lost-text border border-status-lost-text/30 hover:bg-error/10"
             >
-              Offboard {seat.displayName || 'this seat'}
+              {seat.displayName ? `${seat.displayName} left the company?` : 'Someone left the company?'}
             </Button>
           ) : null}
         </div>
@@ -428,7 +451,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
         <div className="min-w-0">
           <h2 className="text-2xl md:text-[28px] md:leading-9 font-bold tracking-tight">{labels.title}</h2>
           <p className="text-sm text-muted mt-1">
-            {seats.length > 0 ? `${liveSeats.length} ${liveSeats.length === 1 ? 'seat' : 'seats'} · ${live} ${live === 1 ? 'card' : 'cards'} live` : labels.subtitle}
+            {seats.length > 0 ? `${liveSeats.length} ${liveSeats.length === 1 ? 'card' : 'cards'} · ${live} live` : labels.subtitle}
           </p>
         </div>
         {onCreateSeat ? (
@@ -498,11 +521,11 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
                   aria-pressed={filter === opt.value}
                   className={cn(
                     'min-h-[38px] px-3 rounded-lg text-[13px] font-bold transition-colors',
-                    filter === opt.value ? 'bg-surface text-ink shadow-sm' : 'opacity-60 hover:opacity-100'
+                    filter === opt.value ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'
                   )}
                 >
                   {opt.label}
-                  <span className="ml-1.5 tabular-nums font-semibold opacity-60">{counts[opt.value] || 0}</span>
+                  <span className="ml-1.5 tabular-nums font-semibold">{counts[opt.value] || 0}</span>
                 </button>
               ))}
             </div>
@@ -558,11 +581,11 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
                             <div className="flex items-center gap-3">
                               <Avatar name={seat.displayName || ''} />
                               <div className="min-w-0">
-                                <div className={cn('font-bold', !seat.displayName && 'opacity-60 font-semibold')}>{nameOf(seat)}</div>
+                                <div className={cn("font-bold", !seat.displayName && "text-muted font-semibold")}>{nameOf(seat)}</div>
                                 <div className="text-[13px] text-muted">{seat.title}</div>
                                 <div className="md:hidden mt-1.5 flex flex-wrap items-center gap-2">
                                   {cardPill(seat)}
-                                  <span className="text-xs opacity-60 tabular-nums">{seat.stats?.views ?? 0} views · {seat.stats?.leads ?? 0} leads</span>
+                                  <span className="text-xs text-muted tabular-nums">{seat.stats?.views ?? 0} views · {seat.stats?.leads ?? 0} leads</span>
                                 </div>
                               </div>
                               {seat.isReadOnly ? (
@@ -643,11 +666,11 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
       >
         <form id="add-seat-form" onSubmit={submitDraft} noValidate className="space-y-4">
           <p className="text-sm text-muted">
-            The seat gets a draft card straight away. Fill in the person&apos;s details now or later in the card editor.
+            The card is created straight away as a draft. Fill in the rest now or later in the card editor.
           </p>
           {(
             [
-              { key: 'title', label: 'Job title', required: true, placeholder: 'Head of sales', type: 'text', autoComplete: 'organization-title' },
+              { key: 'title', label: 'Role', required: true, placeholder: 'Head of sales', type: 'text', autoComplete: 'organization-title' },
               { key: 'name', label: 'Full name', placeholder: 'Rohit Deshmukh', type: 'text', autoComplete: 'name' },
               { key: 'phone', label: 'Mobile number', placeholder: '98220 12345', type: 'tel', autoComplete: 'tel', hint: 'Shown on the card for Call and WhatsApp.' },
               { key: 'email', label: 'Email', placeholder: 'rohit@company.com', type: 'email', autoComplete: 'email' },
@@ -732,21 +755,6 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
           {managedSeat ? detail(managedSeat) : null}
         </SlideOverPanel>
       ) : null}
-
-      <ConfirmDialog
-        isOpen={Boolean(confirmSeat)}
-        onClose={() => setConfirmSeat(null)}
-        onConfirm={async () => {
-          if (!confirmSeat || !onArchiveSeat) return;
-          await onArchiveSeat(confirmSeat.id);
-          setConfirmSeat(null);
-          setManaged(null);
-        }}
-        title={`Offboard ${confirmSeat?.displayName || confirmSeat?.title || 'this seat'}?`}
-        itemName={confirmSeat ? `${confirmSeat.displayName || labels.noPersonAssigned}, ${confirmSeat.title}` : ''}
-        explanation="Their card stops showing their details and points visitors to the company instead. You can't undo this from the dashboard."
-        confirmLabel="Offboard"
-      />
     </div>
   );
 };

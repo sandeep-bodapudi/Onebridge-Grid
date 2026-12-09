@@ -3,40 +3,41 @@
 import React, { useState } from 'react';
 import type { OffboardVisitorAction, HandoverSummaryResponse } from '@onebridge/api-contracts';
 import { apiClient } from '../../api-client';
-import { UserMinus, ShieldAlert, X, Loader2 } from 'lucide-react';
+import { UserMinus, X, Loader2 } from 'lucide-react';
 
 export interface OffboardDrawerProps {
   tenantId: string;
-  seat: { id: string; title: string; personId?: string | null };
-  availableSeats?: Array<{ id: string; title: string }>;
+  seat: { id: string; title: string; personId?: string | null; personName?: string | null };
+  availableSeats?: Array<{ id: string; title: string; name?: string | null }>;
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (summary: HandoverSummaryResponse) => void;
 }
 
-export const OffboardDrawer: React.FC<OffboardDrawerProps> = ({
-  tenantId,
-  seat,
-  availableSeats = [],
-  isOpen,
-  onClose,
-  onSuccess,
-}) => {
-  const [visitorAction, setVisitorAction] = useState<OffboardVisitorAction>('deactivated_message');
-  const [customMessage, setCustomMessage] = useState('This employee is no longer with the company.');
-  const [successorSeatId, setSuccessorSeatId] = useState(
-    availableSeats.find((s) => s.id !== seat.id)?.id || ''
-  );
+const OPTIONS: Array<{ value: OffboardVisitorAction; id: string; title: string; hint: string }> = [
+  { value: 'redirect_company', id: 'option-redirect-company', title: 'Send visitors to the company', hint: 'The card link opens your company page, so no one hits a dead end.' },
+  { value: 'redirect_successor', id: 'option-redirect-successor', title: 'Hand over to someone', hint: 'The card link opens that person’s card, and the open follow-ups and leads move to them.' },
+  { value: 'deactivated_message', id: 'option-deactivated-message', title: 'Show a short notice', hint: 'Visitors see a plain page with your message.' },
+];
+
+/** Someone left the company: choose who takes over, see what moves, confirm with their name. */
+export const OffboardDrawer: React.FC<OffboardDrawerProps> = ({ tenantId, seat, availableSeats = [], isOpen, onClose, onSuccess }) => {
+  const [visitorAction, setVisitorAction] = useState<OffboardVisitorAction>('redirect_company');
+  const [customMessage, setCustomMessage] = useState('This person is no longer with the company.');
+  const [successorSeatId, setSuccessorSeatId] = useState(availableSeats.find((s) => s.id !== seat.id)?.id || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
+  const who = seat.personName?.trim() || 'this person';
+  const firstName = seat.personName?.trim().split(/\s+/)[0] || 'this person';
+  const otherSeats = availableSeats.filter((s) => s.id !== seat.id);
+
   const handleOffboard = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     setError(null);
-
     try {
       const summary = await apiClient.offboardSeat(tenantId, seat.id, {
         visitorAction,
@@ -47,191 +48,110 @@ export const OffboardDrawer: React.FC<OffboardDrawerProps> = ({
       onSuccess(summary);
       onClose();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to offboard employee');
+      setError(err instanceof Error ? err.message : 'We could not record this. Try again.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const otherSeats = availableSeats.filter((s) => s.id !== seat.id);
-
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="offboard-drawer-title"
-      className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm"
-      data-testid="offboard-drawer"
-    >
-      <div className="relative flex h-full w-full max-w-lg flex-col bg-[#141314] p-6 shadow-2xl border-l border-white/10">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/10 pb-4">
-          <div className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/10 text-red-400">
-              <UserMinus className="h-5 w-5" />
+    <div role="dialog" aria-modal="true" aria-labelledby="offboard-drawer-title" className="fixed inset-0 z-50 flex justify-end bg-ink/50" data-testid="offboard-drawer">
+      <div className="relative flex h-full w-full max-w-lg flex-col overflow-y-auto bg-surface p-6 shadow-xl border-l border-line text-ink">
+        <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-selected">
+              <UserMinus className="h-5 w-5" aria-hidden="true" />
             </div>
-            <div>
-              <h2 id="offboard-drawer-title" className="text-base font-bold text-white">
-                Offboard employee
-              </h2>
-              <p className="text-xs text-white/60">{seat.title} ({seat.id})</p>
+            <div className="min-w-0">
+              <h2 id="offboard-drawer-title" className="text-lg font-bold">{`Did ${who} leave the company?`}</h2>
+              <p className="text-sm text-muted truncate">{seat.title}</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close drawer"
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white"
-          >
-            <X className="h-5 w-5" />
+          <button type="button" onClick={onClose} aria-label="Close" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] hover:bg-selected">
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Warning Policy Box */}
-        <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-950/20 p-4 text-xs text-amber-200">
-          <div className="flex items-center gap-2 font-semibold text-amber-300">
-            <ShieldAlert className="h-4 w-4" />
-            <span>Company Data & Immediate Revocation Notice</span>
-          </div>
-          <ul className="mt-2 list-inside list-disc space-y-1 text-amber-300/80">
-            <li>All active sessions, tokens, and company access will be revoked within 1 minute.</li>
-            <li>All leads, contacts, and card analytics belong strictly to the company and remain intact.</li>
-            <li>Short link (/r/:code) will immediately re-point to your chosen visitor disposition below.</li>
+        <div className="mt-4 rounded-[12px] border border-line bg-selected p-4 text-sm">
+          <p className="font-semibold">What happens</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-muted">
+            <li>{firstName} is signed out of everything within a minute.</li>
+            <li>The card link, the leads and the numbers stay with the company.</li>
+            <li>You choose below what visitors see when they open the old card.</li>
           </ul>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleOffboard} className="mt-6 flex flex-1 flex-col justify-between space-y-6">
-          <div className="space-y-4">
-            <label className="block text-xs font-semibold text-white/80">
-              When visitors scan or tap this card:
-            </label>
-
-            {/* Option 1: Deactivate with message */}
-            <label
-              className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-xs transition ${
-                visitorAction === 'deactivated_message'
-                  ? 'border-[#f37021] bg-white/[0.04]'
-                  : 'border-white/10 bg-white/[0.01] hover:bg-white/[0.02]'
-              }`}
-            >
-              <input
-                type="radio"
-                name="visitorAction"
-                value="deactivated_message"
-                checked={visitorAction === 'deactivated_message'}
-                onChange={() => setVisitorAction('deactivated_message')}
-                className="mt-1 h-4 w-4 text-[#f37021] focus:ring-[#f37021]"
-                data-testid="option-deactivated-message"
-              />
-              <div className="flex-1 space-y-2">
-                <span className="font-semibold text-white">Show departure notice</span>
-                <p className="text-white/60">Visitors see a neutral page with a custom message.</p>
-                {visitorAction === 'deactivated_message' && (
-                  <input
-                    type="text"
-                    value={customMessage}
-                    onChange={(e) => setCustomMessage(e.target.value)}
-                    placeholder="e.g. This employee is no longer with the company."
-                    className="min-h-[44px] w-full rounded-lg border border-white/20 bg-black/40 px-3 py-2 text-xs text-white placeholder-white/40"
-                    data-testid="departure-message-input"
-                  />
-                )}
-              </div>
-            </label>
-
-            {/* Option 2: Forward to successor */}
-            <label
-              className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-xs transition ${
-                visitorAction === 'redirect_successor'
-                  ? 'border-[#f37021] bg-white/[0.04]'
-                  : 'border-white/10 bg-white/[0.01] hover:bg-white/[0.02]'
-              }`}
-            >
-              <input
-                type="radio"
-                name="visitorAction"
-                value="redirect_successor"
-                checked={visitorAction === 'redirect_successor'}
-                onChange={() => setVisitorAction('redirect_successor')}
-                className="mt-1 h-4 w-4 text-[#f37021] focus:ring-[#f37021]"
-                data-testid="option-redirect-successor"
-              />
-              <div className="flex-1 space-y-2">
-                <span className="font-semibold text-white">Forward to successor employee</span>
-                <p className="text-white/60">Visitors and leads are automatically routed to the successor.</p>
-                {visitorAction === 'redirect_successor' && (
-                  <select
-                    value={successorSeatId}
-                    onChange={(e) => setSuccessorSeatId(e.target.value)}
-                    className="min-h-[44px] w-full rounded-lg border border-white/20 bg-black/40 px-3 py-2 text-xs text-white"
-                    data-testid="successor-seat-select"
-                  >
-                    {otherSeats.length === 0 ? (
-                      <option value="">No other seats available</option>
-                    ) : (
-                      otherSeats.map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.title} ({s.id})
-                        </option>
-                      ))
-                    )}
-                  </select>
-                )}
-              </div>
-            </label>
-
-            {/* Option 3: Forward to company profile */}
-            <label
-              className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-xs transition ${
-                visitorAction === 'redirect_company'
-                  ? 'border-[#f37021] bg-white/[0.04]'
-                  : 'border-white/10 bg-white/[0.01] hover:bg-white/[0.02]'
-              }`}
-            >
-              <input
-                type="radio"
-                name="visitorAction"
-                value="redirect_company"
-                checked={visitorAction === 'redirect_company'}
-                onChange={() => setVisitorAction('redirect_company')}
-                className="mt-1 h-4 w-4 text-[#f37021] focus:ring-[#f37021]"
-                data-testid="option-redirect-company"
-              />
-              <div>
-                <span className="font-semibold text-white">Forward to company profile</span>
-                <p className="text-white/60">Visitors are redirected to your verified company page.</p>
-              </div>
-            </label>
-
-            {error && (
-              <div
-                role="alert"
-                className="rounded-lg border border-red-500/20 bg-red-950/30 p-3 text-xs font-medium text-red-300"
+        <form onSubmit={handleOffboard} className="mt-6 flex flex-1 flex-col justify-between gap-6">
+          <fieldset className="space-y-3">
+            <legend className="text-sm font-semibold mb-1">When someone opens this card</legend>
+            {OPTIONS.map((opt) => (
+              <label
+                key={opt.value}
+                className={`flex cursor-pointer items-start gap-3 rounded-[12px] border p-3 text-sm ${visitorAction === opt.value ? 'border-ink bg-selected' : 'border-line hover:bg-selected'}`}
               >
+                <input
+                  type="radio"
+                  name="visitorAction"
+                  value={opt.value}
+                  checked={visitorAction === opt.value}
+                  onChange={() => setVisitorAction(opt.value)}
+                  className="mt-1 h-4 w-4 accent-action"
+                  data-testid={opt.id}
+                />
+                <span className="flex-1 space-y-2">
+                  <span className="block font-semibold">{opt.title}</span>
+                  <span className="block text-muted">{opt.hint}</span>
+                  {opt.value === 'deactivated_message' && visitorAction === opt.value ? (
+                    <input
+                      type="text"
+                      value={customMessage}
+                      onChange={(e) => setCustomMessage(e.target.value)}
+                      aria-label="Notice for visitors"
+                      className="min-h-[44px] w-full rounded-[10px] border border-line-strong bg-page px-3 text-sm"
+                      data-testid="departure-message-input"
+                    />
+                  ) : null}
+                  {opt.value === 'redirect_successor' && visitorAction === opt.value ? (
+                    <select
+                      value={successorSeatId}
+                      onChange={(e) => setSuccessorSeatId(e.target.value)}
+                      aria-label="Who takes over"
+                      className="min-h-[44px] w-full rounded-[10px] border border-line-strong bg-page px-3 text-sm"
+                      data-testid="successor-seat-select"
+                    >
+                      {otherSeats.length === 0 ? (
+                        <option value="">No one else has a card yet</option>
+                      ) : (
+                        otherSeats.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name ? `${s.name}, ${s.title}` : s.title}
+                          </option>
+                        ))
+                      )}
+                    </select>
+                  ) : null}
+                </span>
+              </label>
+            ))}
+            {error ? (
+              <p role="alert" className="rounded-[10px] border border-line-strong bg-status-lost-bg p-3 text-sm font-medium text-status-lost-text">
                 {error}
-              </div>
-            )}
-          </div>
+              </p>
+            ) : null}
+          </fieldset>
 
-          {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-3 border-t border-white/10 pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSubmitting}
-              className="min-h-[44px] rounded-lg border border-white/20 px-5 py-2.5 text-xs font-medium text-white hover:bg-white/10"
-            >
+          <div className="flex items-center justify-end gap-3 border-t border-line pt-4">
+            <button type="button" onClick={onClose} disabled={isSubmitting} className="min-h-[44px] rounded-[10px] border border-line-strong px-5 text-sm font-semibold hover:bg-selected">
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting || (visitorAction === 'redirect_successor' && !successorSeatId)}
-              className="flex min-h-[44px] items-center gap-2 rounded-lg bg-red-600 px-6 py-2.5 text-xs font-bold text-white hover:bg-red-700 disabled:opacity-50"
+              className="flex min-h-[44px] items-center gap-2 rounded-[10px] bg-action px-5 text-sm font-bold text-on-action hover:bg-action-hover disabled:opacity-50"
               data-testid="confirm-offboard-button"
             >
-              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              Offboard & Revoke Access
+              {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+              {`Record that ${firstName} left`}
             </button>
           </div>
         </form>

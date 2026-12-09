@@ -18,55 +18,55 @@ export const ImportPreviewTable: React.FC<ImportPreviewTableProps> = ({ preview,
       {planCapacity.wouldExceed && (
         <div
           role="alert"
-          className="rounded-lg border border-red-500/30 bg-red-950/20 p-4 text-red-200"
+          className="rounded-lg border -line-strong -line-strong p-4 text-status-lost-text"
           data-testid="plan-capacity-alert"
         >
-          <div className="flex items-center gap-2 font-semibold text-red-300">
-            <AlertCircle className="h-5 w-5 text-red-400" />
-            <span>Plan seat limit exceeded</span>
+          <div className="flex items-center gap-2 font-semibold text-status-lost-text">
+            <AlertCircle className="h-5 w-5 text-status-lost-text" />
+            <span>This is more cards than your plan allows</span>
           </div>
-          <p className="mt-1 text-sm text-red-300/80">
-            Your plan allows up to {planCapacity.allowed} seats. You currently have {planCapacity.current} seats, and
-            uploading this file would create more seats than allowed. Upgrade your plan or remove excess rows to proceed.
+          <p className="mt-1 text-sm text-status-lost-text">
+            Your plan allows {planCapacity.allowed} cards. You have {planCapacity.current}, and
+            this file would add more than that. Upgrade your plan or remove some rows to continue.
           </p>
         </div>
       )}
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="import-summary-kpis">
-        <div className="rounded-lg border border-white/10 bg-white/5 p-3">
-          <span className="text-xs text-white/60">Total rows</span>
-          <p className="text-lg font-bold text-white">{totalRows}</p>
+        <div className="rounded-lg border border-line bg-selected p-3">
+          <span className="text-xs text-muted">Total rows</span>
+          <p className="text-lg font-bold text-ink">{totalRows}</p>
         </div>
-        <div className="rounded-lg border border-emerald-500/20 bg-emerald-950/20 p-3">
-          <span className="text-xs text-emerald-300">Valid</span>
-          <p className="text-lg font-bold text-emerald-400">{validRows}</p>
+        <div className="rounded-lg border -line-strong -line-strong p-3">
+          <span className="text-xs text-status-won-text">Valid</span>
+          <p className="text-lg font-bold text-status-won-text">{validRows}</p>
         </div>
-        <div className="rounded-lg border border-amber-500/20 bg-amber-950/20 p-3">
-          <span className="text-xs text-amber-300">Warnings</span>
-          <p className="text-lg font-bold text-amber-400">{warningRows}</p>
+        <div className="rounded-lg border -line-strong -line-strong p-3">
+          <span className="text-xs text-status-lost-text">Warnings</span>
+          <p className="text-lg font-bold text-status-lost-text">{warningRows}</p>
         </div>
-        <div className="rounded-lg border border-red-500/20 bg-red-950/20 p-3">
-          <span className="text-xs text-red-300">Errors</span>
-          <p className="text-lg font-bold text-red-400">{invalidRows}</p>
+        <div className="rounded-lg border -line-strong -line-strong p-3">
+          <span className="text-xs text-status-lost-text">Errors</span>
+          <p className="text-lg font-bold text-status-lost-text">{invalidRows}</p>
         </div>
       </div>
 
       {/* Rows Table */}
-      <div className="max-h-80 overflow-auto rounded-lg border border-white/10 bg-[#181718]">
-        <table className="w-full text-left text-xs text-white/90">
-          <thead className="sticky top-0 bg-[#1c1b1c] text-white/60">
+      <div tabIndex={0} role="region" aria-label="Rows to import" className="max-h-80 overflow-auto rounded-lg border border-line bg-surface">
+        <table className="w-full text-left text-xs text-ink">
+          <thead className="sticky top-0 bg-surface text-muted">
             <tr>
               <th className="px-3 py-2.5 font-medium">#</th>
               <th className="px-3 py-2.5 font-medium">Name</th>
-              <th className="px-3 py-2.5 font-medium">Designation</th>
+              <th className="px-3 py-2.5 font-medium">Role</th>
               <th className="px-3 py-2.5 font-medium">Mobile</th>
               <th className="px-3 py-2.5 font-medium">Department</th>
               <th className="px-3 py-2.5 font-medium">Branch</th>
-              <th className="px-3 py-2.5 font-medium">Status & Issues</th>
+              <th className="px-3 py-2.5 font-medium">What to fix</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/5">
+          <tbody className="divide-y divide-line">
             {previewRows.map((row: ImportPreviewRow) => {
               const hasErrors = row.errors && row.errors.length > 0;
               const hasWarnings = row.warnings && row.warnings.length > 0;
@@ -74,15 +74,15 @@ export const ImportPreviewTable: React.FC<ImportPreviewTableProps> = ({ preview,
               return (
                 <tr
                   key={row.rowNumber}
-                  className={`hover:bg-white/[0.02] ${hasErrors ? 'bg-red-950/10' : ''}`}
+                  className={`hover:bg-selected ${hasErrors ? '-line-strong' : ''}`}
                   data-testid={`import-row-${row.rowNumber}`}
                 >
-                  <td className="px-3 py-2 text-white/40">{row.rowNumber}</td>
-                  <td className="px-3 py-2 font-medium text-white">{row.name || '—'}</td>
-                  <td className="px-3 py-2 text-white/70">{row.designation || '—'}</td>
-                  <td className="px-3 py-2 text-white/70">{row.mobile || '—'}</td>
-                  <td className="px-3 py-2 text-white/70">{row.department || '—'}</td>
-                  <td className="px-3 py-2 text-white/70">{row.branch || '—'}</td>
+                  <td className="px-3 py-2 text-muted">{row.rowNumber}</td>
+                  <td className="px-3 py-2 font-medium text-ink">{row.name || '—'}</td>
+                  <td className="px-3 py-2 text-muted">{row.designation || '—'}</td>
+                  <td className="px-3 py-2 text-muted">{row.mobile || '—'}</td>
+                  <td className="px-3 py-2 text-muted">{row.department || '—'}</td>
+                  <td className="px-3 py-2 text-muted">{row.branch || '—'}</td>
                   <td className="px-3 py-2">
                     {hasErrors ? (
                       <div className="space-y-1">
@@ -90,10 +90,10 @@ export const ImportPreviewTable: React.FC<ImportPreviewTableProps> = ({ preview,
                           <span
                             key={idx}
                             role="status"
-                            className="inline-flex items-center gap-1 rounded bg-red-900/40 px-1.5 py-0.5 text-[11px] font-medium text-red-300"
+                            className="inline-flex items-center gap-1 rounded -line-strong px-1.5 py-0.5 text-[11px] font-medium text-status-lost-text"
                             data-testid={`error-badge-${row.rowNumber}`}
                           >
-                            <AlertCircle className="h-3 w-3 text-red-400" />
+                            <AlertCircle className="h-3 w-3 text-status-lost-text" />
                             {err.column}: {err.message}
                           </span>
                         ))}
@@ -104,16 +104,16 @@ export const ImportPreviewTable: React.FC<ImportPreviewTableProps> = ({ preview,
                           <span
                             key={idx}
                             role="status"
-                            className="inline-flex items-center gap-1 rounded bg-amber-900/40 px-1.5 py-0.5 text-[11px] font-medium text-amber-300"
+                            className="inline-flex items-center gap-1 rounded -line-strong px-1.5 py-0.5 text-[11px] font-medium text-status-lost-text"
                             data-testid={`warning-badge-${row.rowNumber}`}
                           >
-                            <AlertTriangle className="h-3 w-3 text-amber-400" />
+                            <AlertTriangle className="h-3 w-3 text-status-lost-text" />
                             {warn.column}: {warn.message}
                           </span>
                         ))}
                       </div>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-emerald-400">
+                      <span className="inline-flex items-center gap-1 text-status-won-text">
                         <CheckCircle className="h-3 w-3" />
                         Valid
                       </span>

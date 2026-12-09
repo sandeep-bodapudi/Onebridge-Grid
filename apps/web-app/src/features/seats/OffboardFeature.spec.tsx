@@ -20,6 +20,7 @@ describe('Offboarding & Handover UI (F16) and Bulk Actions (F15)', () => {
       id: 'OB-7KQ2MX-E0002',
       title: 'Senior Account Executive',
       personId: 'person_rohit',
+      personName: 'Rohit Deshmukh',
     };
 
     const availableSeats = [
@@ -41,9 +42,10 @@ describe('Offboarding & Handover UI (F16) and Bulk Actions (F15)', () => {
       );
 
       expect(screen.getByTestId('offboard-drawer')).toBeTruthy();
-      expect(screen.getByText('Offboard employee')).toBeTruthy();
-      expect(screen.getByText(/Company Data & Immediate Revocation Notice/i)).toBeTruthy();
-      expect(screen.getByText(/All leads, contacts, and card analytics belong strictly to the company/i)).toBeTruthy();
+      expect(screen.getByText('Did Rohit Deshmukh leave the company?')).toBeTruthy();
+      expect(screen.getByText('What happens')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Record that Rohit left' })).toBeTruthy();
+      expect(screen.getByText(/leads and the numbers stay with the company/i)).toBeTruthy();
       expect(screen.getByTestId('option-deactivated-message')).toBeTruthy();
       expect(screen.getByTestId('option-redirect-successor')).toBeTruthy();
       expect(screen.getByTestId('option-redirect-company')).toBeTruthy();
@@ -81,6 +83,9 @@ describe('Offboarding & Handover UI (F16) and Bulk Actions (F15)', () => {
         />
       );
 
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('option-deactivated-message'));
+      });
       const submitButton = screen.getByTestId('confirm-offboard-button');
       await act(async () => {
         fireEvent.click(submitButton);
@@ -88,7 +93,7 @@ describe('Offboarding & Handover UI (F16) and Bulk Actions (F15)', () => {
 
       expect(apiClient.offboardSeat).toHaveBeenCalledWith(tenantId, seat.id, {
         visitorAction: 'deactivated_message',
-        customMessage: 'This employee is no longer with the company.',
+        customMessage: 'This person is no longer with the company.',
       });
       expect(onSuccess).toHaveBeenCalledWith(mockSummary);
       expect(onClose).toHaveBeenCalled();
@@ -175,13 +180,13 @@ describe('Offboarding & Handover UI (F16) and Bulk Actions (F15)', () => {
       render(<HandoverSummaryModal summary={summary} isOpen={true} onClose={onClose} />);
 
       expect(screen.getByTestId('handover-summary-modal')).toBeTruthy();
-      expect(screen.getByText(/Offboarding & Handover Complete/i)).toBeTruthy();
-      expect(screen.getByText(/3 sessions revoked \(< 1 min SLA\)/i)).toBeTruthy();
+      expect(screen.getByText(/Priya Patel has left. Nothing was lost./i)).toBeTruthy();
+      expect(screen.getByText(/signed out of 3 devices/i)).toBeTruthy();
       expect(screen.getByTestId('leads-retained-count').textContent).toBe('35');
       expect(screen.getByText('850')).toBeTruthy();
       expect(screen.getByText('110')).toBeTruthy();
       expect(screen.getByText('42')).toBeTruthy();
-      expect(screen.getByText(/Handover generated in 55ms/i)).toBeTruthy();
+      expect(screen.getByText(/Recorded at/i)).toBeTruthy();
 
       fireEvent.click(screen.getByRole('button', { name: 'Done' }));
       expect(onClose).toHaveBeenCalled();

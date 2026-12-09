@@ -53,6 +53,7 @@ export const SeatsFeature: React.FC<SeatsFeatureProps> = ({
     id: string;
     title: string;
     personId?: string | null;
+    personName?: string | null;
   } | null>(null);
   const [activeHandoverSummary, setActiveHandoverSummary] = useState<HandoverSummaryResponse | null>(
     null
@@ -151,7 +152,7 @@ export const SeatsFeature: React.FC<SeatsFeatureProps> = ({
       }
       await loadData();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Could not add the seat. Try again.');
+      setError(err instanceof Error ? err.message : 'Could not add this person. Try again.');
       throw err;
     }
   };
@@ -170,7 +171,7 @@ export const SeatsFeature: React.FC<SeatsFeatureProps> = ({
       await apiClient.updateSeat(tenantId, seatId, { status });
       await loadData();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to update seat status');
+      setError(err instanceof Error ? err.message : 'Could not change this card. Try again.');
     }
   };
 
@@ -178,8 +179,8 @@ export const SeatsFeature: React.FC<SeatsFeatureProps> = ({
     const target = seats.find((s) => s.id === seatId);
     setOffboardTargetSeat(
       target
-        ? { id: target.id, title: target.title, personId: target.personId }
-        : { id: seatId, title: 'Seat' }
+        ? { id: target.id, title: target.title, personId: target.personId, personName: target.displayName }
+        : { id: seatId, title: 'Card' }
     );
   };
 
@@ -196,23 +197,23 @@ export const SeatsFeature: React.FC<SeatsFeatureProps> = ({
       setSelectedSeatIds([]);
       await loadData();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Bulk action failed');
+      setError(err instanceof Error ? err.message : 'That did not work for everyone selected. Try again.');
     }
   };
 
   return (
     <div className={className} data-testid="seats-feature-container">
       {/* M3 Employees Top Action Bar */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-white/5 pb-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setIsImportModalOpen(true)}
             data-testid="import-employees-button"
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-white/10 px-4 text-xs font-semibold text-white hover:bg-white/20 transition-colors"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-line-strong bg-surface px-4 text-sm font-semibold text-ink hover:bg-selected"
           >
-            <UploadCloud className="h-4 w-4 text-[#f37021]" />
-            <span>Import employees (CSV / XLSX)</span>
+            <UploadCloud className="h-4 w-4" aria-hidden="true" />
+            <span>Import a spreadsheet</span>
           </button>
 
           {seats.length > 0 && (
@@ -226,13 +227,13 @@ export const SeatsFeature: React.FC<SeatsFeatureProps> = ({
                 }
               }}
               data-testid="select-all-seats-button"
-              className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 text-xs font-medium text-white/80 hover:bg-white/10 transition-colors"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-line px-3.5 text-sm font-medium text-ink hover:bg-selected"
             >
-              <CheckSquare className="h-4 w-4 text-white/60" />
+              <CheckSquare className="h-4 w-4 text-muted" aria-hidden="true" />
               <span>
                 {selectedSeatIds.length > 0
-                  ? `Deselect all (${selectedSeatIds.length})`
-                  : 'Select all for bulk edit'}
+                  ? `Clear selection (${selectedSeatIds.length})`
+                  : 'Select everyone'}
               </span>
             </button>
           )}
@@ -303,11 +304,11 @@ export const SeatsFeature: React.FC<SeatsFeatureProps> = ({
         <OffboardDrawer
           tenantId={tenantId}
           seat={offboardTargetSeat}
-          availableSeats={seats.map((s) => ({ id: s.id, title: s.title }))}
+          availableSeats={seats.filter((s) => s.status !== 'offboarded').map((s) => ({ id: s.id, title: s.title, name: s.displayName }))}
           isOpen={Boolean(offboardTargetSeat)}
           onClose={() => setOffboardTargetSeat(null)}
           onSuccess={(summary) => {
-            setActiveHandoverSummary(summary);
+            setActiveHandoverSummary({ ...summary, offboardedPersonName: offboardTargetSeat.personName || summary.offboardedPersonName || undefined });
             loadData();
           }}
         />

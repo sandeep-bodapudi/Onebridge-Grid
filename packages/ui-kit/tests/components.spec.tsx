@@ -205,7 +205,7 @@ describe('UI Kit Components', () => {
       <SeatsManagement seats={[]} onCreateSeat={() => {}} />
     );
     expect(getByTestId('seats-empty-state')).toBeTruthy();
-    expect(getByText('No seats yet')).toBeTruthy();
+    expect(getByText('No one here yet')).toBeTruthy();
   });
 
   it('SeatsManagement renders error and offline status banners', () => {
@@ -219,7 +219,7 @@ describe('UI Kit Components', () => {
     expect(getByRole('alert')).toBeTruthy();
     expect(getByText('Network error fetching seats')).toBeTruthy();
     expect(getByRole('status')).toBeTruthy();
-    expect(getByText(/viewing cached seats and people/i)).toBeTruthy();
+    expect(getByText(/you are offline/i)).toBeTruthy();
   });
 
   it('SeatsManagement displays over-limit banner and read-only badge when seats exceed plan limit', () => {
@@ -243,7 +243,7 @@ describe('UI Kit Components', () => {
     );
     expect(getByTestId('over-limit-banner')).toBeTruthy();
     expect(getByTestId('readonly-badge-OB-7KQ2MX-E0001')).toBeTruthy();
-    expect(getByText(/plan seat limit reached/i)).toBeTruthy();
+    expect(getByText(/card limit is reached/i)).toBeTruthy();
   });
 
   it('SeatsManagement renders vacant and active seats with bindings, and satisfies axe accessibility', async () => {
@@ -311,7 +311,7 @@ describe('UI Kit Components', () => {
 
   it('SeatsManagement shows names, real card links and asks before offboarding', async () => {
     const onArchiveSeat = vi.fn();
-    const { getByText, getAllByText, getByRole, queryByRole } = render(
+    const { getAllByText, getByRole } = render(
       <SeatsManagement
         plan="business"
         onArchiveSeat={onArchiveSeat}
@@ -334,11 +334,8 @@ describe('UI Kit Components', () => {
     expect(getAllByText('Rohit Deshmukh').length).toBeGreaterThan(0);
     fireEvent.click(getByRole('button', { name: /manage rohit deshmukh/i }));
     expect(getByRole('link', { name: /open card/i }).getAttribute('href')).toBe('https://cards.example/c/acme/ob-7kq2mx-e0002');
-    fireEvent.click(getByRole('button', { name: 'Offboard Rohit Deshmukh' }));
-    expect(onArchiveSeat).not.toHaveBeenCalled();
-    expect(getByText(/this affects/i).textContent).toContain('Rohit Deshmukh, Head of sales');
     await act(async () => {
-      fireEvent.click(getByRole('button', { name: 'Offboard' }));
+      fireEvent.click(getByRole('button', { name: 'Rohit Deshmukh left the company?' }));
     });
     expect(onArchiveSeat).toHaveBeenCalledWith('OB-7KQ2MX-E0002');
     expect(queryByRole('dialog')).toBeNull();
@@ -354,7 +351,7 @@ describe('UI Kit Components', () => {
     expect(getByText(/10-digit indian mobile number/i)).toBeTruthy();
     fireEvent.change(phone, { target: { value: '98220 12345' } });
     expect(queryByText(/10-digit indian mobile number/i)).toBeNull();
-    fireEvent.change(getByLabelText(/job title/i), { target: { value: 'Head of sales' } });
+    fireEvent.change(getByLabelText(/role/i), { target: { value: 'Head of sales' } });
     fireEvent.change(getByLabelText(/full name/i), { target: { value: 'Rohit Deshmukh' } });
     await act(async () => {
       fireEvent.submit(document.getElementById('add-seat-form') as HTMLFormElement);

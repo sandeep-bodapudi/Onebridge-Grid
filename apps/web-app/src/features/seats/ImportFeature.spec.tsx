@@ -17,7 +17,7 @@ describe('ImportModal and ImportPreview (F15)', () => {
     render(<ImportModal tenantId={tenantId} isOpen={true} onClose={() => {}} />);
 
     expect(screen.getByTestId('import-modal-overlay')).toBeTruthy();
-    expect(screen.getByText('Import employees')).toBeTruthy();
+    expect(screen.getByText('Import a spreadsheet')).toBeTruthy();
     expect(screen.getByTestId('import-dropzone')).toBeTruthy();
     expect(screen.getByTestId('download-csv-template')).toBeTruthy();
     expect(screen.getByTestId('download-xlsx-template')).toBeTruthy();
@@ -132,7 +132,7 @@ describe('ImportModal and ImportPreview (F15)', () => {
       expect(screen.getByTestId('plan-capacity-alert')).toBeTruthy();
     });
 
-    expect(screen.getByText(/Plan seat limit exceeded/i)).toBeTruthy();
+    expect(screen.getByText(/more cards than your plan allows/i)).toBeTruthy();
   });
 
   it('confirms import and renders completion summary', async () => {

@@ -22,6 +22,15 @@ describe('F15 CSV/XLSX Import Sanitizer & Security', () => {
 });
 
 describe('F15 CSV/XLSX Parser & Duplicate Detection', () => {
+  it('accepts common headings such as Full name, Role and Phone', async () => {
+    const csv = ['Full name,Role,Phone', 'Neha Kulkarni,Regional Manager,9822011111'].join('\n');
+    const result = await parseEmployeeImportBuffer(Buffer.from(csv, 'utf-8'), 'people.csv');
+    expect(result.validRows).toBe(1);
+    expect(result.previewRows[0].name).toBe('Neha Kulkarni');
+    expect(result.previewRows[0].designation).toBe('Regional Manager');
+    expect(result.previewRows[0].mobile).toBe('+919822011111');
+  });
+
   it('parses valid CSV data and normalizes phone numbers to E.164', async () => {
     const csvContent = [
       'name,designation,department,branch,team,manager,mobile,whatsapp,email',

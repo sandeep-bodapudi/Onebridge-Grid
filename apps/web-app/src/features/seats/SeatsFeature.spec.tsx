@@ -38,7 +38,7 @@ describe('SeatsFeature Component', () => {
     });
 
     expect(screen.getByTestId('seats-empty-state')).toBeTruthy();
-    expect(screen.getByText('No seats yet')).toBeTruthy();
+    expect(screen.getByText('No one here yet')).toBeTruthy();
   });
 
   it('renders seats cards, over-limit read-only banner, and vacant seat', async () => {

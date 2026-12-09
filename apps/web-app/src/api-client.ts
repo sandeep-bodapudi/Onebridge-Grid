@@ -1012,22 +1012,25 @@ export const apiClient = {
   },
 
   async importSeats(tenantId: string, file: File | Blob, filename: string): Promise<ImportPreviewResponse> {
-    const formData = new FormData();
-    formData.append('file', file, filename);
+    // The service takes the file as base64 inside a JSON body.
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
     const headers: Record<string, string> = {
       'X-Tenant-Id': tenantId,
+      'Content-Type': 'application/json',
     };
     if (inMemoryAccessToken) headers['Authorization'] = `Bearer ${inMemoryAccessToken}`;
 
     const res = await fetch(`${ORGANIZATION_API_URL}/orgs/${tenantId}/seats:import`, {
       method: 'POST',
       headers,
-      body: formData,
+      body: JSON.stringify({ fileBase64: btoa(binary), filename }),
       credentials: 'include',
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.detail || err.title || 'Failed to upload import file');
+      throw new Error(err.detail || err.message || err.title || 'We could not read that file. Check it and try again.');
     }
     return res.json();
   },

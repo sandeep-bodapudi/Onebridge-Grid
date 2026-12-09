@@ -64,7 +64,7 @@ const Field: React.FC<{ id: string; text: string; children: React.ReactNode; hin
       {text}
     </label>
     {children}
-    {hint ? <p className="text-xs text-warm-paper/50 mt-1">{hint}</p> : null}
+    {hint ? <p className="text-xs text-muted mt-1">{hint}</p> : null}
   </div>
 );
 

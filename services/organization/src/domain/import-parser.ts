@@ -96,6 +96,18 @@ export async function parseEmployeeImportBuffer(
     const key = raw.toLowerCase().replace(/[\s_-]+/g, '');
     normalizedHeaderMap.set(key, colNum);
   });
+  // Common headings people use in their own spreadsheets, mapped to ours. A heading we already
+  // have is never overridden.
+  const HEADING_ALIASES: Record<string, string[]> = {
+    name: ['fullname', 'employeename', 'personname'],
+    designation: ['role', 'title', 'jobtitle', 'position'],
+    mobile: ['phone', 'mobilenumber', 'phonenumber', 'contactnumber'],
+  };
+  for (const [standard, aliases] of Object.entries(HEADING_ALIASES)) {
+    if (normalizedHeaderMap.has(standard)) continue;
+    const found = aliases.find((alias) => normalizedHeaderMap.has(alias));
+    if (found) normalizedHeaderMap.set(standard, normalizedHeaderMap.get(found) as number);
+  }
 
   const standardColumnKeys = ['name', 'designation', 'mobile'];
   const columnsFound: string[] = [];

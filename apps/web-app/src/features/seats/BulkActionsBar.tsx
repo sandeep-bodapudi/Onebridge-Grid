@@ -45,19 +45,19 @@ export const BulkActionsBar: React.FC<BulkActionsBarProps> = ({
       {/* Floating Bottom Bar */}
       <div
         role="region"
-        aria-label="Bulk actions toolbar"
-        className={`fixed bottom-6 left-1/2 z-40 -translate-x-1/2 rounded-2xl border border-white/20 bg-[#1a191a]/95 px-5 py-3 shadow-2xl backdrop-blur-md ${className}`}
+        aria-label="Actions for everyone selected"
+        className={`fixed bottom-6 left-1/2 z-40 -translate-x-1/2 rounded-2xl border border-line-strong bg-surface/95 px-5 py-3 shadow-2xl backdrop-blur-md ${className}`}
         data-testid="bulk-actions-bar"
       >
         <div className="flex flex-wrap items-center gap-3 text-xs">
-          <div className="flex items-center gap-2 border-r border-white/10 pr-3">
-            <span className="font-bold text-[#f37021]">{selectedSeatIds.length}</span>
-            <span className="text-white/80">selected</span>
+          <div className="flex items-center gap-2 border-r border-line pr-3">
+            <span className="font-bold text-ink">{selectedSeatIds.length}</span>
+            <span className="text-ink">selected</span>
             <button
               type="button"
               onClick={onClearSelection}
               aria-label="Clear selection"
-              className="flex h-7 w-7 items-center justify-center rounded-full text-white/50 hover:bg-white/10 hover:text-white"
+              className="flex h-7 w-7 items-center justify-center rounded-full text-muted hover:bg-selected hover:text-ink"
             >
               <X className="h-4 w-4" />
             </button>
@@ -68,10 +68,10 @@ export const BulkActionsBar: React.FC<BulkActionsBarProps> = ({
             type="button"
             onClick={() => setActiveDialog('change_template')}
             disabled={isExecuting}
-            className="flex min-h-[44px] items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white hover:bg-white/10"
+            className="flex min-h-[44px] items-center gap-1.5 rounded-lg border border-line bg-selected px-3 py-2 text-ink hover:bg-selected"
             data-testid="bulk-action-template"
           >
-            <Layers className="h-4 w-4 text-[#f37021]" />
+            <Layers className="h-4 w-4 text-ink" />
             Template
           </button>
 
@@ -79,10 +79,10 @@ export const BulkActionsBar: React.FC<BulkActionsBarProps> = ({
             type="button"
             onClick={() => setActiveDialog('move_branch')}
             disabled={isExecuting}
-            className="flex min-h-[44px] items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white hover:bg-white/10"
+            className="flex min-h-[44px] items-center gap-1.5 rounded-lg border border-line bg-selected px-3 py-2 text-ink hover:bg-selected"
             data-testid="bulk-action-branch"
           >
-            <MapPin className="h-4 w-4 text-[#f37021]" />
+            <MapPin className="h-4 w-4 text-ink" />
             Branch
           </button>
 
@@ -90,10 +90,10 @@ export const BulkActionsBar: React.FC<BulkActionsBarProps> = ({
             type="button"
             onClick={() => setActiveDialog('move_department')}
             disabled={isExecuting}
-            className="flex min-h-[44px] items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white hover:bg-white/10"
+            className="flex min-h-[44px] items-center gap-1.5 rounded-lg border border-line bg-selected px-3 py-2 text-ink hover:bg-selected"
             data-testid="bulk-action-department"
           >
-            <Building2 className="h-4 w-4 text-[#f37021]" />
+            <Building2 className="h-4 w-4 text-ink" />
             Department
           </button>
 
@@ -101,21 +101,21 @@ export const BulkActionsBar: React.FC<BulkActionsBarProps> = ({
             type="button"
             onClick={() => handleRun('resend_invites')}
             disabled={isExecuting}
-            className="flex min-h-[44px] items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white hover:bg-white/10"
+            className="flex min-h-[44px] items-center gap-1.5 rounded-lg border border-line bg-selected px-3 py-2 text-ink hover:bg-selected"
             data-testid="bulk-action-resend"
           >
-            <Send className="h-4 w-4 text-[#f37021]" />
-            Resend Invites
+            <Send className="h-4 w-4 text-ink" />
+            Resend invites
           </button>
 
           <button
             type="button"
             onClick={() => handleRun('deactivate')}
             disabled={isExecuting}
-            className="flex min-h-[44px] items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-950/30 px-3 py-2 text-red-300 hover:bg-red-900/40"
+            className="flex min-h-[44px] items-center gap-1.5 rounded-lg border -line-strong -line-strong px-3 py-2 text-status-lost-text hover:-line-strong"
             data-testid="bulk-action-deactivate"
           >
-            <UserX className="h-4 w-4 text-red-400" />
+            <UserX className="h-4 w-4 text-status-lost-text" />
             Deactivate
           </button>
         </div>
@@ -126,13 +126,13 @@ export const BulkActionsBar: React.FC<BulkActionsBarProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-page p-4 backdrop-blur-sm"
         >
-          <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#161516] p-6 shadow-2xl">
-            <h3 className="text-base font-bold text-white">
-              {activeDialog === 'change_template' && 'Change card template for selected seats'}
-              {activeDialog === 'move_branch' && 'Move selected seats to branch'}
-              {activeDialog === 'move_department' && 'Move selected seats to department'}
+          <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-2xl">
+            <h3 className="text-base font-bold text-ink">
+              {activeDialog === 'change_template' && 'Change the card design for everyone selected'}
+              {activeDialog === 'move_branch' && 'Move everyone selected to a branch'}
+              {activeDialog === 'move_department' && 'Move everyone selected to a department'}
             </h3>
 
             <div className="mt-4">
@@ -140,7 +140,7 @@ export const BulkActionsBar: React.FC<BulkActionsBarProps> = ({
                 <select
                   value={selectedTemplate}
                   onChange={(e) => setSelectedTemplate(e.target.value)}
-                  className="min-h-[44px] w-full rounded-lg border border-white/20 bg-black/40 px-3 py-2 text-sm text-white"
+                  className="min-h-[44px] w-full rounded-lg border border-line-strong bg-page px-3 py-2 text-sm text-ink"
                 >
                   <option value="classic-charcoal">Classic Charcoal</option>
                   <option value="modern-teal">Modern Teal</option>
@@ -157,7 +157,7 @@ export const BulkActionsBar: React.FC<BulkActionsBarProps> = ({
                 <select
                   value={selectedBranch}
                   onChange={(e) => setSelectedBranch(e.target.value)}
-                  className="min-h-[44px] w-full rounded-lg border border-white/20 bg-black/40 px-3 py-2 text-sm text-white"
+                  className="min-h-[44px] w-full rounded-lg border border-line-strong bg-page px-3 py-2 text-sm text-ink"
                 >
                   {branches.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -171,7 +171,7 @@ export const BulkActionsBar: React.FC<BulkActionsBarProps> = ({
                 <select
                   value={selectedDept}
                   onChange={(e) => setSelectedDept(e.target.value)}
-                  className="min-h-[44px] w-full rounded-lg border border-white/20 bg-black/40 px-3 py-2 text-sm text-white"
+                  className="min-h-[44px] w-full rounded-lg border border-line-strong bg-page px-3 py-2 text-sm text-ink"
                 >
                   {departments.map((d) => (
                     <option key={d.id} value={d.id}>
@@ -186,7 +186,7 @@ export const BulkActionsBar: React.FC<BulkActionsBarProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveDialog(null)}
-                className="min-h-[44px] rounded-lg border border-white/20 px-4 py-2 text-xs font-medium text-white hover:bg-white/10"
+                className="min-h-[44px] rounded-lg border border-line-strong px-4 py-2 text-xs font-medium text-ink hover:bg-selected"
               >
                 Cancel
               </button>
@@ -202,10 +202,10 @@ export const BulkActionsBar: React.FC<BulkActionsBarProps> = ({
                   }
                 }}
                 disabled={isExecuting}
-                className="flex min-h-[44px] items-center gap-2 rounded-lg bg-[#f37021] px-5 py-2 text-xs font-bold text-[#131213] hover:bg-[#e06214]"
+                className="flex min-h-[44px] items-center gap-2 rounded-lg bg-action px-5 py-2 text-xs font-bold text-on-action hover:bg-action-hover"
               >
                 {isExecuting && <Loader2 className="h-4 w-4 animate-spin" />}
-                Apply to {selectedSeatIds.length} seats
+                Apply to {selectedSeatIds.length} {selectedSeatIds.length === 1 ? 'person' : 'people'}
               </button>
             </div>
           </div>
