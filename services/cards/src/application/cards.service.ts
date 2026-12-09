@@ -626,9 +626,10 @@ export class CardsService {
     tenantId: string,
     cardId: string,
     transferToSeatId?: string
-  ): Promise<{ leadCount: number; viewsCount: number; savesCount: number; sharesCount: number }> {
+  ): Promise<{ leadCount: number; openFollowUpCount: number; viewsCount: number; savesCount: number; sharesCount: number }> {
     return TenantContext.run(tenantId, async () => {
       let leadCount = 0;
+      let openFollowUpCount = 0;
       let viewsCount = 0;
       let savesCount = 0;
       let sharesCount = 0;
@@ -637,12 +638,29 @@ export class CardsService {
         const leads = await this.leadRepo.listByCard(cardId);
         leadCount = leads.length;
 
+        openFollowUpCount = leads.filter((l) => l.followUpAt && l.status !== 'won' && l.status !== 'lost').length;
+
         if (transferToSeatId && leads.length > 0) {
+          const now = new Date();
           for (const lead of leads) {
+            // Notes and history stay with the lead; only the owner changes.
             lead.transferredToSeatId = transferToSeatId;
-            lead.updatedAt = new Date();
+            lead.updatedAt = now;
+            lead.lastActivityAt = now;
             await this.leadRepo.save(lead);
           }
+          // One message for the new owner listing what was handed over (counts only).
+          const toSeat = await this.seatReadModelRepo.findBySeatId(transferToSeatId);
+          await this.eventBus.publish({
+            eventId: ulid(),
+            type: 'lead.handed_over',
+            version: '1.0.0',
+            tenantId,
+            occurredAt: now.toISOString(),
+            correlationId: ulid(),
+            aggregateVersion: 1,
+            payload: { fromCardId: cardId, toSeatId: transferToSeatId, toPersonId: toSeat?.personId, leadCount, openFollowUps: openFollowUpCount },
+          });
         }
       }
 
@@ -655,6 +673,7 @@ export class CardsService {
 
       return {
         leadCount,
+        openFollowUpCount,
         viewsCount,
         savesCount,
         sharesCount,

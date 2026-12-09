@@ -22,6 +22,7 @@ export class NotificationEventSubscriber {
     bus.subscribe('lead.created', (e) => this.handleLeadCreated(e));
     bus.subscribe('lead.follow_up_due', (e) => this.handleLeadFollowUpDue(e));
     bus.subscribe('lead.daily_summary', (e) => this.handleLeadDailySummary(e));
+    bus.subscribe('lead.handed_over', (e) => this.handleLeadsHandedOver(e));
     bus.subscribe('invite.created', (e) => this.handleInviteCreated(e));
     bus.subscribe('message.sent', (e) => this.handleMessageSent(e));
     bus.subscribe('access_request.created', (e) => this.handleAccessRequest(e));
@@ -113,6 +114,25 @@ export class NotificationEventSubscriber {
         },
       },
       measureFrom: event.occurredAt,
+    });
+  }
+
+  /** Someone left and their leads moved to this person: one message, counts only. */
+  private async handleLeadsHandedOver(event: DomainEvent): Promise<void> {
+    const payload = event.payload as { toPersonId?: string; leadCount: number; openFollowUps: number };
+    if (!payload.toPersonId || !payload.leadCount) return;
+    const prefs = await this.notificationsService.getPreferences(event.tenantId, payload.toPersonId);
+    const content = renderNotification('leads_handed_over', prefs.locale, { leadCount: payload.leadCount, openFollowUps: payload.openFollowUps });
+    await this.notificationsService.dispatch(event.tenantId, {
+      recipientPersonId: payload.toPersonId,
+      category: 'lead',
+      title: content.title,
+      body: content.body,
+      data: { leadCount: payload.leadCount, openFollowUps: payload.openFollowUps },
+      actionUrl: '/leads',
+      channelsOverride: ['in_app', 'email'],
+      emailTemplate: 'leads_handed_over',
+      emailVars: { newLeads: payload.leadCount, dueToday: payload.openFollowUps },
     });
   }
 

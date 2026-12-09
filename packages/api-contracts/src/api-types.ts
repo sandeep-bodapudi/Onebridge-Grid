@@ -5906,6 +5906,8 @@ export interface components {
       visitorAction: components["schemas"]["OffboardVisitorAction"];
       redirectDestination?: string;
       leadsRetainedCount: number;
+      /** @description Leads handed over that still have a follow-up to do */
+      openFollowUpsCount?: number;
       leadsTransferredToSeatId?: string;
       analyticsSummary: components["schemas"]["HandoverAnalyticsSummary"];
       activeSessionsRevoked: number;

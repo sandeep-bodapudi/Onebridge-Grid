@@ -106,7 +106,7 @@ export class InternalCardsController {
       transferToSeatId?: string;
     },
     @Headers('x-service-key') serviceKey?: string
-  ): Promise<{ leadCount: number; viewsCount: number; savesCount: number; sharesCount: number }> {
+  ): Promise<{ leadCount: number; openFollowUpCount: number; viewsCount: number; savesCount: number; sharesCount: number }> {
     this.checkServiceKey(serviceKey);
     if (!body || !body.tenantId || !body.cardId) {
       throw new BadRequestException({

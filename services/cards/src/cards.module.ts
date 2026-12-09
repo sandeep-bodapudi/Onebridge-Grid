@@ -481,7 +481,18 @@ export class CardsModule implements OnModuleInit, OnModuleDestroy {
           sharebackService,
           config.webPublicUrl || 'https://grid.onebridge.in',
           undefined,
-          eventBus
+          eventBus,
+          async (tenantId: string) => {
+            try {
+              const res = await fetch(
+                `${(config.identityApiUrl || 'http://localhost:4001').replace(/\/+$/, '')}/internal/orgs/${encodeURIComponent(tenantId)}/admins`,
+                { headers: { 'x-service-key': config.internalServiceKey || '' }, signal: AbortSignal.timeout(5000) }
+              );
+              return res.ok ? (((await res.json()) as { personIds?: string[] }).personIds ?? []) : [];
+            } catch {
+              return [];
+            }
+          }
         ),
       inject: [
         MongoCompanyProfileRepository,

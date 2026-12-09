@@ -618,7 +618,7 @@ export const CompanyPageFeature: React.FC<CompanyPageFeatureProps> = ({ tenantId
                   value={settings.enquiryRouting.defaultSeatId ?? ''}
                   onChange={(e) => update({ enquiryRouting: { ...settings.enquiryRouting, defaultSeatId: e.target.value || undefined } })}
                 >
-                  <option value="">First published card</option>
+                  <option value="">Owners and admins</option>
                   {published.map((c) => (
                     <option key={c.id} value={c.seatId || c.id}>
                       {c.name || 'Unnamed card'}

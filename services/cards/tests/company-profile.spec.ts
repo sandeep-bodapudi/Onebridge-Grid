@@ -93,6 +93,8 @@ describe('CompanyProfileService (F26)', () => {
     if (mongod) await mongod.stop();
   });
 
+  let ctx: { cardRepo: MongoCardRepository; orgRepo: MongoOrgReadModelRepository; seatRepo: MongoSeatReadModelRepository; branchRepo: MongoBranchReadModelRepository; shareback: SharebackService };
+
   beforeEach(async () => {
     const db = handle._getInternalDb();
     await Promise.all(
@@ -114,6 +116,7 @@ describe('CompanyProfileService (F26)', () => {
       new InMemoryEventBus(),
       new FakeLeadNotifier()
     );
+    ctx = { cardRepo, orgRepo, seatRepo, branchRepo, shareback };
     service = new CompanyProfileService(
       new MongoCompanyProfileRepository(handle),
       cardRepo,
@@ -204,6 +207,32 @@ describe('CompanyProfileService (F26)', () => {
     expect(first.source).toBe('company_enquiry');
     expect(first.sourceTag).toBe('TMT bars');
     expect(JSON.stringify(first)).not.toContain('9822012345'); // stored encrypted
+  });
+
+  it('sends enquiries with no named contact to the owners and admins, not just the first card', async () => {
+    await TenantContext.run(TENANT, () =>
+      ctx.seatRepo.upsertIfNewer({ seatId: 'OB-7KQ2MX-E0002', tenantId: TENANT, title: 'Sales', status: 'active', personId: 'person-admin', aggregateVersion: 2, updatedAt: NOW })
+    );
+    const routed = new CompanyProfileService(
+      new MongoCompanyProfileRepository(handle),
+      ctx.cardRepo,
+      ctx.orgRepo,
+      ctx.seatRepo,
+      ctx.branchRepo,
+      new MongoAnalyticsEventRepository(handle),
+      ctx.shareback,
+      'https://grid.example.test',
+      () => new Date(NOW),
+      undefined,
+      async () => ['person-admin']
+    );
+    const res = await routed.submitEnquiry('acme-steels', { name: 'Meera Nair', phone: '9822099999', consent: true });
+    expect(res.cardId).toBe('OB-7KQ2MX-E0002'); // the admin's card, not the first card (E0001)
+    expect((await routed.getEnquiryRoute(TENANT)).seatId).toBe('OB-7KQ2MX-E0002');
+    // a named contact still wins
+    await routed.updateSettings(TENANT, 'owner', { enquiryRouting: { defaultSeatId: 'OB-7KQ2MX-E0001', branchSeats: {} } });
+    const named = await routed.submitEnquiry('acme-steels', { name: 'Ravi Teja', phone: '9822088888', consent: true });
+    expect(named.cardId).toBe('OB-7KQ2MX-E0001');
   });
 
   it('refuses enquiries without consent', async () => {

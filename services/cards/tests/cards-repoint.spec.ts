@@ -9,6 +9,7 @@ import { FakeRevalidationNotifier } from '../src/infrastructure/revalidation-not
 import { MongoCardRepository } from '../src/infrastructure/mongo-card.repository.js';
 import { MongoShortLinkRepository } from '../src/infrastructure/mongo-short-link.repository.js';
 import { MongoLeadRepository } from '../src/infrastructure/mongo-lead.repository.js';
+import type { LeadProps } from '../src/domain/lead.js';
 import { MongoAnalyticsEventRepository } from '../src/infrastructure/mongo-analytics-event.repository.js';
 
 describe('F16 Offboarding Cards Repoint & Lead Handover (Internal Cards API)', () => {
@@ -190,6 +191,7 @@ describe('F16 Offboarding Cards Repoint & Lead Handover (Internal Cards API)', (
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
       leadCount: 1,
+      openFollowUpCount: 0,
       viewsCount: 1,
       savesCount: 1,
       sharesCount: 0,
@@ -198,6 +200,46 @@ describe('F16 Offboarding Cards Repoint & Lead Handover (Internal Cards API)', (
     // Verify lead was transferred
     const lead = await TenantContext.run(TENANT_A, () => leadRepo.findById('LEAD-101'));
     expect(lead?.transferredToSeatId).toBe(SEAT_SUCCESSOR);
+  });
+
+  it('hands over open follow-ups with their history, and sends the new owner one message', async () => {
+    const SEAT_LEAVING = 'SEAT-LEAVING-FOLLOWUP';
+    const handed: Array<{ payload: Record<string, unknown> }> = [];
+    eventBus.subscribe('lead.handed_over', async (e) => void handed.push(e as unknown as { payload: Record<string, unknown> }));
+    await TenantContext.run(TENANT_A, async () => {
+      for (const [id, patch] of [
+        ['LEAD-F1', { status: 'contacted', followUpAt: new Date('2026-11-01T05:00:00.000Z') }],
+        ['LEAD-F2', { status: 'won', followUpAt: new Date('2026-11-01T05:00:00.000Z') }],
+        ['LEAD-F3', { status: 'new' }],
+      ] as const) {
+        await leadRepo.save({
+          id,
+          tenantId: TENANT_A,
+          cardId: SEAT_LEAVING,
+          ownerSeatId: SEAT_LEAVING,
+          name: 'Demo Lead',
+          phone: '+919000000000',
+          phoneBlindIndex: `blind-${id}`,
+          consent: true,
+          source: 'shareback',
+          createdAt: new Date('2026-10-01T05:00:00.000Z'),
+          updatedAt: new Date('2026-10-01T05:00:00.000Z'),
+          ...patch,
+        } as unknown as LeadProps);
+      }
+    });
+    const res = await request(app.getHttpServer())
+      .post('/internal/cards/handover-leads')
+      .set('x-service-key', SERVICE_KEY)
+      .send({ tenantId: TENANT_A, cardId: SEAT_LEAVING, transferToSeatId: SEAT_SUCCESSOR });
+    expect(res.body).toMatchObject({ leadCount: 3, openFollowUpCount: 1 });
+    const kept = await TenantContext.run(TENANT_A, () => leadRepo.findById('LEAD-F1'));
+    expect(kept?.transferredToSeatId).toBe(SEAT_SUCCESSOR);
+    expect(kept?.status).toBe('contacted');
+    expect(kept?.followUpAt).toEqual(new Date('2026-11-01T05:00:00.000Z'));
+    expect(handed).toHaveLength(1);
+    expect(handed[0].payload).toMatchObject({ fromCardId: SEAT_LEAVING, toSeatId: SEAT_SUCCESSOR, leadCount: 3, openFollowUps: 1 });
+    expect(JSON.stringify(handed[0].payload)).not.toContain('Demo Lead');
   });
 
   it('serves neutral offboarded visitor view with custom departure message and zero personal contacts for deactivated cards', async () => {

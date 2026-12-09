@@ -14,6 +14,7 @@ export interface HandoverLeadsRequest {
 
 export interface HandoverStats {
   leadCount: number;
+  openFollowUpCount?: number;
   viewsCount: number;
   savesCount: number;
   sharesCount: number;

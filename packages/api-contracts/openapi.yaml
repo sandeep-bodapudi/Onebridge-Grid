@@ -6340,6 +6340,7 @@ components:
         visitorAction: { $ref: '#/components/schemas/OffboardVisitorAction' }
         redirectDestination: { type: string }
         leadsRetainedCount: { type: integer }
+        openFollowUpsCount: { type: integer, description: Leads handed over that still have a follow-up to do }
         leadsTransferredToSeatId: { type: string }
         analyticsSummary: { $ref: '#/components/schemas/HandoverAnalyticsSummary' }
         activeSessionsRevoked: { type: integer }

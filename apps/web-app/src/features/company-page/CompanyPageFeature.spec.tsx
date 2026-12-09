@@ -94,7 +94,7 @@ describe('CompanyPageFeature (F26)', () => {
     const { container } = render(<CompanyPageFeature tenantId={tenantId} organization={org} />);
     fireEvent.click(await screen.findByRole('tab', { name: /^Team/ }));
     const select = screen.getByLabelText('General enquiries') as HTMLSelectElement;
-    expect(Array.from(select.options).map((o) => o.text)).toEqual(['First published card', 'Sneha Reddy']);
+    expect(Array.from(select.options).map((o) => o.text)).toEqual(['Owners and admins', 'Sneha Reddy']);
     expect((await axe(container)).violations).toEqual([]);
   });
 

@@ -10,6 +10,7 @@ export interface HandoverSummaryDoc {
   visitorAction: OffboardVisitorAction;
   redirectDestination?: string;
   leadsRetainedCount: number;
+  openFollowUpsCount?: number;
   leadsTransferredToSeatId?: string;
   analyticsSummary: HandoverAnalyticsSummary;
   activeSessionsRevoked: number;

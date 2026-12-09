@@ -14,7 +14,8 @@ export type NotificationTemplateType =
   | 'security_alert'
   | 'lead_untouched_24h'
   | 'lead_follow_up_due'
-  | 'lead_daily_summary';
+  | 'lead_daily_summary'
+  | 'leads_handed_over';
 
 export interface RenderedNotification {
   title: string;
@@ -95,6 +96,10 @@ const enTemplates: Record<NotificationTemplateType, (p: TemplateParams) => Rende
       .filter(Boolean)
       .join(', '),
   }),
+  leads_handed_over: (p) => ({
+    title: 'Leads handed over to you',
+    body: `${p.leadCount} ${p.leadCount === 1 ? 'lead' : 'leads'} handed over to you${p.openFollowUps ? `, ${p.openFollowUps} with a follow-up to do` : ''}`,
+  }),
 };
 
 const hiTemplates: Record<NotificationTemplateType, (p: TemplateParams) => RenderedNotification> = {
@@ -163,6 +168,10 @@ const hiTemplates: Record<NotificationTemplateType, (p: TemplateParams) => Rende
   lead_daily_summary: (p) => ({
     title: 'आज सुबह आपकी लीड',
     body: [p.newLeads ? `कल ${p.newLeads} नई लीड` : '', p.dueToday ? `आज ${p.dueToday} फ़ॉलो-अप बाकी` : ''].filter(Boolean).join(', '),
+  }),
+  leads_handed_over: (p) => ({
+    title: 'लीड आपको सौंपी गईं',
+    body: `${p.leadCount} लीड आपको सौंपी गईं${p.openFollowUps ? `, ${p.openFollowUps} में फ़ॉलो-अप बाकी है` : ''}`,
   }),
 };
 

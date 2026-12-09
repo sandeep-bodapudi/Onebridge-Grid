@@ -37,7 +37,7 @@ export interface DispatchInput {
   /** A WhatsApp message sent with an approved template instead of the plain title and body. */
   whatsApp?: { template: string; params: Record<string, unknown> };
   /** Which email to send for this alert. Default: the new lead email. */
-  emailTemplate?: 'new_lead' | 'follow_up_reminder' | 'daily_summary';
+  emailTemplate?: 'new_lead' | 'follow_up_reminder' | 'daily_summary' | 'leads_handed_over';
   emailVars?: { newLeads?: number; dueToday?: number };
   /** When the thing that caused this alert happened. The time to the provider's answer is logged (no personal data). */
   measureFrom?: string;

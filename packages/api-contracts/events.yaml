@@ -866,6 +866,27 @@ components:
             newYesterday: { type: integer }
             dueToday: { type: integer }
         aggregateVersion: { type: integer }
+    LeadsHandedOverEvent:
+      description: "A person's leads moved to someone else when they left (ids and counts only)."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "lead.handed_over" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [fromCardId, toSeatId, leadCount, openFollowUps]
+          properties:
+            fromCardId: { type: string }
+            toSeatId: { type: string }
+            toPersonId: { type: string }
+            leadCount: { type: integer }
+            openFollowUps: { type: integer }
+        aggregateVersion: { type: integer }
     MemberRegisteredEvent:
       description: "N01. A person created a member profile (IDs only)."
       type: object

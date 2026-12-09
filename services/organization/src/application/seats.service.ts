@@ -23,7 +23,7 @@ import { BulkJobDoc } from '../domain/bulk-job.js';
 import { MongoCustomFieldRepository } from '../infrastructure/mongo-custom-field.repository.js';
 import { CustomFieldDoc } from '../domain/custom-field.js';
 import { IdentityInternalClient } from '../infrastructure/identity-internal.client.js';
-import { CardsOffboardingClient } from '../infrastructure/cards-offboarding.client.js';
+import { CardsOffboardingClient, HandoverStats } from '../infrastructure/cards-offboarding.client.js';
 import { MongoHandoverSummaryRepository } from '../infrastructure/mongo-handover-summary.repository.js';
 import { HandoverSummaryDoc } from '../domain/handover-summary.js';
 import type {
@@ -830,6 +830,7 @@ export class SeatsService {
           visitorAction: existingSummary.visitorAction,
           redirectDestination: existingSummary.redirectDestination,
           leadsRetainedCount: existingSummary.leadsRetainedCount,
+          openFollowUpsCount: existingSummary.openFollowUpsCount,
           leadsTransferredToSeatId: existingSummary.leadsTransferredToSeatId,
           analyticsSummary: existingSummary.analyticsSummary,
           activeSessionsRevoked: existingSummary.activeSessionsRevoked,
@@ -891,7 +892,7 @@ export class SeatsService {
 
     // 2. Transfer leads to successor / manager if requested
     const targetLeadSeatId = input.transferLeadsToSeatId || input.successorSeatId;
-    let handoverStats = { leadCount: 0, viewsCount: 0, savesCount: 0, sharesCount: 0 };
+    let handoverStats: HandoverStats = { leadCount: 0, openFollowUpCount: 0, viewsCount: 0, savesCount: 0, sharesCount: 0 };
     if (this.cardsOffboardingClient) {
       try {
         handoverStats = await this.cardsOffboardingClient.handoverLeads({
@@ -945,6 +946,7 @@ export class SeatsService {
       visitorAction: input.visitorAction,
       redirectDestination,
       leadsRetainedCount: handoverStats.leadCount,
+      openFollowUpsCount: handoverStats.openFollowUpCount ?? 0,
       leadsTransferredToSeatId: targetLeadSeatId,
       analyticsSummary: {
         totalCardViews: handoverStats.viewsCount,
@@ -1018,6 +1020,7 @@ export class SeatsService {
       visitorAction: summaryDoc.visitorAction,
       redirectDestination: summaryDoc.redirectDestination,
       leadsRetainedCount: summaryDoc.leadsRetainedCount,
+      openFollowUpsCount: summaryDoc.openFollowUpsCount,
       leadsTransferredToSeatId: summaryDoc.leadsTransferredToSeatId,
       analyticsSummary: summaryDoc.analyticsSummary,
       activeSessionsRevoked: summaryDoc.activeSessionsRevoked,
@@ -1081,6 +1084,7 @@ export class SeatsService {
       visitorAction: summary.visitorAction,
       redirectDestination: summary.redirectDestination,
       leadsRetainedCount: summary.leadsRetainedCount,
+      openFollowUpsCount: summary.openFollowUpsCount,
       leadsTransferredToSeatId: summary.leadsTransferredToSeatId,
       analyticsSummary: summary.analyticsSummary,
       activeSessionsRevoked: summary.activeSessionsRevoked,

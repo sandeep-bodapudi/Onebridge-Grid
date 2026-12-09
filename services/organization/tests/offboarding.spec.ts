@@ -57,6 +57,7 @@ describe('F16 Employee Offboarding & Handover Summary (Organization Service)', (
     fakeCardsClient = new FakeCardsOffboardingClient();
     fakeCardsClient.stats = {
       leadCount: 5,
+      openFollowUpCount: 2,
       viewsCount: 42,
       savesCount: 12,
       sharesCount: 3,
@@ -214,6 +215,7 @@ describe('F16 Employee Offboarding & Handover Summary (Organization Service)', (
     expect(summary.offboardedPersonId).toBe(PERSON_ALICE);
     expect(summary.visitorAction).toBe('redirect_successor');
     expect(summary.leadsRetainedCount).toBe(5);
+    expect(summary.openFollowUpsCount).toBe(2);
     expect(summary.leadsTransferredToSeatId).toBe(SEAT_BOB);
     expect(summary.activeSessionsRevoked).toBe(2);
     expect(summary.analyticsSummary).toEqual({

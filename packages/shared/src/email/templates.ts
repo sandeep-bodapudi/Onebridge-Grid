@@ -13,7 +13,8 @@ export type EmailTemplate =
   | 'seat_invite'
   | 'new_lead'
   | 'follow_up_reminder'
-  | 'daily_summary';
+  | 'daily_summary'
+  | 'leads_handed_over';
 
 export type EmailLanguage = 'en' | 'hi';
 
@@ -110,6 +111,11 @@ const en: Strings = {
       .join(', '),
     note: 'You get this summary because you turned it on. You can turn it off in Settings, then Notifications.',
   }),
+  leads_handed_over: (v) => ({
+    subject: 'Leads handed over to you',
+    intro: `${v.newLeads} ${v.newLeads === 1 ? 'lead was' : 'leads were'} handed over to you${v.dueToday ? `, ${v.dueToday} with a follow-up to do` : ''}.`,
+    note: 'Their notes and history came with them. For their privacy, the details are only in your dashboard, never in email.',
+  }),
 };
 
 const hi: Strings = {
@@ -181,6 +187,11 @@ const hi: Strings = {
       .join(', '),
     note: 'आपने यह सारांश चालू किया है, इसलिए यह आ रहा है। इसे सेटिंग, फिर सूचनाओं में बंद कर सकते हैं।',
   }),
+  leads_handed_over: (v) => ({
+    subject: 'लीड आपको सौंपी गईं',
+    intro: `${v.newLeads} लीड आपको सौंपी गईं${v.dueToday ? `, ${v.dueToday} में फ़ॉलो-अप बाकी है` : ''}।`,
+    note: 'उनके नोट और इतिहास साथ आए हैं। निजता के लिए जानकारी सिर्फ़ डैशबोर्ड में होती है, ईमेल में नहीं।',
+  }),
 };
 
 const STRINGS: Record<EmailLanguage, Strings> = { en, hi };
@@ -205,7 +216,7 @@ export function renderEmail(template: EmailTemplate, to: string, vars: TemplateV
   const linkLabel =
     template === 'new_lead'
       ? language === 'hi' ? 'डैशबोर्ड खोलें' : 'Open your dashboard'
-      : template === 'follow_up_reminder' || template === 'daily_summary'
+      : template === 'follow_up_reminder' || template === 'daily_summary' || template === 'leads_handed_over'
         ? language === 'hi' ? 'लीड खोलें' : 'Open your leads'
         : language === 'hi' ? 'आमंत्रण खोलें' : 'Open the invite';
   const linkBlock = v.url

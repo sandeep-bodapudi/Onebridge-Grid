@@ -64,8 +64,22 @@ export class CompanyProfileService {
     private readonly publicBaseUrl: string,
     private readonly now: () => Date = () => new Date(),
     /** Announces company page changes (N03 search re-indexes the catalogue). */
-    private readonly eventBus?: { publish(event: unknown): Promise<void> }
+    private readonly eventBus?: { publish(event: unknown): Promise<void> },
+    /** The people who own or administer a company. Enquiries with no named contact go to them. */
+    private readonly adminPersonIds?: (tenantId: string) => Promise<string[]>
   ) {}
+
+  /** The default contact, else a card held by an owner or admin, else the first published card. */
+  private async fallbackCard<T extends { ownerId: string }>(tenantId: string, cards: T[]): Promise<T> {
+    const admins = new Set(this.adminPersonIds ? await this.adminPersonIds(tenantId).catch(() => []) : []);
+    if (admins.size) {
+      const seats = await this.seatRepo.listByTenant();
+      const adminSeatIds = new Set(seats.filter((s) => s.personId && admins.has(s.personId)).map((s) => s.seatId));
+      const found = cards.find((c) => adminSeatIds.has(c.ownerId));
+      if (found) return found;
+    }
+    return cards[0];
+  }
 
   private base(): string {
     return this.publicBaseUrl.replace(/\/+$/, '');
@@ -221,7 +235,7 @@ export class CompanyProfileService {
       const routed =
         (input.branchId && bySeat.get(profile.enquiryRouting.branchSeats[input.branchId] ?? '')) ||
         (profile.enquiryRouting.defaultSeatId && bySeat.get(profile.enquiryRouting.defaultSeatId)) ||
-        cards[0];
+        (await this.fallbackCard(org.tenantId, cards));
       const product = input.productId ? profile.products.find((p) => p.id === input.productId) : undefined;
       const branch = input.branchId ? branches.find((b) => b.branchId === input.branchId) : undefined;
       const message = str(input.message)?.slice(0, 1000);
@@ -286,7 +300,7 @@ export class CompanyProfileService {
       const bySeat = new Map(cards.map((c) => [c.ownerId, c]));
       const routed =
         (profile.enquiryRouting.defaultSeatId && bySeat.get(profile.enquiryRouting.defaultSeatId)) ||
-        cards[0];
+        (await this.fallbackCard(tenantId, cards));
       return {
         seatId: routed ? routed.ownerId : '',
         personId: null,
