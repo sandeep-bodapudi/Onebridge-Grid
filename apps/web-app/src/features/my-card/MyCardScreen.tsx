@@ -15,6 +15,8 @@ import {
   X,
 } from 'lucide-react';
 import { Button, cn } from '@onebridge/ui-kit';
+import type { LeadSummary } from '@onebridge/api-contracts';
+import { apiClient } from '../../api-client';
 import { generateOfflineQrSvg } from './qr-offline-generator';
 import { OfflineSyncQueue } from './offline-sync-queue';
 import { usePwaInstall } from './usePwaInstall';
@@ -30,6 +32,8 @@ export interface MyCardProps {
   email?: string;
   shortUrl: string;
   vcardUrl?: string;
+  /** The company this card belongs to; used to fetch the newest lead from the server while online. */
+  tenantId?: string;
   onSignOut?: () => void;
 }
 
@@ -43,6 +47,7 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
   email: _email,
   shortUrl,
   vcardUrl,
+  tenantId,
   onSignOut,
 }) => {
   const [isOnline, setIsOnline] = useState<boolean>(
@@ -60,6 +65,9 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
     Awaited<ReturnType<OfflineSyncQueue['getRecentLeads']>>
   >([]);
   const [isSyncing, setIsSyncing] = useState(false);
+  // The newest lead on this person's own cards, from the server (only while online).
+  const [serverNewest, setServerNewest] = useState<LeadSummary | null>(null);
+  const [markError, setMarkError] = useState<string | null>(null);
 
   // Quick Lead Capture Modal
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -96,10 +104,43 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
     setInstallDismissed(true);
     dismissBanner();
   };
-  const newest = recentLeads[0];
+  const localNewest = recentLeads[0];
+  // A lead that is already on the server is shown from there, so Mark contacted works on the real record.
+  // A lead still waiting on this phone is shown first, until it is sent.
+  const newest =
+    serverNewest && (!localNewest || localNewest.status === 'synced')
+      ? {
+          status: 'synced' as const,
+          leadData: { name: serverNewest.name, phone: serverNewest.phone, company: serverNewest.company, note: serverNewest.note },
+        }
+      : localNewest;
   const newestPhone = newest?.leadData?.phone?.replace(/[^\d+]/g, '');
   const newestWa = newestPhone?.replace(/^\+/, '');
   const newestFirst = (newest?.leadData?.name || 'visitor').split(' ')[0];
+
+  const loadServerNewest = useCallback(async () => {
+    if (!tenantId || (typeof navigator !== 'undefined' && !navigator.onLine)) return;
+    try {
+      const page = await apiClient.listLeadsPage({ owner: 'me', limit: 1 }, tenantId);
+      setServerNewest(page.items[0] ?? null);
+    } catch {
+      // Offline or signed out: the leads saved on this phone are still shown.
+    }
+  }, [tenantId]);
+
+  useEffect(() => {
+    void loadServerNewest();
+  }, [loadServerNewest]);
+
+  const markContacted = async () => {
+    if (!serverNewest || !tenantId) return;
+    setMarkError(null);
+    try {
+      setServerNewest(await apiClient.updateLead(serverNewest.id, { status: 'contacted' }, tenantId));
+    } catch {
+      setMarkError('Could not save. Check your connection and try again.');
+    }
+  };
 
   // Load offline queue status and generate QR
   const refreshQueueStatus = useCallback(async () => {
@@ -307,6 +348,20 @@ export const MyCardScreen: React.FC<MyCardProps> = ({
                   WhatsApp
                 </a>
               </div>
+              {serverNewest && newest.status === 'synced' ? (
+                serverNewest.status === 'new' ? (
+                  <button type="button" onClick={() => void markContacted()} className="min-h-[44px] flex items-center justify-center rounded-lg border border-line-strong text-sm font-semibold hover:bg-selected">
+                    Mark contacted
+                  </button>
+                ) : (
+                  <p className="text-sm text-muted">Marked as {serverNewest.status}.</p>
+                )
+              ) : null}
+              {markError ? (
+                <p role="alert" className="text-sm font-semibold text-status-lost-text">
+                  {markError}
+                </p>
+              ) : null}
             </>
           ) : (
             <p className="text-sm text-muted">No leads yet. When someone shares their details with you, they appear here.</p>

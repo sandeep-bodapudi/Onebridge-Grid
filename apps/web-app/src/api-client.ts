@@ -54,6 +54,7 @@ import type {
   CardSummary,
   OverviewStats,
   LeadSummary,
+  LeadNote,
   Notification,
   NotificationPreferences,
   PaginatedNotifications,
@@ -1778,10 +1779,50 @@ export const apiClient = {
     return this.cardsRequest<OverviewStats>('/stats/overview', { method: 'GET' }, tenantId, 'Could not load the overview');
   },
 
-  /** Prototype read-only leads list (flag demo_leads_panel); owners and admins only. */
+  /** The newest page of leads this person may see. */
   async listLeads(tenantId?: string): Promise<LeadSummary[]> {
     const data = await this.cardsRequest<{ items: LeadSummary[] }>('/leads', { method: 'GET' }, tenantId, 'Could not load leads');
     return data.items || [];
+  },
+
+  /** One page of leads. `owner: 'me'` limits the list to the caller's own cards, even for admins. */
+  async listLeadsPage(
+    query: { status?: string; due?: string; owner?: 'me' | 'all'; limit?: number; cursor?: string } = {},
+    tenantId?: string
+  ): Promise<{ items: LeadSummary[]; nextCursor?: string }> {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) if (value !== undefined && value !== '') params.set(key, String(value));
+    const qs = params.toString();
+    const data = await this.cardsRequest<{ items: LeadSummary[]; nextCursor?: string }>(`/leads${qs ? `?${qs}` : ''}`, { method: 'GET' }, tenantId, 'Could not load leads');
+    return { items: data.items || [], nextCursor: data.nextCursor };
+  },
+
+  /** Changes a lead's status, follow-up date (null clears it) or lost reason. */
+  async updateLead(
+    leadId: string,
+    patch: { status?: LeadSummary['status']; followUpAt?: string | null; lostReason?: string | null },
+    tenantId?: string
+  ): Promise<LeadSummary> {
+    return this.cardsRequest<LeadSummary>(
+      `/leads/${encodeURIComponent(leadId)}`,
+      { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) },
+      tenantId,
+      'Could not save the lead. Try again.'
+    );
+  },
+
+  async listLeadNotes(leadId: string, tenantId?: string): Promise<LeadNote[]> {
+    const data = await this.cardsRequest<{ items: LeadNote[] }>(`/leads/${encodeURIComponent(leadId)}/notes`, { method: 'GET' }, tenantId, 'Could not load the notes');
+    return data.items || [];
+  },
+
+  async addLeadNote(leadId: string, text: string, tenantId?: string): Promise<LeadNote> {
+    return this.cardsRequest<LeadNote>(
+      `/leads/${encodeURIComponent(leadId)}/notes`,
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) },
+      tenantId,
+      'Could not save the note. Try again.'
+    );
   },
 
   /** Adds a lead by hand, for example from a chat that started on an employee's card. The key makes a repeat harmless. */
@@ -1815,11 +1856,6 @@ export const apiClient = {
   /** Public company page (apps/web-public). */
   publicCompanyUrl(companySlug: string): string {
     return `${publicBase()}/${companySlug}`;
-  },
-
-  /** True when the hosted prototype shows the read-only leads list. */
-  leadsPanelEnabled(): boolean {
-    return process.env.NEXT_PUBLIC_DEMO_LEADS_PANEL === 'true';
   },
 
   /** Public visitor page for a card (apps/web-public). */

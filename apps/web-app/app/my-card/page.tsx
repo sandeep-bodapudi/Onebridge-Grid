@@ -18,6 +18,7 @@ export default function MyCardPage() {
     phone?: string;
     email?: string;
     shortUrl: string;
+    tenantId: string;
   } | null>(null);
 
   useEffect(() => {
@@ -70,6 +71,7 @@ export default function MyCardPage() {
           phone: me.person?.phone,
           email: me.person?.email,
           shortUrl,
+          tenantId,
         });
       } catch {
         router.push('/login');
@@ -104,6 +106,7 @@ export default function MyCardPage() {
         phone={cardData.phone}
         email={cardData.email}
         shortUrl={cardData.shortUrl}
+        tenantId={cardData.tenantId}
         onSignOut={async () => {
           await apiClient.logout();
           router.push('/login');

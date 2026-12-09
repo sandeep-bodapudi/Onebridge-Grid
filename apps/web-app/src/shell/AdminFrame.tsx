@@ -116,8 +116,8 @@ export function AdminFrame({ children }: { children: React.ReactNode }) {
     const ownSeat = seats?.items?.find((s) => s.personId && s.personId === me.person?.id);
     setOwnCardName(cards.find((c) => (c.seatId || c.id) === ownSeat?.id)?.name || '');
     apiClient
-      .getOverviewStats(tenantId)
-      .then((s) => setNewLeads(s.period?.leads ?? 0))
+      .listLeadsPage({ status: 'new', limit: 100 }, tenantId)
+      .then((page) => setNewLeads(page.items.length))
       .catch(() => undefined);
     apiClient
       .listConversations({ folder: 'inbox' }, tenantId)
@@ -218,7 +218,7 @@ export function AdminFrame({ children }: { children: React.ReactNode }) {
   const companyName = org?.name || 'Your company';
   // The greeting uses the person's name, never their phone number.
   const displayName = profile?.person?.name?.trim() || ownCardName || 'there';
-  const leadsEnabled = isAdmin && apiClient.leadsPanelEnabled();
+  const leadsEnabled = isAdmin;
 
   const value = useMemo<AdminContextValue | null>(() => {
     if (!profile) return null;
@@ -342,6 +342,7 @@ export function AdminFrame({ children }: { children: React.ReactNode }) {
     : [
         item('home', 'Home', <LayoutGrid aria-hidden="true" />),
         item('messages', 'Messages', <MessageSquare aria-hidden="true" />, { badge: unreadMessages || undefined }),
+        item('leads', 'My leads', <Inbox aria-hidden="true" />, { badge: newLeads || undefined }),
         item('mycard', 'My card', <CreditCard aria-hidden="true" />),
       ];
   if (isAdmin) navItems.push(item('settings', 'Settings', <Settings aria-hidden="true" />, { group: 'secondary', primary: false }));

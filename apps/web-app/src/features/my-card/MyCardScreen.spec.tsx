@@ -3,6 +3,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
 import { render, screen, act, fireEvent } from '@testing-library/react';
 import { MyCardScreen } from './MyCardScreen';
+import { apiClient } from '../../api-client';
+import type { LeadSummary } from '@onebridge/api-contracts';
 
 describe('MyCardScreen Component (F24 PWA)', () => {
   const defaultProps = {
@@ -101,5 +103,18 @@ describe('MyCardScreen Component (F24 PWA)', () => {
     expect(
       screen.getByText('Ask the visitor to agree before you save their details.')
     ).toBeTruthy();
+  });
+
+  it('shows the newest lead from the server with Call, WhatsApp and Mark contacted', async () => {
+    const lead = { id: 'l9', cardId: 'c', name: 'Ravi Kumar', company: 'Hinjewadi Builders', phone: '+919822099999', note: 'Need TMT bars', source: 'qr', status: 'new', lastActivityAt: new Date().toISOString(), createdAt: new Date().toISOString() } as LeadSummary;
+    vi.spyOn(apiClient, 'listLeadsPage').mockResolvedValue({ items: [lead] });
+    const update = vi.spyOn(apiClient, 'updateLead').mockResolvedValue({ ...lead, status: 'contacted' });
+    render(<MyCardScreen {...defaultProps} tenantId="t1" />);
+    const mark = await screen.findByRole('button', { name: 'Mark contacted' });
+    expect(screen.getByText('Ravi Kumar, Hinjewadi Builders')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Call Ravi/ }).getAttribute('href')).toBe('tel:+919822099999');
+    fireEvent.click(mark);
+    await screen.findByText('Marked as contacted.');
+    expect(update).toHaveBeenCalledWith('l9', { status: 'contacted' }, 't1');
   });
 });
