@@ -5,7 +5,7 @@ import { Button } from './Button';
 import { Input } from './Input';
 import { Skeleton } from './Skeleton';
 import { StatusChip } from './StatusChip';
-import { getTemplateStyle } from './visitor-card-templates';
+import { DEFAULT_BRAND, getTemplateStyle } from './visitor-card-templates';
 
 /** F10: one card per seat, 8 templates, 9 orderable/toggleable sections. */
 
@@ -241,7 +241,7 @@ export const CardEditor: React.FC<CardEditorProps> = ({
 
   if (!card) {
     return (
-      <p className={cn('py-8 text-sm text-charcoal/70 dark:text-warm-paper/70', className)} data-testid="card-editor-empty">
+      <p className={cn('py-8 text-sm text-muted', className)} data-testid="card-editor-empty">
         Select a person to edit their card.
       </p>
     );
@@ -279,7 +279,7 @@ export const CardEditor: React.FC<CardEditorProps> = ({
   const detailsBlock = (
     <div className="space-y-4">
       {aboutLocked ? (
-        <p className="flex items-center gap-2 text-sm text-charcoal/70 dark:text-warm-paper/60">
+        <p className="flex items-center gap-2 text-sm text-muted">
           <Lock className="w-4 h-4" aria-hidden="true" />
           {labels.lockedNote}
         </p>
@@ -293,7 +293,7 @@ export const CardEditor: React.FC<CardEditorProps> = ({
           const describedBy = errorMsg ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined;
           return (
             <div key={field} className={cn('space-y-1.5', !studio && field === 'bio' && 'sm:col-span-2')}>
-              <label htmlFor={inputId} className="block text-[13px] font-semibold text-charcoal/80 dark:text-warm-paper/70">
+              <label htmlFor={inputId} className="block text-[13px] font-semibold text-ink">
                 {labels[field]}
                 {field === 'name' ? <span className="text-error"> *</span> : null}
               </label>
@@ -309,8 +309,8 @@ export const CardEditor: React.FC<CardEditorProps> = ({
                   onBlur={() => setTouched((t) => ({ ...t, [field]: true }))}
                   data-testid={`card-field-${field}`}
                   className={cn(
-                    'w-full px-3 py-2.5 font-body text-sm rounded-[10px] bg-warm-paper text-charcoal border border-sand-border dark:bg-charcoal-deep dark:text-warm-paper dark:border-white/15',
-                    'focus-visible:outline-none focus:border-bridge-orange focus:ring-[3px] focus:ring-bridge-orange/20 disabled:opacity-50',
+                    'w-full px-3 py-2.5 font-body text-sm rounded-[10px] bg-page text-ink border border-line',
+                    'focus-visible:outline-none focus:border-ink focus:ring-[3px] focus:ring-ink disabled:opacity-50',
                     errorMsg && 'border-error'
                   )}
                 />
@@ -326,15 +326,15 @@ export const CardEditor: React.FC<CardEditorProps> = ({
                   onChange={(e) => updateAbout(field, e.target.value)}
                   onBlur={() => setTouched((t) => ({ ...t, [field]: true }))}
                   data-testid={`card-field-${field}`}
-                  className="rounded-[10px] dark:bg-charcoal-deep dark:border-white/15"
+                  className="rounded-[10px]"
                 />
               )}
               {errorMsg ? (
-                <p id={`${inputId}-error`} className="text-sm text-error dark:text-[#F2A29A]">
+                <p id={`${inputId}-error`} className="text-sm text-status-lost-text">
                   {errorMsg}
                 </p>
               ) : hint ? (
-                <p id={`${inputId}-hint`} className="text-xs text-charcoal/60 dark:text-warm-paper/45">
+                <p id={`${inputId}-hint`} className="text-xs text-muted">
                   {hint}
                 </p>
               ) : null}
@@ -347,20 +347,20 @@ export const CardEditor: React.FC<CardEditorProps> = ({
 
   const templateBlock = (
     <fieldset className="space-y-3">
-      <legend className={cn(studio ? 'text-xs font-bold uppercase tracking-[0.06em] text-charcoal/50 dark:text-warm-paper/45 mb-2.5' : 'sr-only')}>
+      <legend className={cn(studio ? 'text-xs font-bold text-muted mb-2.5' : 'sr-only')}>
         {studio ? 'Look' : labels.templateHeading}
       </legend>
       <div className={cn('grid gap-2', studio ? 'grid-cols-4' : 'grid-cols-2 sm:grid-cols-4')}>
         {templates.map((t) => {
           const selected = templateId === t.id;
-          const look = getTemplateStyle(t.id, brandBand || '#1F3A5F');
+          const look = getTemplateStyle(t.id, brandBand || DEFAULT_BRAND.editorBand);
           return (
             <label
               key={t.id}
               title={`${t.name}: ${t.description}`}
               className={cn(
-                'relative block cursor-pointer rounded-[10px] overflow-hidden border bg-warm-paper dark:bg-charcoal-deep transition-shadow',
-                selected ? 'border-bridge-orange ring-2 ring-bridge-orange' : 'border-sand-border dark:border-white/15 hover:border-charcoal/40 dark:hover:border-white/30'
+                'relative block cursor-pointer rounded-[10px] overflow-hidden border bg-page transition-shadow',
+                selected ? 'border-ink ring-2 ring-ink' : 'border-line hover:border-line-strong'
               )}
             >
               <input
@@ -375,22 +375,22 @@ export const CardEditor: React.FC<CardEditorProps> = ({
               <span aria-hidden="true" className={cn('block h-8', look.headerClass)} style={look.headerStyle} />
               {look.stripeColour ? <span aria-hidden="true" className="block h-[3px]" style={{ backgroundColor: look.stripeColour }} /> : null}
               <span aria-hidden="true" className="block p-1.5 space-y-1">
-                <span className="block h-1 rounded-sm bg-charcoal/15 dark:bg-white/15" />
-                <span className="block h-1 w-3/5 rounded-sm bg-charcoal/15 dark:bg-white/15" />
+                <span className="block h-1 rounded-sm bg-line-strong" />
+                <span className="block h-1 w-3/5 rounded-sm bg-line-strong" />
               </span>
               <span className={cn(studio ? 'sr-only' : 'block px-1.5 pb-1.5 text-xs font-semibold truncate')}>{t.name}</span>
             </label>
           );
         })}
       </div>
-      {studio ? <p className="text-xs text-charcoal/60 dark:text-warm-paper/45">{templates.find((t) => t.id === templateId)?.name}</p> : null}
+      {studio ? <p className="text-xs text-muted">{templates.find((t) => t.id === templateId)?.name}</p> : null}
     </fieldset>
   );
 
   const sectionsBlock = (
     <div className="space-y-2.5">
-      {studio ? <div className="text-xs font-bold uppercase tracking-[0.06em] text-charcoal/50 dark:text-warm-paper/45">{labels.sectionsHeading}</div> : null}
-      {!studio ? <p className="text-sm text-charcoal/70 dark:text-warm-paper/60">{labels.sectionsHint}</p> : null}
+      {studio ? <div className="text-xs font-bold text-muted">{labels.sectionsHeading}</div> : null}
+      {!studio ? <p className="text-sm text-muted">{labels.sectionsHint}</p> : null}
       <ol className="space-y-1.5">
         {sections.map((section, index) => {
           const disabled = section.locked && !isAdmin;
@@ -398,7 +398,7 @@ export const CardEditor: React.FC<CardEditorProps> = ({
           return (
             <li
               key={section.type}
-              className="flex items-center gap-1 pl-1 pr-2 py-1 rounded-[10px] bg-warm-paper dark:bg-charcoal-deep border border-sand-border dark:border-white/[0.08]"
+              className="flex items-center gap-1 pl-1 pr-2 py-1 rounded-[10px] bg-page border border-line"
               data-testid={`section-row-${section.type}`}
             >
               <span className="flex flex-col">
@@ -461,7 +461,7 @@ export const CardEditor: React.FC<CardEditorProps> = ({
                 />
                 <span
                   aria-hidden="true"
-                  className="w-[34px] h-5 rounded-[10px] bg-charcoal/20 dark:bg-[#393536] peer-checked:bg-bridge-orange dark:peer-checked:bg-bridge-orange peer-disabled:opacity-40 peer-focus-visible:ring-2 peer-focus-visible:ring-bridge-orange transition-colors relative after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:w-3.5 after:h-3.5 after:rounded-[5px] after:bg-warm-paper dark:after:bg-warm-paper/70 peer-checked:after:translate-x-[14px] peer-checked:after:bg-[#241A10] dark:peer-checked:after:bg-[#241A10] after:transition-transform"
+                  className="w-[34px] h-5 rounded-[10px] bg-line-strong peer-checked:bg-action peer-disabled:opacity-40 peer-focus-visible:ring-2 peer-focus-visible:ring-ink transition-colors relative after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:w-3.5 after:h-3.5 after:rounded-[5px] after:bg-page dark:after:bg-page peer-checked:after:translate-x-[14px] peer-checked:after:bg-on-action dark:peer-checked:after:bg-on-action after:transition-transform"
                 />
               </label>
             </li>
@@ -488,9 +488,9 @@ export const CardEditor: React.FC<CardEditorProps> = ({
         : '';
 
   const actionsBlock = (
-    <div className={cn(studio ? 'flex flex-col gap-2.5 p-3.5 rounded-xl bg-warm-paper dark:bg-charcoal-deep border border-sand-border dark:border-white/[0.08]' : 'flex flex-wrap items-center gap-3 pt-4 border-t border-sand-border dark:border-white/[0.08]')}>
+    <div className={cn(studio ? 'flex flex-col gap-2.5 p-3.5 rounded-xl bg-page border border-line' : 'flex flex-wrap items-center gap-3 pt-4 border-t border-line')}>
       {studio ? (
-        <div className="flex items-center justify-between gap-2 text-[13px] text-charcoal/60 dark:text-warm-paper/55">
+        <div className="flex items-center justify-between gap-2 text-[13px] text-muted">
           {statusChip}
           {isPublished && publicUrl ? (
             <a href={publicUrl} target="_blank" rel="noreferrer" data-testid="open-public-card" className="inline-flex items-center gap-1 font-semibold underline underline-offset-2">
@@ -529,7 +529,7 @@ export const CardEditor: React.FC<CardEditorProps> = ({
           </Button>
         </div>
       )}
-      <span className="text-[13px] text-charcoal/70 dark:text-warm-paper/55" role="status">
+      <span className="text-[13px] text-muted" role="status">
         {saveMessage}
       </span>
     </div>
@@ -544,25 +544,25 @@ export const CardEditor: React.FC<CardEditorProps> = ({
   // ---------- studio layout ----------
   if (studio) {
     return (
-      <div className={cn('grid rounded-[14px] border border-sand-border dark:border-white/[0.08] overflow-hidden lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)_320px]', className)} data-testid="card-editor">
-        <div className="p-[18px] space-y-5 bg-sand/20 dark:bg-charcoal border-b lg:border-b-0 lg:border-r border-sand-border dark:border-white/[0.08] min-w-0">
+      <div className={cn('grid rounded-[14px] border border-line overflow-hidden lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)_320px]', className)} data-testid="card-editor">
+        <div className="p-[18px] space-y-5 bg-selected border-b lg:border-b-0 lg:border-r border-line min-w-0">
           {peopleSlot}
           {errorBlock}
           <div className="space-y-1.5">
-            <div className="text-xs font-bold uppercase tracking-[0.06em] text-charcoal/50 dark:text-warm-paper/45">{labels.detailsHeading}</div>
+            <div className="text-xs font-bold text-muted">{labels.detailsHeading}</div>
             {detailsBlock}
           </div>
         </div>
         <div className="p-[18px] flex flex-col items-center gap-3.5 bg-[radial-gradient(120%_80%_at_50%_0%,rgba(246,135,19,0.10),transparent_60%)] min-w-0">
           {renderPreview ? renderPreview({ templateId, sections }) : null}
-          <p className="text-xs text-center text-charcoal/60 dark:text-warm-paper/45 max-w-[32ch]">This is exactly what a customer sees after scanning the QR code.</p>
+          <p className="text-xs text-center text-muted max-w-[32ch]">This is exactly what a customer sees after scanning the QR code.</p>
           <div className="w-full max-w-sm xl:hidden space-y-5">
             {templateBlock}
             {sectionsBlock}
             {actionsBlock}
           </div>
         </div>
-        <div className="hidden xl:flex flex-col gap-5 p-[18px] bg-sand/20 dark:bg-charcoal border-l border-sand-border dark:border-white/[0.08]">
+        <div className="hidden xl:flex flex-col gap-5 p-[18px] bg-selected border-l border-line">
           {templateBlock}
           {sectionsBlock}
           <div className="mt-auto">{actionsBlock}</div>
@@ -599,7 +599,7 @@ export const CardEditor: React.FC<CardEditorProps> = ({
         ) : null}
       </div>
       {errorBlock}
-      <div role="tablist" aria-label="Card editor sections" className="flex border-b border-sand-border dark:border-white/[0.08]">
+      <div role="tablist" aria-label="Card editor sections" className="flex border-b border-line">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -612,7 +612,7 @@ export const CardEditor: React.FC<CardEditorProps> = ({
             className={cn('relative min-h-[44px] px-4 text-sm font-semibold transition-colors', tab === t.id ? '' : 'opacity-60 hover:opacity-100')}
           >
             {t.label}
-            {tab === t.id ? <span aria-hidden="true" className="absolute left-0 right-0 -bottom-px h-[2px] bg-bridge-orange" /> : null}
+            {tab === t.id ? <span aria-hidden="true" className="absolute left-0 right-0 -bottom-px h-[2px] bg-action" /> : null}
           </button>
         ))}
       </div>

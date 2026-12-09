@@ -25,11 +25,11 @@ export const FollowButton: React.FC<FollowButtonProps> = ({ following, followerC
   const base = 'min-h-[48px] px-5 rounded-[14px] text-sm font-extrabold inline-flex items-center gap-2 disabled:opacity-60';
   const style = following
     ? tone === 'band'
-      ? 'bg-white/10 border border-white/30 hover:bg-white/20'
-      : 'bg-white border border-sand-border text-charcoal hover:bg-sand'
+      ? 'bg-surface border border-line hover:bg-surface'
+      : 'bg-surface border border-line text-ink hover:bg-selected'
     : tone === 'band'
-      ? 'bg-white text-[#241A10] hover:bg-white/90'
-      : 'bg-bridge-orange text-[#241A10] hover:bg-[#E5790C]';
+      ? 'bg-surface text-on-action hover:bg-surface'
+      : 'bg-action text-on-action hover:bg-action-hover';
   const content = (
     <>
       {following ? <Check className="w-4 h-4" aria-hidden="true" /> : <Plus className="w-4 h-4" aria-hidden="true" />}
@@ -56,7 +56,7 @@ export const FollowButton: React.FC<FollowButtonProps> = ({ following, followerC
         </button>
       )}
       {typeof followerCount === 'number' ? (
-        <span className={`text-sm font-semibold ${tone === 'band' ? 'opacity-85' : 'text-charcoal/70'}`} data-testid="follower-count">
+        <span className={`text-sm font-semibold ${tone === 'band' ? 'opacity-85' : 'text-muted'}`} data-testid="follower-count">
           {formatFollowers(followerCount)}
         </span>
       ) : null}

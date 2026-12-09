@@ -3,7 +3,7 @@
 exports[`UI Kit Components > ActionButton should not have basic accessibility violations and matches snapshot 1`] = `
 <div>
   <button
-    class="inline-flex items-center justify-center font-bold text-sm rounded-control px-4 py-2.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal dark:focus-visible:outline-bridge-orange disabled:opacity-50 disabled:cursor-not-allowed select-none min-h-[56px] sm:min-h-[44px] bg-bridge-orange text-charcoal hover:bg-[#E5790C] active:bg-[#D66F09]"
+    class="inline-flex items-center justify-center font-bold text-sm rounded-control px-4 py-2.5 min-h-[44px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-50 disabled:cursor-not-allowed select-none bg-action text-on-action hover:bg-action-hover active:bg-action-pressed"
   >
     Click me
   </button>
@@ -13,15 +13,15 @@ exports[`UI Kit Components > ActionButton should not have basic accessibility vi
 exports[`UI Kit Components > StatTile should render label and value and match snapshot 1`] = `
 <div>
   <div
-    class="p-5 rounded-panel border border-sand-border dark:border-sand-border/30 bg-warm-paper dark:bg-charcoal flex flex-col justify-between gap-1.5 transition-colors duration-150"
+    class="p-5 rounded-panel border border-line bg-surface flex flex-col justify-between gap-1.5 transition-colors duration-150"
   >
     <div
-      class="text-xs font-bold text-charcoal/70 dark:text-warm-paper/70 tracking-wide"
+      class="text-xs font-bold text-muted"
     >
       Total Views
     </div>
     <div
-      class="text-2xl font-bold tracking-tight text-charcoal dark:text-warm-paper"
+      class="text-2xl font-bold tracking-tight text-ink"
     >
       1,234
     </div>
@@ -32,12 +32,13 @@ exports[`UI Kit Components > StatTile should render label and value and match sn
 exports[`UI Kit Components > StatusChip should not have basic accessibility violations and matches snapshot 1`] = `
 <div>
   <span
-    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-control text-xs font-bold leading-none select-none bg-success/15 text-success dark:bg-success/20 dark:text-[#34A853]"
+    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-control text-xs font-bold leading-none select-none bg-status-won-bg text-status-won-text"
+    data-status="success"
     role="status"
   >
     <span
       aria-hidden="true"
-      class="w-1.5 h-1.5 shrink-0 bg-success dark:bg-[#34A853]"
+      class="w-1.5 h-1.5 shrink-0 rounded-full bg-current"
     />
     <span>
       Active

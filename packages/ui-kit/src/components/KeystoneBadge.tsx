@@ -31,7 +31,7 @@ export const KeystoneBadge: React.FC<KeystoneBadgeProps> = ({
 
   return (
     <div
-      className={`relative inline-flex items-center justify-center bg-sand-paper border border-sand-border rounded-[4px] shadow-sm text-deep-orange ${sizeClasses} ${className}`}
+      className={`relative inline-flex items-center justify-center bg-selected border border-line rounded-[4px] shadow-sm text-status-new-text ${sizeClasses} ${className}`}
       title={label}
       role="img"
       aria-label={label}
@@ -44,15 +44,15 @@ export const KeystoneBadge: React.FC<KeystoneBadgeProps> = ({
         strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="w-full h-full text-deep-orange"
+        className="w-full h-full text-status-new-text"
         aria-hidden="true"
       >
         {/* Keystone arch trapezoid shape */}
         <path d="M4 4h16l-3 16H7L4 4z" fill="currentColor" fillOpacity="0.15" />
         {/* Verification checkmark inside keystone */}
-        <polyline points="9 11 12 14 16 9" stroke="currentColor" className="text-deep-orange" />
+        <polyline points="9 11 12 14 16 9" stroke="currentColor" className="text-status-new-text" />
       </svg>
-      {children ? <span className="ml-1 text-xs font-bold text-charcoal">{children}</span> : <span className="sr-only">{label}</span>}
+      {children ? <span className="ml-1 text-xs font-bold text-ink">{children}</span> : <span className="sr-only">{label}</span>}
     </div>
   );
 };

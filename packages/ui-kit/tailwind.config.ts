@@ -28,6 +28,8 @@ const config: Config = {
         selected: 'rgb(var(--selected) / <alpha-value>)',
         action: 'rgb(var(--action) / <alpha-value>)',
         'on-action': 'rgb(var(--on-action) / <alpha-value>)',
+        'action-hover': 'rgb(var(--action-hover) / <alpha-value>)',
+        'action-pressed': 'rgb(var(--action-pressed) / <alpha-value>)',
         link: 'rgb(var(--link) / <alpha-value>)',
         'status-new-bg': 'rgb(var(--status-new-bg) / <alpha-value>)',
         'status-new-text': 'rgb(var(--status-new-text) / <alpha-value>)',

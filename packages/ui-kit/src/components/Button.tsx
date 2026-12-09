@@ -1,7 +1,8 @@
 import React from 'react';
 import { cn } from './ActionButton';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive';
+/** `ghost` and `destructive` are the older names for `quiet` and `danger`; both still work. */
+export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'ghost' | 'destructive';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -11,50 +12,27 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 /**
- * Button: Standard OneBridge Grid interactive action control.
- * Adheres strictly to the "Span" design tokens:
- * - 6px corner radius (control token)
- * - 44px minimum touch target (56px for primary on mobile)
- * - Bridge Orange fill carries Charcoal text (WCAG AA ratio 5.1:1)
- * - Visible 2px focus ring with 2px offset
+ * Button. Four looks: primary (the one orange main action on a page), secondary, quiet and danger.
+ * Orange is a fill with dark text, never text. Every button is at least 44 px tall and shows a focus ring.
  */
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  (
-    {
-      variant = 'primary',
-      isLoading = false,
-      isFullWidth = false,
-      disabled,
-      className,
-      children,
-      ...props
-    },
-    ref
-  ) => {
+  ({ variant = 'primary', isLoading = false, isFullWidth = false, disabled, className, children, ...props }, ref) => {
+    const look = variant === 'ghost' ? 'quiet' : variant === 'destructive' ? 'danger' : variant;
     return (
       <button
         ref={ref}
         disabled={disabled || isLoading}
+        aria-busy={isLoading || undefined}
         className={cn(
-          'inline-flex items-center justify-center font-bold text-sm rounded-control px-4 py-2.5 transition-colors duration-150',
-          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal dark:focus-visible:outline-bridge-orange',
+          'inline-flex items-center justify-center font-bold text-sm rounded-control px-4 py-2.5 min-h-[44px] transition-colors duration-150',
+          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
           'disabled:opacity-50 disabled:cursor-not-allowed select-none',
-          // Desktop min-height 44px; mobile primary 56px
-          variant === 'primary' ? 'min-h-[56px] sm:min-h-[44px]' : 'min-h-[44px]',
           isFullWidth ? 'w-full' : '',
           {
-            // Orange is fill only, text is ALWAYS charcoal
-            'bg-bridge-orange text-charcoal hover:bg-[#E5790C] active:bg-[#D66F09]':
-              variant === 'primary',
-            // Secondary: Panel surface with 1px Sand hairline border
-            'bg-warm-paper text-charcoal border border-sand-border hover:bg-sand active:bg-sand-border dark:bg-charcoal dark:text-warm-paper dark:border-sand-border/30 dark:hover:bg-charcoal-deep':
-              variant === 'secondary',
-            // Ghost: Transparent with hover
-            'bg-transparent text-charcoal hover:bg-sand/60 dark:text-warm-paper dark:hover:bg-charcoal/50':
-              variant === 'ghost',
-            // Destructive: Clear error styling
-            'bg-error text-white hover:bg-[#A92E24] active:bg-[#8F271E]':
-              variant === 'destructive',
+            'bg-action text-on-action hover:bg-action-hover active:bg-action-pressed': look === 'primary',
+            'bg-surface text-ink border border-line-strong hover:bg-selected active:bg-line': look === 'secondary',
+            'bg-transparent text-ink hover:bg-selected active:bg-line': look === 'quiet',
+            'bg-surface text-status-lost-text border border-status-lost-text/40 hover:bg-status-lost-bg': look === 'danger',
           },
           className
         )}

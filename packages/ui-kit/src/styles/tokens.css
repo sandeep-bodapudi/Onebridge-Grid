@@ -72,6 +72,8 @@
     --selected: 241 236 227;               /* #F1ECE3 */
     --action: 246 135 19;                  /* #F68713 main button fill (a fill, never text) */
     --on-action: 36 26 16;                 /* #241A10 */
+    --action-hover: 229 121 12;            /* #E5790C */
+    --action-pressed: 214 111 9;           /* #D66F09 */
     --link: 59 106 160;                    /* #3B6AA0 links and verified */
     --status-new-bg: 253 235 215;          /* #FDEBD7 */
     --status-new-text: 122 62 7;           /* #7A3E07 */

@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { KeystoneTag } from './KeystoneTag';
 import { avatarColour } from './AppShell';
-import { getTemplateStyle } from './visitor-card-templates';
+import { DEFAULT_BRAND, getTemplateStyle } from './visitor-card-templates';
 
 export interface PublicCardPerson {
   name: string;
@@ -499,7 +499,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
 
   if (!data) return null;
 
-  const bandColour = data.company?.brandColours?.band || '#1B2A4A';
+  const bandColour = data.company?.brandColours?.band || DEFAULT_BRAND.band;
   const style = getTemplateStyle(data.templateId, bandColour, data.company?.brandColours?.text);
   const person = data.person || { name: 'Cardholder', designation: '' };
   const company = data.company;
@@ -522,7 +522,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
     websiteUrl ? { key: 'website' as const, href: websiteUrl, label: t.website, external: true } : null,
   ].filter(Boolean) as Array<{ key: 'call' | 'email' | 'directions' | 'website'; href: string; label: string; external: boolean }>;
 
-  const sectionTitle = 'text-[13px] font-extrabold uppercase tracking-[0.04em] text-charcoal/60 dark:text-sand/60 mb-2.5';
+  const sectionTitle = 'text-[13px] font-extrabold text-charcoal/60 dark:text-sand/60 mb-2.5';
   const sectionBox = '';
   const firstName = person.name.split(/\s+/)[0] || person.name;
 
@@ -547,7 +547,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
             {items.map((item, i) => (
               <li
                 key={i}
-                className="flex items-start justify-between gap-3 px-3.5 py-3 rounded-xl border border-[#ECE4D6] dark:border-sand-border/20 bg-white dark:bg-charcoal"
+                className="flex items-start justify-between gap-3 px-3.5 py-3 rounded-xl border border-line dark:border-sand-border/20 bg-white dark:bg-charcoal"
               >
                 <div className="min-w-0">
                   <div className="text-sm font-semibold">{item.name}</div>
@@ -644,7 +644,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
             {company?.logoUrl ? (
               <img src={company.logoUrl} alt={`${company.name} logo`} className="max-h-8 max-w-[140px] object-contain" />
             ) : (
-              <span className="text-xs font-bold tracking-[0.08em] uppercase opacity-90">{company?.name}</span>
+              <span className="text-xs font-bold opacity-90">{company?.name}</span>
             )}
             <button
               data-testid="language-toggle"
@@ -664,7 +664,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
             {person.photoUrl ? (
               <img src={person.photoUrl} alt={person.name} className="w-full h-full object-cover" />
             ) : (
-              <span className="text-[28px] font-extrabold text-[#241A10]" aria-hidden="true">
+              <span className="text-[28px] font-extrabold text-on-action" aria-hidden="true">
                 {initials}
               </span>
             )}
@@ -676,7 +676,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
             <div className="flex flex-wrap items-center gap-2 mt-3 text-[13px] font-semibold">
               {data.verifiedBadge ? (
                 <span data-testid="verified-tag" className="inline-flex">
-                  <KeystoneTag label={lang === 'hi' ? 'सत्यापित' : 'Verified'} aria-label={t.verifiedChip} role="img" className="bg-bridge-orange text-[#241A10] dark:bg-bridge-orange dark:border-0 text-[11px] px-2 py-0.5 [&_svg]:fill-[#241A10]" />
+                  <KeystoneTag label={lang === 'hi' ? 'सत्यापित' : 'Verified'} aria-label={t.verifiedChip} role="img" className="bg-bridge-orange text-on-action dark:bg-bridge-orange dark:border-0 text-[11px] px-2 py-0.5 [&_svg]:fill-on-action" />
                 </span>
               ) : null}
               <span className="opacity-90">
@@ -708,7 +708,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
                 onClick={() => (tile.key === 'website' ? undefined : onCtaClick?.(tile.key))}
                 target={tile.external ? '_blank' : undefined}
                 rel={tile.external ? 'noopener noreferrer' : undefined}
-                className="min-h-[64px] flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#F4EFE6] dark:bg-charcoal text-xs font-bold hover:bg-[#ECE4D6] dark:hover:bg-white/10 transition-colors"
+                className="min-h-[64px] flex flex-col items-center justify-center gap-1.5 rounded-xl bg-selected dark:bg-charcoal text-xs font-bold hover:bg-line dark:hover:bg-white/10 transition-colors"
               >
                 {ICONS[tile.key]}
                 {tile.label}
@@ -737,10 +737,10 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
                 setSheetOpen(true);
               }}
               aria-haspopup="dialog"
-              className="w-full flex items-center gap-3 p-3.5 rounded-[14px] bg-[#2A2627] text-warm-paper text-left hover:bg-[#1E1E1E] transition-colors"
+              className="w-full flex items-center gap-3 p-3.5 rounded-[14px] bg-charcoal text-warm-paper text-left hover:bg-charcoal-deep transition-colors"
             >
               <span className="w-[38px] h-[38px] rounded-[10px] bg-bridge-orange inline-flex items-center justify-center shrink-0">
-                <Send className="w-[18px] h-[18px] text-[#241A10]" aria-hidden="true" />
+                <Send className="w-[18px] h-[18px] text-on-action" aria-hidden="true" />
               </span>
               <span className="min-w-0">
                 <span className="block text-sm font-bold">{lang === 'en' ? `Share your details with ${firstName}` : t.sharebackTrigger}</span>
@@ -772,7 +772,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
           <a
             href={data.actions.saveContactUrl}
             onClick={() => onSaveContact?.({ cardId: data.cardId, slug: data.slug })}
-            className="flex-1 min-h-[52px] bg-bridge-orange text-charcoal font-extrabold text-[15px] rounded-[14px] flex items-center justify-center gap-2 hover:bg-[#E5790C] shadow-[0_8px_24px_rgba(246,135,19,0.35)]"
+            className="flex-1 min-h-[52px] bg-bridge-orange text-charcoal font-extrabold text-[15px] rounded-[14px] flex items-center justify-center gap-2 hover:bg-action-hover shadow-[0_8px_24px_rgba(246,135,19,0.35)]"
           >
             <UserPlus className="w-5 h-5" aria-hidden="true" />
             {t.saveContact}
@@ -784,7 +784,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={t.whatsapp}
-              className="w-[52px] min-h-[52px] rounded-[14px] bg-[#2A2627] text-warm-paper flex items-center justify-center hover:bg-[#1E1E1E] shrink-0"
+              className="w-[52px] min-h-[52px] rounded-[14px] bg-charcoal text-warm-paper flex items-center justify-center hover:bg-charcoal-deep shrink-0"
             >
               <MessageCircle className="w-5 h-5" aria-hidden="true" />
             </a>
@@ -925,7 +925,7 @@ export const VisitorCard: React.FC<VisitorCardProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full min-h-[56px] rounded-control bg-bridge-orange text-charcoal text-base font-bold disabled:opacity-60 hover:bg-[#E5790C]"
+                  className="w-full min-h-[56px] rounded-control bg-bridge-orange text-charcoal text-base font-bold disabled:opacity-60 hover:bg-action-hover"
                 >
                   {isSubmitting ? t.sendingShareback : t.sendShareback}
                 </button>

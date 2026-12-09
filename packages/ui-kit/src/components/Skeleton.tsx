@@ -23,7 +23,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({
     <div
       aria-hidden="true"
       className={cn(
-        'bg-sand/70 dark:bg-charcoal/70 animate-pulse motion-reduce:animate-none motion-reduce:opacity-60',
+        'bg-selected animate-pulse motion-reduce:animate-none motion-reduce:opacity-60',
         {
           'rounded-control': rounded === 'control',
           'rounded-panel': rounded === 'panel',

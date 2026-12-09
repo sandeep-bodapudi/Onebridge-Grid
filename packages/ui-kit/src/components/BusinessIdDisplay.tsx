@@ -65,13 +65,13 @@ export const BusinessIdDisplay: React.FC<BusinessIdDisplayProps> = ({
       <div
         data-testid="business-id-loading"
         className={cn(
-          'inline-flex items-center gap-2 p-2 rounded-control bg-sand/30 animate-pulse',
+          'inline-flex items-center gap-2 p-2 rounded-control bg-selected animate-pulse',
           variant === 'settings' && 'w-full max-w-sm p-4 rounded-panel',
           className
         )}
         {...props}
       >
-        <div className="h-5 w-8 bg-charcoal/20 rounded-control" />
+        <div className="h-5 w-8 bg-line-strong rounded-control" />
         <button
           type="button"
           disabled
@@ -87,7 +87,7 @@ export const BusinessIdDisplay: React.FC<BusinessIdDisplayProps> = ({
       <div
         data-testid="business-id-empty"
         className={cn(
-          'inline-flex items-center gap-2 text-xs font-bold text-charcoal/60 dark:text-warm-paper/60 p-2 rounded-control bg-sand/20',
+          'inline-flex items-center gap-2 text-xs font-bold text-muted p-2 rounded-control bg-selected',
           className
         )}
         {...props}
@@ -103,28 +103,28 @@ export const BusinessIdDisplay: React.FC<BusinessIdDisplayProps> = ({
       <div
         data-testid="business-id-settings"
         className={cn(
-          'p-4 rounded-panel bg-white dark:bg-charcoal border border-sand-border dark:border-sand-border/30 space-y-2 shadow-sm',
+          'p-4 rounded-panel bg-surface border border-line space-y-2 shadow-sm',
           className
         )}
         {...props}
       >
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider text-charcoal/70 dark:text-warm-paper/70">
+          <span className="text-xs font-bold text-muted">
             {labels.label}
           </span>
           {isOffline && (
             <span
               data-testid="business-id-offline-indicator"
-              className="text-xs font-bold text-deep-orange px-2 py-0.5 rounded-control bg-warning/10"
+              className="text-xs font-bold text-status-new-text px-2 py-0.5 rounded-control bg-status-new-bg"
             >
               {labels.offlineBadge}
             </span>
           )}
         </div>
-        <div className="flex items-center justify-between gap-3 bg-sand/30 dark:bg-charcoal-deep/50 p-2 rounded-control">
+        <div className="flex items-center justify-between gap-3 bg-selected p-2 rounded-control">
           <span
             data-testid="business-id-value"
-            className="font-mono text-base font-bold text-charcoal dark:text-warm-paper tracking-wide px-2 select-all"
+            className="font-mono text-base font-bold text-ink px-2 select-all"
           >
             {businessId}
           </span>
@@ -134,10 +134,10 @@ export const BusinessIdDisplay: React.FC<BusinessIdDisplayProps> = ({
             data-testid="btn-copy-business-id"
             aria-label={copied ? labels.copiedText : labels.copyButtonAriaLabel}
             className={cn(
-              'min-h-[44px] min-w-[44px] px-4 py-2 rounded-control font-bold text-xs transition-colors duration-150 motion-reduce:transition-none flex items-center justify-center gap-1 focus-visible:outline-2 focus-visible:outline-bridge-orange',
+              'min-h-[44px] min-w-[44px] px-4 py-2 rounded-control font-bold text-xs transition-colors duration-150 motion-reduce:transition-none flex items-center justify-center gap-1 focus-visible:outline-2 focus-visible:outline-ink',
               copied
-                ? 'bg-success text-white'
-                : 'bg-bridge-orange text-charcoal hover:bg-opacity-90'
+                ? 'bg-status-won-bg text-status-won-text'
+                : 'bg-action text-on-action hover:bg-action-hover'
             )}
           >
             {copied ? (
@@ -173,14 +173,14 @@ export const BusinessIdDisplay: React.FC<BusinessIdDisplayProps> = ({
       <div
         data-testid="business-id-rail"
         className={cn(
-          'flex items-center justify-between gap-2 px-3 py-2 rounded-control bg-white/5 dark:bg-charcoal-deep/40 border border-white/10 dark:border-sand-border/20',
+          'flex items-center justify-between gap-2 px-3 py-2 rounded-control bg-selected border border-line',
           className
         )}
         {...props}
       >
         <span
           data-testid="business-id-value"
-          className="font-mono text-xs font-bold text-warm-paper dark:text-sand tracking-wider truncate select-all"
+          className="font-mono text-xs font-bold text-ink truncate select-all"
         >
           {businessId}
         </span>
@@ -189,10 +189,10 @@ export const BusinessIdDisplay: React.FC<BusinessIdDisplayProps> = ({
           onClick={handleCopy}
           data-testid="btn-copy-business-id"
           aria-label={copied ? labels.copiedText : labels.copyButtonAriaLabel}
-          className="min-h-[44px] min-w-[44px] p-2 rounded-control text-warm-paper/70 hover:text-warm-paper hover:bg-white/10 transition-colors flex items-center justify-center focus-visible:outline-2 focus-visible:outline-bridge-orange"
+          className="min-h-[44px] min-w-[44px] p-2 rounded-control text-muted hover:text-ink hover:bg-line transition-colors flex items-center justify-center focus-visible:outline-2 focus-visible:outline-ink"
         >
           {copied ? (
-            <span className="text-success text-xs font-bold" aria-hidden="true">✓</span>
+            <span className="text-status-won-text text-xs font-bold" aria-hidden="true">✓</span>
           ) : (
             <svg
               className="w-4 h-4"
@@ -217,17 +217,17 @@ export const BusinessIdDisplay: React.FC<BusinessIdDisplayProps> = ({
       <div
         data-testid="business-id-public"
         className={cn(
-          'inline-flex items-center gap-2 px-3 py-1.5 rounded-control bg-sand/60 dark:bg-charcoal-deep/60 border border-sand-border dark:border-sand-border/30',
+          'inline-flex items-center gap-2 px-3 py-1.5 rounded-control bg-selected border border-line',
           className
         )}
         {...props}
       >
-        <span className="text-xs font-bold uppercase tracking-wider text-charcoal/60 dark:text-warm-paper/60">
+        <span className="text-xs font-bold text-muted">
           ID:
         </span>
         <span
           data-testid="business-id-value"
-          className="font-mono text-xs font-bold text-charcoal dark:text-warm-paper tracking-wider select-all"
+          className="font-mono text-xs font-bold text-ink select-all"
         >
           {businessId}
         </span>
@@ -236,10 +236,10 @@ export const BusinessIdDisplay: React.FC<BusinessIdDisplayProps> = ({
           onClick={handleCopy}
           data-testid="btn-copy-business-id"
           aria-label={copied ? labels.copiedText : labels.copyButtonAriaLabel}
-          className="min-h-[44px] min-w-[44px] p-2 rounded-control text-charcoal/60 dark:text-warm-paper/60 hover:text-charcoal dark:hover:text-warm-paper transition-colors flex items-center justify-center focus-visible:outline-2 focus-visible:outline-bridge-orange"
+          className="min-h-[44px] min-w-[44px] p-2 rounded-control text-muted hover:text-ink transition-colors flex items-center justify-center focus-visible:outline-2 focus-visible:outline-ink"
         >
           {copied ? (
-            <span className="text-success text-xs font-bold" aria-hidden="true">✓</span>
+            <span className="text-status-won-text text-xs font-bold" aria-hidden="true">✓</span>
           ) : (
             <svg
               className="w-3.5 h-3.5"
@@ -263,21 +263,21 @@ export const BusinessIdDisplay: React.FC<BusinessIdDisplayProps> = ({
     <div
       data-testid="business-id-badge"
       className={cn(
-        'inline-flex items-center gap-2 px-2.5 py-1 rounded-control bg-sand/80 dark:bg-charcoal border border-sand-border dark:border-sand-border/30',
+        'inline-flex items-center gap-2 px-2.5 py-1 rounded-control bg-selected border border-line',
         className
       )}
       {...props}
     >
       <span
         data-testid="business-id-value"
-        className="font-mono text-xs font-bold text-charcoal dark:text-warm-paper tracking-wider select-all"
+        className="font-mono text-xs font-bold text-ink select-all"
       >
         {businessId}
       </span>
       {isOffline && (
         <span
           data-testid="business-id-offline-indicator"
-          className="text-[10px] font-bold text-deep-orange px-1.5 py-0.5 rounded-control bg-warning/15 dark:bg-warning/20"
+          className="text-[10px] font-bold text-status-new-text px-1.5 py-0.5 rounded-control bg-status-new-bg"
         >
           {labels.offlineBadge}
         </span>
@@ -287,10 +287,10 @@ export const BusinessIdDisplay: React.FC<BusinessIdDisplayProps> = ({
         onClick={handleCopy}
         data-testid="btn-copy-business-id"
         aria-label={copied ? labels.copiedText : labels.copyButtonAriaLabel}
-        className="min-h-[44px] min-w-[44px] p-2 rounded-control text-charcoal/60 dark:text-warm-paper/60 hover:text-charcoal dark:hover:text-warm-paper transition-colors flex items-center justify-center focus-visible:outline-2 focus-visible:outline-bridge-orange"
+        className="min-h-[44px] min-w-[44px] p-2 rounded-control text-muted hover:text-ink transition-colors flex items-center justify-center focus-visible:outline-2 focus-visible:outline-ink"
       >
         {copied ? (
-          <span className="text-success text-xs font-bold flex items-center gap-1">
+          <span className="text-status-won-text text-xs font-bold flex items-center gap-1">
             <span aria-hidden="true">✓</span>
             <span>{labels.copiedText}</span>
           </span>

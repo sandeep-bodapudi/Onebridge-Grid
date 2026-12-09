@@ -1,7 +1,20 @@
 import React from 'react';
+import { Check } from 'lucide-react';
 import { cn } from './ActionButton';
 
+/**
+ * The words people see. `new`, `contacted`, `won`, `lost` are lead states; `live`, `invited`, `left` are
+ * card and team states; `verified` marks a checked company. The older names still work.
+ */
 export type StatusVariant =
+  | 'new'
+  | 'contacted'
+  | 'won'
+  | 'lost'
+  | 'live'
+  | 'invited'
+  | 'left'
+  | 'verified'
   | 'success'
   | 'warning'
   | 'error'
@@ -17,6 +30,14 @@ export interface StatusChipProps extends React.HTMLAttributes<HTMLSpanElement> {
 }
 
 const defaultLabels: Record<StatusVariant, string> = {
+  new: 'New',
+  contacted: 'Contacted',
+  won: 'Won',
+  lost: 'Lost',
+  live: 'Live',
+  invited: 'Invited',
+  left: 'Left',
+  verified: 'Verified',
   success: 'Active',
   warning: 'Warning',
   error: 'Error',
@@ -27,51 +48,58 @@ const defaultLabels: Record<StatusVariant, string> = {
   archived: 'Archived',
 };
 
-/**
- * StatusChip: 6px corner chip indicating business entity or card status.
- * Adheres strictly to WCAG AA contrast and sentence case.
- */
-export const StatusChip: React.FC<StatusChipProps> = ({
-  status,
-  children,
-  className,
-  ...props
-}) => {
-  const content = children || defaultLabels[status];
+type Tone = 'new' | 'contacted' | 'won' | 'lost' | 'verified';
+const toneOf: Record<StatusVariant, Tone> = {
+  new: 'new',
+  contacted: 'contacted',
+  won: 'won',
+  lost: 'lost',
+  live: 'won',
+  invited: 'new',
+  left: 'contacted',
+  verified: 'verified',
+  success: 'won',
+  published: 'won',
+  warning: 'new',
+  draft: 'new',
+  error: 'lost',
+  info: 'verified',
+  unassigned: 'contacted',
+  archived: 'contacted',
+};
 
+const toneClass: Record<Tone, string> = {
+  new: 'bg-status-new-bg text-status-new-text',
+  contacted: 'bg-status-contacted-bg text-status-contacted-text',
+  won: 'bg-status-won-bg text-status-won-text',
+  lost: 'bg-status-lost-bg text-status-lost-text',
+  verified: 'bg-selected text-link',
+};
+
+/** A small label for a state. Always carries words (and a dot or tick), so colour is never the only signal. */
+export const StatusChip: React.FC<StatusChipProps> = ({ status, children, className, ...props }) => {
+  const content = children || defaultLabels[status];
+  const tone = toneOf[status];
   return (
     <span
       role="status"
+      data-status={status}
       className={cn(
         'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-control text-xs font-bold leading-none select-none',
-        {
-          'bg-success/15 text-success dark:bg-success/20 dark:text-[#34A853]':
-            status === 'success' || status === 'published',
-          'bg-warning/15 text-deep-orange dark:bg-warning/20 dark:text-[#FBBC04]':
-            status === 'warning' || status === 'draft',
-          'bg-error/15 text-error dark:bg-error/20 dark:text-[#EA4335]':
-            status === 'error',
-          'bg-info/15 text-info dark:bg-info/20 dark:text-[#4285F4]':
-            status === 'info',
-          'bg-sand text-charcoal/70 dark:bg-charcoal dark:text-warm-paper/70':
-            status === 'unassigned' || status === 'archived',
-        },
+        toneClass[tone],
         className
       )}
       {...props}
     >
-      <span
-        className={cn('w-1.5 h-1.5 shrink-0', {
-          'bg-success dark:bg-[#34A853]': status === 'success' || status === 'published',
-          'bg-warning dark:bg-[#FBBC04]': status === 'warning' || status === 'draft',
-          'bg-error dark:bg-[#EA4335]': status === 'error',
-          'bg-info dark:bg-[#4285F4]': status === 'info',
-          'bg-charcoal/50 dark:bg-warm-paper/50':
-            status === 'unassigned' || status === 'archived',
-        })}
-        aria-hidden="true"
-      />
+      {tone === 'verified' ? (
+        <Check className="w-3 h-3 shrink-0" strokeWidth={3} aria-hidden="true" />
+      ) : (
+        <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" />
+      )}
       <span>{content}</span>
     </span>
   );
 };
+
+/** The tick that marks a company or person as checked. Words and a tick, never colour alone. */
+export const VerifiedBadge: React.FC<Omit<StatusChipProps, 'status'>> = (props) => <StatusChip status="verified" {...props} />;

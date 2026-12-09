@@ -40,27 +40,27 @@ describe('Span Design Language Components (Phase D1)', () => {
     it('Button renders all 4 variants and meets accessibility standards', async () => {
       const { container, rerender } = render(<Button variant="primary">Primary action</Button>);
       expect(container.firstChild?.textContent).toContain('Primary action');
-      expect((container.firstChild as HTMLElement).className).toContain('bg-bridge-orange');
-      expect((container.firstChild as HTMLElement).className).toContain('text-charcoal');
+      expect((container.firstChild as HTMLElement).className).toContain('bg-action');
+      expect((container.firstChild as HTMLElement).className).toContain('text-on-action');
       expect((container.firstChild as HTMLElement).className).toContain('rounded-control');
       let results = await axe(container);
       // @ts-expect-error - axe matcher
       expect(results).toHaveNoViolations();
 
       rerender(<Button variant="secondary">Secondary action</Button>);
-      expect((container.firstChild as HTMLElement).className).toContain('bg-warm-paper');
+      expect((container.firstChild as HTMLElement).className).toContain('bg-surface');
       results = await axe(container);
       // @ts-expect-error - axe matcher
       expect(results).toHaveNoViolations();
 
-      rerender(<Button variant="ghost">Ghost action</Button>);
+      rerender(<Button variant="quiet">Quiet action</Button>);
       expect((container.firstChild as HTMLElement).className).toContain('bg-transparent');
       results = await axe(container);
       // @ts-expect-error - axe matcher
       expect(results).toHaveNoViolations();
 
-      rerender(<Button variant="destructive">Delete item</Button>);
-      expect((container.firstChild as HTMLElement).className).toContain('bg-error');
+      rerender(<Button variant="danger">Delete item</Button>);
+      expect((container.firstChild as HTMLElement).className).toContain('text-status-lost-text');
       results = await axe(container);
       // @ts-expect-error - axe matcher
       expect(results).toHaveNoViolations();
@@ -333,7 +333,7 @@ describe('Span Design Language Components (Phase D1)', () => {
       expect(getByText(/deactivated immediately/)).toBeTruthy();
 
       const confirmBtn = getByRole('button', { name: 'Offboard employee' });
-      expect(confirmBtn.className).toContain('bg-error');
+      expect(confirmBtn.className).toContain('text-status-lost-text');
       fireEvent.click(confirmBtn);
       expect(onConfirm).toHaveBeenCalledTimes(1);
     });
@@ -436,7 +436,7 @@ describe('Span Design Language Components (Phase D1)', () => {
     it('SpanCard renders panel radius and hairline border', () => {
       const { container } = render(<SpanCard>Content inside Span panel</SpanCard>);
       expect((container.firstChild as HTMLElement).className).toContain('rounded-panel');
-      expect((container.firstChild as HTMLElement).className).toContain('border-sand-border');
+      expect((container.firstChild as HTMLElement).className).toContain('border-line');
     });
 
     it('StatusChip supports custom and default variants with sentence case', () => {

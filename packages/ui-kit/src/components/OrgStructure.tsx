@@ -199,9 +199,9 @@ const SectionHeader: React.FC<{
 }> = ({ icon, title, count, action }) => (
   <div className="flex items-center justify-between gap-3">
     <h3 className="flex items-center gap-2 text-base font-bold">
-      <span className="text-charcoal/60 dark:text-warm-paper/60 [&>svg]:w-4 [&>svg]:h-4">{icon}</span>
+      <span className="text-muted [&>svg]:w-4 [&>svg]:h-4">{icon}</span>
       {title}
-      {count !== undefined ? <span className="text-sm font-semibold text-charcoal/50 dark:text-warm-paper/50 tabular-nums">{count}</span> : null}
+      {count !== undefined ? <span className="text-sm font-semibold text-muted tabular-nums">{count}</span> : null}
     </h3>
     {action}
   </div>
@@ -216,12 +216,12 @@ const TreeBranch: React.FC<{ node: OrgTreeNode; depth: number }> = ({ node, dept
     >
       {depth > 0 ? (
         <span aria-hidden="true" className="flex items-center w-4 shrink-0">
-          <span className="w-1 h-1 bg-charcoal/40 dark:bg-warm-paper/40" />
-          <span className="flex-1 h-px bg-charcoal/30 dark:bg-warm-paper/30" />
+          <span className="w-1 h-1 bg-line-strong" />
+          <span className="flex-1 h-px bg-line-strong" />
         </span>
       ) : null}
       <span className={cn(depth === 0 ? 'font-bold' : 'font-semibold')}>{node.name}</span>
-      <span className="text-xs text-charcoal/50 dark:text-warm-paper/50">{node.type}</span>
+      <span className="text-xs text-muted">{node.type}</span>
     </div>
     {node.children && node.children.length > 0 ? (
       <ul>
@@ -347,17 +347,17 @@ export const OrgStructure: React.FC<OrgStructureProps> = ({
   const isEmpty = branches.length === 0 && departments.length === 0;
 
   return (
-    <div data-testid="org-structure-container" className={cn('space-y-8 text-charcoal dark:text-warm-paper', className)}>
+    <div data-testid="org-structure-container" className={cn('space-y-8 text-ink', className)}>
       <div>
         <h2 className="text-2xl md:text-[28px] md:leading-9 font-bold tracking-tight">{t.title}</h2>
-        <p className="text-sm text-charcoal/70 dark:text-warm-paper/70 max-w-2xl">{t.subtitle}</p>
+        <p className="text-sm text-muted max-w-2xl">{t.subtitle}</p>
       </div>
 
       {isOffline ? (
         <div
           data-testid="org-structure-offline-banner"
           role="status"
-          className="flex items-center gap-3 px-4 py-3 rounded-panel border border-warning/40 bg-warning/10 text-sm"
+          className="flex items-center gap-3 px-4 py-3 rounded-panel border border-warning/40 bg-status-new-bg text-sm"
         >
           <WifiOff className="w-4 h-4 shrink-0" aria-hidden="true" />
           {t.offlineBanner}
@@ -420,13 +420,13 @@ export const OrgStructure: React.FC<OrgStructureProps> = ({
             {isBranchLimitReached ? (
               <div
                 data-testid="plan-limit-reached-card"
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-panel border border-sand-border dark:border-sand-border/30 bg-sand/40 dark:bg-charcoal-deep/40"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-panel border border-line bg-selected"
               >
                 <div className="flex items-start gap-3">
                   <Lock className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <div className="text-sm font-bold">{t.branchLimitReachedTitle}</div>
-                    <p className="text-sm text-charcoal/70 dark:text-warm-paper/70">{t.branchLimitReachedDesc}</p>
+                    <p className="text-sm text-muted">{t.branchLimitReachedDesc}</p>
                   </div>
                 </div>
                 {onUpgradePlan ? (
@@ -437,21 +437,21 @@ export const OrgStructure: React.FC<OrgStructureProps> = ({
               </div>
             ) : null}
             {branches.length === 0 ? (
-              <p className="text-sm text-charcoal/70 dark:text-warm-paper/70">No branches yet.</p>
+              <p className="text-sm text-muted">No branches yet.</p>
             ) : (
-              <ul data-testid="branches-list" className="rounded-panel border border-sand-border dark:border-sand-border/30 divide-y divide-sand-border dark:divide-sand-border/30 overflow-hidden">
+              <ul data-testid="branches-list" className="rounded-panel border border-line divide-y divide-line overflow-hidden">
                 {branches.map((b) => (
                   <li
                     key={b.id}
                     data-testid={`branch-card-${b.id}`}
-                    className="flex items-center justify-between gap-3 px-4 py-3 bg-warm-paper dark:bg-charcoal"
+                    className="flex items-center justify-between gap-3 px-4 py-3 bg-surface"
                   >
                     <div className="min-w-0">
                       <div className="text-sm font-bold flex items-center gap-2">
                         {b.name}
                         {b.status === 'archived' ? <StatusChip status="archived">Archived</StatusChip> : null}
                       </div>
-                      <div className="text-sm text-charcoal/70 dark:text-warm-paper/70">
+                      <div className="text-sm text-muted">
                         {[b.address?.line1, b.address?.city, b.address?.state, b.address?.pincode].filter(Boolean).join(', ')}
                       </div>
                     </div>
@@ -494,7 +494,7 @@ export const OrgStructure: React.FC<OrgStructureProps> = ({
               }
             />
             {departments.length === 0 ? (
-              <p className="text-sm text-charcoal/70 dark:text-warm-paper/70">
+              <p className="text-sm text-muted">
                 No departments yet. Add the usual ones (sales, operations, accounts) in one step.
               </p>
             ) : (
@@ -504,7 +504,7 @@ export const OrgStructure: React.FC<OrgStructureProps> = ({
                     key={d.id}
                     data-testid={`department-card-${d.id}`}
                     className={cn(
-                      'flex items-center gap-1 pl-3 pr-1 min-h-[44px] rounded-control border border-sand-border dark:border-sand-border/30 bg-warm-paper dark:bg-charcoal text-sm font-semibold',
+                      'flex items-center gap-1 pl-3 pr-1 min-h-[44px] rounded-control border border-line bg-surface text-sm font-semibold',
                       d.status === 'archived' && 'opacity-60'
                     )}
                   >
@@ -515,7 +515,7 @@ export const OrgStructure: React.FC<OrgStructureProps> = ({
                         data-testid={`archive-dept-${d.id}`}
                         onClick={() => setArchiveTarget({ type: 'department', id: d.id, name: d.name })}
                         aria-label={`${t.archiveDepartment}: ${d.name}`}
-                        className="w-9 h-9 flex items-center justify-center rounded-control text-charcoal/50 hover:text-charcoal hover:bg-sand dark:text-warm-paper/50 dark:hover:bg-charcoal-deep"
+                        className="w-9 h-9 flex items-center justify-center rounded-control text-muted hover:text-ink hover:bg-selected"
                       >
                         <Archive className="w-4 h-4" aria-hidden="true" />
                       </button>
@@ -550,16 +550,16 @@ export const OrgStructure: React.FC<OrgStructureProps> = ({
               }
             />
             {teams.length === 0 ? (
-              <p className="text-sm text-charcoal/70 dark:text-warm-paper/70">
+              <p className="text-sm text-muted">
                 {activeDepartments.length === 0 ? 'Add a department first, then group people into teams.' : 'No teams yet.'}
               </p>
             ) : (
-              <ul data-testid="teams-list" className="rounded-panel border border-sand-border dark:border-sand-border/30 divide-y divide-sand-border dark:divide-sand-border/30 overflow-hidden">
+              <ul data-testid="teams-list" className="rounded-panel border border-line divide-y divide-line overflow-hidden">
                 {teams.map((team) => (
-                  <li key={team.id} data-testid={`team-card-${team.id}`} className="flex items-center justify-between gap-3 px-4 py-3 bg-warm-paper dark:bg-charcoal">
+                  <li key={team.id} data-testid={`team-card-${team.id}`} className="flex items-center justify-between gap-3 px-4 py-3 bg-surface">
                     <div className="min-w-0">
                       <div className="text-sm font-bold">{team.name}</div>
-                      <div className="text-sm text-charcoal/70 dark:text-warm-paper/70">
+                      <div className="text-sm text-muted">
                         {departments.find((d) => d.id === team.departmentId)?.name || 'No department'}
                         {team.memberPersonIds?.length ? `, ${team.memberPersonIds.length} people` : ''}
                       </div>
@@ -584,7 +584,7 @@ export const OrgStructure: React.FC<OrgStructureProps> = ({
           {tree && tree.children && tree.children.length > 0 ? (
             <section className="space-y-3">
               <SectionHeader icon={<FolderTree aria-hidden="true" />} title={t.tabTree} />
-              <div data-testid="org-chart-tree-view" className="rounded-panel border border-sand-border dark:border-sand-border/30 bg-warm-paper dark:bg-charcoal px-4 py-3 overflow-x-auto">
+              <div data-testid="org-chart-tree-view" className="rounded-panel border border-line bg-surface px-4 py-3 overflow-x-auto">
                 <ul>
                   <TreeBranch node={tree} depth={0} />
                 </ul>
@@ -644,7 +644,7 @@ export const OrgStructure: React.FC<OrgStructureProps> = ({
             {form === 'department' && activeBranches.length > 0 ? (
               <div className="space-y-1">
                 <label htmlFor="org-branchId" className="block text-sm font-semibold">
-                  Branch <span className="font-normal text-charcoal/60 dark:text-warm-paper/60">(optional)</span>
+                  Branch <span className="font-normal text-muted">(optional)</span>
                 </label>
                 <Select
                   id="org-branchId"

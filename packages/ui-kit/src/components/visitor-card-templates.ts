@@ -125,3 +125,23 @@ export function getTemplateStyle(templateId: string, brandBand: string, brandTex
       };
   }
 }
+
+/**
+ * The only place fixed colour values live in the component library: a company's own
+ * brand colours (and the defaults used when it has not set any). Everything else uses role tokens.
+ */
+export const DEFAULT_BRAND = {
+  band: '#1B2A4A',
+  accent: '#F68713',
+  textOnBand: '#FFFFFF',
+  profileBand: '#272425',
+  editorBand: '#1F3A5F',
+  darkInk: '#241A10',
+  charcoal: '#393536',
+  warmPaper: '#FAF7F2',
+  blankPicker: '#000000',
+} as const;
+
+/** Soft background colours for initials avatars. Dark text reads on all of them. */
+export const AVATAR_COLOURS = ['#F6B26B', '#8FB4DE', '#A7D7B8', '#D9B8F2', '#F2C6A0', '#B8D4F2', '#F2E2A0', '#E8B4B8'] as const;
+export const AVATAR_EMPTY_COLOUR = '#CFC6BA';

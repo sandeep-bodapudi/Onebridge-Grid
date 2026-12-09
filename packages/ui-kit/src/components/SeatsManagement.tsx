@@ -223,7 +223,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
     offboarded: labels.statusOffboarded,
   };
   const cardChip = (seat: SeatItem) => {
-    if (!seat.cardStatus) return <span className="text-sm text-charcoal/50 dark:text-warm-paper/50">—</span>;
+    if (!seat.cardStatus) return <span className="text-sm text-muted">—</span>;
     if (seat.cardStatus === 'published') return <StatusChip status="published">Live</StatusChip>;
     if (seat.cardStatus === 'pending_approval') return <StatusChip status="info">Waiting for approval</StatusChip>;
     if (seat.cardStatus === 'inactive') return <StatusChip status="archived">Inactive</StatusChip>;
@@ -321,7 +321,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
     const any = values.some((v) => v > 0);
     return (
       <svg width="64" height="24" viewBox="0 0 64 24" aria-hidden="true" className="shrink-0">
-        <polyline points={pts} fill="none" stroke={any ? '#F68713' : 'rgba(250,247,242,0.2)'} strokeWidth="2" strokeLinejoin="round" />
+        <polyline points={pts} fill="none" className={any ? 'stroke-action' : 'stroke-line-strong'} strokeWidth="2" strokeLinejoin="round" />
       </svg>
     );
   };
@@ -338,26 +338,26 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
         <Avatar name={seat.displayName || ''} size="xl" />
         <div className="min-w-0">
           <h3 className="text-xl font-bold tracking-tight">{nameOf(seat)}</h3>
-          <p className="text-sm text-charcoal/70 dark:text-warm-paper/60">{seat.title}</p>
+          <p className="text-sm text-muted">{seat.title}</p>
         </div>
       </div>
-      <div className="text-xs text-charcoal/55 dark:text-warm-paper/45 -mb-3">Last 14 days</div>
+      <div className="text-xs text-muted -mb-3">Last 14 days</div>
       <div className="grid grid-cols-3 gap-2">
         {[
           ['Views', seat.stats?.views ?? 0],
           ['Saves', seat.stats?.saves ?? 0],
           ['Leads', seat.stats?.leads ?? 0],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-[10px] border border-sand-border dark:border-white/[0.08] bg-sand/30 dark:bg-charcoal-deep px-3 py-2.5">
+          <div key={label} className="rounded-[10px] border border-line bg-selected px-3 py-2.5">
             <div className="text-xl font-bold tabular-nums tracking-tight">{value}</div>
-            <div className="text-xs text-charcoal/60 dark:text-warm-paper/55">{label}</div>
+            <div className="text-xs text-muted">{label}</div>
           </div>
         ))}
       </div>
       <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-2.5 text-sm">
-        <dt className="text-charcoal/60 dark:text-warm-paper/45">Branch</dt>
+        <dt className="text-muted">Branch</dt>
         <dd>{branchOf(seat) || '—'}</dd>
-        <dt className="text-charcoal/60 dark:text-warm-paper/45">Card</dt>
+        <dt className="text-muted">Card</dt>
         <dd className="flex flex-wrap items-center gap-2">
           {cardPill(seat)}
           {seat.cardPublicUrl && seat.cardStatus === 'published' ? (
@@ -366,14 +366,14 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
             </a>
           ) : null}
         </dd>
-        <dt className="text-charcoal/60 dark:text-warm-paper/45">Sign-in</dt>
+        <dt className="text-muted">Sign-in</dt>
         <dd>{statusLabel[seat.status]}</dd>
-        <dt className="text-charcoal/60 dark:text-warm-paper/45">{labels.seatIdLabel}</dt>
+        <dt className="text-muted">{labels.seatIdLabel}</dt>
         <dd className="font-mono text-xs break-all pt-0.5">{seat.id}</dd>
       </dl>
 
       {seat.isReadOnly ? (
-        <p className="text-sm px-3 py-3 rounded-[10px] bg-warning/10 border border-warning/40">
+        <p className="text-sm px-3 py-3 rounded-[10px] bg-status-new-bg border border-warning/40">
           This seat is read-only because the company is over its plan limit. Upgrade to edit it.
         </p>
       ) : seat.status !== 'offboarded' ? (
@@ -399,7 +399,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
           {renderInvite ? (
             renderInvite(seat)
           ) : (
-            <p className="flex items-start gap-2 text-[13px] text-charcoal/70 dark:text-warm-paper/55 pt-1">
+            <p className="flex items-start gap-2 text-[13px] text-muted pt-1">
               <UserPlus className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
                 <span className="font-semibold">{labels.assignPersonTitle}</span> is coming soon. {labels.assignPersonDesc}
@@ -412,7 +412,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
               isFullWidth
               onClick={() => setConfirmSeat(seat)}
               data-testid="offboard-seat-button"
-              className="text-error dark:text-[#F2A29A] border border-error/30 dark:border-[#F2A29A]/30 hover:bg-error/10"
+              className="text-status-lost-text border border-status-lost-text/30 hover:bg-error/10"
             >
               Offboard {seat.displayName || 'this seat'}
             </Button>
@@ -423,11 +423,11 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
   );
 
   return (
-    <div className={cn('space-y-6 text-charcoal dark:text-warm-paper', className)}>
+    <div className={cn('space-y-6 text-ink', className)}>
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="min-w-0">
           <h2 className="text-2xl md:text-[28px] md:leading-9 font-bold tracking-tight">{labels.title}</h2>
-          <p className="text-sm text-charcoal/70 dark:text-warm-paper/60 mt-1">
+          <p className="text-sm text-muted mt-1">
             {seats.length > 0 ? `${liveSeats.length} ${liveSeats.length === 1 ? 'seat' : 'seats'} · ${live} ${live === 1 ? 'card' : 'cards'} live` : labels.subtitle}
           </p>
         </div>
@@ -440,7 +440,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
       </div>
 
       {isOffline ? (
-        <div role="status" aria-live="polite" className="flex items-center gap-3 px-4 py-3 rounded-[10px] border border-warning/40 bg-warning/10 text-sm">
+        <div role="status" aria-live="polite" className="flex items-center gap-3 px-4 py-3 rounded-[10px] border border-warning/40 bg-status-new-bg text-sm">
           <WifiOff className="w-4 h-4 shrink-0" aria-hidden="true" />
           {labels.offlineBanner}
         </div>
@@ -458,7 +458,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
           role="region"
           aria-label="Plan limit warning"
           data-testid="over-limit-banner"
-          className="flex items-start gap-3 px-4 py-4 rounded-[10px] border border-warning/40 bg-warning/10"
+          className="flex items-start gap-3 px-4 py-4 rounded-[10px] border border-warning/40 bg-status-new-bg"
         >
           <Lock className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
           <div>
@@ -489,7 +489,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
               </label>
               <Input id="seats-search" type="search" placeholder="Search by name, role or branch" value={query} onChange={(e) => setQuery(e.target.value)} className="pl-9" />
             </div>
-            <div role="group" aria-label="Filter by card" className="flex flex-wrap gap-0.5 p-[3px] rounded-[10px] bg-sand/40 dark:bg-charcoal border border-sand-border dark:border-white/[0.08] self-start">
+            <div role="group" aria-label="Filter by card" className="flex flex-wrap gap-0.5 p-[3px] rounded-[10px] bg-selected border border-line self-start">
               {filterOptions.map((opt) => (
                 <button
                   key={opt.value}
@@ -498,7 +498,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
                   aria-pressed={filter === opt.value}
                   className={cn(
                     'min-h-[38px] px-3 rounded-lg text-[13px] font-bold transition-colors',
-                    filter === opt.value ? 'bg-warm-paper text-charcoal shadow-sm dark:bg-[#393536] dark:text-warm-paper' : 'opacity-60 hover:opacity-100'
+                    filter === opt.value ? 'bg-surface text-ink shadow-sm' : 'opacity-60 hover:opacity-100'
                   )}
                 >
                   {opt.label}
@@ -522,13 +522,13 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
           </div>
 
           <div className={cn('grid gap-4 items-start', wide && 'lg:grid-cols-[minmax(0,1fr)_340px]')}>
-            <div className="rounded-[14px] border border-sand-border dark:border-white/[0.08] bg-warm-paper dark:bg-charcoal overflow-hidden">
+            <div className="rounded-[14px] border border-line bg-surface overflow-hidden">
               {visible.length === 0 ? (
                 <p className="px-5 py-10 text-center text-sm opacity-70">No one matches this search.</p>
               ) : (
                 <table className="w-full text-sm">
                   <thead className="hidden md:table-header-group">
-                    <tr className="text-left text-xs font-bold uppercase tracking-[0.06em] text-charcoal/50 dark:text-warm-paper/45">
+                    <tr className="text-left text-xs font-bold text-muted">
                       <th scope="col" className="px-5 py-3.5 font-bold">{labels.personAssignedLabel}</th>
                       <th scope="col" className="px-4 py-3.5 font-bold hidden xl:table-cell">Branch</th>
                       <th scope="col" className="px-4 py-3.5 font-bold">{labels.cardBindingTitle}</th>
@@ -549,8 +549,8 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
                             if (typeof window !== 'undefined' && window.matchMedia && !window.matchMedia('(min-width: 1024px)').matches) setManaged(seat);
                           }}
                           className={cn(
-                            'border-t border-sand-border dark:border-white/[0.08] cursor-pointer transition-colors',
-                            isSel ? 'bg-bridge-orange/[0.07] shadow-[inset_3px_0_0_#F68713]' : 'hover:bg-black/[0.02] dark:hover:bg-white/[0.03]',
+                            'border-t border-line cursor-pointer transition-colors',
+                            isSel ? 'bg-action/[0.07] shadow-[inset_3px_0_0_rgb(var(--action))]' : 'hover:bg-selected',
                             seat.isReadOnly && 'opacity-80'
                           )}
                         >
@@ -559,7 +559,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
                               <Avatar name={seat.displayName || ''} />
                               <div className="min-w-0">
                                 <div className={cn('font-bold', !seat.displayName && 'opacity-60 font-semibold')}>{nameOf(seat)}</div>
-                                <div className="text-[13px] text-charcoal/65 dark:text-warm-paper/55">{seat.title}</div>
+                                <div className="text-[13px] text-muted">{seat.title}</div>
                                 <div className="md:hidden mt-1.5 flex flex-wrap items-center gap-2">
                                   {cardPill(seat)}
                                   <span className="text-xs opacity-60 tabular-nums">{seat.stats?.views ?? 0} views · {seat.stats?.leads ?? 0} leads</span>
@@ -572,7 +572,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
                               ) : null}
                             </div>
                           </td>
-                          <td className="px-4 py-3.5 hidden xl:table-cell text-charcoal/65 dark:text-warm-paper/55">{branchOf(seat) || '—'}</td>
+                          <td className="px-4 py-3.5 hidden xl:table-cell text-muted">{branchOf(seat) || '—'}</td>
                           <td className="px-4 py-3.5 hidden md:table-cell">{cardPill(seat)}</td>
                           <td className="px-4 py-3.5 hidden md:table-cell">
                             <div className="flex items-center justify-end gap-2.5">
@@ -590,7 +590,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
                                 setManaged(seat);
                               }}
                               aria-label={`Manage ${nameOf(seat)}, ${seat.title}`}
-                              className="w-9 h-9 inline-flex items-center justify-center rounded-[9px] border border-sand-border dark:border-white/10 opacity-70 hover:opacity-100 lg:hidden"
+                              className="w-9 h-9 inline-flex items-center justify-center rounded-[9px] border border-line opacity-70 hover:opacity-100 lg:hidden"
                             >
                               <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
                             </button>
@@ -602,7 +602,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
                                   onEditCard(seat.id);
                                 }}
                                 aria-label={`Edit card for ${nameOf(seat)}`}
-                                className="w-9 h-9 hidden lg:inline-flex items-center justify-center rounded-[9px] border border-sand-border dark:border-white/10 opacity-70 hover:opacity-100"
+                                className="w-9 h-9 hidden lg:inline-flex items-center justify-center rounded-[9px] border border-line opacity-70 hover:opacity-100"
                               >
                                 <Pencil className="w-4 h-4" aria-hidden="true" />
                               </button>
@@ -617,7 +617,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
             </div>
 
             {selected && wide ? (
-              <aside aria-label={`Details for ${nameOf(selected)}`} className="sticky top-0 rounded-[14px] border border-sand-border dark:border-white/[0.08] bg-warm-paper dark:bg-charcoal p-5">
+              <aside aria-label={`Details for ${nameOf(selected)}`} className="sticky top-0 rounded-[14px] border border-line bg-surface p-5">
                 {detail(selected)}
               </aside>
             ) : null}
@@ -642,7 +642,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
         }
       >
         <form id="add-seat-form" onSubmit={submitDraft} noValidate className="space-y-4">
-          <p className="text-sm text-charcoal/70 dark:text-warm-paper/70">
+          <p className="text-sm text-muted">
             The seat gets a draft card straight away. Fill in the person&apos;s details now or later in the card editor.
           </p>
           {(
@@ -656,7 +656,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
             <div key={f.key} className="space-y-1">
               <label htmlFor={`seat-${f.key}`} className="block text-sm font-semibold">
                 {f.label}
-                {'required' in f && f.required ? <span className="text-error"> *</span> : <span className="font-normal text-charcoal/60 dark:text-warm-paper/60"> (optional)</span>}
+                {'required' in f && f.required ? <span className="text-error"> *</span> : <span className="font-normal text-muted"> (optional)</span>}
               </label>
               <Input
                 id={`seat-${f.key}`}
@@ -678,7 +678,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
                   {draftErrors[f.key]}
                 </p>
               ) : 'hint' in f ? (
-                <p id={`seat-${f.key}-hint`} className="text-xs text-charcoal/60 dark:text-warm-paper/60">
+                <p id={`seat-${f.key}-hint`} className="text-xs text-muted">
                   {f.hint}
                 </p>
               ) : null}
@@ -687,7 +687,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
           {branches.length > 0 ? (
             <div className="space-y-1">
               <label htmlFor="seat-branch" className="block text-sm font-semibold">
-                Branch <span className="font-normal text-charcoal/60 dark:text-warm-paper/60">(optional)</span>
+                Branch <span className="font-normal text-muted">(optional)</span>
               </label>
               <Select
                 id="seat-branch"
@@ -700,7 +700,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
           {departments.length > 0 ? (
             <div className="space-y-1">
               <label htmlFor="seat-department" className="block text-sm font-semibold">
-                Department <span className="font-normal text-charcoal/60 dark:text-warm-paper/60">(optional)</span>
+                Department <span className="font-normal text-muted">(optional)</span>
               </label>
               <Select
                 id="seat-department"
@@ -713,7 +713,7 @@ export const SeatsManagement: React.FC<SeatsManagementProps> = ({
           {teams.length > 0 ? (
             <div className="space-y-1">
               <label htmlFor="seat-team" className="block text-sm font-semibold">
-                Team <span className="font-normal text-charcoal/60 dark:text-warm-paper/60">(optional)</span>
+                Team <span className="font-normal text-muted">(optional)</span>
               </label>
               <Select
                 id="seat-team"

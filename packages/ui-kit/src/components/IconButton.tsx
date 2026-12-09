@@ -2,18 +2,17 @@ import React from 'react';
 import { cn } from './ActionButton';
 
 export interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  label: string; // Required for screen reader accessibility
+  /** Required: what the button does, for screen readers and the hover hint. */
+  label: string;
   tooltip?: string;
-  variant?: 'primary' | 'secondary' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'quiet' | 'ghost';
   children: React.ReactNode;
 }
 
-/**
- * IconButton: Accessible icon button control with 44px touch target
- * and focus ring.
- */
+/** An icon-only button: 44 px target, a name for screen readers, and a visible focus ring. */
 export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
-  ({ label, tooltip, variant = 'ghost', className, children, ...props }, ref) => {
+  ({ label, tooltip, variant = 'quiet', className, children, ...props }, ref) => {
+    const look = variant === 'ghost' ? 'quiet' : variant;
     return (
       <button
         ref={ref}
@@ -21,14 +20,12 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
         title={tooltip || label}
         className={cn(
           'inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2.5 rounded-control transition-colors duration-150',
-          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal dark:focus-visible:outline-bridge-orange',
+          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
           'disabled:opacity-50 disabled:cursor-not-allowed select-none',
           {
-            'bg-bridge-orange text-charcoal hover:bg-[#E5790C]': variant === 'primary',
-            'bg-warm-paper text-charcoal border border-sand-border hover:bg-sand dark:bg-charcoal dark:text-warm-paper':
-              variant === 'secondary',
-            'bg-transparent text-charcoal hover:bg-sand/60 dark:text-warm-paper dark:hover:bg-charcoal/50':
-              variant === 'ghost',
+            'bg-action text-on-action hover:bg-action-hover': look === 'primary',
+            'bg-surface text-ink border border-line-strong hover:bg-selected': look === 'secondary',
+            'bg-transparent text-ink hover:bg-selected': look === 'quiet',
           },
           className
         )}

@@ -34,7 +34,7 @@ export const StatTile: React.FC<StatTileProps> = ({
     return (
       <div
         className={cn(
-          'p-5 rounded-panel border border-sand-border dark:border-sand-border/30 bg-warm-paper dark:bg-charcoal flex flex-col justify-between gap-2 min-h-[110px]',
+          'p-5 rounded-panel border border-line bg-surface flex flex-col justify-between gap-2 min-h-[110px]',
           className
         )}
         {...props}
@@ -65,7 +65,7 @@ export const StatTile: React.FC<StatTileProps> = ({
     return (
       <div
         className={cn(
-          'p-5 rounded-panel border border-sand-border dark:border-sand-border/30 bg-warm-paper dark:bg-charcoal flex flex-col justify-center text-charcoal/50 dark:text-warm-paper/50 min-h-[110px]',
+          'p-5 rounded-panel border border-line bg-surface flex flex-col justify-center text-muted min-h-[110px]',
           className
         )}
         {...props}
@@ -79,35 +79,35 @@ export const StatTile: React.FC<StatTileProps> = ({
   return (
     <div
       className={cn(
-        'p-5 rounded-panel border border-sand-border dark:border-sand-border/30 bg-warm-paper dark:bg-charcoal flex flex-col justify-between gap-1.5 transition-colors duration-150',
+        'p-5 rounded-panel border border-line bg-surface flex flex-col justify-between gap-1.5 transition-colors duration-150',
         className
       )}
       {...props}
     >
-      <div className="text-xs font-bold text-charcoal/70 dark:text-warm-paper/70 tracking-wide">
+      <div className="text-xs font-bold text-muted">
         {label}
       </div>
 
       <div
         className={cn('text-2xl font-bold tracking-tight', {
-          'text-deep-orange dark:text-bridge-orange': highlight,
-          'text-charcoal dark:text-warm-paper': !highlight,
+          'text-status-new-text': highlight,
+          'text-ink': !highlight,
         })}
       >
         {value}
       </div>
 
       {progressPercent !== undefined && (
-        <div className="w-full h-1 bg-sand dark:bg-charcoal-deep overflow-hidden my-1">
+        <div className="w-full h-1 bg-selected overflow-hidden my-1">
           <div
-            className="h-full bg-bridge-orange transition-all duration-200"
+            className="h-full bg-action transition-all duration-200"
             style={{ width: `${Math.min(100, Math.max(0, progressPercent))}%` }}
           />
         </div>
       )}
 
       {subtext && (
-        <div className="text-xs text-charcoal/60 dark:text-warm-paper/60 leading-tight">
+        <div className="text-xs text-muted leading-tight">
           {subtext}
         </div>
       )}

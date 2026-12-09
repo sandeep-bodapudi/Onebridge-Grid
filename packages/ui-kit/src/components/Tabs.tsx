@@ -4,6 +4,7 @@ import { cn } from './ActionButton';
 export interface TabItem {
   id: string;
   label: string;
+  /** A count shown beside the label, for example 12 new leads. */
   badge?: number | string;
   ariaControls?: string;
 }
@@ -16,56 +17,31 @@ export interface TabsProps {
   className?: string;
 }
 
-/**
- * Tabs: Accessible tab list with straight Span line active deck.
- */
-export const Tabs: React.FC<TabsProps> = ({
-  tabs,
-  activeTab,
-  onChange,
-  ariaControlsPrefix,
-  className,
-}) => {
+/** Tabs shown as filter chips with counts. The chosen one is filled; the others have an edge. */
+export const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange, ariaControlsPrefix, className }) => {
   return (
-    <div
-      role="tablist"
-      className={cn('flex items-center gap-6 border-b border-sand-border dark:border-sand-border/30', className)}
-    >
+    <div role="tablist" className={cn('flex flex-wrap items-center gap-2', className)}>
       {tabs.map((tab) => {
         const isActive = tab.id === activeTab;
         const ariaControls = tab.ariaControls || (ariaControlsPrefix ? `${ariaControlsPrefix}-${tab.id}` : undefined);
         return (
           <button
             key={tab.id}
+            type="button"
             role="tab"
             aria-selected={isActive}
             aria-controls={ariaControls}
             id={`tab-${tab.id}`}
             onClick={() => onChange(tab.id)}
             className={cn(
-              'relative pb-3 pt-2 font-body text-sm font-bold transition-colors duration-150',
-              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal dark:focus-visible:outline-bridge-orange',
-              isActive
-                ? 'text-charcoal dark:text-warm-paper'
-                : 'text-charcoal/60 hover:text-charcoal dark:text-warm-paper/60 dark:hover:text-warm-paper'
+              'inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full border font-body text-sm font-semibold transition-colors duration-150',
+              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
+              isActive ? 'bg-ink text-page border-ink' : 'bg-surface text-ink border-line-strong hover:bg-selected'
             )}
           >
-            <span className="flex items-center gap-2">
-              <span>{tab.label}</span>
-              {tab.badge !== undefined && (
-                <span className="px-1.5 py-0.5 text-xs rounded-control bg-sand dark:bg-charcoal text-charcoal dark:text-warm-paper">
-                  {tab.badge}
-                </span>
-              )}
-            </span>
-
-            {/* Straight Span Line Indicator */}
-            {isActive && (
-              <div className="absolute bottom-0 left-0 right-0 flex items-center">
-                <div className="w-[3px] h-[3px] bg-bridge-orange" />
-                <div className="flex-1 h-[2px] bg-bridge-orange" />
-                <div className="w-[3px] h-[3px] bg-bridge-orange" />
-              </div>
+            <span>{tab.label}</span>
+            {tab.badge !== undefined && (
+              <span className={cn('px-1.5 text-xs font-bold tabular-nums rounded-full', isActive ? 'bg-page/20 text-page' : 'bg-selected text-ink')}>{tab.badge}</span>
             )}
           </button>
         );

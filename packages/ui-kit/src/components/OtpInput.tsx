@@ -145,18 +145,16 @@ export const OtpInput: React.FC<OtpInputProps> = ({
             onPaste={handlePaste}
             className={cn(
               'w-11 h-12 text-center text-lg font-mono font-bold rounded-control transition-all duration-150',
-              'bg-warm-paper text-charcoal border border-sand-border',
-              // Dark: each box shows its edge at ~4.2:1 against the charcoal panel (WCAG 1.4.11).
-              'dark:bg-charcoal-deep dark:text-warm-paper dark:border-warm-paper/45',
-              'focus-visible:outline-none focus:border-bridge-orange focus:ring-2 focus:ring-bridge-orange',
+              'bg-surface text-ink border border-line-strong',
+              'focus-visible:outline-none focus:border-ink focus:ring-2 focus:ring-ink',
               'disabled:opacity-50 disabled:cursor-not-allowed',
-              hasError ? 'border-error dark:border-error text-error focus:border-error focus:ring-error' : ''
+              hasError ? 'border-status-lost-text text-status-lost-text focus:border-status-lost-text focus:ring-status-lost-text' : ''
             )}
           />
         ))}
       </div>
 
-      <div className="flex items-center justify-between w-full max-w-sm text-sm text-charcoal/70 dark:text-warm-paper/70 px-1">
+      <div className="flex items-center justify-between w-full max-w-sm text-sm text-muted px-1">
         <div>
           {timeLeft > 0 ? (
             <span>Resend code in {timeLeft}s</span>
@@ -164,7 +162,7 @@ export const OtpInput: React.FC<OtpInputProps> = ({
             <button
               type="button"
               onClick={handleResendClick}
-              className="min-h-[44px] font-semibold text-charcoal underline underline-offset-2 dark:text-warm-paper"
+              className="min-h-[44px] font-semibold text-ink underline underline-offset-2"
             >
               Resend code
             </button>
@@ -175,7 +173,7 @@ export const OtpInput: React.FC<OtpInputProps> = ({
           <button
             type="button"
             onClick={onChangeNumber}
-            className="min-h-[44px] font-semibold text-charcoal underline underline-offset-2 dark:text-warm-paper"
+            className="min-h-[44px] font-semibold text-ink underline underline-offset-2"
           >
             Change number
           </button>

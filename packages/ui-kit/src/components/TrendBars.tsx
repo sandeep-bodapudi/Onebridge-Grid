@@ -26,7 +26,7 @@ function niceMax(value: number): number {
 }
 
 /**
- * Daily paired bars (orange primary, sand secondary) on one scale with a faint grid.
+ * Daily paired bars (orange primary, soft secondary) on one scale with a faint grid.
  * Every axis label is a value the scale reaches; dates label every other day.
  */
 export const TrendBars: React.FC<TrendBarsProps> = ({ points, primaryLabel, secondaryLabel, title, className }) => {
@@ -50,12 +50,12 @@ export const TrendBars: React.FC<TrendBarsProps> = ({ points, primaryLabel, seco
   return (
     <figure className={className} style={{ margin: 0 }}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}: ${totalPrimary} ${primaryLabel.toLowerCase()}${secondaryLabel ? `, ${totalSecondary} ${secondaryLabel.toLowerCase()}` : ''}`} className="block w-full h-auto">
-        <g stroke="rgba(250,247,242,0.08)" strokeWidth="1">
+        <g className="stroke-line" strokeWidth="1">
           {ticks.map((t) => (
             <line key={t} x1={left} x2={right} y1={y(t)} y2={y(t)} />
           ))}
         </g>
-        <g fill="rgba(250,247,242,0.45)" fontSize="10" textAnchor="end">
+        <g className="fill-muted" fontSize="10" textAnchor="end">
           {ticks.map((t) => (
             <text key={t} x={left - 6} y={y(t) + 3}>
               {t}
@@ -68,16 +68,16 @@ export const TrendBars: React.FC<TrendBarsProps> = ({ points, primaryLabel, seco
           const w2 = slot * 0.3;
           return (
             <g key={p.date}>
-              <rect x={x} y={y(p.primary)} width={w1} height={Math.max(0, bottom - y(p.primary))} rx="2" fill="#F68713">
+              <rect x={x} y={y(p.primary)} width={w1} height={Math.max(0, bottom - y(p.primary))} rx="2" className="fill-action">
                 <title>{`${fmt(p.date)}: ${p.primary} ${primaryLabel.toLowerCase()}`}</title>
               </rect>
               {p.secondary !== undefined ? (
-                <rect x={x + slot * 0.46} y={y(p.secondary)} width={w2} height={Math.max(0, bottom - y(p.secondary))} rx="2" fill="#EFE8DC">
+                <rect x={x + slot * 0.46} y={y(p.secondary)} width={w2} height={Math.max(0, bottom - y(p.secondary))} rx="2" className="fill-line-strong">
                   <title>{`${fmt(p.date)}: ${p.secondary} ${(secondaryLabel ?? '').toLowerCase()}`}</title>
                 </rect>
               ) : null}
               {i % 2 === 0 ? (
-                <text x={x + slot * 0.36} y={H - 6} fill="rgba(250,247,242,0.45)" fontSize="10" textAnchor="middle">
+                <text x={x + slot * 0.36} y={H - 6} className="fill-muted" fontSize="10" textAnchor="middle">
                   {fmt(p.date)}
                 </text>
               ) : null}
@@ -85,14 +85,14 @@ export const TrendBars: React.FC<TrendBarsProps> = ({ points, primaryLabel, seco
           );
         })}
       </svg>
-      <figcaption className="flex gap-4 text-xs text-warm-paper/60 mt-2">
+      <figcaption className="flex gap-4 text-xs text-muted mt-2">
         <span className="inline-flex items-center gap-1.5">
-          <span aria-hidden="true" className="w-2.5 h-2.5 rounded-sm bg-bridge-orange" />
+          <span aria-hidden="true" className="w-2.5 h-2.5 rounded-sm bg-action" />
           {primaryLabel}
         </span>
         {secondaryLabel ? (
           <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden="true" className="w-2.5 h-2.5 rounded-sm bg-sand" />
+            <span aria-hidden="true" className="w-2.5 h-2.5 rounded-sm bg-selected" />
             {secondaryLabel}
           </span>
         ) : null}

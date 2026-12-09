@@ -45,7 +45,7 @@ function duration(start: string, end?: string): string {
   return [y ? `${y} yr${y > 1 ? 's' : ''}` : '', m ? `${m} mo${m > 1 ? 's' : ''}` : ''].filter(Boolean).join(' ');
 }
 
-const sectionTitle = 'text-[13px] font-extrabold uppercase tracking-[0.04em] text-charcoal/60 mb-3';
+const sectionTitle = 'text-[13px] font-extrabold text-charcoal/60 mb-3';
 const surface = 'rounded-2xl bg-white border border-sand-border';
 
 /**
@@ -64,13 +64,13 @@ export const MemberProfileView: React.FC<MemberProfileViewProps> = ({ profile, c
       <div className="max-w-[760px] mx-auto px-4 sm:px-5 pb-16">
         <header className={`${surface} -mt-14 p-5 sm:p-6 relative`}>
           <div
-            className="w-24 h-24 rounded-[24px] border-4 border-white -mt-16 overflow-hidden flex items-center justify-center shadow-[0_10px_30px_rgba(0,0,0,0.15)]"
+            className="w-24 h-24 rounded-[24px] border-4 border-surface -mt-16 overflow-hidden flex items-center justify-center shadow-[0_10px_30px_rgba(0,0,0,0.15)]"
             style={{ background: profile.photoUrl ? '#fff' : avatarColour(profile.name) }}
           >
             {profile.photoUrl ? (
               <img src={profile.photoUrl} alt={profile.name} className="w-full h-full object-cover" />
             ) : (
-              <span className="text-3xl font-extrabold text-[#241A10]" aria-hidden="true">
+              <span className="text-3xl font-extrabold text-on-action" aria-hidden="true">
                 {initialsOf(profile.name)}
               </span>
             )}
@@ -130,7 +130,7 @@ export const MemberProfileView: React.FC<MemberProfileViewProps> = ({ profile, c
                         {monthYear(w.startDate)} – {w.endDate ? monthYear(w.endDate) : 'Present'} · {duration(w.startDate, w.endDate)}
                       </p>
                       {w.verified ? (
-                        <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold rounded px-1.5 py-0.5 bg-bridge-orange text-[#241A10]">
+                        <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold rounded px-1.5 py-0.5 bg-bridge-orange text-on-action">
                           <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
                           Verified by {w.companyName}
                         </span>

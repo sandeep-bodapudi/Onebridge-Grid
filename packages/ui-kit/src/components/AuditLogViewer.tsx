@@ -232,11 +232,11 @@ export function AuditLogViewer({
   };
 
   return (
-    <div className={cn('space-y-6 text-charcoal dark:text-warm-paper', className)} data-testid="audit-log-viewer">
+    <div className={cn('space-y-6 text-ink', className)} data-testid="audit-log-viewer">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
           <h2 className="text-2xl md:text-[28px] md:leading-9 font-bold tracking-tight">{labels.title}</h2>
-          <p className="text-sm text-charcoal/70 dark:text-warm-paper/70">{labels.subtitle}</p>
+          <p className="text-sm text-muted">{labels.subtitle}</p>
         </div>
         <Button
           type="button"
@@ -252,7 +252,7 @@ export function AuditLogViewer({
       </div>
 
       {isOffline ? (
-        <div role="status" className="flex items-center gap-3 px-4 py-3 rounded-panel border border-warning/40 bg-warning/10 text-sm">
+        <div role="status" className="flex items-center gap-3 px-4 py-3 rounded-panel border border-warning/40 bg-status-new-bg text-sm">
           <WifiOff className="w-4 h-4 shrink-0" aria-hidden="true" />
           {labels.offlineBanner}
         </div>
@@ -264,7 +264,7 @@ export function AuditLogViewer({
         data-testid="audit-filter-form"
       >
         <div className="space-y-1 min-w-0">
-          <label htmlFor="audit-filter-actor" className="block text-xs font-semibold text-charcoal/70 dark:text-warm-paper/70">
+          <label htmlFor="audit-filter-actor" className="block text-xs font-semibold text-muted">
             {labels.filterActor}
           </label>
           <Select
@@ -275,7 +275,7 @@ export function AuditLogViewer({
           />
         </div>
         <div className="space-y-1 min-w-0">
-          <label htmlFor="audit-filter-action" className="block text-xs font-semibold text-charcoal/70 dark:text-warm-paper/70">
+          <label htmlFor="audit-filter-action" className="block text-xs font-semibold text-muted">
             {labels.filterAction}
           </label>
           <Select
@@ -286,7 +286,7 @@ export function AuditLogViewer({
           />
         </div>
         <div className="space-y-1">
-          <label htmlFor="audit-filter-start" className="block text-xs font-semibold text-charcoal/70 dark:text-warm-paper/70">
+          <label htmlFor="audit-filter-start" className="block text-xs font-semibold text-muted">
             {labels.filterStartDate}
           </label>
           <Input
@@ -297,7 +297,7 @@ export function AuditLogViewer({
           />
         </div>
         <div className="space-y-1">
-          <label htmlFor="audit-filter-end" className="block text-xs font-semibold text-charcoal/70 dark:text-warm-paper/70">
+          <label htmlFor="audit-filter-end" className="block text-xs font-semibold text-muted">
             {labels.filterEndDate}
           </label>
           <Input
@@ -330,7 +330,7 @@ export function AuditLogViewer({
             <AlertTriangle className="w-5 h-5 text-error shrink-0 mt-0.5" aria-hidden="true" />
             <div>
               <div className="text-sm font-bold">{labels.errorTitle}</div>
-              <div className="text-sm text-charcoal/80 dark:text-warm-paper/80">{error}</div>
+              <div className="text-sm text-ink">{error}</div>
             </div>
           </div>
           {onRetry ? (
@@ -365,19 +365,19 @@ export function AuditLogViewer({
           />
         )
       ) : (
-        <div className="rounded-panel border border-sand-border dark:border-sand-border/30 overflow-hidden">
-          <ul className="divide-y divide-sand-border dark:divide-sand-border/30" aria-label={labels.title}>
+        <div className="rounded-panel border border-line overflow-hidden">
+          <ul className="divide-y divide-line" aria-label={labels.title}>
             {entries.map((entry) => {
               const subject = auditSubjectName(entry);
               return (
                 <li
                   key={entry.id}
-                  className="grid grid-cols-[1fr_auto] sm:grid-cols-[140px_1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3 bg-warm-paper dark:bg-charcoal"
+                  className="grid grid-cols-[1fr_auto] sm:grid-cols-[140px_1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3 bg-surface"
                 >
                   <time
                     dateTime={entry.occurredAt}
                     title={new Date(entry.occurredAt).toLocaleString('en-IN')}
-                    className="order-2 sm:order-none col-span-2 sm:col-span-1 text-xs text-charcoal/60 dark:text-warm-paper/60"
+                    className="order-2 sm:order-none col-span-2 sm:col-span-1 text-xs text-muted"
                   >
                     {formatRelativeTime(entry.occurredAt)}
                   </time>
@@ -400,8 +400,8 @@ export function AuditLogViewer({
               );
             })}
           </ul>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 border-t border-sand-border dark:border-sand-border/30 bg-sand/30 dark:bg-charcoal-deep/40 text-sm">
-            <span className="text-charcoal/70 dark:text-warm-paper/70">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 border-t border-line bg-selected text-sm">
+            <span className="text-muted">
               {labels.showingResults.replace('{count}', String(entries.length)).replace('{total}', String(total))}
             </span>
             {onPageChange && total > limit ? (
@@ -426,39 +426,39 @@ export function AuditLogViewer({
               {auditSubjectName(selectedEntry) ? <span className="font-bold"> {auditSubjectName(selectedEntry)}</span> : null}
             </p>
             <dl className="grid grid-cols-[110px_1fr] gap-x-4 gap-y-2 text-sm">
-              <dt className="text-charcoal/60 dark:text-warm-paper/60">{labels.colTimestamp}</dt>
+              <dt className="text-muted">{labels.colTimestamp}</dt>
               <dd>{new Date(selectedEntry.occurredAt).toLocaleString('en-IN')}</dd>
-              <dt className="text-charcoal/60 dark:text-warm-paper/60">Event</dt>
+              <dt className="text-muted">Event</dt>
               <dd className="font-mono text-xs break-all">{selectedEntry.action}</dd>
-              <dt className="text-charcoal/60 dark:text-warm-paper/60">{labels.colEntity}</dt>
+              <dt className="text-muted">{labels.colEntity}</dt>
               <dd className="font-mono text-xs break-all">
                 {selectedEntry.entityType} {selectedEntry.entityId}
               </dd>
               {selectedEntry.ip ? (
                 <>
-                  <dt className="text-charcoal/60 dark:text-warm-paper/60">{labels.colIp}</dt>
+                  <dt className="text-muted">{labels.colIp}</dt>
                   <dd className="font-mono text-xs">{selectedEntry.ip}</dd>
                 </>
               ) : null}
             </dl>
 
             {changedKeys(selectedEntry).length === 0 ? (
-              <p className="text-sm text-charcoal/70 dark:text-warm-paper/70">{labels.noChangesRecorded}</p>
+              <p className="text-sm text-muted">{labels.noChangesRecorded}</p>
             ) : (
-              <div className="rounded-panel border border-sand-border dark:border-sand-border/30 overflow-x-auto">
+              <div className="rounded-panel border border-line overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-sand/40 dark:bg-charcoal-deep/50 text-left">
+                  <thead className="bg-selected text-left">
                     <tr>
                       <th scope="col" className="px-3 py-2 font-semibold">Field</th>
                       <th scope="col" className="px-3 py-2 font-semibold">{labels.beforeTitle}</th>
                       <th scope="col" className="px-3 py-2 font-semibold">{labels.afterTitle}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-sand-border dark:divide-sand-border/30">
+                  <tbody className="divide-y divide-line">
                     {changedKeys(selectedEntry).map((key) => (
                       <tr key={key}>
                         <th scope="row" className="px-3 py-2 text-left font-semibold align-top">{humaniseKey(key)}</th>
-                        <td className="px-3 py-2 align-top break-all text-charcoal/70 dark:text-warm-paper/70">
+                        <td className="px-3 py-2 align-top break-all text-muted">
                           {formatValue(selectedEntry.before?.[key])}
                         </td>
                         <td className="px-3 py-2 align-top break-all">{formatValue(selectedEntry.after?.[key])}</td>
@@ -468,7 +468,7 @@ export function AuditLogViewer({
                 </table>
               </div>
             )}
-            <p className="text-xs text-charcoal/60 dark:text-warm-paper/60">{labels.redactedBadge}: phone numbers and lead details are never stored in the audit log.</p>
+            <p className="text-xs text-muted">{labels.redactedBadge}: phone numbers and lead details are never stored in the audit log.</p>
             <Button type="button" variant="secondary" onClick={() => setSelectedEntry(null)}>
               {labels.close}
             </Button>

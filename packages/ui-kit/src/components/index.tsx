@@ -71,7 +71,7 @@ export const SpanCard = ({ children, isLoading, error, isEmpty, className, ...pr
     return (
       <div
         className={cn(
-          'rounded-panel border border-sand-border dark:border-sand-border/30 bg-sand/30 dark:bg-charcoal/50 animate-pulse motion-reduce:animate-none p-6 min-h-[128px]',
+          'rounded-panel border border-line bg-selected animate-pulse motion-reduce:animate-none p-6 min-h-[128px]',
           className
         )}
         {...props}
@@ -95,7 +95,7 @@ export const SpanCard = ({ children, isLoading, error, isEmpty, className, ...pr
     return (
       <div
         className={cn(
-          'rounded-panel border border-sand-border dark:border-sand-border/30 bg-warm-paper dark:bg-charcoal p-6 text-center text-charcoal/50 dark:text-warm-paper/50 font-bold text-sm',
+          'rounded-panel border border-line bg-surface p-6 text-center text-muted font-bold text-sm',
           className
         )}
         {...props}
@@ -107,7 +107,7 @@ export const SpanCard = ({ children, isLoading, error, isEmpty, className, ...pr
   return (
     <div
       className={cn(
-        'rounded-panel border border-sand-border dark:border-sand-border/30 bg-warm-paper dark:bg-charcoal shadow-sm p-6',
+        'rounded-panel border border-line bg-surface shadow-sm p-6',
         className
       )}
       {...props}
@@ -122,22 +122,24 @@ export const ArchCard = SpanCard;
 export type ArchCardProps = SpanCardProps;
 
 export const QrFrame = ({ children, isLoading, error, isEmpty }: { children?: React.ReactNode; isLoading?: boolean; error?: string; isEmpty?: boolean }) => {
-  if (isLoading) return <div className="border border-sand-border p-4 rounded-panel animate-pulse motion-reduce:animate-none bg-sand/30 min-w-[128px] min-h-[128px]" />;
+  if (isLoading) return <div className="border border-line p-4 rounded-panel animate-pulse motion-reduce:animate-none bg-selected min-w-[128px] min-h-[128px]" />;
   if (error) return <div className="border border-error/40 p-4 rounded-panel text-error text-center font-bold text-xs">{error}</div>;
-  if (isEmpty) return <div className="border border-sand-border p-4 rounded-panel text-center text-charcoal/50 font-bold text-xs">No QR</div>;
-  return <div className="border border-sand-border p-4 rounded-panel bg-white">{children}</div>;
+  if (isEmpty) return <div className="border border-line p-4 rounded-panel text-center text-muted font-bold text-xs">No QR</div>;
+  return <div className="border border-line p-4 rounded-panel bg-surface">{children}</div>;
 };
 
 export const SideDrawer = ({ isOpen, children }: { isOpen: boolean; children: React.ReactNode }) => (
-  <div className={cn('fixed inset-y-0 right-0 w-64 bg-warm-paper dark:bg-charcoal-deep border-l border-sand-border dark:border-sand-border/30 shadow-overlay transform transition-transform duration-200 z-40', isOpen ? 'translate-x-0' : 'translate-x-full')}>
+  <div className={cn('fixed inset-y-0 right-0 w-64 bg-page border-l border-line shadow-overlay transform transition-transform duration-200 z-40', isOpen ? 'translate-x-0' : 'translate-x-full')}>
     {children}
   </div>
 );
 
 export const OfflineBanner = ({ message, className, ...props }: { message: string; className?: string } & React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn('bg-warning text-charcoal font-bold p-3 text-center rounded-control text-xs', className)} {...props}>{message}</div>
+  <div className={cn('bg-warning text-ink font-bold p-3 text-center rounded-control text-xs', className)} {...props}>{message}</div>
 );
 
 export const UpdateBanner = ({ message }: { message: string }) => (
-  <div className="bg-info text-white font-bold p-3 text-center rounded-control text-xs">{message}</div>
+  <div className="bg-status-contacted-bg text-ink font-bold p-3 text-center rounded-control text-xs">{message}</div>
 );
+export * from './ErrorState';
+export * from './Textarea';

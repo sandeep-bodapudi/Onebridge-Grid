@@ -29,7 +29,7 @@ export const QrPreview: React.FC<QrPreviewProps> = ({
     return (
       <div
         className={cn(
-          'p-6 rounded-panel border border-sand-border dark:border-sand-border/30 bg-warm-paper dark:bg-charcoal flex flex-col items-center justify-center gap-4 min-h-[260px]',
+          'p-6 rounded-panel border border-line bg-surface flex flex-col items-center justify-center gap-4 min-h-[260px]',
           className
         )}
         {...props}
@@ -57,14 +57,14 @@ export const QrPreview: React.FC<QrPreviewProps> = ({
   return (
     <div
       className={cn(
-        'p-6 rounded-panel border border-sand-border dark:border-sand-border/30 bg-warm-paper dark:bg-charcoal flex flex-col items-center gap-4',
+        'p-6 rounded-panel border border-line bg-surface flex flex-col items-center gap-4',
         className
       )}
       {...props}
     >
-      <div className="p-3 bg-white border border-sand-border rounded-control shadow-sm flex items-center justify-center">
+      <div className="p-3 bg-surface border border-line rounded-control shadow-sm flex items-center justify-center">
         {qrSvgOrImage || (
-          <div className="w-44 h-44 flex items-center justify-center font-mono text-xs text-charcoal/50">
+          <div className="w-44 h-44 flex items-center justify-center font-mono text-xs text-muted">
             QR Code
           </div>
         )}
@@ -72,14 +72,14 @@ export const QrPreview: React.FC<QrPreviewProps> = ({
 
       {shortLink && (
         <div className="flex items-center gap-2">
-          <span className="font-mono text-xs font-bold text-charcoal/80 dark:text-warm-paper/80 select-all">
+          <span className="font-mono text-xs font-bold text-ink select-all">
             {shortLink}
           </span>
           {onCopyLink && (
             <button
               type="button"
               onClick={onCopyLink}
-              className="text-xs font-bold text-deep-orange hover:underline focus-visible:outline-none"
+              className="text-xs font-bold text-status-new-text hover:underline focus-visible:outline-none"
             >
               Copy
             </button>
@@ -91,7 +91,7 @@ export const QrPreview: React.FC<QrPreviewProps> = ({
         <button
           type="button"
           onClick={onDownloadPng}
-          className="text-xs font-bold text-charcoal/80 hover:text-charcoal dark:text-warm-paper/80 dark:hover:text-warm-paper border border-sand-border rounded-control px-3 py-1.5 hover:bg-sand/40"
+          className="text-xs font-bold text-ink hover:text-ink/80 border border-line rounded-control px-3 py-1.5 hover:bg-selected"
         >
           Download PNG
         </button>

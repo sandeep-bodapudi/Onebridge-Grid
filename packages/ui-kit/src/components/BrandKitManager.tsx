@@ -5,6 +5,7 @@ import { Button } from './Button';
 import { Input } from './Input';
 import { Skeleton } from './Skeleton';
 import { SpanLine } from './SpanLine';
+import { DEFAULT_BRAND } from './visitor-card-templates';
 
 export interface BrandColoursState {
   band: string;
@@ -158,8 +159,8 @@ export const defaultBrandKitLabelsHi: BrandKitLabels = {
 };
 
 // Pure client-side WCAG 2.1 AA relative luminance & contrast calculations
-const CHARCOAL = '#393536';
-const WARM_PAPER = '#FAF7F2';
+const CHARCOAL: string = DEFAULT_BRAND.charcoal;
+const WARM_PAPER: string = DEFAULT_BRAND.warmPaper;
 
 function parseHex(hex: string): [number, number, number] | null {
   if (!hex || typeof hex !== 'string') return null;
@@ -253,10 +254,10 @@ const ColourField: React.FC<{
         <input
           type="color"
           aria-label={`${label} picker`}
-          value={HEX_PATTERN.test(value) ? value : '#000000'}
+          value={HEX_PATTERN.test(value) ? value : DEFAULT_BRAND.blankPicker}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value.toUpperCase())}
-          className="w-11 h-11 shrink-0 rounded-control border border-sand-border dark:border-sand-border/30 bg-transparent p-1 cursor-pointer disabled:cursor-not-allowed"
+          className="w-11 h-11 shrink-0 rounded-control border border-line bg-transparent p-1 cursor-pointer disabled:cursor-not-allowed"
         />
         <Input
           id={id}
@@ -273,7 +274,7 @@ const ColourField: React.FC<{
           }}
         />
       </div>
-      {invalid ? <p className="text-sm text-error">Enter a colour code like #1B2A4A.</p> : null}
+      {invalid ? <p className="text-sm text-error">Enter a colour code like {DEFAULT_BRAND.band}.</p> : null}
     </div>
   );
 };
@@ -281,7 +282,7 @@ const ColourField: React.FC<{
 export const BrandKitManager: React.FC<BrandKitManagerProps> = ({
   initialBrandKit = {
     logo: null,
-    brandColours: { band: '#1B2A4A', accent: '#F68713', text: '#FFFFFF' },
+    brandColours: { band: DEFAULT_BRAND.band, accent: DEFAULT_BRAND.accent, text: DEFAULT_BRAND.textOnBand },
     coverImage: null,
   },
   initialLocks = { lockedFields: [] },
@@ -413,7 +414,7 @@ export const BrandKitManager: React.FC<BrandKitManagerProps> = ({
     return (
       <div className={cn('grid lg:grid-cols-[minmax(0,1fr)_360px] gap-8', className)} aria-busy="true">
         <div className="space-y-4">
-          <div className="h-7 w-1/3 bg-sand dark:bg-charcoal animate-pulse motion-reduce:animate-none rounded-control" />
+          <div className="h-7 w-1/3 bg-selected animate-pulse motion-reduce:animate-none rounded-control" />
           <Skeleton height={120} />
           <Skeleton height={200} />
         </div>
@@ -427,15 +428,15 @@ export const BrandKitManager: React.FC<BrandKitManagerProps> = ({
   const previewCompany = previewPerson?.companyName || labels.previewCardCompany;
 
   return (
-    <div className={cn('text-charcoal dark:text-warm-paper', className)}>
+    <div className={cn('text-ink', className)}>
       <div className="mb-6">
         <h2 className="text-2xl md:text-[28px] md:leading-9 font-bold tracking-tight">{labels.title}</h2>
-        <p className="text-sm text-charcoal/70 dark:text-warm-paper/70 max-w-2xl">{labels.subtitle}</p>
+        <p className="text-sm text-muted max-w-2xl">{labels.subtitle}</p>
       </div>
 
       <div className="space-y-3 mb-6">
         {isOffline ? (
-          <div role="status" className="flex items-center gap-3 px-4 py-3 rounded-panel border border-warning/40 bg-warning/10 text-sm">
+          <div role="status" className="flex items-center gap-3 px-4 py-3 rounded-panel border border-warning/40 bg-status-new-bg text-sm">
             <WifiOff className="w-4 h-4 shrink-0" aria-hidden="true" />
             {labels.offlineBanner}
           </div>
@@ -447,7 +448,7 @@ export const BrandKitManager: React.FC<BrandKitManagerProps> = ({
           </div>
         ) : null}
         {isEmployee ? (
-          <div role="note" className="flex items-center gap-3 px-4 py-3 rounded-panel border border-sand-border dark:border-sand-border/30 bg-sand/40 dark:bg-charcoal text-sm">
+          <div role="note" className="flex items-center gap-3 px-4 py-3 rounded-panel border border-line bg-selected text-sm">
             <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
             {labels.lockWarningEmployee}
           </div>
@@ -462,14 +463,14 @@ export const BrandKitManager: React.FC<BrandKitManagerProps> = ({
               <h3 id={`${idPrefix}-logo`} className="text-base font-bold">
                 {labels.logoSectionTitle}
               </h3>
-              <p className="text-sm text-charcoal/70 dark:text-warm-paper/70">{labels.logoSectionDesc}</p>
+              <p className="text-sm text-muted">{labels.logoSectionDesc}</p>
             </div>
             <div className="flex flex-wrap items-center gap-4">
-              <div className="w-24 h-24 shrink-0 rounded-panel border border-dashed border-sand-border dark:border-sand-border/30 bg-warm-paper dark:bg-charcoal flex items-center justify-center overflow-hidden">
+              <div className="w-24 h-24 shrink-0 rounded-panel border border-dashed border-line bg-surface flex items-center justify-center overflow-hidden">
                 {brandKit.logo ? (
                   <img src={brandKit.logo} alt={`${labels.logoSectionTitle} preview`} className="max-w-full max-h-full object-contain p-2" />
                 ) : (
-                  <ImagePlus className="w-7 h-7 text-charcoal/40 dark:text-warm-paper/40" aria-hidden="true" />
+                  <ImagePlus className="w-7 h-7 text-muted" aria-hidden="true" />
                 )}
               </div>
               {!isEmployee ? (
@@ -478,7 +479,7 @@ export const BrandKitManager: React.FC<BrandKitManagerProps> = ({
                     <label
                       htmlFor={fileInputId}
                       className={cn(
-                        'inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-control border border-sand-border dark:border-sand-border/30 bg-warm-paper dark:bg-charcoal text-sm font-bold cursor-pointer hover:bg-sand dark:hover:bg-charcoal-deep',
+                        'inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-control border border-line bg-surface text-sm font-bold cursor-pointer hover:bg-selected',
                         isUploading && 'opacity-50 pointer-events-none'
                       )}
                     >
@@ -500,7 +501,7 @@ export const BrandKitManager: React.FC<BrandKitManagerProps> = ({
                       </Button>
                     ) : null}
                   </div>
-                  <p className="text-xs text-charcoal/60 dark:text-warm-paper/60">{labels.uploadFormatHint}</p>
+                  <p className="text-xs text-muted">{labels.uploadFormatHint}</p>
                   {uploadError ? <p className="text-sm text-error" role="alert">{uploadError}</p> : null}
                 </div>
               ) : null}
@@ -515,7 +516,7 @@ export const BrandKitManager: React.FC<BrandKitManagerProps> = ({
               <h3 id={`${idPrefix}-colours`} className="text-base font-bold">
                 {labels.coloursSectionTitle}
               </h3>
-              <p className="text-sm text-charcoal/70 dark:text-warm-paper/70">{labels.coloursSectionDesc}</p>
+              <p className="text-sm text-muted">{labels.coloursSectionDesc}</p>
             </div>
             <div className="grid sm:grid-cols-3 gap-4">
               <ColourField
@@ -557,7 +558,7 @@ export const BrandKitManager: React.FC<BrandKitManagerProps> = ({
                 <div className="text-sm">
                   <div className="font-bold">
                     {contrast.isAccessible ? labels.contrastPass : labels.contrastFail}
-                    <span className="font-normal text-charcoal/70 dark:text-warm-paper/70"> · contrast {contrast.ratio}:1</span>
+                    <span className="font-normal text-muted"> · contrast {contrast.ratio}:1</span>
                   </div>
                   {!contrast.isAccessible ? <p>{labels.contrastWarningNotice}</p> : null}
                 </div>
@@ -566,7 +567,7 @@ export const BrandKitManager: React.FC<BrandKitManagerProps> = ({
                 <Button variant="secondary" onClick={handleApplyAutoPick} className="gap-2 shrink-0">
                   <span
                     aria-hidden="true"
-                    className="w-4 h-4 rounded-[2px] border border-sand-border"
+                    className="w-4 h-4 rounded-[2px] border border-line"
                     style={{ backgroundColor: contrast.autoPickColor }}
                   />
                   {labels.applyAutoPickBtn}
@@ -583,9 +584,9 @@ export const BrandKitManager: React.FC<BrandKitManagerProps> = ({
               <h3 id={`${idPrefix}-locks`} className="text-base font-bold">
                 {labels.fieldLocksTitle}
               </h3>
-              <p className="text-sm text-charcoal/70 dark:text-warm-paper/70">{labels.fieldLocksDesc}</p>
+              <p className="text-sm text-muted">{labels.fieldLocksDesc}</p>
             </div>
-            <ul className="rounded-panel border border-sand-border dark:border-sand-border/30 divide-y divide-sand-border dark:divide-sand-border/30 overflow-hidden">
+            <ul className="rounded-panel border border-line divide-y divide-line overflow-hidden">
               {LOCKABLE_FIELDS.map((field) => {
                 const isLocked = locks.lockedFields.includes(field.key);
                 const fieldLabel = isHindi ? field.labelHi : field.labelEn;
@@ -594,14 +595,14 @@ export const BrandKitManager: React.FC<BrandKitManagerProps> = ({
                     key={field.key}
                     data-testid={`field-row-${field.key}`}
                     title={isLocked ? labels.lockedFieldTooltip : undefined}
-                    className="flex items-center justify-between gap-3 px-4 min-h-[52px] bg-warm-paper dark:bg-charcoal"
+                    className="flex items-center justify-between gap-3 px-4 min-h-[52px] bg-surface"
                   >
                     <span className="text-sm font-semibold">{fieldLabel}</span>
                     {isEmployee ? (
                       <span
                         data-testid={`lock-status-${field.key}`}
                         title={isLocked ? labels.lockedFieldTooltip : undefined}
-                        className="inline-flex items-center gap-1.5 text-sm text-charcoal/70 dark:text-warm-paper/70"
+                        className="inline-flex items-center gap-1.5 text-sm text-muted"
                       >
                         {isLocked ? <Lock className="w-4 h-4" aria-hidden="true" /> : <Unlock className="w-4 h-4" aria-hidden="true" />}
                         {isLocked ? labels.lockedBadge : labels.unlockedBadge}
@@ -618,8 +619,8 @@ export const BrandKitManager: React.FC<BrandKitManagerProps> = ({
                         className={cn(
                           'inline-flex items-center gap-2 min-h-[44px] px-3 rounded-control text-sm font-semibold transition-colors',
                           isLocked
-                            ? 'bg-charcoal text-warm-paper dark:bg-warm-paper dark:text-charcoal'
-                            : 'text-charcoal/70 hover:bg-sand dark:text-warm-paper/70 dark:hover:bg-charcoal-deep'
+                            ? 'bg-ink text-page'
+                            : 'text-muted hover:bg-selected'
                         )}
                       >
                         {isLocked ? <Lock className="w-4 h-4" aria-hidden="true" /> : <Unlock className="w-4 h-4" aria-hidden="true" />}
@@ -635,10 +636,10 @@ export const BrandKitManager: React.FC<BrandKitManagerProps> = ({
 
         {/* Preview */}
         <aside className="lg:sticky lg:top-0 space-y-3" aria-label={labels.previewTitle}>
-          <h3 className="text-sm font-bold text-charcoal/70 dark:text-warm-paper/70">{labels.previewTitle}</h3>
-          <div className="rounded-sheet border border-sand-border dark:border-sand-border/30 bg-warm-paper dark:bg-charcoal overflow-hidden shadow-overlay max-w-[340px]">
+          <h3 className="text-sm font-bold text-muted">{labels.previewTitle}</h3>
+          <div className="rounded-sheet border border-line bg-surface overflow-hidden shadow-overlay max-w-[340px]">
             <div data-testid="preview-header-band" className="relative px-5 pt-5 pb-6" style={{ backgroundColor: brandKit.brandColours.band }}>
-              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[5px] bg-bridge-orange" />
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[5px] bg-action" />
               <div className="flex items-center justify-between mb-5">
                 {brandKit.logo ? (
                   <img src={brandKit.logo} alt="" className="max-h-7 max-w-[120px] object-contain" />
@@ -666,16 +667,16 @@ export const BrandKitManager: React.FC<BrandKitManagerProps> = ({
                 </div>
               </div>
             </div>
-            <div className="grid grid-cols-3 gap-2 p-3 bg-white" aria-hidden="true">
+            <div className="grid grid-cols-3 gap-2 p-3 bg-surface" aria-hidden="true">
               {['Call', 'Email', 'Directions'].map((label) => (
-                <div key={label} className="py-3 text-center text-xs font-bold rounded-xl bg-[#F4EFE6] text-charcoal">
+                <div key={label} className="py-3 text-center text-xs font-bold rounded-xl bg-selected text-ink">
                   <span className="block w-4 h-[3px] mx-auto mb-1.5" style={{ backgroundColor: brandKit.brandColours.accent }} />
                   {label}
                 </div>
               ))}
             </div>
-            <div className="p-3 pt-1 bg-white">
-              <div className="h-11 rounded-[14px] bg-bridge-orange text-[#241A10] text-sm font-extrabold flex items-center justify-center" aria-hidden="true">
+            <div className="p-3 pt-1 bg-surface">
+              <div className="h-11 rounded-[14px] bg-action text-on-action text-sm font-extrabold flex items-center justify-center" aria-hidden="true">
                 Save contact
               </div>
             </div>
@@ -684,8 +685,8 @@ export const BrandKitManager: React.FC<BrandKitManagerProps> = ({
       </div>
 
       {!isEmployee ? (
-        <div className="sticky bottom-20 md:bottom-0 z-20 mt-8 -mx-4 md:-mx-8 px-4 md:px-8 py-3 border-t border-sand-border dark:border-sand-border/30 bg-warm-paper/95 dark:bg-charcoal-deep/95 backdrop-blur-sm flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-charcoal/70 dark:text-warm-paper/70" role="status">
+        <div className="sticky bottom-20 md:bottom-0 z-20 mt-8 -mx-4 md:-mx-8 px-4 md:px-8 py-3 border-t border-line bg-page backdrop-blur-sm flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted" role="status">
             {saveSuccess && !hasUnsavedChanges ? 'Saved. New visits to your cards use these settings.' : hasUnsavedChanges ? labels.unsavedChangesBanner : 'All changes saved.'}
           </p>
           <div className="flex gap-2">

@@ -1,4 +1,5 @@
 import React from 'react';
+import { X } from 'lucide-react';
 import { cn } from './ActionButton';
 
 export type ToastType = 'info' | 'success' | 'warning' | 'error';
@@ -10,16 +11,8 @@ export interface ToastProps {
   className?: string;
 }
 
-/**
- * Toast: Accessible live region notification.
- * Uses role="status" and aria-live="polite".
- */
-export const Toast: React.FC<ToastProps> = ({
-  message,
-  type = 'info',
-  onDismiss,
-  className,
-}) => {
+/** A short message that appears after an action. A polite live region, so screen readers read it out. */
+export const Toast: React.FC<ToastProps> = ({ message, type = 'info', onDismiss, className }) => {
   return (
     <div
       role="status"
@@ -27,14 +20,10 @@ export const Toast: React.FC<ToastProps> = ({
       className={cn(
         'flex items-center justify-between gap-3 px-4 py-3 rounded-control text-sm font-semibold shadow-overlay border',
         {
-          'bg-warm-paper text-charcoal border-sand-border dark:bg-charcoal dark:text-warm-paper':
-            type === 'info',
-          'bg-success/15 text-success border-success/30 dark:bg-success/20 dark:text-[#34A853]':
-            type === 'success',
-          'bg-warning/15 text-deep-orange border-warning/30 dark:bg-warning/20 dark:text-[#FBBC04]':
-            type === 'warning',
-          'bg-error/15 text-error border-error/30 dark:bg-error/20 dark:text-[#EA4335]':
-            type === 'error',
+          'bg-surface text-ink border-line-strong': type === 'info',
+          'bg-status-won-bg text-status-won-text border-status-won-text/30': type === 'success',
+          'bg-status-new-bg text-status-new-text border-status-new-text/30': type === 'warning',
+          'bg-status-lost-bg text-status-lost-text border-status-lost-text/30': type === 'error',
         },
         className
       )}
@@ -45,9 +34,9 @@ export const Toast: React.FC<ToastProps> = ({
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss notification"
-          className="text-current opacity-70 hover:opacity-100 p-1 focus-visible:outline-none"
+          className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -my-2 -mr-3 text-current opacity-70 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
-          ✕
+          <X className="w-4 h-4" aria-hidden="true" />
         </button>
       )}
     </div>

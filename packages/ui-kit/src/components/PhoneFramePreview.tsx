@@ -24,7 +24,7 @@ export const PhoneFramePreview: React.FC<PhoneFramePreviewProps> = ({
       role="region"
       aria-label="Live mobile card preview"
       className={cn(
-        'relative bg-warm-paper rounded-sheet border-[6px] border-[#2A2627] shadow-overlay overflow-y-auto flex flex-col',
+        'relative bg-warm-paper rounded-sheet border-[6px] border-charcoal shadow-overlay overflow-y-auto flex flex-col',
         className
       )}
       style={{
@@ -34,7 +34,7 @@ export const PhoneFramePreview: React.FC<PhoneFramePreviewProps> = ({
       {...props}
     >
       {/* Speaker bar */}
-      <div className="w-16 h-1 bg-[#2A2627] rounded-full mx-auto my-2 shrink-0 opacity-80" />
+      <div className="w-16 h-1 bg-charcoal rounded-full mx-auto my-2 shrink-0 opacity-80" />
       {/* Content */}
       <div className="flex-1 flex flex-col overflow-y-auto">{children}</div>
     </div>

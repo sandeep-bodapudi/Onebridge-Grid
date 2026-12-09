@@ -89,13 +89,13 @@ export const SlideOverPanel: React.FC<SlideOverPanelProps> = ({
         ref={panelRef}
         tabIndex={-1}
         className={cn(
-          'w-full max-w-lg h-full bg-warm-paper dark:bg-charcoal border-l border-sand-border dark:border-sand-border/30 shadow-overlay flex flex-col justify-between focus:outline-none animate-in slide-in-from-right duration-200',
+          'w-full max-w-lg h-full bg-surface border-l border-line shadow-overlay flex flex-col justify-between focus:outline-none animate-in slide-in-from-right duration-200',
           className
         )}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-sand-border dark:border-sand-border/30">
-          <h2 id={titleId} className="font-body text-base font-bold text-charcoal dark:text-warm-paper">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-line">
+          <h2 id={titleId} className="font-body text-base font-bold text-ink">
             {title}
           </h2>
           <IconButton label="Close panel" onClick={onClose}>
@@ -108,7 +108,7 @@ export const SlideOverPanel: React.FC<SlideOverPanelProps> = ({
 
         {/* Footer */}
         {footer && (
-          <div className="px-6 py-4 border-t border-sand-border dark:border-sand-border/30 bg-sand/20 dark:bg-charcoal-deep/30 flex justify-end gap-3">
+          <div className="px-6 py-4 border-t border-line bg-selected flex justify-end gap-3">
             {footer}
           </div>
         )}

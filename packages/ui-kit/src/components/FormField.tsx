@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AlertCircle } from 'lucide-react';
 import { cn } from './ActionButton';
 
 export interface FormFieldProps {
@@ -58,9 +59,9 @@ export const FormField: React.FC<FormFieldProps> = ({
       <div className="flex justify-between items-center">
         <label
           htmlFor={id}
-          className="font-body text-xs font-bold text-charcoal dark:text-warm-paper tracking-wide"
+          className="font-body text-sm font-semibold text-ink"
         >
-          {label} {required && <span className="text-deep-orange" aria-hidden="true">*</span>}
+          {label} {required && <span className="text-muted" aria-hidden="true">(required)</span>}
         </label>
       </div>
 
@@ -74,11 +75,12 @@ export const FormField: React.FC<FormFieldProps> = ({
       })}
 
       {activeError ? (
-        <p id={errorId} role="alert" className="text-xs font-semibold text-error mt-0.5">
-          {activeError}
+        <p id={errorId} role="alert" className="flex items-start gap-1.5 text-sm font-semibold text-status-lost-text mt-0.5">
+          <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
+          <span>{activeError}</span>
         </p>
       ) : hint ? (
-        <p id={hintId} className="text-xs text-charcoal/60 dark:text-warm-paper/60 mt-0.5">
+        <p id={hintId} className="text-sm text-muted mt-0.5">
           {hint}
         </p>
       ) : null}

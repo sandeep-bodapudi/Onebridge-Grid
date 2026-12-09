@@ -97,20 +97,20 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         ref={dialogRef}
         tabIndex={-1}
         className={cn(
-          'w-full max-w-md bg-warm-paper dark:bg-charcoal border border-sand-border dark:border-sand-border/30 rounded-sheet shadow-overlay p-6 flex flex-col gap-4 focus:outline-none animate-in fade-in zoom-in-95 duration-150',
+          'w-full max-w-md bg-surface border border-line rounded-sheet shadow-overlay p-6 flex flex-col gap-4 focus:outline-none animate-in fade-in zoom-in-95 duration-150',
           className
         )}
       >
-        <h3 id={titleId} className="font-body text-base font-bold text-charcoal dark:text-warm-paper">
+        <h3 id={titleId} className="font-body text-base font-bold text-ink">
           {title}
         </h3>
 
-        <div className="text-sm text-charcoal/80 dark:text-warm-paper/80 leading-relaxed">
-          This affects <strong className="text-charcoal dark:text-warm-paper">{itemName}</strong>.
+        <div className="text-sm text-ink leading-relaxed">
+          This affects <strong className="text-ink">{itemName}</strong>.
         </div>
 
         {explanation && (
-          <div className="p-3 bg-sand/40 dark:bg-charcoal-deep/50 border-l-2 border-bridge-orange text-xs text-charcoal/70 dark:text-warm-paper/70 leading-normal">
+          <div className="p-3 bg-selected border-l-2 border-ink text-xs text-muted leading-normal">
             {explanation}
           </div>
         )}
@@ -120,7 +120,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             Cancel
           </Button>
           <Button
-            variant={isDestructive ? 'destructive' : 'primary'}
+            variant={isDestructive ? 'danger' : 'primary'}
             onClick={onConfirm}
             isLoading={isLoading}
           >

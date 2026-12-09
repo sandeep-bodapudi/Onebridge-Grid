@@ -149,11 +149,11 @@ export const SourceTagManager: React.FC<SourceTagManagerProps> = ({
   const nameOf = (item: ShortLinkItem) => item.label || (item.source === 'default' ? 'Main card QR' : item.source.replace(/_/g, ' '));
 
   return (
-    <div className="space-y-5 text-charcoal dark:text-warm-paper">
+    <div className="space-y-5 text-ink">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <h3 className="text-base font-bold">QR codes and links</h3>
-          <p className="text-sm text-charcoal/70 dark:text-warm-paper/70">
+          <p className="text-sm text-muted">
             Every scan opens the card for {cardName}. Make a separate QR for each event or place to see where leads come from.
           </p>
         </div>
@@ -164,7 +164,7 @@ export const SourceTagManager: React.FC<SourceTagManagerProps> = ({
       </div>
 
       {isOffline ? (
-        <div role="status" className="flex items-center gap-3 px-4 py-3 rounded-panel border border-warning/40 bg-warning/10 text-sm">
+        <div role="status" className="flex items-center gap-3 px-4 py-3 rounded-panel border border-warning/40 bg-status-new-bg text-sm">
           <WifiOff className="w-4 h-4 shrink-0" aria-hidden="true" />
           You are currently offline. Changes will sync when reconnected.
         </div>
@@ -178,7 +178,7 @@ export const SourceTagManager: React.FC<SourceTagManagerProps> = ({
 
       {isLoading ? (
         <div className="grid sm:grid-cols-[180px_1fr] gap-5" aria-busy="true">
-          <div className="w-[180px] h-[180px] bg-sand dark:bg-charcoal rounded-panel animate-pulse motion-reduce:animate-none" />
+          <div className="w-[180px] h-[180px] bg-selected rounded-panel animate-pulse motion-reduce:animate-none" />
           <div className="space-y-3">
             <Skeleton width="60%" height={20} />
             <Skeleton height={44} />
@@ -186,20 +186,20 @@ export const SourceTagManager: React.FC<SourceTagManagerProps> = ({
           </div>
         </div>
       ) : items.length === 0 ? (
-        <div className="flex flex-col items-center text-center gap-2 px-6 py-8 rounded-panel border border-dashed border-sand-border dark:border-sand-border/30">
-          <QrCode className="w-6 h-6 text-charcoal/40 dark:text-warm-paper/40" aria-hidden="true" />
+        <div className="flex flex-col items-center text-center gap-2 px-6 py-8 rounded-panel border border-dashed border-line">
+          <QrCode className="w-6 h-6 text-muted" aria-hidden="true" />
           <p className="text-sm font-bold">No QR tags created yet</p>
-          <p className="text-sm text-charcoal/70 dark:text-warm-paper/70">Publish the card to get its main QR code.</p>
+          <p className="text-sm text-muted">Publish the card to get its main QR code.</p>
         </div>
       ) : (
         <>
           {primary ? (
             <div className="grid sm:grid-cols-[180px_minmax(0,1fr)] gap-5 items-start" data-testid="primary-qr">
-              <div className="w-[180px] h-[180px] p-3 bg-white rounded-panel border border-sand-border flex items-center justify-center">
+              <div className="w-[180px] h-[180px] p-3 bg-surface rounded-panel border border-line flex items-center justify-center">
                 {preview ? (
                   <img src={preview} alt={`QR code for ${cardName}`} className="w-full h-full object-contain" />
                 ) : (
-                  <QrCode className="w-12 h-12 text-charcoal/30" aria-label="QR code loading" />
+                  <QrCode className="w-12 h-12 text-muted" aria-label="QR code loading" />
                 )}
               </div>
               <div className="space-y-3 min-w-0">
@@ -207,7 +207,7 @@ export const SourceTagManager: React.FC<SourceTagManagerProps> = ({
                   <span className="text-sm font-bold">{nameOf(primary)}</span>
                   <StatusChip status={statusText[primary.status].variant}>{statusText[primary.status].label}</StatusChip>
                 </div>
-                <div className="flex items-center gap-1 rounded-control border border-sand-border dark:border-sand-border/30 bg-sand/30 dark:bg-charcoal-deep/40 pl-3 min-w-0">
+                <div className="flex items-center gap-1 rounded-control border border-line bg-selected pl-3 min-w-0">
                   <span className="font-mono text-sm truncate select-all flex-1 min-w-0">{primary.shortUrl}</span>
                   <CopyButton value={primary.shortUrl} label="short link" />
                 </div>
@@ -227,15 +227,15 @@ export const SourceTagManager: React.FC<SourceTagManagerProps> = ({
           {others.length > 0 ? (
             <div className="space-y-2">
               <h4 className="text-sm font-bold">Event and place QR codes</h4>
-              <ul className="rounded-panel border border-sand-border dark:border-sand-border/30 divide-y divide-sand-border dark:divide-sand-border/30 overflow-hidden">
+              <ul className="rounded-panel border border-line divide-y divide-line overflow-hidden">
                 {others.map((item) => (
-                  <li key={item.id} className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 px-4 py-3 bg-warm-paper dark:bg-charcoal">
+                  <li key={item.id} className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 px-4 py-3 bg-surface">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm font-bold">{nameOf(item)}</span>
                         <StatusChip status={statusText[item.status].variant}>{statusText[item.status].label}</StatusChip>
                       </div>
-                      <div className="font-mono text-xs text-charcoal/60 dark:text-warm-paper/60 truncate">{item.shortUrl}</div>
+                      <div className="font-mono text-xs text-muted truncate">{item.shortUrl}</div>
                     </div>
                     <div className="flex flex-wrap gap-1">
                       <CopyButton value={item.shortUrl} label={`link for ${nameOf(item)}`} />
@@ -282,7 +282,7 @@ export const SourceTagManager: React.FC<SourceTagManagerProps> = ({
         }
       >
         <form id="create-qr-form" onSubmit={handleCreate} noValidate className="space-y-4">
-          <p className="text-sm text-charcoal/70 dark:text-warm-paper/70">
+          <p className="text-sm text-muted">
             It opens the same card. Leads from it are tagged with this name, so you can tell which stall or brochure worked.
           </p>
           {createError ? (
@@ -318,14 +318,14 @@ export const SourceTagManager: React.FC<SourceTagManagerProps> = ({
                 setSourceInput(e.target.value);
               }}
             />
-            <p className="text-xs text-charcoal/60 dark:text-warm-paper/60">Filled in for you from the name. Letters, numbers and underscores.</p>
+            <p className="text-xs text-muted">Filled in for you from the name. Letters, numbers and underscores.</p>
           </div>
           <div className="space-y-1">
             <label htmlFor="qr-dest" className="block text-sm font-semibold">
-              Open a different page <span className="font-normal text-charcoal/60 dark:text-warm-paper/60">(optional)</span>
+              Open a different page <span className="font-normal text-muted">(optional)</span>
             </label>
             <Input id="qr-dest" type="url" placeholder="https://" value={destInput} onChange={(e) => setDestInput(e.target.value)} />
-            <p className="text-xs text-charcoal/60 dark:text-warm-paper/60">Leave empty to open the card. Pages outside OneBridge need admin approval.</p>
+            <p className="text-xs text-muted">Leave empty to open the card. Pages outside OneBridge need admin approval.</p>
           </div>
         </form>
       </SlideOverPanel>

@@ -17,9 +17,9 @@ export const NeutralInactivePage: React.FC<NeutralInactivePageProps> = ({
   supportHint = 'Please contact the company or cardholder directly for assistance.',
 }) => {
   return (
-    <main className="min-h-screen bg-warm-paper text-charcoal dark:bg-charcoal-deep dark:text-warm-paper flex flex-col items-center justify-center p-6 font-body">
-      <div className="bg-white dark:bg-charcoal border border-sand-border dark:border-sand-border/30 rounded-panel p-8 max-w-md w-full shadow-overlay text-center">
-        <div className="w-14 h-14 mx-auto mb-5 bg-sand/60 dark:bg-charcoal-deep rounded-control flex items-center justify-center text-charcoal/60 dark:text-warm-paper/60">
+    <main className="min-h-screen bg-page text-ink flex flex-col items-center justify-center p-6 font-body">
+      <div className="bg-surface border border-line rounded-panel p-8 max-w-md w-full shadow-overlay text-center">
+        <div className="w-14 h-14 mx-auto mb-5 bg-selected rounded-control flex items-center justify-center text-muted">
           <svg
             className="w-7 h-7"
             viewBox="0 0 24 24"
@@ -36,19 +36,19 @@ export const NeutralInactivePage: React.FC<NeutralInactivePageProps> = ({
           </svg>
         </div>
 
-        <h1 className="text-xl font-bold text-charcoal dark:text-warm-paper mb-3 tracking-tight">
+        <h1 className="text-xl font-bold text-ink mb-3 tracking-tight">
           {title}
         </h1>
 
-        <p className="text-sm text-charcoal/70 dark:text-warm-paper/70 leading-relaxed mb-5">
+        <p className="text-sm text-muted leading-relaxed mb-5">
           {message}
         </p>
 
-        <p className="text-xs text-charcoal/60 dark:text-warm-paper/60 leading-normal border-t border-sand-border dark:border-sand-border/30 pt-4">
+        <p className="text-xs text-muted leading-normal border-t border-line pt-4">
           {supportHint}
         </p>
 
-        <div className="mt-6 text-xs tracking-wider text-charcoal/50 dark:text-warm-paper/50 font-bold uppercase">
+        <div className="mt-6 text-xs text-muted font-bold">
           OneBridge Grid &bull; Digital Business Identity
         </div>
       </div>

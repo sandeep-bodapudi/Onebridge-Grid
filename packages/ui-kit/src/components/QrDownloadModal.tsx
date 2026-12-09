@@ -74,21 +74,21 @@ export const QrDownloadModal: React.FC<QrDownloadModalProps> = ({ isOpen, onClos
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="w-full sm:max-w-md bg-warm-paper dark:bg-charcoal text-charcoal dark:text-warm-paper rounded-t-sheet sm:rounded-sheet border border-sand-border dark:border-sand-border/30 shadow-overlay p-6 space-y-5 focus:outline-none"
+        className="w-full sm:max-w-md bg-surface text-ink rounded-t-sheet sm:rounded-sheet border border-line shadow-overlay p-6 space-y-5 focus:outline-none"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 id={titleId} className="text-base font-bold">
               Download branded QR code
             </h2>
-            <p className="text-sm text-charcoal/70 dark:text-warm-paper/70 truncate">
+            <p className="text-sm text-muted truncate">
               {sourceLabel} · <span className="font-mono text-xs">{shortUrl}</span>
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-11 h-11 shrink-0 flex items-center justify-center rounded-control hover:bg-sand dark:hover:bg-charcoal-deep"
+            className="w-11 h-11 shrink-0 flex items-center justify-center rounded-control hover:bg-selected"
             aria-label="Close"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -107,12 +107,12 @@ export const QrDownloadModal: React.FC<QrDownloadModalProps> = ({ isOpen, onClos
               className={cn(
                 'w-full flex items-center justify-between gap-3 min-h-[52px] px-4 rounded-panel border text-left transition-colors',
                 format === f.value
-                  ? 'border-charcoal bg-sand/50 dark:border-warm-paper dark:bg-charcoal-deep'
-                  : 'border-sand-border hover:bg-sand/30 dark:border-sand-border/30 dark:hover:bg-charcoal-deep/50'
+                  ? 'border-ink bg-selected'
+                  : 'border-line hover:bg-selected'
               )}
             >
               <span className="text-sm font-bold">{f.label}</span>
-              <span className="text-sm text-charcoal/70 dark:text-warm-paper/70">{f.hint}</span>
+              <span className="text-sm text-muted">{f.hint}</span>
             </button>
           ))}
         </fieldset>
@@ -130,12 +130,12 @@ export const QrDownloadModal: React.FC<QrDownloadModalProps> = ({ isOpen, onClos
                   className={cn(
                     'min-h-[56px] px-2 rounded-panel border text-center transition-colors',
                     size === s.value
-                      ? 'border-charcoal bg-sand/50 dark:border-warm-paper dark:bg-charcoal-deep'
-                      : 'border-sand-border hover:bg-sand/30 dark:border-sand-border/30'
+                      ? 'border-ink bg-selected'
+                      : 'border-line hover:bg-selected'
                   )}
                 >
                   <span className="block text-sm font-bold">{s.label}</span>
-                  <span className="block text-xs text-charcoal/60 dark:text-warm-paper/60">{s.hint}</span>
+                  <span className="block text-xs text-muted">{s.hint}</span>
                 </button>
               ))}
             </div>
