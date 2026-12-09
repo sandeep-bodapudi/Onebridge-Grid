@@ -198,4 +198,28 @@ describe('NotificationsFeature & NotificationSettingsFeature', () => {
       })
     );
   });
+
+  it('shows follow-up reminders on and the morning leads summary off until it is turned on', async () => {
+    const prefs = {
+      recipientPersonId: 'person-1',
+      tenantId: 'tenant-1',
+      channels: { lead: { in_app: true, email: true, sms: true, whatsapp: true, push: true } },
+      quietHours: { enabled: false, start: '22:00', end: '07:00', timezone: 'Asia/Kolkata' },
+      locale: 'en',
+    } as unknown as NotificationPreferences;
+    vi.spyOn(apiClient, 'getNotificationPreferences').mockResolvedValue(prefs);
+    vi.spyOn(apiClient, 'updateNotificationPreferences').mockResolvedValue(prefs);
+    render(<NotificationSettingsFeature />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.getByText('Follow-up reminders')).toBeTruthy();
+    expect(screen.getByText('Morning leads summary')).toBeTruthy();
+    expect(screen.getByTestId('toggle-lead_reminder-whatsapp').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('toggle-lead_summary-email').getAttribute('aria-pressed')).toBe('false');
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('toggle-lead_summary-email'));
+    });
+    expect(screen.getByTestId('toggle-lead_summary-email').getAttribute('aria-pressed')).toBe('true');
+  });
 });

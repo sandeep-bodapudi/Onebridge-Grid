@@ -1,4 +1,4 @@
-import { Module, DynamicModule, Global, OnModuleInit, Inject, Optional } from '@nestjs/common';
+import { Module, DynamicModule, Global, OnModuleInit, OnModuleDestroy, Inject, Optional } from '@nestjs/common';
 import {
   MongoConnectionHandle,
   PublishableEventBus,
@@ -57,6 +57,8 @@ import { NfcChipController } from './presentation/nfc-chip.controller.js';
 import { LeadController } from './presentation/lead.controller.js';
 import { LeadSyncService } from './application/lead-sync.service.js';
 import { LeadManagementService } from './application/lead-management.service.js';
+import { LeadJobsService } from './application/lead-jobs.service.js';
+import { MongoLeadSummaryRunRepository } from './infrastructure/mongo-lead-summary-run.repository.js';
 import { MongoLeadNoteRepository } from './infrastructure/mongo-lead-note.repository.js';
 import {
   TelemetryDispatcher,
@@ -74,6 +76,8 @@ export interface CardsModuleOptions {
   keyVault?: KeyVaultProvider;
   rateLimiter?: RateLimiter;
   turnstileValidator?: TurnstileValidator;
+  /** How often the follow-up reminder and morning summary jobs run. 0 switches them off (tests). Default 5 minutes. */
+  leadJobsIntervalMs?: number;
   leadNotifier?: LeadNotifier;
   telemetryDispatcher?: TelemetryDispatcher;
   /** Overrides the token-verifying authenticator (tests). */
@@ -82,12 +86,17 @@ export interface CardsModuleOptions {
 
 @Global()
 @Module({})
-export class CardsModule implements OnModuleInit {
+export class CardsModule implements OnModuleInit, OnModuleDestroy {
+  private leadJobsTimer?: ReturnType<typeof setInterval>;
+
   constructor(
     @Optional() private readonly cardRepo?: MongoCardRepository,
     @Optional() private readonly shortLinkRepo?: MongoShortLinkRepository,
     @Optional() private readonly leadRepo?: MongoLeadRepository,
     @Optional() private readonly leadNoteRepo?: MongoLeadNoteRepository,
+    @Optional() private readonly leadSummaryRunRepo?: MongoLeadSummaryRunRepository,
+    @Optional() private readonly leadJobs?: LeadJobsService,
+    @Optional() @Inject('LEAD_JOBS_INTERVAL_MS') private readonly leadJobsIntervalMs?: number,
     @Optional() private readonly orgReadModelRepo?: MongoOrgReadModelRepository,
     @Optional() private readonly seatReadModelRepo?: MongoSeatReadModelRepository,
     @Optional() private readonly branchReadModelRepo?: MongoBranchReadModelRepository,
@@ -97,12 +106,17 @@ export class CardsModule implements OnModuleInit {
     @Optional() @Inject('EVENT_BUS') private readonly eventBus?: PublishableEventBus
   ) {}
 
+  onModuleDestroy(): void {
+    if (this.leadJobsTimer) clearInterval(this.leadJobsTimer);
+  }
+
   async onModuleInit(): Promise<void> {
     try {
       if (this.cardRepo) await this.cardRepo.createIndexes();
       if (this.shortLinkRepo) await this.shortLinkRepo.createIndexes();
       if (this.leadRepo) await this.leadRepo.ensureIndexes();
       if (this.leadNoteRepo) await this.leadNoteRepo.ensureIndexes();
+      if (this.leadSummaryRunRepo) await this.leadSummaryRunRepo.ensureIndexes();
       if (this.orgReadModelRepo) await this.orgReadModelRepo.createIndexes();
       if (this.seatReadModelRepo) await this.seatReadModelRepo.createIndexes();
       if (this.branchReadModelRepo) await this.branchReadModelRepo.createIndexes();
@@ -110,6 +124,17 @@ export class CardsModule implements OnModuleInit {
       if (this.companyProfileRepo) await this.companyProfileRepo.createIndexes();
     } catch (err: unknown) {
       console.error('[CardsModule] Failed to ensure database indexes:', err);
+    }
+
+    // Follow-up reminders and the morning summary run on a timer (every 5 minutes by default).
+    if (this.leadJobs && this.leadJobsIntervalMs && this.leadJobsIntervalMs > 0) {
+      const jobs = this.leadJobs;
+      const tick = () => {
+        jobs.runDueReminders().catch((err: unknown) => console.error('[LeadJobs] reminders failed:', err instanceof Error ? err.message : 'unknown'));
+        jobs.runDailySummaries().catch((err: unknown) => console.error('[LeadJobs] summary failed:', err instanceof Error ? err.message : 'unknown'));
+      };
+      this.leadJobsTimer = setInterval(tick, this.leadJobsIntervalMs);
+      this.leadJobsTimer.unref?.();
     }
 
     if (this.readModelSync && this.eventBus) {
@@ -388,6 +413,26 @@ export class CardsModule implements OnModuleInit {
       inject: [MongoLeadRepository, MongoLeadNoteRepository, MongoCardRepository, MongoSeatReadModelRepository, 'KEY_VAULT_PROVIDER', 'EVENT_BUS'],
     };
 
+    const leadSummaryRunRepoProvider = {
+      provide: MongoLeadSummaryRunRepository,
+      useFactory: () => {
+        if (!options.connectionHandle) throw new Error('MongoConnectionHandle is required for MongoLeadSummaryRunRepository');
+        return new MongoLeadSummaryRunRepository(options.connectionHandle);
+      },
+    };
+
+    const leadJobsServiceProvider = {
+      provide: LeadJobsService,
+      useFactory: (leadRepo: MongoLeadRepository, runs: MongoLeadSummaryRunRepository, eventBus: PublishableEventBus) =>
+        new LeadJobsService(leadRepo, runs, eventBus),
+      inject: [MongoLeadRepository, MongoLeadSummaryRunRepository, 'EVENT_BUS'],
+    };
+
+    const leadJobsIntervalProvider = {
+      provide: 'LEAD_JOBS_INTERVAL_MS',
+      useValue: options.leadJobsIntervalMs ?? (config.nodeEnv === 'test' ? 0 : Number(process.env.LEAD_JOBS_INTERVAL_MS) || 5 * 60 * 1000),
+    };
+
     const dashboardServiceProvider = {
       provide: DashboardService,
       useFactory: (
@@ -578,6 +623,9 @@ export class CardsModule implements OnModuleInit {
         dashboardServiceProvider,
         leadNoteRepoProvider,
         leadManagementServiceProvider,
+        leadSummaryRunRepoProvider,
+        leadJobsServiceProvider,
+        leadJobsIntervalProvider,
         companyProfileRepoProvider,
         companyProfileServiceProvider,
         nfcProofRepoProvider,

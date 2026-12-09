@@ -78,6 +78,12 @@ export class NestInternalController {
     return result;
   }
 
+  /** Who owns or administers a company. Ids only. */
+  @Get('orgs/:tenantId/admins')
+  async listAdmins(@Param('tenantId') tenantId: string): Promise<{ personIds: string[] }> {
+    return { personIds: await this.rbacService.listAdminPersonIds(tenantId) };
+  }
+
   @Post('memberships')
   @HttpCode(HttpStatus.CREATED)
   async createMembership(

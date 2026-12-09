@@ -5551,7 +5551,7 @@ export interface components {
     /** @enum {string} */
     NotificationChannel: "in_app" | "email" | "sms" | "whatsapp" | "push";
     /** @enum {string} */
-    NotificationCategory: "lead" | "invite" | "message" | "access_request" | "follow" | "assignment" | "kyb" | "system" | "security" | "billing" | "nfc" | "milestone" | "legal";
+    NotificationCategory: "lead" | "invite" | "message" | "access_request" | "follow" | "assignment" | "kyb" | "system" | "security" | "billing" | "nfc" | "milestone" | "legal" | "lead_reminder" | "lead_summary";
     /** @enum {string} */
     NotificationStatus: "unread" | "read" | "archived";
     /** @enum {string} */
@@ -5636,6 +5636,8 @@ export interface components {
         nfc?: components["schemas"]["ChannelPreferences"];
         milestone?: components["schemas"]["ChannelPreferences"];
         legal?: components["schemas"]["ChannelPreferences"];
+        lead_reminder?: components["schemas"]["ChannelPreferences"];
+        lead_summary?: components["schemas"]["ChannelPreferences"];
       };
       quietHours: components["schemas"]["QuietHoursConfig"];
       /** @enum {string} */
@@ -5721,6 +5723,20 @@ export interface components {
           push?: boolean;
         };
         legal?: {
+          in_app?: boolean;
+          email?: boolean;
+          sms?: boolean;
+          whatsapp?: boolean;
+          push?: boolean;
+        };
+        lead_reminder?: {
+          in_app?: boolean;
+          email?: boolean;
+          sms?: boolean;
+          whatsapp?: boolean;
+          push?: boolean;
+        };
+        lead_summary?: {
           in_app?: boolean;
           email?: boolean;
           sms?: boolean;

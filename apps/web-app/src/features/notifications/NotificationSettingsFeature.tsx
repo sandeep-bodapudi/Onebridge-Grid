@@ -26,10 +26,20 @@ type ConfigurableCategory =
   | 'nfc'
   | 'billing'
   | 'security'
-  | 'legal';
+  | 'legal'
+  | 'lead_reminder'
+  | 'lead_summary';
+
+/** What a category is set to when the person has never saved it. The morning summary is off until turned on. */
+const defaultsFor = (category: ConfigurableCategory) => {
+  const on = category !== 'lead_summary';
+  return { in_app: on, email: on, sms: on, whatsapp: on, push: on };
+};
 
 const CATEGORIES: Array<{ id: ConfigurableCategory; label: string; desc: string }> = [
   { id: 'lead', label: 'New leads', desc: 'When someone shares details via your digital cards' },
+  { id: 'lead_reminder', label: 'Follow-up reminders', desc: 'At the time you set on a lead, by WhatsApp and email' },
+  { id: 'lead_summary', label: 'Morning leads summary', desc: 'At 9 am: new leads yesterday and follow-ups due today. Off until you turn it on' },
   { id: 'invite', label: 'Team invitations', desc: 'Cards given to you and invitations to join a company' },
   { id: 'message', label: 'Chat messages', desc: 'Direct messages and offline enquiry replies' },
   { id: 'access_request', label: 'Access requests', desc: 'Colleagues asking to join your company' },
@@ -72,13 +82,7 @@ export const NotificationSettingsFeature: React.FC = () => {
     channel: 'in_app' | 'email' | 'sms' | 'whatsapp' | 'push'
   ) => {
     if (!prefs) return;
-    const current = prefs.channels[category] ?? {
-      in_app: true,
-      email: true,
-      sms: true,
-      whatsapp: true,
-      push: true,
-    };
+    const current = prefs.channels[category] ?? defaultsFor(category);
     setPrefs({
       ...prefs,
       channels: {
@@ -333,13 +337,7 @@ export const NotificationSettingsFeature: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-white/[0.06]">
               {CATEGORIES.map((cat) => {
-                const row = prefs.channels[cat.id] ?? {
-                  in_app: true,
-                  email: true,
-                  sms: true,
-                  whatsapp: true,
-                  push: true,
-                };
+                const row = prefs.channels[cat.id] ?? defaultsFor(cat.id);
                 return (
                   <tr key={cat.id} className="hover:bg-selected transition-colors">
                     <td className="py-4 pr-4">
@@ -353,6 +351,7 @@ export const NotificationSettingsFeature: React.FC = () => {
                           onClick={() => handleChannelToggle(cat.id, channel)}
                           data-testid={`toggle-${cat.id}-${channel}`}
                           aria-label={`${cat.label} via ${channel}`}
+                          aria-pressed={row[channel]}
                           className={`w-8 h-8 rounded-lg inline-flex items-center justify-center transition-colors ${
                             row[channel]
                               ? 'bg-selected text-ink hover:bg-selected'

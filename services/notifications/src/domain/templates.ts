@@ -12,7 +12,9 @@ export type NotificationTemplateType =
   | 'nfc_order_status'
   | 'billing_invoice'
   | 'security_alert'
-  | 'lead_untouched_24h';
+  | 'lead_untouched_24h'
+  | 'lead_follow_up_due'
+  | 'lead_daily_summary';
 
 export interface RenderedNotification {
   title: string;
@@ -80,6 +82,19 @@ const enTemplates: Record<NotificationTemplateType, (p: TemplateParams) => Rende
     title: 'Follow-up Reminder: Untouched Lead',
     body: 'A lead received over 24 hours ago has had no follow-up yet.',
   }),
+  lead_follow_up_due: (_p) => ({
+    title: 'Time to follow up',
+    body: 'A follow-up you set on a lead is due now.',
+  }),
+  lead_daily_summary: (p) => ({
+    title: 'Your leads this morning',
+    body: [
+      p.newLeads ? `${p.newLeads} new ${p.newLeads === 1 ? 'lead' : 'leads'} yesterday` : '',
+      p.dueToday ? `${p.dueToday} ${p.dueToday === 1 ? 'follow-up' : 'follow-ups'} due today` : '',
+    ]
+      .filter(Boolean)
+      .join(', '),
+  }),
 };
 
 const hiTemplates: Record<NotificationTemplateType, (p: TemplateParams) => RenderedNotification> = {
@@ -140,6 +155,14 @@ const hiTemplates: Record<NotificationTemplateType, (p: TemplateParams) => Rende
   lead_untouched_24h: (_p) => ({
     title: 'फ़ॉलो-अप रिमाइंडर: अनिर्धारित लीड',
     body: '24 घंटे से अधिक समय पहले प्राप्त लीड पर अभी तक कोई कार्रवाई नहीं हुई है।',
+  }),
+  lead_follow_up_due: (_p) => ({
+    title: 'बात करने का समय',
+    body: 'किसी लीड पर आपने जो फ़ॉलो-अप तय किया था, उसका समय हो गया है।',
+  }),
+  lead_daily_summary: (p) => ({
+    title: 'आज सुबह आपकी लीड',
+    body: [p.newLeads ? `कल ${p.newLeads} नई लीड` : '', p.dueToday ? `आज ${p.dueToday} फ़ॉलो-अप बाकी` : ''].filter(Boolean).join(', '),
   }),
 };
 

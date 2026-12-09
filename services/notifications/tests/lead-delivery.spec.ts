@@ -3,7 +3,7 @@ import { InMemoryEventBus, EmailSender, EmailMessage } from '@onebridge/shared';
 import { NotificationEventSubscriber } from '../src/application/notification-event-subscriber.js';
 import { NotificationsService } from '../src/application/notifications.service.js';
 import { DeliveryLog, FakePushNotifier, FakeSmsNotifier, WhatsAppNotifier } from '../src/domain/channels.js';
-import { FakeLeadLookup } from '../src/infrastructure/cards-lead.client.js';
+import { FakeAdminLookup, FakeLeadLookup } from '../src/infrastructure/cards-lead.client.js';
 import { NotificationProps } from '../src/domain/notification.js';
 import {
   MongoDeliveryLogRepository,
@@ -22,6 +22,8 @@ describe('Phase 6 task 02: a new lead reaches its holder on WhatsApp and email',
   let emails: EmailMessage[];
   let whatsApp: { calls: Array<{ phone: string; template: string; params: Record<string, unknown> }>; failTimes: number; alwaysFail: boolean };
   let leadLookup: FakeLeadLookup;
+  let adminLookup: FakeAdminLookup;
+  let quiet: { enabled: boolean; start: string; end: string; timezone: string };
   let prefs: { channels: Record<string, Record<string, boolean>>; locale: 'en' | 'hi' };
   let emailFails: boolean;
   let consoleLines: string[];
@@ -34,6 +36,7 @@ describe('Phase 6 task 02: a new lead reaches its holder on WhatsApp and email',
     scheduled.length = 0;
     consoleLines = [];
     emailFails = false;
+    quiet = { enabled: false, start: '22:00', end: '07:00', timezone: 'Asia/Kolkata' };
     whatsApp = { calls: [], failTimes: 0, alwaysFail: false };
     prefs = { channels: { lead: { in_app: true, email: true, sms: true, whatsapp: true, push: true } }, locale: 'en' };
     vi.spyOn(console, 'info').mockImplementation((m: unknown) => void consoleLines.push(String(m)));
@@ -45,7 +48,7 @@ describe('Phase 6 task 02: a new lead reaches its holder on WhatsApp and email',
         tenantId: 't1',
         recipientPersonId: 'owner-1',
         channels: prefs.channels,
-        quietHours: { enabled: false, start: '22:00', end: '07:00', timezone: 'Asia/Kolkata' },
+        quietHours: quiet,
         locale: prefs.locale,
       })),
       savePreferences: vi.fn(),
@@ -82,8 +85,10 @@ describe('Phase 6 task 02: a new lead reaches its holder on WhatsApp and email',
     );
     leadLookup = new FakeLeadLookup();
     leadLookup.set({ leadId: 'L1', cardId: 'C1', ownerPersonId: 'owner-1', name: LEAD_NAME, company: 'Mehta Builders', note: 'Need 20 tonnes of TMT bars' });
+    adminLookup = new FakeAdminLookup();
+    adminLookup.set('t1', ['owner-1']);
     bus = new InMemoryEventBus();
-    new NotificationEventSubscriber(service, undefined, undefined, undefined, leadLookup).register(bus);
+    new NotificationEventSubscriber(service, undefined, undefined, undefined, leadLookup, adminLookup).register(bus);
   });
   afterEach(() => vi.restoreAllMocks());
 
@@ -169,5 +174,87 @@ describe('Phase 6 task 02: a new lead reaches its holder on WhatsApp and email',
     const timing = consoleLines.map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter((j) => j?.event === 'alert_delivery_time');
     expect(timing.map((t) => t.channel).sort()).toEqual(['email', 'whatsapp']);
     expect(timing.every((t) => typeof t.durationMs === 'number' && t.durationMs < 60_000)).toBe(true);
+  });
+
+  describe('follow-up reminders and the morning summary', () => {
+    const publishDue = () =>
+      bus.publish({
+        eventId: 'e2',
+        type: 'lead.follow_up_due',
+        version: '1.0.0',
+        tenantId: 't1',
+        occurredAt: new Date().toISOString(),
+        correlationId: 'c2',
+        aggregateVersion: 1,
+        payload: { leadId: 'L1', cardId: 'C1', followUpAt: new Date().toISOString() },
+      });
+    const publishSummary = () =>
+      bus.publish({
+        eventId: 'e3',
+        type: 'lead.daily_summary',
+        version: '1.0.0',
+        tenantId: 't1',
+        occurredAt: new Date().toISOString(),
+        correlationId: 'c3',
+        aggregateVersion: 1,
+        payload: { date: '2026-10-24', newYesterday: 6, dueToday: 3 },
+      });
+
+    it('sends the follow_up_reminder WhatsApp template and an email when a follow-up is due', async () => {
+      await publishDue();
+      expect(whatsApp.calls).toHaveLength(1);
+      expect(whatsApp.calls[0].template).toBe('follow_up_reminder');
+      expect(whatsApp.calls[0].params).toMatchObject({ name: LEAD_NAME, link: 'https://app.example/leads/L1' });
+      expect(emails).toHaveLength(1);
+      expect(emails[0].subject).toBe('Time to follow up with a lead');
+      expect(emails[0].text).not.toContain(LEAD_NAME);
+      expect(inApp[0].category).toBe('lead_reminder');
+      expect(inApp[0].body).not.toContain(LEAD_NAME);
+    });
+
+    it('follows the person’s settings for reminders, and falls back to their lead settings', async () => {
+      prefs.channels.lead_reminder = { in_app: true, email: true, sms: false, whatsapp: false, push: false };
+      await publishDue();
+      expect(whatsApp.calls).toHaveLength(0);
+      expect(emails).toHaveLength(1);
+    });
+
+    it('holds the WhatsApp reminder during the person’s quiet hours and still emails', async () => {
+      quiet = { enabled: true, start: '00:00', end: '23:59', timezone: 'Asia/Kolkata' };
+      await publishDue();
+      expect(whatsApp.calls).toHaveLength(0);
+      expect(logs.some((l) => l.channel === 'whatsapp' && l.status === 'suppressed_quiet_hours')).toBe(true);
+      expect(emails).toHaveLength(1);
+    });
+
+    it('does nothing when nobody holds the card', async () => {
+      leadLookup.set({ leadId: 'L1', cardId: 'C1', name: LEAD_NAME });
+      await publishDue();
+      expect(whatsApp.calls).toHaveLength(0);
+      expect(emails).toHaveLength(0);
+    });
+
+    it('does not send the morning summary until the person turns it on', async () => {
+      await publishSummary();
+      expect(emails).toHaveLength(0);
+      expect(inApp).toHaveLength(0);
+    });
+
+    it('sends the morning summary with counts to owners and admins who turned it on', async () => {
+      prefs.channels.lead_summary = { in_app: true, email: true, sms: false, whatsapp: false, push: false };
+      await publishSummary();
+      expect(emails).toHaveLength(1);
+      expect(emails[0].subject).toBe('Your leads this morning');
+      expect(emails[0].text).toContain('6 new leads yesterday, 3 follow-ups due today');
+      expect(inApp[0].body).toBe('6 new leads yesterday, 3 follow-ups due today');
+      expect(whatsApp.calls).toHaveLength(0);
+    });
+
+    it('sends the summary to nobody when the company has no admins', async () => {
+      prefs.channels.lead_summary = { in_app: true, email: true, sms: false, whatsapp: false, push: false };
+      adminLookup.set('t1', []);
+      await publishSummary();
+      expect(emails).toHaveLength(0);
+    });
   });
 });

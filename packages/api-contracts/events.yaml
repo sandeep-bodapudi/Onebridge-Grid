@@ -827,6 +827,45 @@ components:
             cardId: { type: string }
             followUpAt: { type: string, format: date-time, nullable: true }
         aggregateVersion: { type: integer }
+    LeadFollowUpDueEvent:
+      description: "A lead follow-up date has arrived (ids and date only, no personal data)."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "lead.follow_up_due" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [leadId, cardId, followUpAt]
+          properties:
+            leadId: { type: string }
+            cardId: { type: string }
+            ownerSeatId: { type: string }
+            followUpAt: { type: string, format: date-time }
+        aggregateVersion: { type: integer }
+    LeadDailySummaryEvent:
+      description: "The morning leads summary of one company (counts only)."
+      type: object
+      required: [eventId, type, version, tenantId, occurredAt, correlationId, payload, aggregateVersion]
+      properties:
+        eventId: { type: string }
+        type: { type: string, const: "lead.daily_summary" }
+        version: { type: string, const: "1.0.0" }
+        tenantId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        correlationId: { type: string }
+        payload:
+          type: object
+          required: [date, newYesterday, dueToday]
+          properties:
+            date: { type: string, description: The India date, YYYY-MM-DD }
+            newYesterday: { type: integer }
+            dueToday: { type: integer }
+        aggregateVersion: { type: integer }
     MemberRegisteredEvent:
       description: "N01. A person created a member profile (IDs only)."
       type: object

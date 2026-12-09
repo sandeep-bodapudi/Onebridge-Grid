@@ -52,6 +52,8 @@ export interface LeadProps {
   followUpAt?: Date;
   lostReason?: string;
   lastActivityAt?: Date;
+  /** The follow-up date a reminder was already sent for. A new date means a new reminder. */
+  remindedForFollowUpAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }

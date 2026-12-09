@@ -43,3 +43,36 @@ export class FakeLeadLookup implements LeadLookup {
     return this.leads.get(leadId) ?? null;
   }
 }
+
+/** Who owns or administers a company. Ids only. */
+export interface AdminLookup {
+  listAdminPersonIds(tenantId: string): Promise<string[]>;
+}
+
+export class HttpAdminLookup implements AdminLookup {
+  constructor(
+    private readonly identityBaseUrl: string,
+    private readonly internalServiceKey: string
+  ) {}
+
+  async listAdminPersonIds(tenantId: string): Promise<string[]> {
+    try {
+      const url = `${this.identityBaseUrl.replace(/\/+$/, '')}/internal/orgs/${encodeURIComponent(tenantId)}/admins`;
+      const res = await fetch(url, { headers: { 'x-service-key': this.internalServiceKey }, signal: AbortSignal.timeout(5000) });
+      if (!res.ok) return [];
+      return ((await res.json()) as { personIds?: string[] }).personIds ?? [];
+    } catch {
+      return [];
+    }
+  }
+}
+
+export class FakeAdminLookup implements AdminLookup {
+  private readonly admins = new Map<string, string[]>();
+  set(tenantId: string, personIds: string[]): void {
+    this.admins.set(tenantId, personIds);
+  }
+  async listAdminPersonIds(tenantId: string): Promise<string[]> {
+    return this.admins.get(tenantId) ?? [];
+  }
+}

@@ -5972,7 +5972,7 @@ components:
       enum: [in_app, email, sms, whatsapp, push]
     NotificationCategory:
       type: string
-      enum: [lead, invite, message, access_request, follow, assignment, kyb, system, security, billing, nfc, milestone, legal]
+      enum: [lead, invite, message, access_request, follow, assignment, kyb, system, security, billing, nfc, milestone, legal, lead_reminder, lead_summary]
     NotificationStatus:
       type: string
       enum: [unread, read, archived]
@@ -6078,6 +6078,8 @@ components:
             nfc: { $ref: '#/components/schemas/ChannelPreferences' }
             milestone: { $ref: '#/components/schemas/ChannelPreferences' }
             legal: { $ref: '#/components/schemas/ChannelPreferences' }
+            lead_reminder: { $ref: '#/components/schemas/ChannelPreferences' }
+            lead_summary: { $ref: '#/components/schemas/ChannelPreferences' }
         quietHours: { $ref: '#/components/schemas/QuietHoursConfig' }
         locale: { type: string, enum: [en, hi] }
     UpdateNotificationPreferencesRequest:
@@ -6120,6 +6122,12 @@ components:
               type: object
               properties: { in_app: { type: boolean }, email: { type: boolean }, sms: { type: boolean }, whatsapp: { type: boolean }, push: { type: boolean } }
             legal:
+              type: object
+              properties: { in_app: { type: boolean }, email: { type: boolean }, sms: { type: boolean }, whatsapp: { type: boolean }, push: { type: boolean } }
+            lead_reminder:
+              type: object
+              properties: { in_app: { type: boolean }, email: { type: boolean }, sms: { type: boolean }, whatsapp: { type: boolean }, push: { type: boolean } }
+            lead_summary:
               type: object
               properties: { in_app: { type: boolean }, email: { type: boolean }, sms: { type: boolean }, whatsapp: { type: boolean }, push: { type: boolean } }
         quietHours:

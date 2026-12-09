@@ -2,7 +2,7 @@ import { SubscribableEventBus, DomainEvent } from '@onebridge/shared';
 import { NotificationsService } from './notifications.service.js';
 import { renderNotification } from '../domain/templates.js';
 import type { MessagingClient } from '../infrastructure/messaging.client.js';
-import type { LeadLookup } from '../infrastructure/cards-lead.client.js';
+import type { AdminLookup, LeadLookup } from '../infrastructure/cards-lead.client.js';
 
 export interface SeatToPersonLookup {
   personIdOfSeat(tenantId: string, seatId: string): Promise<string | null>;
@@ -14,11 +14,14 @@ export class NotificationEventSubscriber {
     private readonly seatLookup?: SeatToPersonLookup,
     private readonly messagingClient?: MessagingClient,
     private readonly chatEmailDelayMs: number = 10 * 60 * 1000,
-    private readonly leadLookup?: LeadLookup
+    private readonly leadLookup?: LeadLookup,
+    private readonly adminLookup?: AdminLookup
   ) {}
 
   register(bus: SubscribableEventBus): void {
     bus.subscribe('lead.created', (e) => this.handleLeadCreated(e));
+    bus.subscribe('lead.follow_up_due', (e) => this.handleLeadFollowUpDue(e));
+    bus.subscribe('lead.daily_summary', (e) => this.handleLeadDailySummary(e));
     bus.subscribe('invite.created', (e) => this.handleInviteCreated(e));
     bus.subscribe('message.sent', (e) => this.handleMessageSent(e));
     bus.subscribe('access_request.created', (e) => this.handleAccessRequest(e));
@@ -81,6 +84,57 @@ export class NotificationEventSubscriber {
       },
       measureFrom: event.occurredAt,
     });
+  }
+
+  /** The follow-up date of a lead has arrived: remind the person it belongs to on WhatsApp and email. */
+  private async handleLeadFollowUpDue(event: DomainEvent): Promise<void> {
+    const payload = event.payload as { leadId: string; cardId: string; ownerSeatId?: string };
+    const info = this.leadLookup ? await this.leadLookup.getDeliveryInfo(event.tenantId, payload.leadId) : null;
+    const recipientPersonId = info?.ownerPersonId;
+    if (!recipientPersonId) return; // nobody holds the card yet, so nobody to remind
+    const prefs = await this.notificationsService.getPreferences(event.tenantId, recipientPersonId);
+    const content = renderNotification('lead_follow_up_due', prefs.locale, {});
+    const link = `/leads/${encodeURIComponent(payload.leadId)}`;
+    await this.notificationsService.dispatch(event.tenantId, {
+      recipientPersonId,
+      category: 'lead_reminder',
+      title: content.title,
+      body: content.body,
+      data: { leadId: payload.leadId, cardId: payload.cardId },
+      actionUrl: link,
+      channelsOverride: ['in_app', 'email', 'whatsapp'],
+      emailTemplate: 'follow_up_reminder',
+      whatsApp: {
+        template: 'follow_up_reminder',
+        params: {
+          name: info?.name || (prefs.locale === 'hi' ? 'कोई' : 'Someone'),
+          company: info?.company || '-',
+          link: this.notificationsService.absoluteUrl(link),
+        },
+      },
+      measureFrom: event.occurredAt,
+    });
+  }
+
+  /** The morning summary goes only to owners and admins who turned it on (it is off until they do). */
+  private async handleLeadDailySummary(event: DomainEvent): Promise<void> {
+    const payload = event.payload as { date: string; newYesterday: number; dueToday: number };
+    if (!this.adminLookup) return;
+    for (const personId of await this.adminLookup.listAdminPersonIds(event.tenantId)) {
+      const prefs = await this.notificationsService.getPreferences(event.tenantId, personId);
+      const content = renderNotification('lead_daily_summary', prefs.locale, { newLeads: payload.newYesterday, dueToday: payload.dueToday });
+      await this.notificationsService.dispatch(event.tenantId, {
+        recipientPersonId: personId,
+        category: 'lead_summary',
+        title: content.title,
+        body: content.body,
+        data: { date: payload.date },
+        actionUrl: '/leads',
+        channelsOverride: ['in_app', 'email'],
+        emailTemplate: 'daily_summary',
+        emailVars: { newLeads: payload.newYesterday, dueToday: payload.dueToday },
+      });
+    }
   }
 
   private async handleInviteCreated(event: DomainEvent): Promise<void> {

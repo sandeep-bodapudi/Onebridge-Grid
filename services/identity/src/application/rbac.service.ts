@@ -2,6 +2,7 @@ import {
   EventBus, 
   ProblemException, 
   Role, 
+  TenantContext,
   getEffectiveRolePermissions 
 } from '@onebridge/shared';
 import { MembershipProps } from '../domain/membership.js';
@@ -34,6 +35,7 @@ export interface IMembershipRepositoryLike {
   findByPersonId(personId: string): Promise<MembershipProps[]>;
   findByPersonAndOrg(personId: string, orgId: string): Promise<MembershipProps | null>;
   deleteByPersonAndOrg?(personId: string, orgId: string): Promise<boolean>;
+  listByTenant?(limit?: number, offset?: number): Promise<{ items: MembershipProps[]; total: number }>;
   save(item: MembershipProps): Promise<MembershipProps>;
 }
 
@@ -154,6 +156,21 @@ export class RbacService {
     const membership = await this.membershipRepo.findByPersonAndOrg(personId, tenantId);
     if (!membership) return null;
     return { role: membership.role, scope: membership.scope };
+  }
+
+  /** The people who own or administer a company, for the notifications service (the morning leads summary). */
+  async listAdminPersonIds(tenantId: string): Promise<string[]> {
+    if (!this.membershipRepo.listByTenant) return [];
+    const list = this.membershipRepo.listByTenant.bind(this.membershipRepo);
+    return TenantContext.run(tenantId, async () => {
+      const ids: string[] = [];
+      for (let offset = 0; offset < 1000; offset += 100) {
+        const page = await list(100, offset);
+        for (const m of page.items) if (m.role === 'owner' || m.role === 'admin') ids.push(m.personId);
+        if (offset + 100 >= page.total) break;
+      }
+      return ids;
+    });
   }
 
   async createMembership(props: {

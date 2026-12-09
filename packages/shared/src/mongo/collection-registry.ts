@@ -85,6 +85,11 @@ export const KNOWN_COLLECTIONS: Record<string, CollectionMetadata> = {
     classification: 'tenant-scoped',
     description: 'Notes on leads. The text is encrypted like the lead itself.',
   },
+  lead_summary_runs: {
+    name: 'lead_summary_runs',
+    classification: 'tenant-scoped',
+    description: 'One record per company per day, so the morning leads summary is sent once. Counts only.',
+  },
   audit_logs: {
     name: 'audit_logs',
     classification: 'tenant-scoped',

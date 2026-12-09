@@ -1,6 +1,7 @@
 import { ulid } from 'ulid';
 import { EmailSender, TenantContext, renderEmail } from '@onebridge/shared';
 import {
+  channelsForMissingCategory,
   NotificationCategory,
   NotificationChannel,
   NotificationPreferencesProps,
@@ -35,6 +36,9 @@ export interface DispatchInput {
   locale?: 'en' | 'hi';
   /** A WhatsApp message sent with an approved template instead of the plain title and body. */
   whatsApp?: { template: string; params: Record<string, unknown> };
+  /** Which email to send for this alert. Default: the new lead email. */
+  emailTemplate?: 'new_lead' | 'follow_up_reminder' | 'daily_summary';
+  emailVars?: { newLeads?: number; dueToday?: number };
   /** When the thing that caused this alert happened. The time to the provider's answer is logged (no personal data). */
   measureFrom?: string;
 }
@@ -83,7 +87,7 @@ export class NotificationsService {
       }
 
       // 2. Determine enabled channels
-      const categoryPrefs = prefs.channels[input.category] || prefs.channels.system;
+      const categoryPrefs = prefs.channels[input.category] || channelsForMissingCategory(input.category, prefs.channels);
       const configuredChannels: NotificationChannel[] = [];
       if (categoryPrefs.in_app) configuredChannels.push('in_app');
       if (categoryPrefs.email) configuredChannels.push('email');
@@ -143,9 +147,10 @@ export class NotificationsService {
             : `${this.appUrl.replace(/\/+$/, '')}/notifications`;
 
           await this.emailSender.send(
-            renderEmail('new_lead', recipientContact.email, {
+            renderEmail(input.emailTemplate ?? 'new_lead', recipientContact.email, {
               url: actionLink,
-              name: input.category === 'lead' ? undefined : input.title,
+              name: input.category === 'lead' || input.emailTemplate ? undefined : input.title,
+              ...input.emailVars,
             }, input.locale ?? prefs.locale)
           );
           this.logTiming(input, 'email', now);

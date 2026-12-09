@@ -44,6 +44,30 @@ export class MongoLeadRepository extends TenantScopedRepository<LeadDoc> {
     return doc ? (doc as unknown as LeadProps) : null;
   }
 
+  /**
+   * Takes the next lead whose follow-up has arrived and marks it reminded, in one atomic step, so two server
+   * processes (or two runs) never remind about the same follow-up twice. Looks across all companies: it is only
+   * for the reminder job, and returns ids and the date, never personal data.
+   */
+  async claimNextDueReminder(now: Date): Promise<LeadProps | null> {
+    const claimed = await this.collection.findOneAndUpdate(
+      {
+        // Leads saved before statuses existed have no status: they count as new.
+        status: { $nin: ['won', 'lost'] },
+        followUpAt: { $lte: now },
+        $expr: { $ne: [{ $ifNull: ['$remindedForFollowUpAt', null] }, '$followUpAt'] },
+      } as unknown as Parameters<typeof this.collection.findOneAndUpdate>[0],
+      [{ $set: { remindedForFollowUpAt: '$followUpAt' } }] as unknown as Parameters<typeof this.collection.findOneAndUpdate>[1],
+      { returnDocument: 'after' }
+    );
+    return claimed ? (claimed as unknown as LeadProps) : null;
+  }
+
+  /** Companies that have any leads, for the morning summary job. */
+  async tenantIdsWithLeads(): Promise<string[]> {
+    return (await this.collection.distinct('tenantId')) as string[];
+  }
+
   async listByTenant(): Promise<LeadProps[]> {
     const docs = await this.find({} as unknown as Parameters<typeof this.find>[0]);
     return docs as unknown as LeadProps[];

@@ -11,7 +11,9 @@ export type EmailTemplate =
   | 'password_changed'
   | 'google_linked'
   | 'seat_invite'
-  | 'new_lead';
+  | 'new_lead'
+  | 'follow_up_reminder'
+  | 'daily_summary';
 
 export type EmailLanguage = 'en' | 'hi';
 
@@ -25,6 +27,9 @@ export interface TemplateVars {
   companyName?: string;
   seatTitle?: string;
   days?: number;
+  /** daily_summary only: counts, never names. */
+  newLeads?: number;
+  dueToday?: number;
 }
 
 interface Copy {
@@ -90,6 +95,21 @@ const en: Strings = {
     intro: 'Someone shared their details from your digital business card.',
     note: 'Open your dashboard to see who it is. For their privacy, the details are only in your dashboard, never in email.',
   }),
+  follow_up_reminder: () => ({
+    subject: 'Time to follow up with a lead',
+    intro: 'A follow-up you set on OneBridge is due now.',
+    note: 'Open the lead to call, message or move the date. For their privacy, the details are only in your dashboard, never in email.',
+  }),
+  daily_summary: (v) => ({
+    subject: 'Your leads this morning',
+    intro: [
+      v.newLeads ? `${v.newLeads} new ${v.newLeads === 1 ? 'lead' : 'leads'} yesterday` : '',
+      v.dueToday ? `${v.dueToday} ${v.dueToday === 1 ? 'follow-up' : 'follow-ups'} due today` : '',
+    ]
+      .filter(Boolean)
+      .join(', '),
+    note: 'You get this summary because you turned it on. You can turn it off in Settings, then Notifications.',
+  }),
 };
 
 const hi: Strings = {
@@ -146,6 +166,21 @@ const hi: Strings = {
     intro: 'किसी ने आपके डिजिटल बिज़नेस कार्ड से अपनी जानकारी साझा की है।',
     note: 'यह कौन है, देखने के लिए अपना डैशबोर्ड खोलें। उनकी निजता के लिए जानकारी सिर्फ़ डैशबोर्ड में होती है, ईमेल में नहीं।',
   }),
+  follow_up_reminder: () => ({
+    subject: 'एक लीड से बात करने का समय',
+    intro: 'OneBridge पर आपने जो फ़ॉलो-अप तय किया था, उसका समय हो गया है।',
+    note: 'कॉल करने, संदेश भेजने या तारीख बदलने के लिए लीड खोलें। उनकी निजता के लिए जानकारी सिर्फ़ डैशबोर्ड में होती है, ईमेल में नहीं।',
+  }),
+  daily_summary: (v) => ({
+    subject: 'आज सुबह आपकी लीड',
+    intro: [
+      v.newLeads ? `कल ${v.newLeads} नई लीड` : '',
+      v.dueToday ? `आज ${v.dueToday} फ़ॉलो-अप बाकी` : '',
+    ]
+      .filter(Boolean)
+      .join(', '),
+    note: 'आपने यह सारांश चालू किया है, इसलिए यह आ रहा है। इसे सेटिंग, फिर सूचनाओं में बंद कर सकते हैं।',
+  }),
 };
 
 const STRINGS: Record<EmailLanguage, Strings> = { en, hi };
@@ -168,7 +203,11 @@ export function renderEmail(template: EmailTemplate, to: string, vars: TemplateV
     ? `<p style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:32px;letter-spacing:6px;font-weight:700;margin:24px 0;color:#111827">${e(v.code)}</p>`
     : '';
   const linkLabel =
-    template === 'new_lead' ? (language === 'hi' ? 'डैशबोर्ड खोलें' : 'Open your dashboard') : language === 'hi' ? 'आमंत्रण खोलें' : 'Open the invite';
+    template === 'new_lead'
+      ? language === 'hi' ? 'डैशबोर्ड खोलें' : 'Open your dashboard'
+      : template === 'follow_up_reminder' || template === 'daily_summary'
+        ? language === 'hi' ? 'लीड खोलें' : 'Open your leads'
+        : language === 'hi' ? 'आमंत्रण खोलें' : 'Open the invite';
   const linkBlock = v.url
     ? `<p style="margin:24px 0"><a href="${e(v.url)}" style="display:inline-block;padding:12px 20px;background:#111827;color:#ffffff;border-radius:6px;text-decoration:none;font-weight:700">${e(linkLabel)}</a></p>`
     : '';

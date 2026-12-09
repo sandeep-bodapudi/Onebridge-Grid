@@ -13,7 +13,9 @@ export type NotificationCategory =
   | 'billing'
   | 'nfc'
   | 'milestone'
-  | 'legal';
+  | 'legal'
+  | 'lead_reminder'
+  | 'lead_summary';
 
 export type NotificationStatus = 'unread' | 'read' | 'archived';
 
@@ -67,6 +69,18 @@ export function defaultChannelPreferences(): ChannelPreferences {
   };
 }
 
+/** The morning leads summary is off until a person turns it on. */
+export function summaryOffChannelPreferences(): ChannelPreferences {
+  return { in_app: false, email: false, sms: false, whatsapp: false, push: false };
+}
+
+/** What to use for a category a person's saved settings do not have yet (older records). */
+export function channelsForMissingCategory(category: NotificationCategory, prefs: Partial<Record<NotificationCategory, ChannelPreferences>>): ChannelPreferences {
+  if (category === 'lead_summary') return summaryOffChannelPreferences();
+  if (category === 'lead_reminder') return prefs.lead ?? defaultChannelPreferences();
+  return prefs.system ?? defaultChannelPreferences();
+}
+
 export function defaultNotificationPreferences(
   tenantId: string,
   recipientPersonId: string
@@ -89,6 +103,8 @@ export function defaultNotificationPreferences(
       nfc: defaultChannelPreferences(),
       milestone: defaultChannelPreferences(),
       legal: defaultChannelPreferences(),
+      lead_reminder: defaultChannelPreferences(),
+      lead_summary: summaryOffChannelPreferences(),
     },
     quietHours: {
       enabled: true,

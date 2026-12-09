@@ -46,3 +46,5 @@ export * from './presentation/lead.controller.js';
 
 export * from './application/lead-management.service.js';
 export * from './infrastructure/mongo-lead-note.repository.js';
+export * from './application/lead-jobs.service.js';
+export * from './infrastructure/mongo-lead-summary-run.repository.js';
