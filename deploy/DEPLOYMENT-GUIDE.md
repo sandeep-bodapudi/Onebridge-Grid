@@ -238,6 +238,7 @@ Fill **every** empty value. The comment above each one says what it is and how t
 Then:
 - Put `MONGO_APP_PASSWORD` into `MONGODB_URI` in place of `CHANGE_ME`.
 - Fill `GOOGLE_CLIENT_ID`, the `SMTP_*` settings and `EMAIL_FROM` from section 3.
+- Fill `TURNSTILE_SECRET` and `NEXT_PUBLIC_TURNSTILE_SITE_KEY` from a free Cloudflare Turnstile site for your domain. The api does not start without the secret; it stops spam on the share-your-details forms.
 - Fill `WHATSAPP_AUTH_KEY` and `WHATSAPP_INTEGRATED_NUMBER` from your WhatsApp Business provider (MSG91). New leads are sent on WhatsApp, so the api does not start without them.
 - `MSG91_AUTH_KEY` (SMS) and the `VAPID_*` keys (browser notifications) are optional. Left empty, that channel is off and nothing is sent on it.
 - Set `OPS_URL` to `https://ops.` plus your domain.

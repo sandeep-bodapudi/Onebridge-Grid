@@ -101,6 +101,8 @@ export async function startProductionApi({ port, appUrl, webPublicUrl }) {
     // Placeholders: nothing is sent during a check.
     WHATSAPP_AUTH_KEY: 'check-only',
     WHATSAPP_INTEGRATED_NUMBER: '910000000000',
+    // Cloudflare's published always-pass test secret; nothing real is checked.
+    TURNSTILE_SECRET: '1x0000000000000000000000000000000AA',
     // Payments refuses to start in production without Razorpay settings. These are made up: the
     // client sends nothing until a checkout, and these checks never complete one.
     RAZORPAY_KEY_ID: 'rzp_test_startcheck',

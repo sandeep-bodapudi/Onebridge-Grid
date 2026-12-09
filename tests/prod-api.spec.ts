@@ -33,6 +33,10 @@ describe('D-VPS-DEPLOY B2/B3: production API runner start-up checks', () => {
     for (const name of ['SMTP_HOST', 'EMAIL_FROM', 'WHATSAPP_AUTH_KEY', 'WHATSAPP_INTEGRATED_NUMBER']) expect(out).toContain(name);
   });
 
+  it('will not start without the Turnstile spam-check secret', () => {
+    expect(run({}).out).toContain('TURNSTILE_SECRET');
+  });
+
   it('needs GOOGLE_CLIENT_ID while Google sign-in is on (the default)', () => {
     expect(run({}).out).toContain('GOOGLE_CLIENT_ID');
   });
